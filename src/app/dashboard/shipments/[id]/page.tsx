@@ -324,26 +324,44 @@ function ShipmentDetailPageContent() {
   useEffect(() => {
     if (!openAssignDispatch) return;
 
+    let cancelled = false;
+
     const fetchDispatches = async () => {
       try {
         setLoadingDispatches(true);
         const response = await fetch('/api/dispatches?all=true');
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Failed to load dispatches');
-        setAvailableDispatches((data.dispatches || []).filter((dispatch: { status?: string }) => dispatch.status !== 'COMPLETED' && dispatch.status !== 'CANCELLED'));
+        if (cancelled) return;
+        const openDispatches: AvailableDispatchOption[] = (data.dispatches || []).filter(
+          (dispatch: AvailableDispatchOption) => dispatch.status !== 'COMPLETED' && dispatch.status !== 'CANCELLED'
+        );
+        setAvailableDispatches(openDispatches);
+        setDispatchIdToAssign((current) =>
+          current && openDispatches.some((dispatch) => dispatch.id === current)
+            ? current
+            : (openDispatches[0]?.id ?? '')
+        );
       } catch (error) {
+        if (cancelled) return;
         console.error('Error fetching dispatches:', error);
         toast.error('Failed to load dispatches');
       } finally {
-        setLoadingDispatches(false);
+        if (!cancelled) setLoadingDispatches(false);
       }
     };
 
     void fetchDispatches();
+
+    return () => {
+      cancelled = true;
+    };
   }, [openAssignDispatch]);
 
   useEffect(() => {
     if (!openAssignTransit) return;
+
+    let cancelled = false;
 
     const fetchTransits = async () => {
       try {
@@ -351,20 +369,30 @@ function ShipmentDetailPageContent() {
         const response = await fetch('/api/transits');
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Failed to load transits');
-        setAvailableTransits(
-          (data.transits || []).filter(
-            (transit: AvailableTransitOption) => transit.status !== 'DELIVERED' && transit.status !== 'CANCELLED'
-          )
+        if (cancelled) return;
+        const openTransits: AvailableTransitOption[] = (data.transits || []).filter(
+          (transit: AvailableTransitOption) => transit.status !== 'DELIVERED' && transit.status !== 'CANCELLED'
+        );
+        setAvailableTransits(openTransits);
+        setTransitIdToAssign((current) =>
+          current && openTransits.some((transit) => transit.id === current)
+            ? current
+            : (openTransits[0]?.id ?? '')
         );
       } catch (error) {
+        if (cancelled) return;
         console.error('Error fetching transits:', error);
         toast.error('Failed to load transits');
       } finally {
-        setLoadingTransits(false);
+        if (!cancelled) setLoadingTransits(false);
       }
     };
 
     void fetchTransits();
+
+    return () => {
+      cancelled = true;
+    };
   }, [openAssignTransit]);
 
   const openLightbox = (images: string[], index: number, title: string) => {
