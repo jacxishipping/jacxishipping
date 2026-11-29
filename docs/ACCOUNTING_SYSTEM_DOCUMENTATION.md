@@ -1,5 +1,9 @@
 # Accounting & Finance System Documentation
 
+For the source-verified current flow, diagrams, and integration gaps, see the [shipment invoicing and ledger map](./FINANCE_INVOICING_LEDGER_MAP.md). The descriptions below include earlier behavior and should not be treated as proof of current posting or settlement guarantees.
+
+For the Phase 1 source-linked policy blockers, field dictionary, migration assessment, read-only discrepancy inventory, and accurate completion state, see the [Phase 1 finance report](./PHASE_1_FINANCE_REPORT.md). No unapproved accounting recommendation in that report changes current monetary behavior.
+
 ## Overview
 
 The Accounting & Finance system is a comprehensive ledger-based financial management solution integrated into the car-shipping management software. It provides complete tracking of financial transactions, payment management, and detailed reporting capabilities.

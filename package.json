@@ -32,6 +32,7 @@
     "test": "tsx --test \"src/**/*.test.ts\"",
     "test:routes": "tsx --test src/app/api/workflow-routes.test.ts",
     "test:e2e": "playwright test",
+    "finance:baseline": "tsx scripts/finance-discrepancy-baseline.ts",
     "mcp:server": "tsx mcps/jacxishipping/src/index.ts",
     "mcp:http": "tsx mcps/jacxishipping/src/http-server.ts",
     "mcp:test": "tsx mcps/jacxishipping/test-client.ts",
