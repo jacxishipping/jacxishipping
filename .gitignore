@@ -44,3 +44,4 @@ env.local
 next-env.d.ts
 .env*
 .tracking-config.json
+backups/*.json
