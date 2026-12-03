@@ -23,7 +23,7 @@ const AnimatedTouchable = Animated.createAnimatedComponent(TouchableOpacity);
 interface ButtonProps {
   onPress: () => void;
   title: string;
-  variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'danger' | 'ghost' | 'outline';
   size?: 'sm' | 'md' | 'lg';
   loading?: boolean;
   disabled?: boolean;
@@ -117,6 +117,11 @@ export const Button: React.FC<ButtonProps> = ({
       ghost: {
         backgroundColor: colors.accentSoft,
       },
+      outline: {
+        backgroundColor: 'transparent',
+        borderWidth: 1,
+        borderColor: colors.border,
+      },
     };
 
     if (disabled || loading) {
@@ -163,6 +168,9 @@ export const Button: React.FC<ButtonProps> = ({
       },
       ghost: {
         color: colors.accent,
+      },
+      outline: {
+        color: colors.textPrimary,
       },
     };
 

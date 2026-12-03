@@ -44,3 +44,6 @@ env.local
 next-env.d.ts
 .env*
 .tracking-config.json
+
+# design-tool output (screenshots, reports)
+.impeccable/
