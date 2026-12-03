@@ -26,14 +26,14 @@ const services = [
 
 export default function ServicesPreviewSection() {
   return (
-    <section className="border-t border-[#E5E7EB] bg-white py-20 sm:py-24">
+    <section className="bg-white py-24 sm:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B5C17]">
               Capabilities
             </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[#1C1C1E] sm:text-4xl">
+            <h2 className="mt-3 text-balance text-3xl font-semibold tracking-[-0.025em] text-[#1C1C1E] sm:text-4xl">
               End-to-end vehicle logistics.
             </h2>
           </div>
@@ -51,12 +51,19 @@ export default function ServicesPreviewSection() {
           {services.map((service) => {
             const Icon = service.icon;
             return (
-              <div
+              <Link
                 key={service.title}
-                className="flex flex-col rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 p-6 transition-colors hover:border-[#D4AF37]/60 hover:bg-white"
+                href="/services"
+                className="group flex flex-col rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#D4AF37]/60 hover:bg-white hover:shadow-[0_12px_28px_-18px_rgba(15,23,42,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B5C17] focus-visible:ring-offset-2"
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#1C1C1E]">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
+                <div className="flex items-start justify-between">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#1C1C1E]">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <ArrowRight
+                    className="h-4 w-4 -translate-x-1 text-[#6B5C17] opacity-40 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                    aria-hidden="true"
+                  />
                 </div>
                 <h3 className="mt-5 text-base font-semibold text-[#1C1C1E]">
                   {service.title}
@@ -64,7 +71,10 @@ export default function ServicesPreviewSection() {
                 <p className="mt-2 text-sm leading-relaxed text-[#5F6368]">
                   {service.description}
                 </p>
-              </div>
+                <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-xs font-semibold uppercase tracking-[0.1em] text-[#6B5C17]">
+                  Explore service
+                </span>
+              </Link>
             );
           })}
         </div>

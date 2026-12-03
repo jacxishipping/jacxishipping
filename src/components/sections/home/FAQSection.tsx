@@ -30,12 +30,12 @@ const faqs = [
 
 export default function FAQSection() {
   return (
-    <section id="faq" className="border-t border-[#E5E7EB] bg-[#F9FAFB] py-20 sm:py-24 scroll-mt-16">
+    <section id="faq" className="bg-[#F9FAFB] py-24 sm:py-28 scroll-mt-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[0.42fr_0.58fr] lg:items-start">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B5C17]">FAQ</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[#1C1C1E] sm:text-4xl">
+            <h2 className="mt-3 text-balance text-3xl font-semibold tracking-[-0.025em] text-[#1C1C1E] sm:text-4xl">
               Common questions.
             </h2>
             <p className="mt-3 text-base leading-relaxed text-[#5F6368]">
@@ -50,7 +50,7 @@ export default function FAQSection() {
                 className="group py-5"
                 open={index === 0}
               >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-base font-medium text-[#1C1C1E] transition-colors hover:text-[#6B5C17]">
+                <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-4 text-left text-base font-medium text-[#1C1C1E] transition-colors hover:text-[#6B5C17]">
                   <span>{faq.question}</span>
                   <ChevronDown
                     className="h-4 w-4 shrink-0 text-[#5F6368] transition-transform duration-200 group-open:rotate-180"

@@ -43,7 +43,7 @@ const paths = [
 
 export default function RoutesAnimatedSection() {
   return (
-    <section id="route" className="relative border-t border-[#E5E7EB] bg-[#F9FAFB] py-20 sm:py-24 scroll-mt-16">
+    <section id="route" className="relative bg-[#F9FAFB] py-24 sm:py-28 scroll-mt-16">
       <div id="routes" className="absolute -top-16" aria-hidden="true" />
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -52,7 +52,7 @@ export default function RoutesAnimatedSection() {
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B5C17]">
               Shipping corridors
             </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[#1C1C1E] sm:text-4xl">
+            <h2 className="mt-3 text-balance text-3xl font-semibold tracking-[-0.025em] text-[#1C1C1E] sm:text-4xl">
               Two direct routes into Afghanistan.
             </h2>
             <p className="mt-4 text-base leading-relaxed text-[#5F6368]">
@@ -131,17 +131,41 @@ export default function RoutesAnimatedSection() {
                 ))}
               </svg>
             </div>
+
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 px-1 text-xs text-[#5F6368]">
+              <span className="inline-flex items-center gap-2">
+                <span className="h-0.5 w-5 rounded-full bg-[#D4AF37]" aria-hidden="true" />
+                Mersin corridor
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <span
+                  className="h-0.5 w-5 rounded-full bg-[#D4AF37] opacity-60"
+                  style={{ backgroundImage: 'repeating-linear-gradient(90deg, #D4AF37 0 4px, transparent 4px 8px)' }}
+                  aria-hidden="true"
+                />
+                UAE corridor
+              </span>
+            </div>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#E5E7EB] pt-6 text-sm text-[#5F6368]">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#1C1C1E]">
+        <div className="mt-14 flex flex-col gap-4 border-t border-[#E5E7EB] pt-7 sm:flex-row sm:items-center sm:gap-6">
+          <span className="shrink-0 text-xs font-semibold uppercase tracking-[0.12em] text-[#1C1C1E]">
             Delivery hubs
           </span>
-          {hubs.map((hub) => (
-            <span key={hub}>{hub}</span>
-          ))}
-          <span className="font-medium text-[#6B5C17]">+ all 34 provinces</span>
+          <ul role="list" className="flex flex-wrap items-center gap-2">
+            {hubs.map((hub) => (
+              <li
+                key={hub}
+                className="rounded-full border border-[#E5E7EB] bg-white px-3 py-1 text-xs font-medium text-[#5F6368]"
+              >
+                {hub}
+              </li>
+            ))}
+            <li className="rounded-full bg-[#FBF7EA] px-3 py-1 text-xs font-semibold text-[#6B5C17]">
+              + all 34 provinces
+            </li>
+          </ul>
         </div>
       </div>
     </section>

@@ -28,7 +28,7 @@ export interface QuotePrefillDetail {
 }
 
 const inputBaseClass =
-  'w-full rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2.5 text-base text-[#1C1C1E] outline-none transition-colors placeholder:text-[#5F6368]/65 focus:border-[#1C1C1E] focus:bg-white focus:ring-2 focus:ring-[#D4AF37]/25';
+  'w-full rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2.5 text-base text-[#1C1C1E] outline-none transition-colors placeholder:text-[#5F6368] focus:border-[#1C1C1E] focus:bg-white focus:ring-2 focus:ring-[#D4AF37]/25';
 
 const labelBaseClass = 'mb-1.5 block text-xs font-medium text-[#374151]';
 
@@ -102,14 +102,14 @@ export default function QuoteFormSection() {
   };
 
   return (
-    <section id="quote" className="border-t border-[#E5E7EB] bg-white py-20 sm:py-24 scroll-mt-16">
+    <section id="quote" className="bg-white py-24 sm:py-28 scroll-mt-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B5C17]">
               Request a quote
             </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[#1C1C1E] sm:text-4xl">
+            <h2 className="mt-3 text-balance text-3xl font-semibold tracking-[-0.025em] text-[#1C1C1E] sm:text-4xl">
               Get a firm lane quote.
             </h2>
             <p className="mt-4 text-base leading-relaxed text-[#5F6368]">

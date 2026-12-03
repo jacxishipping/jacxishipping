@@ -31,13 +31,13 @@ export default function HeroTrackingForm() {
           type="text"
           value={trackingInput}
           onChange={(event) => setTrackingInput(event.target.value)}
-          placeholder="Container # (e.g., UETU6059142)"
+          placeholder="Container number"
           aria-label="Container number"
-          className="w-full min-w-0 bg-transparent px-3 py-2.5 text-base text-[#1C1C1E] outline-none placeholder:text-[#5F6368]/75"
+          className="w-full min-w-0 bg-transparent px-3 py-2.5 text-base text-[#1C1C1E] outline-none placeholder:text-[#5F6368]"
         />
         <button
           type="submit"
-          className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#1C1C1E] px-4 text-sm font-medium text-white transition-colors hover:bg-[#333336] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+          className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#1C1C1E] px-4 text-sm font-medium text-white transition-colors hover:bg-[#333336] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6B5C17] focus-visible:ring-offset-2"
         >
           <span>Track</span>
           <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />

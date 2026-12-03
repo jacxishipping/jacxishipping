@@ -1,3 +1,5 @@
+import { Quote } from 'lucide-react';
+
 const testimonials = [
   {
     quote:
@@ -25,15 +27,24 @@ const testimonials = [
   },
 ];
 
+function initials(name: string) {
+  return name
+    .split(' ')
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+}
+
 export default function TestimonialsSection() {
   return (
-    <section className="border-t border-[#E5E7EB] bg-[#F9FAFB] py-20 sm:py-24">
+    <section className="bg-[#F9FAFB] py-24 sm:py-28">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B5C17]">
             Client feedback
           </p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[#1C1C1E] sm:text-4xl">
+          <h2 className="mt-3 text-balance text-3xl font-semibold tracking-[-0.025em] text-[#1C1C1E] sm:text-4xl">
             Trusted by families and fleet importers.
           </h2>
         </div>
@@ -42,15 +53,25 @@ export default function TestimonialsSection() {
           {testimonials.map((item) => (
             <article
               key={item.name}
-              className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-7"
+              className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-6 transition-colors hover:border-[#D4AF37]/50 sm:p-7"
             >
-              <p className="text-sm leading-relaxed text-[#1C1C1E] sm:text-base">
+              <Quote className="h-5 w-5 text-[#D4AF37]" aria-hidden="true" />
+
+              <p className="mt-4 text-sm leading-relaxed text-[#1C1C1E] sm:text-base">
                 &ldquo;{item.quote}&rdquo;
               </p>
 
-              <div className="mt-6 flex items-center justify-between border-t border-[#E5E7EB] pt-4">
-                <p className="text-sm font-semibold text-[#1C1C1E]">{item.name}</p>
-                <p className="text-xs text-[#5F6368]">{item.role}</p>
+              <div className="mt-6 flex items-center gap-3 border-t border-[#E5E7EB] pt-4">
+                <span
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F9FAFB] text-xs font-semibold text-[#6B5C17]"
+                  aria-hidden="true"
+                >
+                  {initials(item.name)}
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-[#1C1C1E]">{item.name}</p>
+                  <p className="text-xs text-[#5F6368]">{item.role}</p>
+                </div>
               </div>
             </article>
           ))}

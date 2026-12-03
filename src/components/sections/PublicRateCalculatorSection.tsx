@@ -85,13 +85,17 @@ export default function PublicRateCalculatorSection() {
   };
 
   return (
-    <section id="calculator" className="border-t border-[#E5E7EB] bg-white py-20 sm:py-24 scroll-mt-16">
+    <section
+      id="calculator"
+      data-no-reveal
+      className="bg-white py-24 sm:py-28 scroll-mt-16"
+    >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B5C17]">
             Rate estimator
           </p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[#1C1C1E] sm:text-4xl">
+          <h2 className="mt-3 text-balance text-3xl font-semibold tracking-[-0.025em] text-[#1C1C1E] sm:text-4xl">
             Instant lane pricing.
           </h2>
           <p className="mt-3 text-base leading-relaxed text-[#5F6368]">
@@ -187,12 +191,12 @@ export default function PublicRateCalculatorSection() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] p-6 sm:p-7">
+          <div className="rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] p-6 sm:p-7 lg:sticky lg:top-24">
             <p className="text-xs font-semibold uppercase tracking-wider text-[#5F6368]">
               Estimated subtotal
             </p>
 
-            <div className="mt-3 flex items-baseline text-[#1C1C1E]" role="status">
+            <div className="mt-3 flex items-baseline gap-2 text-[#1C1C1E]" role="status">
               {rateStatus === 'loading' ? (
                 <span
                   className="inline-block h-11 w-40 animate-pulse rounded-lg bg-[#E5E7EB]"
@@ -201,9 +205,14 @@ export default function PublicRateCalculatorSection() {
               ) : basePrice === null ? (
                 <span className="text-3xl font-semibold tracking-tight">Price on request</span>
               ) : (
-                <span className="text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">
-                  ${basePrice.toLocaleString()}
-                </span>
+                <>
+                  <span className="text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">
+                    ${basePrice.toLocaleString()}
+                  </span>
+                  <span className="text-xs font-medium uppercase tracking-wider text-[#5F6368]">
+                    USD
+                  </span>
+                </>
               )}
             </div>
 

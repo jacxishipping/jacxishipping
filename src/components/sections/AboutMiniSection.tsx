@@ -21,7 +21,7 @@ const portalHighlights = [
 
 export default function AboutMiniSection() {
   return (
-    <section id="about" className="relative border-t border-[#E5E7EB] bg-white py-20 sm:py-24 scroll-mt-16">
+    <section id="about" className="relative bg-white py-24 sm:py-28 scroll-mt-16">
       <div id="about-us" className="absolute -top-16" aria-hidden="true" />
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -30,7 +30,7 @@ export default function AboutMiniSection() {
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B5C17]">
               About JACXI &amp; Portal
             </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[#1C1C1E] sm:text-4xl">
+            <h2 className="mt-3 text-balance text-3xl font-semibold tracking-[-0.025em] text-[#1C1C1E] sm:text-4xl">
               Over a decade moving vehicles into Afghanistan.
             </h2>
             <p className="mt-4 text-base leading-relaxed text-[#5F6368]">

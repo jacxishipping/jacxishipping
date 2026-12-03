@@ -39,6 +39,26 @@ html {
 .landing-reveal.is-visible {
   opacity: 1;
   transform: translate3d(0, 0, 0);
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-reveal,
+  .landing-reveal-soft {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Marketing headings use the Urbanist display face; body copy stays Inter. */
+.landing-root :is(h1, h2, h3) {
+  font-family: var(--font-urbanist), var(--font-inter), system-ui, sans-serif;
+}
+
+/* The closing band is dark, so the default gold-text ring disappears on it. */
+.landing-root .landing-on-dark :where(a, button):focus-visible {
+  outline-color: #E2C265;
 }
 
 .landing-reveal-soft {
@@ -91,6 +111,15 @@ html {
 
 .skip-link:focus {
 	top: 0;
+}
+
+/* Keyboard focus is visible on every public control, using the gold text token
+   so it stays >= 4.5:1 against the light surfaces. Components that ship their
+   own ring opt out with `focus-visible:outline-none`. Scoped to the marketing
+   root so the darker ring never lands on dark dashboard surfaces. */
+.landing-root :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+	outline: 2px solid #6B5C17;
+	outline-offset: 2px;
 }
 
 /* Mobile Touch Optimization */

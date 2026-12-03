@@ -66,7 +66,7 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: { isAut
       <header
         className={`fixed inset-x-0 top-0 z-[100] h-16 border-b transition-colors duration-200 ${
           isScrolled
-            ? 'border-[#E5E7EB] bg-white/95 backdrop-blur-md'
+            ? 'border-[#E5E7EB] bg-white/95 shadow-[0_1px_2px_rgba(15,23,42,0.05)] backdrop-blur-md'
             : 'border-transparent bg-white/80 backdrop-blur-sm'
         }`}
       >

@@ -32,7 +32,7 @@ export default function ContactSection({ isAuthenticated: isAuthenticatedProp }:
   }, [isAuthenticatedProp]);
 
   return (
-    <section id="contact" className="relative border-t border-[#E5E7EB] bg-[#F9FAFB] py-16 sm:py-20 scroll-mt-16">
+    <section id="contact" className="relative bg-[#F9FAFB] py-20 sm:py-24 scroll-mt-16">
       <div id="contact-us" className="absolute -top-16" aria-hidden="true" />
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -41,7 +41,7 @@ export default function ContactSection({ isAuthenticated: isAuthenticatedProp }:
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B5C17]">
               Direct contact
             </p>
-            <h2 className="mt-3 text-2xl font-semibold tracking-[-0.025em] text-[#1C1C1E] sm:text-3xl">
+            <h2 className="mt-3 text-balance text-2xl font-semibold tracking-[-0.025em] text-[#1C1C1E] sm:text-3xl">
               Speak with a shipping coordinator.
             </h2>
           </div>

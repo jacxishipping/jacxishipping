@@ -1,6 +1,8 @@
 import type { CSSProperties } from 'react';
 import Header from '@/components/sections/Header';
 import Footer from '@/components/sections/Footer';
+import LandingMotion from '@/components/sections/LandingMotion';
+import ClosingCtaSection from '@/components/sections/home/ClosingCtaSection';
 import AboutMiniSection from '@/components/sections/AboutMiniSection';
 import QuoteFormSection from '@/components/sections/QuoteFormSection';
 import ContactSection from '@/components/sections/home/ContactSection';
@@ -68,13 +70,14 @@ export default function Home() {
   return (
     <div
       style={landingLightTokens}
-      className="min-h-screen bg-white text-[#1C1C1E] font-sans selection:bg-[#D4AF37] selection:text-[#1C1C1E]"
+      className="landing-root min-h-screen bg-white text-[#1C1C1E] font-sans selection:bg-[#D4AF37] selection:text-[#1C1C1E]"
     >
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
       <Header />
+      <LandingMotion />
       <main id="main-content">
         <HeroSection />
         <RoutesAnimatedSection />
@@ -86,6 +89,7 @@ export default function Home() {
         <FAQSection />
         <QuoteFormSection />
         <ContactSection />
+        <ClosingCtaSection />
       </main>
       <Footer />
     </div>
