@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import {
@@ -91,7 +92,7 @@ export async function GET(request: NextRequest) {
     });
   } catch (error: any) {
     return NextResponse.json(
-      { message: error?.message || 'Failed to initialize live voice session' },
+      { message: apiErrorMessage(error, 'Failed to initialize live voice session') },
       { status: 500 },
     );
   }
@@ -256,7 +257,7 @@ export async function POST(request: NextRequest) {
     });
   } catch (error: any) {
     return NextResponse.json(
-      { message: error?.message || 'Failed to process live voice turn' },
+      { message: apiErrorMessage(error, 'Failed to process live voice turn') },
       { status: 500 },
     );
   }

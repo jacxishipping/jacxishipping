@@ -868,7 +868,10 @@ function ContainerDetailPageContent() {
 	}
 
 	const capacityPercentage = (container.currentCount / container.maxCapacity) * 100;
-	const netProfit = container.totals.expenses > 0 ? container.totals.invoices - container.totals.expenses : 0;
+	// Vendor bills are an operational cost, so they are part of net profit.
+	// `totals.invoices` is the sum of vendor-bill ContainerInvoices for this
+	// container; `totals.expenses` is the container expense total.
+	const netProfit = container.totals.expenses > 0 ? -(container.totals.invoices + container.totals.expenses) : -container.totals.invoices;
 	const isShipmentExpense = (expense: Expense) => {
 		const source = expense.source?.toUpperCase();
 		return source === 'SHIPMENT' || expense.id.startsWith('shipment-') || Boolean(expense.shipmentId);
@@ -1035,9 +1038,9 @@ function ContainerDetailPageContent() {
                         {isAdmin && (
                             <StatsCard
                                 icon={<DollarSign style={{ fontSize: 18 }} />}
-                                title="Net Profit"
+                                title="Net Cost"
                                 value={formatCurrency(netProfit)}
-                                variant={netProfit >= 0 ? 'success' : 'error'}
+                                variant="error"
                                 size="md"
                             />
                         )}
@@ -1146,7 +1149,7 @@ function ContainerDetailPageContent() {
 							router.replace(`?${nextParams.toString()}`, { scroll: false }); }}
 						  className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === "invoices" ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
 						>
-						  {`Invoices (${container.invoices.length})`}
+						  {`Vendor Bills (${container.invoices.length})`}
 						</button>
 						)}
 						{canViewInvoices && (
@@ -1440,15 +1443,15 @@ function ContainerDetailPageContent() {
 											</JXBox>
 										</JXBox>
 										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>Total Revenue</JXBox>
-											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--success)'}}>
+											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>Total Vendor Bills</JXBox>
+											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--error)'}}>
 												{formatCurrency(container.totals.invoices)}
 											</JXBox>
 										</JXBox>
 										<div aria-hidden="true" className="my-4 border-t border-[var(--border)]" style={{borderColor: 'var(--border)'}} />
 										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)'}}>Net Profit</JXBox>
-											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '1rem', fontWeight: 700, color: netProfit >= 0 ? 'var(--success)' : 'var(--error)'}}>
+											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)'}}>Net Cost</JXBox>
+											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '1rem', fontWeight: 700, color: 'var(--error)'}}>
 												{formatCurrency(netProfit)}
 											</JXBox>
 										</JXBox>
@@ -1897,8 +1900,8 @@ function ContainerDetailPageContent() {
 					{/* Invoices Tab */}
 					{activeTab === 'invoices' && (
 						<DashboardPanel
-							title="Container Invoices"
-							description="Billing and revenue for this container"
+							title="Vendor Bills"
+							description="Third-party warehouse, customs, towing and vendor bills recorded against this container. These are operational costs, not customer invoices (see the Customer Invoices tab for billing)."
 						>
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'flex-end', marginBottom: '16px'}}>
 								{canManageInvoices && (
@@ -1908,7 +1911,7 @@ function ContainerDetailPageContent() {
 										icon={<Plus className="w-4 h-4" />}
 										onClick={() => setInvoiceModalOpen(true)}
 									>
-										Create Invoice
+										Record Vendor Bill
 									</Button>
 								)}
 							</JXBox>
@@ -1916,8 +1919,8 @@ function ContainerDetailPageContent() {
 							{container.invoices.length === 0 ? (
 								<EmptyState
 									icon={<FileText className="w-12 h-12" />}
-									title="No Invoices"
-									description="No invoices have been created for this container yet"
+									title="No Vendor Bills"
+									description="No vendor bills have been recorded for this container yet"
 								/>
 							) : (
 								<div className="w-full overflow-x-auto">
@@ -1962,8 +1965,8 @@ function ContainerDetailPageContent() {
 												</tr>
 											))}
 											<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-												<th colSpan={4} style={{fontWeight: 700}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Total Revenue</th>
-												<th style={{fontWeight: 700, color: 'var(--success)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
+												<th colSpan={4} style={{fontWeight: 700}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Total Vendor Bills</th>
+												<th style={{fontWeight: 700, color: 'var(--error)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
 													{formatCurrency(container.totals.invoices)}
 												</th>
 											</tr>
@@ -2633,7 +2636,7 @@ function ContainerDetailPageContent() {
 										<li>Container details and tracking information</li>
 										<li>All tracking events ({container.trackingEvents?.length || 0} events)</li>
 										<li>All expenses ({container.expenses.length} expenses)</li>
-										<li>All invoices ({container.invoices.length} invoices)</li>
+										<li>All vendor bills ({container.invoices.length} bills)</li>
 										<li>All documents ({container.documents.length} documents)</li>
 										<li>All audit logs</li>
 									</JXBox>

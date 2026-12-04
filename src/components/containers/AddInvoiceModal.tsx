@@ -84,6 +84,9 @@ export default function AddInvoiceModal({
 					dueDate: formData.dueDate || undefined,
 					status: formData.status,
 					notes: formData.notes || undefined,
+					// Persist the uploaded source file against the bill record itself
+					// so the vendor bill and its attachment never drift apart.
+					fileUrl: invoiceSource?.fileUrl || undefined,
 				}),
 			});
 
@@ -220,10 +223,10 @@ export default function AddInvoiceModal({
 			title={
 				<div style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
 					<FileText style={{ fontSize: 24, color: 'var(--accent-gold)' }} />
-					<span>Create Invoice</span>
+					<span>Record Vendor Bill</span>
 				</div>
 			}
-			description="Create a container invoice manually or prefill it from an uploaded source file."
+			description="Record a third-party/vendor bill against this container, or prefill it from an uploaded source file. Vendor bills are tracked separately from customer invoices."
 			showCloseButton={!loading && !extracting}
 			disableBackdropClick={loading || extracting}
 			actions={
@@ -232,7 +235,7 @@ export default function AddInvoiceModal({
 						Cancel
 					</Button>
 					<Button type="submit" form={formId} variant="primary" disabled={loading || extracting}>
-						{loading ? 'Creating...' : 'Create Invoice'}
+						{loading ? 'Saving...' : 'Save Vendor Bill'}
 					</Button>
 				</>
 			}

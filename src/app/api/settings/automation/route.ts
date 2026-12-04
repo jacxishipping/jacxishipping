@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { auth } from '@/lib/auth';
 import { hasPermission } from '@/lib/rbac';
 import {
-  getStoredAutomationSettings,
+  getHydratedAutomationSettings,
   saveStoredAutomationSettings,
 } from '@/lib/settings/automation-settings';
 import { createSystemAuditLog } from '@/lib/system-audit';
@@ -33,11 +34,11 @@ export async function GET() {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
     }
 
-    const settings = getStoredAutomationSettings();
+    const settings = await getHydratedAutomationSettings();
     return NextResponse.json({ settings }, { status: 200 });
   } catch (error: any) {
     return NextResponse.json(
-      { message: error?.message || 'Failed to load automation settings.' },
+      { message: apiErrorMessage(error, 'Failed to load automation settings.') },
       { status: 500 }
     );
   }
@@ -53,8 +54,8 @@ export async function PATCH(request: NextRequest) {
     const body = await request.json();
     const validated = updateAutomationSettingsSchema.parse(body);
 
-    const oldSettings = getStoredAutomationSettings();
-    const updated = saveStoredAutomationSettings(validated);
+    const oldSettings = await getHydratedAutomationSettings();
+    const updated = await saveStoredAutomationSettings(validated, session.user.id);
 
     try {
       await createSystemAuditLog({
@@ -82,7 +83,7 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ message: 'Invalid settings payload', errors: error.issues }, { status: 400 });
     }
     return NextResponse.json(
-      { message: error?.message || 'Failed to save automation settings.' },
+      { message: apiErrorMessage(error, 'Failed to save automation settings.') },
       { status: 500 }
     );
   }

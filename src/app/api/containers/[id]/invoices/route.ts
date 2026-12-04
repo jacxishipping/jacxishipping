@@ -58,6 +58,7 @@ export async function POST(
 			dueDate,
 			status,
 			notes,
+			fileUrl,
 		} = body;
 
 		// Validation
@@ -92,6 +93,7 @@ export async function POST(
 				dueDate: dueDate ? new Date(dueDate) : undefined,
 				status: status || 'DRAFT',
 				notes,
+				...(fileUrl ? { fileUrl } : {}),
 			},
 		});
 

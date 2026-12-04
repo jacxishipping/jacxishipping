@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { z } from 'zod';
 import { auth } from '@/lib/auth';
 import { hasPermission } from '@/lib/rbac';
@@ -53,7 +54,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(data);
   } catch (error: any) {
     console.error('Error fetching budgets:', error);
-    return NextResponse.json({ error: error.message || 'Failed to fetch budgets' }, { status: 500 });
+    return NextResponse.json({ error: apiErrorMessage(error, 'Failed to fetch budgets') }, { status: 500 });
   }
 }
 
@@ -90,6 +91,6 @@ export async function POST(request: NextRequest) {
     });
   } catch (error: any) {
     console.error('Error creating budget:', error);
-    return NextResponse.json({ error: error.message || 'Failed to create budget' }, { status: 500 });
+    return NextResponse.json({ error: apiErrorMessage(error, 'Failed to create budget') }, { status: 500 });
   }
 }

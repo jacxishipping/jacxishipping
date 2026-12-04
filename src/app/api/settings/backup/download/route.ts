@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { auth } from '@/lib/auth';
 import { backupService } from '@/lib/services/backup-service';
 
@@ -30,7 +31,7 @@ export async function GET(request: NextRequest) {
     });
   } catch (error: any) {
     return NextResponse.json(
-      { message: error?.message || 'Failed to download backup' },
+      { message: apiErrorMessage(error, 'Failed to download backup') },
       { status: 404 }
     );
   }

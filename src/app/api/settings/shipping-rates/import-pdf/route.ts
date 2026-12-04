@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { Prisma } from '@prisma/client';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
@@ -94,7 +95,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Error importing shipping rates from PDF:', error);
     return NextResponse.json({
-      message: error instanceof Error ? error.message : 'Failed to import PDF rates',
+      message: apiErrorMessage(error, 'Failed to import PDF rates'),
     }, { status: 500 });
   }
 }

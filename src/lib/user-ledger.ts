@@ -25,8 +25,11 @@ export async function recalculateUserLedgerBalances(db: DbClient, userId: string
     // so these per-shipment entries must be excluded to prevent double-counting.
     const isPaymentAllocation = meta.isPaymentAllocation === true;
     const isRemovedBankImport = isRemovedBankImportMetadata(entry.metadata);
+    // Reversal markers are zero-impact audit rows (amount 0) recording why an
+    // invoice was reversed; they never move the customer balance.
+    const isReversal = meta.isReversal === true;
 
-    if (!isPaymentAllocation && !isRemovedBankImport) {
+    if (!isPaymentAllocation && !isRemovedBankImport && !isReversal) {
       runningBalance = applyLedgerDelta(runningBalance, entry.type, entry.amount);
     }
 

@@ -3,6 +3,7 @@ import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import { ApiError } from '../types/api';
 import * as secureStorage from '../utils/secureStorage';
+import { isOnline, readCache, writeCache, enqueueRequest } from '../utils/offline';
 
 function resolveApiUrl() {
   const configuredUrl = Constants.expoConfig?.extra?.apiUrl || process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000';
@@ -98,16 +99,67 @@ export class ApiClient {
     );
 
     this.client.interceptors.response.use(
-      (response) => response,
+      async (response) => {
+        // Cache successful GET bodies so screens can render last-known data
+        // while offline. Keyed by method + full URL.
+        try {
+          if (response.config.method?.toLowerCase() === 'get') {
+            const key = `${response.config.method}:${response.config.baseURL ?? ''}${response.config.url ?? ''}${JSON.stringify(response.config.params ?? {})}`;
+            void writeCache(key, response.data);
+          }
+        } catch {
+          // Caching is best-effort; never fail a request over it.
+        }
+        return response;
+      },
       async (error: AxiosError) => {
-        // Mobile auth tokens are long-lived JWTs issued by /api/mobile-auth/*
-        // and there is no refresh endpoint. A 401 means the session is dead:
-        // clear it once and notify the auth store so the UI returns to login.
-        if (error.response?.status === 401) {
-          const originalRequest = error.config as (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined;
-          if (originalRequest && !originalRequest._retry) {
-            originalRequest._retry = true;
-            await this.handleUnauthorized();
+        const originalRequest = error.config as (InternalAxiosRequestConfig & { _retry?: boolean; _offlineQueued?: boolean }) | undefined;
+
+        // 401: mobile auth tokens are long-lived JWTs issued by /api/mobile-auth/*
+        // with no refresh endpoint. Clear the session once and notify the store.
+        if (error.response?.status === 401 && originalRequest && !originalRequest._retry) {
+          originalRequest._retry = true;
+          await this.handleUnauthorized();
+        }
+
+        // Connectivity failures on mutations: queue once so the change is not
+        // lost, and report a clear offline error to the caller.
+        const isConnectivityError = !error.response && Boolean(error.request);
+        const method = originalRequest?.method?.toUpperCase();
+        if (
+          isConnectivityError &&
+          originalRequest &&
+          !originalRequest._offlineQueued &&
+          method &&
+          ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)
+        ) {
+          originalRequest._offlineQueued = true;
+          try {
+            await enqueueRequest({
+              baseURL: originalRequest.baseURL ?? API_URL,
+              method: method as 'POST' | 'PUT' | 'PATCH' | 'DELETE',
+              url: originalRequest.url ?? '',
+              data: originalRequest.data,
+            });
+          } catch {
+            // If queueing fails, fall through to the normal error.
+          }
+        }
+
+        // If a GET fails offline, serve the cached copy when available. Returning
+        // a response-shaped object makes axios resolve instead of reject, so the
+        // caller renders last-known data instead of an error screen.
+        if (isConnectivityError && originalRequest?.method?.toLowerCase() === 'get' && !isOnline()) {
+          const key = `${originalRequest.method}:${originalRequest.baseURL ?? ''}${originalRequest.url ?? ''}${JSON.stringify(originalRequest.params ?? {})}`;
+          const cached = await readCache<unknown>(key);
+          if (cached !== null && cached !== undefined) {
+            return {
+              data: cached,
+              status: 200,
+              statusText: 'OK (cached)',
+              headers: {},
+              config: error.config,
+            } as any;
           }
         }
 

@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { hasPermission } from '@/lib/rbac';
@@ -131,7 +132,7 @@ export async function GET(request: NextRequest) {
     });
   } catch (error: any) {
     return NextResponse.json(
-      { error: error?.message || 'Failed to load MCP dashboard state' },
+      { error: apiErrorMessage(error, 'Failed to load MCP dashboard state') },
       { status: 500 }
     );
   }
@@ -416,7 +417,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: `Invalid action: ${action}` }, { status: 400 });
   } catch (error: any) {
     return NextResponse.json(
-      { error: error?.message || 'Failed to process MCP admin request' },
+      { error: apiErrorMessage(error, 'Failed to process MCP admin request') },
       { status: 500 }
     );
   }

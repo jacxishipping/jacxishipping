@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { prisma } from '@/lib/db';
 import { 
   buildMaritimeRoute, 
@@ -135,6 +136,6 @@ export async function GET(request: NextRequest) {
       })),
     });
   } catch (error: any) {
-    return NextResponse.json({ message: error.message || 'Vessel tracking failed' }, { status: 500 });
+    return NextResponse.json({ message: apiErrorMessage(error, 'Vessel tracking failed') }, { status: 500 });
   }
 }

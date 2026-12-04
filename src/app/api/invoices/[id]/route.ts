@@ -13,6 +13,7 @@ import {
   markInvoiceShipmentChargesPaid,
   releaseInvoiceShipmentCharges,
   resetInvoiceShipmentCharges,
+  recordInvoiceReversalMarker,
 } from '@/lib/billing/shipment-charges';
 import { invoiceTransitionError } from '@/lib/billing/invoice-status';
 import { recalculateInvoiceTotal } from '@/lib/shipment-invoice';
@@ -690,6 +691,12 @@ export async function GET(
       };
     });
 
+    // Totals are ALWAYS the persisted invoice figures. This endpoint must not
+    // re-derive them from a filtered line-item view: previously an editable
+    // invoice whose shipment-expense lines lacked a matching ledger entry was
+    // displayed with a *smaller* total than the stored/PDF/email total, making
+    // "what the customer sees" disagree with "what they are billed". The
+    // filtered view below is presentation-only and never feeds the totals.
     const isEditableInvoice = invoice.status !== 'PAID' && invoice.status !== 'CANCELLED';
     const lineItems = isEditableInvoice
       ? lineItemsWithLinks.filter((lineItem) => {
@@ -701,18 +708,11 @@ export async function GET(
         })
       : lineItemsWithLinks;
 
-    const subtotal = isEditableInvoice
-      ? lineItems.reduce((sum, lineItem) => sum + lineItem.amount, 0)
-      : invoice.subtotal;
-    const total = isEditableInvoice
-      ? subtotal - (invoice.discount ?? 0) + (invoice.tax ?? 0)
-      : invoice.total;
-
     return NextResponse.json({
       ...invoice,
       lineItems,
-      subtotal,
-      total,
+      subtotal: roundToCents(invoice.subtotal ?? 0),
+      total: roundToCents(invoice.total ?? 0),
       auditLogs,
     });
 
@@ -986,10 +986,13 @@ export async function PATCH(
           amountRemaining,
           dueDate: invoiceUpdateData.dueDate ? new Date(invoiceUpdateData.dueDate) : invoiceUpdateData.dueDate === null ? null : undefined,
           paidDate: invoiceUpdateData.paidDate ? new Date(invoiceUpdateData.paidDate) : invoiceUpdateData.paidDate === null ? null : undefined,
-          paymentMethod: invoiceUpdateData.paymentMethod ?? null,
-          paymentReference: invoiceUpdateData.paymentReference ?? null,
-          notes: invoiceUpdateData.notes ?? null,
-          internalNotes: invoiceUpdateData.internalNotes ?? null,
+          // Omit untouched (undefined) fields so a PATCH that changes only
+          // `status` does not silently erase notes / payment details. Only an
+          // explicit `null` in the request clears a field.
+          paymentMethod: invoiceUpdateData.paymentMethod === undefined ? undefined : invoiceUpdateData.paymentMethod,
+          paymentReference: invoiceUpdateData.paymentReference === undefined ? undefined : invoiceUpdateData.paymentReference,
+          notes: invoiceUpdateData.notes === undefined ? undefined : invoiceUpdateData.notes,
+          internalNotes: invoiceUpdateData.internalNotes === undefined ? undefined : invoiceUpdateData.internalNotes,
           discount,
           tax,
           status: invoiceUpdateData.status ?? currentInvoice.status,
@@ -1291,6 +1294,33 @@ export async function PATCH(
       } catch (notificationError) {
         console.error('Failed to create invoice status notification:', notificationError);
       }
+
+      // Sending a draft previously only flipped the status; the customer was
+      // never emailed. Send the invoice email (with a signed PDF link) when a
+      // DRAFT/PENDING invoice is issued, so "Send draft" actually sends it.
+      if (
+        validatedData.status === 'SENT' &&
+        (previousStatus === 'DRAFT' || previousStatus === 'PENDING') &&
+        invoice.user?.email
+      ) {
+        try {
+          const { createSignedDownloadToken } = await import('../../../../../mcps/jacxishipping/src/oauth');
+          const { sendInvoiceEmail } = await import('@/lib/email');
+          const pdfToken = createSignedDownloadToken('invoice', invoice.id);
+          const pdfUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/invoices/${invoice.id}/pdf?token=${encodeURIComponent(pdfToken)}`;
+
+          await sendInvoiceEmail({
+            to: invoice.user.email,
+            invoiceNumber: invoice.invoiceNumber,
+            amount: invoice.total,
+            dueDate: invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString() : 'On receipt',
+            pdfUrl,
+          });
+        } catch (emailError) {
+          // Never fail the status change because the email could not be sent.
+          console.error('Failed to send invoice-sent email:', emailError);
+        }
+      }
     }
 
     return NextResponse.json(invoice);
@@ -1428,6 +1458,16 @@ export async function DELETE(
       }
 
       await resetInvoiceShipmentCharges(tx, invoice.id);
+
+      // Leave a zero-impact reversal marker so the customer ledger records why
+      // the invoice vanished (the invoice row itself is about to be deleted).
+      await recordInvoiceReversalMarker(tx, {
+        invoiceId: invoice.id,
+        invoiceNumber: invoice.invoiceNumber,
+        reason: 'invoice deleted',
+        actorId: session.user.id as string,
+        customerUserId: invoice.userId,
+      });
 
       // Delete invoice (cascade will delete line items)
       await tx.userInvoice.delete({

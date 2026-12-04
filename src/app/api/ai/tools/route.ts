@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { JacxiDataProvider } from '../../../../../mcps/jacxishipping/src/data-provider';
 
 const provider = new JacxiDataProvider();
@@ -73,7 +74,7 @@ export async function GET(request: NextRequest) {
       { headers }
     );
   } catch (error: any) {
-    return NextResponse.json({ error: error?.message || 'Server error' }, { status: 500, headers });
+    return NextResponse.json({ error: apiErrorMessage(error, 'Server error') }, { status: 500, headers });
   }
 }
 
@@ -195,7 +196,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ error: `Unknown tool action: ${action}` }, { status: 400, headers });
   } catch (error: any) {
-    return NextResponse.json({ error: error?.message || 'Invalid request' }, { status: 500, headers });
+    return NextResponse.json({ error: apiErrorMessage(error, 'Invalid request') }, { status: 500, headers });
   }
 }
 

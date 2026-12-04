@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { auth } from '@/lib/auth';
 import { logger } from '@/lib/logger';
 import { backupService, BACKUP_CATEGORIES } from '@/lib/services/backup-service';
@@ -173,7 +174,7 @@ export async function POST(request: NextRequest) {
   } catch (error: any) {
     logger.error('Error executing backup operation:', error);
     return NextResponse.json(
-      { message: error?.message || 'Failed to process backup request' },
+      { message: apiErrorMessage(error, 'Failed to process backup request') },
       { status: 500 }
     );
   }

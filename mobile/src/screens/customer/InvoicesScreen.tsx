@@ -31,7 +31,7 @@ type NavigationProp = NativeStackNavigationProp<CustomerStackParamList>;
 
 type FilterOption = {
   label: string;
-  value: 'all' | 'due' | 'OVERDUE' | 'PAID' | 'DRAFT';
+  value: 'all' | 'due' | 'OVERDUE' | 'partially_paid' | 'PAID' | 'DRAFT';
   statusQuery?: InvoiceStatus;
 };
 
@@ -39,6 +39,7 @@ const filterOptions: FilterOption[] = [
   { label: 'All', value: 'all' },
   { label: 'Due Now', value: 'due' },
   { label: 'Overdue', value: 'OVERDUE', statusQuery: 'OVERDUE' },
+  { label: 'Partial', value: 'partially_paid', statusQuery: 'PARTIALLY_PAID' },
   { label: 'Paid', value: 'PAID', statusQuery: 'PAID' },
   { label: 'Draft', value: 'DRAFT', statusQuery: 'DRAFT' },
 ];

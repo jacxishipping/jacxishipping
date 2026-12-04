@@ -1,4 +1,13 @@
-export type InvoiceStatus = 'PAID' | 'PENDING' | 'SENT' | 'OVERDUE' | 'CANCELLED' | 'DRAFT';
+export type InvoiceStatus =
+  | 'PAID'
+  | 'PENDING'
+  | 'SENT'
+  | 'PARTIALLY_PAID'
+  | 'OVERDUE'
+  | 'CANCELLED'
+  | 'VOID'
+  | 'REFUNDED'
+  | 'DRAFT';
 
 export interface InvoiceLineItem {
   id: string;

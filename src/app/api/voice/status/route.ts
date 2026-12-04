@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { isVoiceWebhookAuthorized } from '@/lib/voice/call-agent';
@@ -68,7 +69,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true, callSid, callStatus });
   } catch (error: any) {
     return NextResponse.json(
-      { message: error?.message || 'Failed to process Twilio call status callback' },
+      { message: apiErrorMessage(error, 'Failed to process Twilio call status callback') },
       { status: 500 },
     );
   }
@@ -112,7 +113,7 @@ export async function GET(request: NextRequest) {
     });
   } catch (error: any) {
     return NextResponse.json(
-      { message: error?.message || 'Failed to load Twilio call webhooks and status logs' },
+      { message: apiErrorMessage(error, 'Failed to load Twilio call webhooks and status logs') },
       { status: 500 },
     );
   }

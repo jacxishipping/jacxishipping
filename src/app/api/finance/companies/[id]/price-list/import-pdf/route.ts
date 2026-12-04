@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { Prisma } from '@prisma/client';
 import JSZip from 'jszip';
 import { z } from 'zod';
@@ -735,7 +736,7 @@ export async function POST(
   } catch (error) {
     console.error('Error importing company price list from PDF:', error);
     return NextResponse.json({
-      error: error instanceof Error ? error.message : 'Failed to import company price list',
+      error: apiErrorMessage(error, 'Failed to import company price list'),
     }, { status: 500 });
   }
 }

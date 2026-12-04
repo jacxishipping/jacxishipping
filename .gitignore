@@ -44,4 +44,10 @@ env.local
 next-env.d.ts
 .env*
 .tracking-config.json
-backups/*.json
+.automation-config.json
+
+# runtime-generated files
+/uploads
+
+# database backup dumps (contain customer PII — never commit)
+/backups/

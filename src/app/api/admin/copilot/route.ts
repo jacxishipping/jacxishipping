@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { auth } from '@/lib/auth';
 import { hasPermission } from '@/lib/rbac';
 import {
@@ -144,7 +145,7 @@ export async function POST(request: NextRequest) {
     console.error('Admin Copilot Error:', error);
     return NextResponse.json(
       {
-        error: error.message || 'Failed to process Admin Copilot request',
+        error: apiErrorMessage(error, 'Failed to process Admin Copilot request'),
       },
       { status: 500 }
     );

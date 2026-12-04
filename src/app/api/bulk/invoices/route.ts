@@ -5,6 +5,8 @@ import { NotificationType } from '@prisma/client';
 import { createInvoiceAuditLogs } from '@/lib/entity-audit-history';
 import { createNotifications } from '@/lib/notifications';
 import { resetInvoiceShipmentCharges } from '@/lib/billing/shipment-charges';
+import { canTransitionInvoiceStatus } from '@/lib/billing/invoice-status';
+import type { UserInvoiceStatus } from '@prisma/client';
 
 const allowedStatuses = ['DRAFT', 'PENDING', 'SENT', 'PAID', 'OVERDUE', 'CANCELLED'];
 
@@ -57,8 +59,41 @@ export async function POST(request: NextRequest) {
           },
         });
 
+        // Statuses that carry ledger/payment side effects. Bulk update only
+        // flips the status column, so allowing these would desync the books
+        // (e.g. CANCELLED -> PAID with no ledger entry). They must go through
+        // the single-invoice PATCH endpoint, which posts the correct entries.
+        const sideEffectStatuses = new Set(['PAID', 'PARTIALLY_PAID', 'REFUNDED']);
+        // Transitions that are never safe as a blind bulk flip.
+        const terminalStatuses = new Set(['CANCELLED', 'VOID']);
+
+        const blocked = existingInvoices.filter((invoice) => {
+          if (invoice.status === status) return false;
+          if (sideEffectStatuses.has(status)) return true;
+          if (terminalStatuses.has(invoice.status)) return true;
+          // Reversing an already-settled document must go through the audited path.
+          if (terminalStatuses.has(status) && invoice.status === 'PAID') return true;
+          // Respect the invoice state machine so bulk cannot make illegal moves
+          // (e.g. PENDING -> DRAFT).
+          return !canTransitionInvoiceStatus(
+            invoice.status as UserInvoiceStatus,
+            status as UserInvoiceStatus,
+          );
+        });
+
+        if (blocked.length > 0) {
+          return NextResponse.json(
+            {
+              message: `These invoices cannot be bulk-updated to ${status} (use the individual invoice to record payments/reversals with full ledger entries): ${blocked
+                .map((invoice) => invoice.invoiceNumber)
+                .join(', ')}`,
+            },
+            { status: 400 },
+          );
+        }
+
         const result = await prisma.userInvoice.updateMany({
-          where: { id: { in: invoiceIds } },
+          where: { id: { in: existingInvoices.map((invoice) => invoice.id) } },
           data: { status },
         });
 

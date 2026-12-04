@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { autoInvoice } from '@/lib/services/auto-invoice';
 import { validateCronRequest } from '@/lib/cron-auth';
 import { logger } from '@/lib/logger';
-import { getStoredAutomationSettings } from '@/lib/settings/automation-settings';
+import { getHydratedAutomationSettings } from '@/lib/settings/automation-settings';
 
 /**
  * Cron job endpoint for auto-generating invoices
@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
 
 		logger.info('[CRON] Starting auto-invoice generation...');
 
-		const automationSettings = getStoredAutomationSettings();
+		const automationSettings = await getHydratedAutomationSettings();
 		if (!automationSettings.autoInvoicingEnabled || !automationSettings.autoInvoiceCronBatchEnabled) {
 			logger.info('[CRON] Auto-invoice generation skipped: disabled in automation settings.');
 			return NextResponse.json({

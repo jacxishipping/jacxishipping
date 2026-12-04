@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { auth } from '@/lib/auth';
 import { hasPermission } from '@/lib/rbac';
 import { processDueRecurringExpenses } from '@/lib/recurring-expenses';
@@ -23,6 +24,6 @@ export async function POST(request: NextRequest) {
     });
   } catch (error: any) {
     console.error('Error processing due recurring expenses:', error);
-    return NextResponse.json({ error: error.message || 'Failed to process recurring expenses' }, { status: 500 });
+    return NextResponse.json({ error: apiErrorMessage(error, 'Failed to process recurring expenses') }, { status: 500 });
   }
 }

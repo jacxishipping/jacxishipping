@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { z } from 'zod';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
@@ -71,7 +72,7 @@ export async function GET(
 
     return NextResponse.json(item);
   } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Failed to fetch recurring expense' }, { status: 500 });
+    return NextResponse.json({ error: apiErrorMessage(error, 'Failed to fetch recurring expense') }, { status: 500 });
   }
 }
 
@@ -119,7 +120,7 @@ export async function PATCH(
       recurring: updated,
     });
   } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Failed to update recurring expense' }, { status: 500 });
+    return NextResponse.json({ error: apiErrorMessage(error, 'Failed to update recurring expense') }, { status: 500 });
   }
 }
 
@@ -150,6 +151,6 @@ export async function DELETE(
       message: 'Recurring expense schedule removed',
     });
   } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Failed to delete recurring expense' }, { status: 500 });
+    return NextResponse.json({ error: apiErrorMessage(error, 'Failed to delete recurring expense') }, { status: 500 });
   }
 }

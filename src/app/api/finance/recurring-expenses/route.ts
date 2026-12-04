@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { z } from 'zod';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
@@ -85,7 +86,7 @@ export async function GET(request: NextRequest) {
     });
   } catch (error: any) {
     console.error('Error listing recurring expenses:', error);
-    return NextResponse.json({ error: error.message || 'Failed to list recurring expenses' }, { status: 500 });
+    return NextResponse.json({ error: apiErrorMessage(error, 'Failed to list recurring expenses') }, { status: 500 });
   }
 }
 
@@ -122,6 +123,6 @@ export async function POST(request: NextRequest) {
     });
   } catch (error: any) {
     console.error('Error creating recurring expense:', error);
-    return NextResponse.json({ error: error.message || 'Failed to create recurring expense' }, { status: 500 });
+    return NextResponse.json({ error: apiErrorMessage(error, 'Failed to create recurring expense') }, { status: 500 });
   }
 }

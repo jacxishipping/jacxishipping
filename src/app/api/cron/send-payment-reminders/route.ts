@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { sendPaymentReminderEmail } from '@/lib/email';
 import { validateCronRequest } from '@/lib/cron-auth';
+import { getHydratedAutomationSettings } from '@/lib/settings/automation-settings';
 
 // Phase 2: reminder days are configurable via env, falling back to [3, 7, 14, 30].
 function getReminderDays(): number[] {
@@ -20,6 +21,16 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    const automationSettings = await getHydratedAutomationSettings();
+    if (automationSettings.autoPaymentRemindersEnabled === false) {
+      return NextResponse.json({
+        success: true,
+        skipped: true,
+        message: 'Payment reminders skipped (disabled in automation settings)',
+        timestamp: new Date().toISOString(),
+      });
+    }
+
     const today = new Date();
     const reminderDays = getReminderDays();
 

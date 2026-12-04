@@ -466,7 +466,11 @@ export async function POST(request: NextRequest) {
                     paymentMethod: validatedData.paymentMethod,
                     paymentReference: entry.id,
                   }
-                : {}),
+                : {
+                    // A partial payment leaves the invoice open; mark it so it
+                    // shows correctly rather than staying "PENDING" with a balance.
+                    status: 'PARTIALLY_PAID',
+                  }),
             },
           });
         }

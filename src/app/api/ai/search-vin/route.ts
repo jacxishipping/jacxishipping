@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { JacxiDataProvider } from '../../../../../mcps/jacxishipping/src/data-provider';
 import { verifyAuth } from '../../../../../mcps/jacxishipping/src/auth';
 
@@ -62,7 +63,7 @@ export async function POST(request: NextRequest) {
       { headers: corsHeaders }
     );
   } catch (error: any) {
-    return NextResponse.json({ error: error?.message || 'Invalid JSON body' }, { status: 400, headers: corsHeaders });
+    return NextResponse.json({ error: apiErrorMessage(error, 'Invalid JSON body') }, { status: 400, headers: corsHeaders });
   }
 }
 

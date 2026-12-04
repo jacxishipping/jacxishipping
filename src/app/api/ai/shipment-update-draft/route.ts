@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { hasPermission } from '@/lib/rbac';
@@ -172,6 +173,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid shipment draft request.', details: error.issues }, { status: 400 });
     }
 
-    return NextResponse.json({ error: error instanceof Error ? error.message : 'Failed to draft shipment update.' }, { status: 500 });
+    return NextResponse.json({ error: apiErrorMessage(error, 'Failed to draft shipment update.') }, { status: 500 });
   }
 }

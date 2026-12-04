@@ -32,9 +32,28 @@ export const invoicesApi = {
     return response.data;
   },
 
-  async createInvoice(data: Partial<Invoice>): Promise<Invoice> {
-    const response = await client.post<Invoice>('/api/invoices', data);
-    return response.data;
+  async createInvoice(
+    data: {
+      userId: string;
+      containerId?: string | null;
+      shipmentId?: string | null;
+      dueDate?: string | null;
+      notes?: string | null;
+      discount?: number;
+      tax?: number;
+      status?: 'DRAFT' | 'PENDING';
+      lineItems: Array<{
+        description: string;
+        type?: string;
+        quantity?: number;
+        unitPrice?: number;
+        amount: number;
+        shipmentId?: string | null;
+      }>;
+    },
+  ): Promise<Invoice> {
+    const response = await client.post<{ invoice: Invoice }>('/api/invoices', data);
+    return response.data.invoice;
   },
 
   async updateInvoice(id: string, data: Partial<Invoice>): Promise<Invoice> {
