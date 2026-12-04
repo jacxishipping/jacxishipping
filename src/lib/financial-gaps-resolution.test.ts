@@ -38,6 +38,30 @@ describe('Financial Ledger & Invoicing Gap Resolutions', () => {
     assert.strictEqual(updatedBalances['e4'], 450);
   });
 
+  it('skips zero-impact reversal markers when recalculating balances', async () => {
+    const entries = [
+      { id: 'r1', type: 'DEBIT', amount: 500, balance: 0, metadata: {} },
+      { id: 'r2', type: 'CREDIT', amount: 0, balance: 0, metadata: { isReversal: true } },
+      { id: 'r3', type: 'CREDIT', amount: 100, balance: 0, metadata: {} },
+    ];
+
+    const updatedBalances: Record<string, number> = {};
+    const fakeDb = {
+      ledgerEntry: {
+        findMany: async () => entries,
+        update: async ({ where, data }: { where: { id: string }; data: { balance: number } }) => {
+          updatedBalances[where.id] = data.balance;
+          return { id: where.id, ...data };
+        },
+      },
+    };
+
+    const finalBalance = await recalculateUserLedgerBalances(fakeDb as any, 'user-1');
+    // DEBIT 500 -> 500; reversal marker ignored; CREDIT 100 -> 400.
+    assert.strictEqual(finalBalance, 400);
+    assert.strictEqual(updatedBalances['r2'], 500);
+  });
+
   it('company ledger recalculation correctly accumulates balances and updates entries', async () => {
     const entries = [
       { id: 'c1', type: 'CREDIT', amount: 1200, balance: 0 },

@@ -1,5 +1,6 @@
 import {
   LineItemType,
+  PaymentMethod,
   Prisma,
   ShipmentBillingMilestone,
   ShipmentChargeCategory,
@@ -624,6 +625,88 @@ export async function markInvoiceShipmentChargesPaid(
     data: {
       status: ShipmentChargeStatus.PAID,
       paidAt: new Date(),
+    },
+  });
+}
+
+/**
+ * Map a free-form invoice payment method onto the Prisma `PaymentMethod` enum.
+ * Invoice.paymentMethod is a loose string (it may hold CASH or provider names
+ * that are not in the enum), so this normalises before writing a Payment row.
+ */
+export function normalizePaymentMethod(method?: string | null): PaymentMethod {
+  const normalized = (method ?? '').trim().toUpperCase().replace(/[\s-]+/g, '_');
+  const known: PaymentMethod[] = [
+    'CREDIT_CARD',
+    'DEBIT_CARD',
+    'BANK_TRANSFER',
+    'PAYPAL',
+    'STRIPE',
+    'WIRE_TRANSFER',
+  ];
+
+  if ((known as string[]).includes(normalized)) {
+    return normalized as PaymentMethod;
+  }
+
+  switch (normalized) {
+    case 'CARD':
+    case 'CREDIT':
+      return PaymentMethod.CREDIT_CARD;
+    case 'DEBIT':
+      return PaymentMethod.DEBIT_CARD;
+    case 'WIRE':
+      return PaymentMethod.WIRE_TRANSFER;
+    case 'ACH':
+    case 'BANK':
+    case 'CASH':
+    default:
+      return PaymentMethod.BANK_TRANSFER;
+  }
+}
+
+/**
+ * Write a transaction-level reversal marker against a customer ledger.
+ *
+ * Creating a real DEBIT/CREDIT would corrupt the customer's running balance
+ * and AR reports, so reversals use a zero-impact NOTE-flavoured row: it carries
+ * `amount: 0`, is excluded from balance recalculation via `metadata.isReversal`,
+ * and records the `reversalOfInvoiceId` so the ledger reports why an invoice
+ * disappeared. Returns the created ledger entry id.
+ */
+export async function recordInvoiceReversalMarker(
+  db: ShipmentChargeDbClient,
+  input: {
+    invoiceId: string;
+    invoiceNumber: string;
+    reason?: string | null;
+    actorId: string;
+    customerUserId?: string | null;
+  },
+) {
+  // LedgerEntry.userId is a required foreign key to a real User. Without a
+  // customer to attach the audit row to, skip the marker rather than insert a
+  // sentinel that would violate the FK constraint.
+  if (!input.customerUserId) {
+    return null;
+  }
+
+  return db.ledgerEntry.create({
+    data: {
+      userId: input.customerUserId,
+      shipmentId: null,
+      description: `Invoice ${input.invoiceNumber} reversed${input.reason ? ` — ${input.reason}` : ''}`,
+      type: 'CREDIT',
+      amount: 0,
+      balance: 0,
+      createdBy: input.actorId,
+      notes: input.reason ?? null,
+      metadata: {
+        isReversal: true,
+        reversalOfInvoiceId: input.invoiceId,
+        reversalOfInvoiceNumber: input.invoiceNumber,
+        reason: input.reason ?? null,
+      },
     },
   });
 }

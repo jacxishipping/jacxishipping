@@ -134,8 +134,11 @@ const statusConfig: Record<string, { label: string; color: 'success' | 'warning'
 	PENDING: { label: 'Pending', color: 'warning' },
 	SENT: { label: 'Sent', color: 'info' },
 	PAID: { label: 'Paid', color: 'success' },
+	PARTIALLY_PAID: { label: 'Partially Paid', color: 'warning' },
 	OVERDUE: { label: 'Overdue', color: 'error' },
+	REFUNDED: { label: 'Refunded', color: 'default' },
 	CANCELLED: { label: 'Cancelled', color: 'default' },
+	VOID: { label: 'Void', color: 'default' },
 };
 
 export default function InvoiceDetailPage() {

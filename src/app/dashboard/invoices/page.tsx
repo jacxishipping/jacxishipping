@@ -198,8 +198,11 @@ const statusConfig: Record<string, { label: string; color: 'success' | 'warning'
 	PENDING: { label: 'Pending', color: 'warning' },
 	SENT: { label: 'Sent', color: 'info' },
 	PAID: { label: 'Paid', color: 'success' },
+	PARTIALLY_PAID: { label: 'Partially Paid', color: 'warning' },
 	OVERDUE: { label: 'Overdue', color: 'error' },
+	REFUNDED: { label: 'Refunded', color: 'default' },
 	CANCELLED: { label: 'Cancelled', color: 'default' },
+	VOID: { label: 'Void', color: 'default' },
 };
 
 function InvoicesPageContent() {
@@ -266,7 +269,13 @@ function InvoicesPageContent() {
 		try {
 			setLoading(true);
 			const params = new URLSearchParams();
-			if (statusFilter !== 'all') {
+			if (statusFilter === 'due') {
+				// "Due" is an aggregate: every invoice that still has a balance.
+				params.append('statuses', 'PENDING,SENT,OVERDUE,PARTIALLY_PAID');
+			} else if (statusFilter === 'pending') {
+				// Match the "Pending" pill, whose count includes partial payers.
+				params.append('statuses', 'PENDING,SENT,PARTIALLY_PAID');
+			} else if (statusFilter !== 'all') {
 				params.append('status', statusFilter.toUpperCase());
 			}
 			if (searchTerm.trim()) {
@@ -537,10 +546,17 @@ function InvoicesPageContent() {
 		},
 	];
 
-	const invoiceStatusOptions = Object.entries(statusConfig).map(([value, config]) => ({
-		value,
-		label: config.label,
-	}));
+	// Bulk status changes only flip the status column, so they are limited to
+	// statuses with no ledger/payment side effects. PAID / PARTIALLY_PAID /
+	// REFUNDED must be applied from the individual invoice, which posts the
+	// correct ledger entries; reversal/void likewise needs the audited path.
+	const bulkSafeStatuses = new Set(['DRAFT', 'PENDING', 'SENT', 'OVERDUE', 'CANCELLED']);
+	const invoiceStatusOptions = Object.entries(statusConfig)
+		.filter(([value]) => bulkSafeStatuses.has(value))
+		.map(([value, config]) => ({
+			value,
+			label: config.label,
+		}));
 
 	const handleBulkStatusUpdate = async (invoiceIds: string[], status: string) => {
 		if (!isAdmin) return;
@@ -650,7 +666,7 @@ const confirmAction = useConfirmAction();
 		if (i.status === 'PAID') {
 			stats.paid++;
 			stats.paidAmount += i.total;
-		} else if (i.status === 'PENDING' || i.status === 'SENT') {
+		} else if (i.status === 'PENDING' || i.status === 'SENT' || i.status === 'PARTIALLY_PAID') {
 			stats.pending++;
 		} else if (i.status === 'OVERDUE') {
 			stats.overdue++;
@@ -661,7 +677,9 @@ const confirmAction = useConfirmAction();
 		{ value: 'overdue', label: 'Overdue', count: stats.overdue },
 		{ value: 'pending', label: 'Pending', count: stats.pending },
 		{ value: 'paid', label: 'Paid', count: stats.paid },
+		{ value: 'partially_paid', label: 'Partially Paid', count: invoices.filter((invoice) => invoice.status === 'PARTIALLY_PAID').length },
 		{ value: 'draft', label: 'Draft', count: invoices.filter((invoice) => invoice.status === 'DRAFT').length },
+		{ value: 'refunded', label: 'Refunded', count: invoices.filter((invoice) => invoice.status === 'REFUNDED').length },
 		{ value: 'cancelled', label: 'Reversed', count: invoices.filter((invoice) => invoice.status === 'CANCELLED').length },
 	];
 

@@ -1,6 +1,5 @@
 'use client';
 
-
 import { useSession } from 'next-auth/react';
 import { JXBox } from '@jacxishippingorg/jx-ui-react';
 import { hasPermission } from '@/lib/rbac';
@@ -11,28 +10,33 @@ import { ArrowLeft } from 'lucide-react';
 import { Button, Breadcrumbs, PageHeader, toast, FormPageSkeleton } from '@/components/design-system';
 import { DashboardSurface, DashboardPanel } from '@/components/dashboard/DashboardSurface';
 
-type ContainerItem = {
+type ShipmentItem = {
 	id: string;
-	vin: string;
-	lotNumber: string;
-	auctionCity: string;
-	freightCost?: number | null;
-	towingCost?: number | null;
-	clearanceCost?: number | null;
-	vatCost?: number | null;
-	customsCost?: number | null;
-	otherCost?: number | null;
+	vehicleVIN: string | null;
+	vehicleMake: string | null;
+	vehicleModel: string | null;
+	vehicleYear: number | null;
+	price?: number | null;
+	purchasePrice?: number | null;
+	insuranceValue?: number | null;
+	user?: { id: string; name: string | null; email: string } | null;
 };
 
 type ContainerDetail = {
 	id: string;
 	containerNumber: string;
-	items: ContainerItem[];
+	shipments: ShipmentItem[];
 };
 
 type ContainerResponse = {
 	container?: ContainerDetail;
 };
+
+type CustomerOption = { id: string; label: string };
+
+function shipmentServiceTotal(shipment: ShipmentItem) {
+	return (shipment.price ?? 0) + (shipment.insuranceValue ?? 0);
+}
 
 function NewInvoicePageContent() {
 	const { data: session, status } = useSession();
@@ -40,9 +44,11 @@ function NewInvoicePageContent() {
 	const searchParams = useSearchParams();
 	const containerId = searchParams.get('containerId');
 	const [container, setContainer] = useState<ContainerDetail | null>(null);
-	const [selectedItems, setSelectedItems] = useState<string[]>([]);
-	const [exchangeRate, setExchangeRate] = useState(3.67);
+	const [selectedShipmentIds, setSelectedShipmentIds] = useState<string[]>([]);
+	const [selectedUserId, setSelectedUserId] = useState<string>('');
+	const [customers, setCustomers] = useState<CustomerOption[]>([]);
 	const [dueDate, setDueDate] = useState('');
+	const [notes, setNotes] = useState('');
 	const [loading, setLoading] = useState(true);
 	const [isCreating, setIsCreating] = useState(false);
 
@@ -61,8 +67,9 @@ function NewInvoicePageContent() {
 			const data = (await response.json()) as ContainerResponse;
 			const containerData = data.container ?? null;
 			setContainer(containerData);
-			if (containerData?.items?.length) {
-				setSelectedItems(containerData.items.map((item) => item.id));
+			if (containerData?.shipments?.length) {
+				setSelectedShipmentIds(containerData.shipments.map((shipment) => shipment.id));
+				setSelectedUserId(containerData.shipments[0]?.user?.id ?? '');
 			}
 		} catch (error) {
 			console.error('Error fetching container:', error);
@@ -72,12 +79,39 @@ function NewInvoicePageContent() {
 		}
 	}, [containerId]);
 
+	// Customer list (admins only) — used when creating a free-form invoice that
+	// is not tied to the container's shipments.
+	const fetchCustomers = useCallback(async () => {
+		try {
+			const response = await fetch('/api/users?roleType=customers&pageSize=100', { cache: 'no-store' });
+			if (!response.ok) return;
+			const data = await response.json();
+			const options: CustomerOption[] = (data.users ?? []).map(
+				(user: { id: string; name: string | null; email: string }) => ({
+					id: user.id,
+					label: user.name?.trim() || user.email,
+				}),
+			);
+			setCustomers(options);
+			if (options.length > 0) {
+				setSelectedUserId((current) => current || options[0].id);
+			}
+		} catch (error) {
+			console.error('Error fetching customers:', error);
+		}
+	}, []);
+
+	// containerId is optional: without it this page creates a free-form draft
+	// invoice for a selected customer (the global "New Invoice" entry points
+	// link here with no container). With it, the container's shipments can be
+	// selected and invoiced line by line.
 	useEffect(() => {
 		if (!containerId) {
-			router.push('/dashboard/containers');
+			setLoading(false);
 			return;
 		}
-	}, [containerId, router]);
+		void fetchContainer();
+	}, [containerId, fetchContainer]);
 
 	useEffect(() => {
 		if (status === 'loading') return;
@@ -85,59 +119,102 @@ function NewInvoicePageContent() {
 			router.replace('/dashboard');
 			return;
 		}
-		void fetchContainer();
-	}, [fetchContainer, isAdmin, router, session, status]);
+		void fetchCustomers();
+	}, [fetchCustomers, isAdmin, router, session, status]);
 
-	const availableItems = useMemo(() => container?.items ?? [], [container]);
+	const availableShipments = useMemo(() => container?.shipments ?? [], [container]);
+
+	const selectedShipments = useMemo(
+		() => availableShipments.filter((shipment) => selectedShipmentIds.includes(shipment.id)),
+		[availableShipments, selectedShipmentIds],
+	);
+
+	const selectedTotal = useMemo(
+		() => selectedShipments.reduce((sum, shipment) => sum + shipmentServiceTotal(shipment), 0),
+		[selectedShipments],
+	);
 
 	const handleCreateInvoice = async () => {
-		if (!containerId) {
-			toast.warning("Missing information");
-			return;
-		}
-
-		if (selectedItems.length === 0) {
-			toast.warning("No items selected");
+		const userId = selectedShipments[0]?.user?.id || selectedUserId;
+		if (!userId) {
+			toast.warning('Select a customer');
 			return;
 		}
 
 		setIsCreating(true);
 		try {
+			const lineItems = selectedShipments.flatMap((shipment) => {
+				const label =
+					[shipment.vehicleYear, shipment.vehicleMake, shipment.vehicleModel]
+						.filter(Boolean)
+						.join(' ') || 'Vehicle';
+				const vinSuffix = shipment.vehicleVIN ? ` (VIN ${shipment.vehicleVIN})` : '';
+				const items: Array<{ description: string; type: string; amount: number; shipmentId: string }> = [];
+
+				if ((shipment.price ?? 0) > 0) {
+					items.push({
+						description: `${label}${vinSuffix} — Shipping Service`,
+						type: 'SHIPPING_FEE',
+						amount: shipment.price as number,
+						shipmentId: shipment.id,
+					});
+				}
+				if ((shipment.insuranceValue ?? 0) > 0) {
+					items.push({
+						description: `${label}${vinSuffix} — Insurance`,
+						type: 'INSURANCE',
+						amount: shipment.insuranceValue as number,
+						shipmentId: shipment.id,
+					});
+				}
+				return items;
+			});
+
+			// If shipments were selected but none carry a billable amount, stop
+			// (an all-zero invoice is almost always a mistake). A customer-only
+			// draft with no shipments is allowed and starts empty for later edits.
+			if (selectedShipments.length > 0 && lineItems.length === 0) {
+				toast.warning('Selected shipments have no billable price or insurance to invoice');
+				setIsCreating(false);
+				return;
+			}
+
 			const response = await fetch('/api/invoices', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
 				body: JSON.stringify({
-					containerId,
-					itemIds: selectedItems,
-					exchangeRate: parseFloat(exchangeRate.toString()),
+					userId,
+					containerId: containerId || null,
 					dueDate: dueDate || null,
+					notes: notes || null,
+					status: 'DRAFT',
+					lineItems,
 				}),
 			});
 
 			const result = await response.json();
 
 			if (response.ok) {
+				toast.success('Draft invoice created');
 				router.push(`/dashboard/invoices/${result.invoice.id}`);
 			} else {
-				toast.error('Failed to create invoice', result.message || 'Please try again');
+				toast.error('Failed to create invoice', result.error || 'Please try again');
 			}
 		} catch (error) {
 			console.error('Error creating invoice:', error);
-			toast.error("Failed to create invoice");
+			toast.error('Failed to create invoice');
 		} finally {
 			setIsCreating(false);
 		}
 	};
 
 	if (loading) {
-		// Round 3 part 2 C-5: form surface → FormPageSkeleton (was a
-		// full-screen LoadingState).
-		return (
-			<FormPageSkeleton />
-		);
+		return <FormPageSkeleton />;
 	}
 
-	if (!container) {
+	// Only treat a missing container as an error when one was explicitly
+	// requested. With no containerId this page creates a free-form draft.
+	if (containerId && !container) {
 		return (
 			<DashboardSurface>
 				<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingLeft: '16px', paddingRight: '16px', paddingTop: '8px'}}>
@@ -159,35 +236,21 @@ function NewInvoicePageContent() {
 		<DashboardSurface>
 			<PageHeader
 				showBreadcrumbs
-				title="Create Invoice"
-				description={`Generate invoice for container ${container.containerNumber}`}
+				title="Create Draft Invoice"
+				description={container ? `Generate a draft invoice for container ${container.containerNumber}` : 'Create a free-form draft invoice for a customer'}
 				actions={
-					<Link href={`/dashboard/containers/${containerId ?? ''}`}>
+					<Link href={containerId ? `/dashboard/containers/${containerId}` : '/dashboard/invoices'}>
 						<Button variant="outline" size="sm" className="border-[var(--border)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
 							<ArrowLeft className="w-4 h-4 mr-2" />
-							Back to Container
+							{containerId ? 'Back to Container' : 'Back to Invoices'}
 						</Button>
 					</Link>
 				}
 			/>
 
 			<div className="max-w-4xl space-y-6">
-				{/* Exchange Rate & Due Date */}
-				<DashboardPanel title="Invoice Details" description="Configure exchange rate and payment due date">
+				<DashboardPanel title="Invoice Details" description="Set the due date and any notes">
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-						<div>
-							<label htmlFor="exchangeRate" className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-								Exchange Rate (USD to AED)
-							</label>
-							<input
-								type="number"
-								step="0.0001"
-								id="exchangeRate"
-								value={exchangeRate}
-								onChange={(e) => setExchangeRate(parseFloat(e.target.value) || 0)}
-								className="w-full px-4 py-2.5 bg-[var(--panel)] border border-[var(--border)] rounded-lg text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.25)] focus:border-[var(--accent-gold)]"
-							/>
-						</div>
 						<div>
 							<label htmlFor="dueDate" className="block text-sm font-medium text-[var(--text-primary)] mb-2">
 								Due Date
@@ -199,20 +262,33 @@ function NewInvoicePageContent() {
 								onChange={(e) => setDueDate(e.target.value)}
 								className="w-full px-4 py-2.5 bg-[var(--panel)] border border-[var(--border)] rounded-lg text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.25)] focus:border-[var(--accent-gold)]"
 							/>
+							<p className="mt-1 text-xs text-[var(--text-secondary)]">Leave blank to use the configured payment terms.</p>
+						</div>
+						<div>
+							<label htmlFor="notes" className="block text-sm font-medium text-[var(--text-primary)] mb-2">
+								Notes
+							</label>
+							<input
+								type="text"
+								id="notes"
+								value={notes}
+								onChange={(e) => setNotes(e.target.value)}
+								placeholder="Optional note shown on the invoice"
+								className="w-full px-4 py-2.5 bg-[var(--panel)] border border-[var(--border)] rounded-lg text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.25)] focus:border-[var(--accent-gold)]"
+							/>
 						</div>
 					</div>
 				</DashboardPanel>
 
-				{/* Items Selection */}
 				<DashboardPanel
-					title="Select Items"
-					description={`${selectedItems.length} of ${availableItems.length} items selected`}
+					title="Select Shipments"
+					description={`${selectedShipmentIds.length} of ${availableShipments.length} shipments selected`}
 					actions={
-						availableItems.length > 0 && (
+						availableShipments.length > 0 && (
 							<div className="flex gap-2">
 								<button
 									type="button"
-									onClick={() => setSelectedItems(availableItems.map((item) => item.id))}
+									onClick={() => setSelectedShipmentIds(availableShipments.map((shipment) => shipment.id))}
 									className="text-xs text-[var(--accent-gold)] hover:underline font-medium"
 								>
 									Select All
@@ -220,7 +296,7 @@ function NewInvoicePageContent() {
 								<span className="text-xs text-[var(--text-secondary)]">|</span>
 								<button
 									type="button"
-									onClick={() => setSelectedItems([])}
+									onClick={() => setSelectedShipmentIds([])}
 									className="text-xs text-[var(--text-secondary)] hover:underline font-medium"
 								>
 									Deselect All
@@ -229,22 +305,21 @@ function NewInvoicePageContent() {
 						)
 					}
 				>
-					{availableItems.length === 0 ? (
-						<p className="text-center text-[var(--text-secondary)] py-8">No items available in this container</p>
+					{availableShipments.length === 0 ? (
+						<p className="text-center text-[var(--text-secondary)] py-8">
+							{containerId ? 'No shipments in this container' : 'Create a customer draft, then add line items on the invoice page.'}
+						</p>
 					) : (
 						<div className="space-y-3">
-							{availableItems.map((item) => {
-								const totalCost =
-									(item.freightCost || 0) +
-									(item.towingCost || 0) +
-									(item.clearanceCost || 0) +
-									(item.vatCost || 0) +
-									(item.customsCost || 0) +
-									(item.otherCost || 0);
-								const isSelected = selectedItems.includes(item.id);
+							{availableShipments.map((shipment) => {
+								const label =
+									[shipment.vehicleYear, shipment.vehicleMake, shipment.vehicleModel]
+										.filter(Boolean)
+										.join(' ') || 'Vehicle';
+								const isSelected = selectedShipmentIds.includes(shipment.id);
 								return (
 									<label
-										key={item.id}
+										key={shipment.id}
 										className={`flex items-center gap-4 p-4 rounded-xl border cursor-pointer transition-all ${
 											isSelected
 												? 'bg-[rgba(var(--accent-gold-rgb),0.06)] border-[var(--accent-gold)] shadow-sm'
@@ -256,21 +331,27 @@ function NewInvoicePageContent() {
 											checked={isSelected}
 											onChange={(e) => {
 												if (e.target.checked) {
-													setSelectedItems((prev) => [...prev, item.id]);
+													setSelectedShipmentIds((prev) => [...prev, shipment.id]);
 												} else {
-													setSelectedItems((prev) => prev.filter((id) => id !== item.id));
+													setSelectedShipmentIds((prev) => prev.filter((id) => id !== shipment.id));
 												}
 											}}
 											className="w-4 h-4 rounded border-[var(--border)] text-[var(--accent-gold)] focus:ring-[rgba(var(--accent-gold-rgb),0.3)]"
 										/>
 										<div className="flex-1 min-w-0">
 											<div className="flex items-center gap-4 flex-wrap">
-												<span className="text-sm font-semibold text-[var(--text-primary)]">VIN: {item.vin}</span>
-												<span className="text-xs text-[var(--text-secondary)]">Lot: {item.lotNumber}</span>
-												<span className="text-xs text-[var(--text-secondary)]">City: {item.auctionCity}</span>
+												<span className="text-sm font-semibold text-[var(--text-primary)]">{label}</span>
+												{shipment.vehicleVIN && (
+													<span className="text-xs text-[var(--text-secondary)]">VIN: {shipment.vehicleVIN}</span>
+												)}
+												{shipment.user?.name && (
+													<span className="text-xs text-[var(--text-secondary)]">{shipment.user.name}</span>
+												)}
 											</div>
 										</div>
-										<span className="text-sm font-bold text-[var(--accent-gold)]">${totalCost.toFixed(2)}</span>
+										<span className="text-sm font-bold text-[var(--accent-gold)]">
+											${shipmentServiceTotal(shipment).toFixed(2)}
+										</span>
 									</label>
 								);
 							})}
@@ -278,31 +359,53 @@ function NewInvoicePageContent() {
 					)}
 				</DashboardPanel>
 
-				{/* Summary */}
-				{selectedItems.length > 0 && (
+				{customers.length > 0 && selectedShipments.length === 0 && (
+					<DashboardPanel title="Customer" description="Invoice a customer directly (no shipment selected)">
+						<select
+							value={selectedUserId}
+							onChange={(e) => setSelectedUserId(e.target.value)}
+							className="w-full px-4 py-2.5 bg-[var(--panel)] border border-[var(--border)] rounded-lg text-[var(--text-primary)]"
+						>
+							{customers.map((customer) => (
+								<option key={customer.id} value={customer.id}>
+									{customer.label}
+								</option>
+							))}
+						</select>
+					</DashboardPanel>
+				)}
+
+				{selectedShipments.length > 0 && (
 					<DashboardPanel title="Summary">
 						<div className="space-y-3">
 							<div className="flex justify-between text-sm">
-								<span className="text-[var(--text-secondary)]">Selected Items:</span>
-								<span className="font-semibold text-[var(--text-primary)]">{selectedItems.length}</span>
+								<span className="text-[var(--text-secondary)]">Selected Shipments:</span>
+								<span className="font-semibold text-[var(--text-primary)]">{selectedShipments.length}</span>
 							</div>
 							<div className="flex justify-between text-sm">
-								<span className="text-[var(--text-secondary)]">Exchange Rate:</span>
-								<span className="font-semibold text-[var(--text-primary)]">{exchangeRate.toFixed(4)} AED/USD</span>
+								<span className="text-[var(--text-secondary)]">Invoice Subtotal:</span>
+								<span className="font-semibold text-[var(--text-primary)]">${selectedTotal.toFixed(2)}</span>
 							</div>
+							<p className="text-xs text-[var(--text-secondary)]">
+								Only shipping service and insurance amounts are invoiced here. Container expense allocation
+								and purchase price are handled by the container invoice workflow.
+							</p>
 						</div>
 					</DashboardPanel>
 				)}
 
-				{/* Actions */}
 				<div className="flex flex-col sm:flex-row justify-end gap-3 pt-2">
-					<Link href={`/dashboard/containers/${containerId}`} className="sm:w-auto w-full">
+					<Link href={containerId ? `/dashboard/containers/${containerId}` : '/dashboard/invoices'} className="sm:w-auto w-full">
 						<Button type="button" variant="outline" disabled={isCreating} className="w-full sm:w-auto border-[var(--border)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
 							Cancel
 						</Button>
 					</Link>
-					<Button onClick={handleCreateInvoice} disabled={isCreating || selectedItems.length === 0} className="w-full sm:w-auto bg-[var(--accent-gold)] text-white hover:bg-[var(--accent-gold)] shadow-sm font-semibold">
-						{isCreating ? 'Creating...' : 'Create Invoice'}
+					<Button
+						onClick={handleCreateInvoice}
+						disabled={isCreating || (selectedShipments.length === 0 && !selectedUserId)}
+						className="w-full sm:w-auto bg-[var(--accent-gold)] text-white hover:bg-[var(--accent-gold)] shadow-sm font-semibold"
+					>
+						{isCreating ? 'Creating...' : 'Create Draft Invoice'}
 					</Button>
 				</div>
 			</div>

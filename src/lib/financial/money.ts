@@ -54,3 +54,37 @@ export function applyPercentDiscount(
 export function withinOneCent(a: number, b: number): boolean {
   return Math.abs(a - b) < 0.005;
 }
+
+/**
+ * Compute the result of applying a refund to an invoice using the *cumulative*
+ * amount already refunded — not just the current request. Refunding against the
+ * invoice total alone (the previous behaviour) let two 50% refunds each pass
+ * independently while together exceeding the invoice, and never reached a
+ * fully-refunded state.
+ *
+ * @param invoiceTotal      the invoice's stored total
+ * @param alreadyRefunded   sum of prior refunds against this invoice
+ * @param requestedRefund   the refund amount requested now
+ */
+export function computeCumulativeRefund(
+  invoiceTotal: number,
+  alreadyRefunded: number,
+  requestedRefund: number,
+): {
+  allowed: boolean;
+  remaining: number;
+  cumulativeRefunded: number;
+  fullyRefunded: boolean;
+} {
+  const total = roundToCents(Number.isFinite(invoiceTotal) ? invoiceTotal : 0);
+  const prior = roundToCents(Math.max(0, Number.isFinite(alreadyRefunded) ? alreadyRefunded : 0));
+  const requested = roundToCents(Math.max(0, Number.isFinite(requestedRefund) ? requestedRefund : 0));
+
+  const remaining = roundToCents(Math.max(0, total - prior));
+  // Within one cent of the remaining balance counts as a full refund request.
+  const allowed = requested <= remaining + 0.005;
+  const cumulativeRefunded = roundToCents(prior + requested);
+  const fullyRefunded = cumulativeRefunded >= total - 0.005;
+
+  return { allowed, remaining, cumulativeRefunded, fullyRefunded };
+}

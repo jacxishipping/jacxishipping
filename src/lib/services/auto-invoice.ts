@@ -276,7 +276,15 @@ export class AutoInvoiceService {
 	}
 
 	/**
-	 * Auto-generate invoices for all completed containers without invoices
+	 * Auto-generate invoices for all completed containers that still have
+	 * approved, uninvoiced shipment charges.
+	 *
+	 * Every completed container is considered — not only containers whose
+	 * shipments were paid in cash. Credit ("DUE") customers are the ones who
+	 * need a PENDING invoice generated on completion; restricting the cron to
+	 * cash-completed shipments meant those invoices were never produced.
+	 * generateInvoiceForContainer already no-ops when a container has no
+	 * approved uninvoiced charges, so iterating all completed containers is safe.
 	 */
 	async generateInvoicesForCompletedContainers(): Promise<{
 		processed: number;
@@ -297,24 +305,18 @@ export class AutoInvoiceService {
 				},
 			});
 
-			// Filter to only include containers with cash-paid shipments
-			const containersWithCash = containers.map((container) => ({
-				...container,
-				shipments: container.shipments.filter(
-					(s) => s.paymentMode === 'CASH' && s.paymentStatus === 'COMPLETED'
-				),
-			})).filter((c) => c.shipments.length > 0);
+			// Only containers that still have something to invoice. A container
+			// with no eligible (non-refunded) shipments can never produce an
+			// invoice, so skip it without counting it as a failure.
+			const containersWithShipments = containers.filter(
+				(container) => container.shipments.some((s) => s.paymentStatus !== 'REFUNDED'),
+			);
 
 			const results: InvoiceGenerationResult[] = [];
 			let successful = 0;
 			let failed = 0;
 
-			for (const container of containersWithCash) {
-				// Skip if no cash shipments
-				if (container.shipments.length === 0) {
-					continue;
-				}
-
+			for (const container of containersWithShipments) {
 				const result = await this.generateInvoiceForContainer(container.id);
 				results.push(result);
 

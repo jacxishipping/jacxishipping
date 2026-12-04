@@ -43,23 +43,19 @@ export async function GET() {
 					paymentStatus: true,
 				},
 			}),
-			prisma.containerInvoice.findMany({
+			prisma.userInvoice.findMany({
 				select: {
 					id: true,
 					invoiceNumber: true,
 					status: true,
-					amount: true,
-					date: true,
+					total: true,
+					amountPaid: true,
+					dueDate: true,
+					issueDate: true,
 					createdAt: true,
-					container: {
-						select: {
-							shipments: {
-								select: {
-									userId: true,
-								},
-							},
-						},
-					},
+					userId: true,
+					// Customer-facing analytics: the billing document is the
+					// customer UserInvoice, not the vendor-bill ContainerInvoice.
 				},
 			}),
 			prisma.container.findMany({
@@ -152,36 +148,45 @@ export async function GET() {
 		const overdueInvoices = [];
 
 		for (const invoice of invoices) {
-			if (invoice.status === 'PAID') {
-				totalRevenue += invoice.amount;
-				const key = monthKey(invoice.createdAt);
-				revenueByMonthMap.set(key, (revenueByMonthMap.get(key) || 0) + invoice.amount);
+			// Realised revenue: fully paid invoices count their total; partially
+			// paid invoices count only the amount actually received.
+			const realised =
+				invoice.status === 'PAID'
+					? invoice.total
+					: invoice.status === 'PARTIALLY_PAID'
+					? invoice.amountPaid ?? 0
+					: 0;
+
+			if (realised > 0) {
+				totalRevenue += realised;
+				const key = monthKey(invoice.issueDate ?? invoice.createdAt);
+				revenueByMonthMap.set(key, (revenueByMonthMap.get(key) || 0) + realised);
 			}
 
 			const current = invoiceStatusMap.get(invoice.status) ?? { count: 0, totalUSD: 0 };
 			current.count += 1;
-			current.totalUSD += invoice.amount;
+			current.totalUSD += invoice.total;
 			invoiceStatusMap.set(invoice.status, current);
 
 			if (invoice.status === 'OVERDUE' && overdueInvoices.length < 8) {
+				const remaining = Math.max(0, invoice.total - (invoice.amountPaid ?? 0));
 				overdueInvoices.push({
 					id: invoice.id,
 					invoiceNumber: invoice.invoiceNumber,
 					status: invoice.status,
-					totalUSD: formatCurrency(invoice.amount),
-					dueDate: invoice.date ? new Date(invoice.date).toISOString() : null,
+					totalUSD: formatCurrency(remaining),
+					dueDate: invoice.dueDate ? new Date(invoice.dueDate).toISOString() : null,
 				});
 			}
 
-			const userId = invoice.container?.shipments?.[0]?.userId;
-			if (userId) {
-				const entry = topCustomerMap.get(userId) ?? {
+			if (invoice.userId) {
+				const entry = topCustomerMap.get(invoice.userId) ?? {
 					shipmentCount: 0,
 					revenue: 0,
 					lastShipmentDate: null,
 				};
-				entry.revenue += invoice.status === "PAID" ? invoice.amount : 0;
-				topCustomerMap.set(userId, entry);
+				entry.revenue += realised;
+				topCustomerMap.set(invoice.userId, entry);
 			}
 		}
 

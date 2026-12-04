@@ -4,19 +4,26 @@ import { prisma } from '@/lib/db';
 import { z } from 'zod';
 import { hasPermission } from '@/lib/rbac';
 import { recalculateUserLedgerBalances } from '@/lib/user-ledger';
-import { roundToCents } from '@/lib/financial/money';
+import { roundToCents, computeCumulativeRefund } from '@/lib/financial/money';
+import { normalizePaymentMethod } from '@/lib/billing/shipment-charges';
 import { UserInvoiceStatus } from '@prisma/client';
 
 /**
  * POST /api/invoices/[id]/refund
  *
- * Refund (partially or fully) a paid invoice. Creates a CREDIT ledger entry
- * to reverse the original payment, and transitions the invoice to
- * PARTIALLY_PAID or REFUNDED depending on the amount.
+ * Refund (partially or fully) a paid invoice. Creates a CREDIT ledger entry to
+ * reverse the original payment and, when the invoice can be tied to a shipment,
+ * a REFUNDED Payment row for the audit trail. The invoice transitions to
+ * PARTIALLY_PAID or REFUNDED based on the *cumulative* amount refunded.
+ *
+ * The paired CREDIT ledger entries are the source of truth for how much has
+ * already been refunded (they exist for every invoice, including container
+ * invoices that have no single shipment). This makes the refund ceiling correct
+ * across repeated refunds.
  *
  * Body:
- *   amount       number (required) – dollar amount to refund (≤ invoice.amountRemaining at creation, or ≤ total for full refund)
- *   reason       string (optional)
+ *   amount         number (required) – dollar amount to refund
+ *   reason         string (optional)
  *   idempotencyKey string (optional, min 8, max 128)
  */
 const refundSchema = z.object({
@@ -44,21 +51,6 @@ export async function POST(
     const validated = refundSchema.parse(body);
     const actorId = session.user.id as string;
 
-    // Idempotency check (reuse Payment.idempotencyKey if a payment row is created)
-    if (validated.idempotencyKey) {
-      const existingPayment = await prisma.payment.findFirst({
-        where: {
-          idempotencyKey: validated.idempotencyKey,
-          userId: '', // will be replaced after we know the user
-          metadata: { path: ['refundOfInvoice'], equals: params.id },
-        },
-        select: { id: true },
-      });
-      if (existingPayment) {
-        return NextResponse.json({ message: 'Refund already recorded (idempotent replay).' }, { status: 200 });
-      }
-    }
-
     const invoice = await prisma.userInvoice.findUnique({
       where: { id: params.id },
       include: { lineItems: true },
@@ -66,6 +58,29 @@ export async function POST(
 
     if (!invoice) {
       return NextResponse.json({ error: 'Invoice not found' }, { status: 404 });
+    }
+
+    // Idempotency: a replayed request with the same key returns the original
+    // outcome instead of posting a second CREDIT entry.
+    if (validated.idempotencyKey) {
+      const existingRefund = await prisma.ledgerEntry.findFirst({
+        where: {
+          userId: invoice.userId,
+          type: 'CREDIT',
+          metadata: { path: ['refundIdempotencyKey'], equals: validated.idempotencyKey },
+        },
+        select: { id: true, amount: true, metadata: true },
+      });
+      const existingMetadata = (existingRefund?.metadata ?? {}) as Record<string, unknown>;
+      if (existingRefund && existingMetadata.invoiceId === invoice.id) {
+        return NextResponse.json({
+          message: 'Refund already recorded (idempotent replay).',
+          invoiceId: invoice.id,
+          invoiceNumber: invoice.invoiceNumber,
+          refundAmount: existingRefund.amount,
+          replayed: true,
+        });
+      }
     }
 
     const previousStatus = invoice.status as UserInvoiceStatus;
@@ -81,33 +96,54 @@ export async function POST(
 
     const refundAmount = roundToCents(validated.amount);
 
-    if (refundAmount > invoice.total + 0.005) {
+    // Cumulative refund ceiling: prior refunds (recorded as refund CREDIT
+    // ledger entries) + this refund must not exceed the invoice total. Comparing
+    // just this request's amount to `total` (the old behaviour) let two 50%
+    // refunds each pass while together exceeding the invoice.
+    const priorRefundEntries = await prisma.ledgerEntry.findMany({
+      where: {
+        userId: invoice.userId,
+        type: 'CREDIT',
+        metadata: { path: ['paymentType'], equals: 'refund' },
+      },
+      select: { amount: true, metadata: true },
+    });
+    const alreadyRefunded = roundToCents(
+      priorRefundEntries
+        .filter((entry) => {
+          const meta = (entry.metadata ?? {}) as Record<string, unknown>;
+          return meta.invoiceId === invoice.id;
+        })
+        .reduce((sum, entry) => sum + entry.amount, 0),
+    );
+    const refundResult = computeCumulativeRefund(invoice.total, alreadyRefunded, refundAmount);
+
+    if (!refundResult.allowed) {
       return NextResponse.json(
-        { error: `Refund amount $${refundAmount.toFixed(2)} exceeds invoice total $${invoice.total.toFixed(2)}.` },
+        {
+          error: `Refund amount $${refundAmount.toFixed(2)} exceeds the refundable balance $${refundResult.remaining.toFixed(2)} (total $${invoice.total.toFixed(2)}, already refunded $${alreadyRefunded.toFixed(2)}).`,
+        },
         { status: 400 },
       );
     }
 
-    const willBeFullyRefunded = refundAmount >= invoice.total - 0.005;
+    const cumulativeRefunded = refundResult.cumulativeRefunded;
+    const willBeFullyRefunded = refundResult.fullyRefunded;
+    // Payment.shipmentId is required; container invoices may not reference one.
+    const refundShipmentId =
+      invoice.shipmentId ?? invoice.lineItems.find((li) => li.shipmentId)?.shipmentId ?? null;
 
     await prisma.$transaction(async (tx) => {
-      // 1. Post a CREDIT ledger entry reversing the refund amount.
-      //    The CREDIT reduces what the customer owes (i.e. gives credit back).
-      const latestEntry = await tx.ledgerEntry.findFirst({
-        where: { userId: invoice.userId },
-        orderBy: { transactionDate: 'desc' },
-        select: { balance: true },
-      });
-      const currentBalance = latestEntry?.balance ?? 0;
-      const newBalance = roundToCents(currentBalance + refundAmount);
-
+      // 1. Post a CREDIT ledger entry reversing the refund amount. The CREDIT
+      //    reduces what the customer owes (i.e. gives credit back). Balance is a
+      //    placeholder corrected by the recalculation below.
       await tx.ledgerEntry.create({
         data: {
           userId: invoice.userId,
           description: `Refund of ${invoice.invoiceNumber} — ${validated.reason ?? 'customer refund'}`,
           type: 'CREDIT',
           amount: refundAmount,
-          balance: newBalance,
+          balance: 0,
           createdBy: actorId,
           metadata: {
             invoiceId: invoice.id,
@@ -115,16 +151,40 @@ export async function POST(
             refundOf: invoice.invoiceNumber,
             refundReason: validated.reason ?? null,
             paymentType: 'refund',
+            ...(validated.idempotencyKey ? { refundIdempotencyKey: validated.idempotencyKey } : {}),
           },
         },
       });
 
-      // 2. Update the invoice: status + amountPaid/amountRemaining.
+      // 2. Record the refund as a Payment when the invoice can be tied to a
+      //    shipment, so it is visible in payment history and refund reporting.
+      if (refundShipmentId) {
+        await tx.payment.create({
+          data: {
+            userId: invoice.userId,
+            shipmentId: refundShipmentId,
+            invoiceId: invoice.id,
+            amount: refundAmount,
+            status: 'REFUNDED',
+            method: normalizePaymentMethod(invoice.paymentMethod),
+            idempotencyKey: validated.idempotencyKey ?? null,
+            refundedAt: new Date(),
+            refundReason: validated.reason ?? null,
+            metadata: {
+              refundOfInvoice: invoice.id,
+              refundOfInvoiceNumber: invoice.invoiceNumber,
+              cumulativeRefunded,
+              paymentType: 'refund',
+            },
+          },
+        });
+      }
+
+      // 3. Update the invoice: status + amountPaid/amountRemaining. amountPaid
+      //    represents the net amount the customer has paid after refunds.
       const newAmountPaid = roundToCents(Math.max(0, (invoice.amountPaid ?? 0) - refundAmount));
-      const newAmountRemaining = roundToCents(invoice.total - newAmountPaid);
-      const newStatus: UserInvoiceStatus = willBeFullyRefunded
-        ? 'REFUNDED'
-        : 'PARTIALLY_PAID';
+      const newAmountRemaining = roundToCents(Math.max(0, invoice.total - newAmountPaid));
+      const newStatus: UserInvoiceStatus = willBeFullyRefunded ? 'REFUNDED' : 'PARTIALLY_PAID';
 
       await tx.userInvoice.update({
         where: { id: invoice.id },
@@ -136,7 +196,7 @@ export async function POST(
         },
       });
 
-      // 3. Recalculate running ledger balances so the credit is reflected.
+      // 4. Recalculate running ledger balances so the credit is reflected.
       await recalculateUserLedgerBalances(tx, invoice.userId);
     });
 
@@ -144,6 +204,7 @@ export async function POST(
       invoiceId: invoice.id,
       invoiceNumber: invoice.invoiceNumber,
       refundAmount,
+      cumulativeRefunded,
       reason: validated.reason ?? null,
       status: willBeFullyRefunded ? 'REFUNDED' : 'PARTIALLY_PAID',
       message: willBeFullyRefunded

@@ -17,6 +17,7 @@ import {
 import { createInvoiceWithUniqueNumber, generateInvoiceNumber } from '@/lib/shipment-invoice';
 import { applyPercentDiscount, roundToCents, sumCents } from '@/lib/financial/money';
 import { captureFxSnapshot } from '@/lib/financial/fx-snapshot';
+import { getStoredAutomationSettings } from '@/lib/settings/automation-settings';
 import type { Currency } from '@/lib/financial/currency';
 
 const mutableInvoiceStatuses = new Set(['DRAFT', 'PENDING']);
@@ -266,6 +267,16 @@ export async function POST(req: NextRequest) {
 
     const isShipmentScopedGeneration = Boolean(shipmentId);
 
+    // Payment-terms configuration: honor the operator's configured terms, and
+    // the configured auto-send-email toggle, unless the caller overrides them.
+    const automationSettings = getStoredAutomationSettings();
+    const paymentTermsDays =
+      Number.isFinite(automationSettings.autoInvoicePaymentTermsDays) &&
+      automationSettings.autoInvoicePaymentTermsDays >= 0
+        ? automationSettings.autoInvoicePaymentTermsDays
+        : 30;
+    const shouldEmail = sendEmail && automationSettings.autoInvoiceSendEmail !== false;
+
     for (const [userId, { user, shipments }] of Object.entries(shipmentsByUser)) {
       const shipmentScopeIds = shipments.map((shipment) => shipment.id);
       const existingInvoices = await prisma.userInvoice.findMany({
@@ -303,10 +314,10 @@ export async function POST(req: NextRequest) {
       const mutableInvoice = existingInvoices.find((invoice) => mutableInvoiceStatuses.has(invoice.status));
       const latestIssuedInvoice = existingInvoices.find((invoice) => !mutableInvoiceStatuses.has(invoice.status));
 
-      // Set due date (30 days from now if not provided)
-      const invoiceDueDate = dueDate 
-        ? new Date(dueDate) 
-        : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+      // Set due date (payment terms from automation settings, else 30 days)
+      const invoiceDueDate = dueDate
+        ? new Date(dueDate)
+        : new Date(Date.now() + paymentTermsDays * 24 * 60 * 60 * 1000);
 
       const invoice = await prisma.$transaction(async (tx) => {
         if (mutableInvoice) {
@@ -517,10 +528,15 @@ export async function POST(req: NextRequest) {
         console.error('Failed to create invoice notification:', notificationError);
       }
 
-      // Send email notification if sendEmail is true and user has email
-      if (sendEmail && user.email) {
+      // Send email notification if enabled and user has email
+      if (shouldEmail && user.email) {
         try {
-          const pdfUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/invoices/${invoice.id}/pdf`;
+          // Sign a download token so the customer can open the PDF from the
+          // email without an existing dashboard session (the PDF route requires
+          // either a session or a token scoped to this invoice).
+          const { createSignedDownloadToken } = await import('../../../../../mcps/jacxishipping/src/oauth');
+          const pdfToken = createSignedDownloadToken('invoice', invoice.id);
+          const pdfUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/api/invoices/${invoice.id}/pdf?token=${encodeURIComponent(pdfToken)}`;
           
           await sendInvoiceEmail({
             to: user.email,
