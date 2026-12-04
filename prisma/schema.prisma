@@ -1876,3 +1876,20 @@ enum LedgerTransferStatus {
   CANCELLED
 }
 
+
+// ============================================
+// RUNTIME APPLICATION SETTINGS (DB-backed config)
+// ============================================
+
+/// Generic key/value store for runtime-mutable configuration that must survive
+/// serverless/read-only filesystems where writing JSON files at request time
+/// fails (site branding, automation/invoicing toggles, tracking API settings).
+model AppSetting {
+  key       String   @id
+  value     Json
+  updatedBy String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([updatedAt])
+}

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { isFinicityConfigured } from '@/lib/financial/finicity';
@@ -37,7 +38,7 @@ export async function POST() {
   } catch (error) {
     console.error('Error creating Finicity connect URL:', error);
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to initialize Finicity Connect' },
+      { error: apiErrorMessage(error, 'Failed to initialize Finicity Connect') },
       { status: 500 }
     );
   }

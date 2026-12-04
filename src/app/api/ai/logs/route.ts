@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { hasPermission } from '@/lib/rbac';
@@ -33,7 +34,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ logs, count: logs.length });
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to fetch AI logs.' },
+      { error: apiErrorMessage(error, 'Failed to fetch AI logs.') },
       { status: 500 },
     );
   }

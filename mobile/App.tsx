@@ -8,6 +8,8 @@ import { useAuth } from './src/hooks/useAuth';
 import { ThemePreferenceProvider, useThemePreference } from './src/contexts/ThemePreferenceContext';
 import { RootNavigator } from './src/navigation';
 import { ErrorBoundary } from './src/components/shared/ErrorBoundary';
+import { initConnectivity, flushQueue } from './src/utils/offline';
+import { OfflineBanner } from './src/components/shared/OfflineBanner';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -25,6 +27,9 @@ function AppContent() {
 
   useEffect(() => {
     void loadSession();
+    // Start connectivity tracking and drain any mutations queued while offline.
+    initConnectivity();
+    void flushQueue();
   }, [loadSession]);
 
   return (
@@ -32,6 +37,7 @@ function AppContent() {
       <QueryClientProvider client={queryClient}>
         <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
         <ErrorBoundary>
+          <OfflineBanner />
           <RootNavigator />
         </ErrorBoundary>
       </QueryClientProvider>

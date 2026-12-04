@@ -5,7 +5,7 @@ import { prisma } from '@/lib/db';
 import { hasPermission } from '@/lib/rbac';
 import { generateInvoiceNumber } from '@/lib/shipment-invoice';
 import { syncShipmentPurchasePriceEntries } from '@/lib/shipment-purchase-price';
-import { getStoredAutomationSettings } from '@/lib/settings/automation-settings';
+import { getHydratedAutomationSettings } from '@/lib/settings/automation-settings';
 
 const SUPPORTED_SHIPMENT_STATUSES = new Set<ShipmentSimpleStatus>([
   'ON_HAND',
@@ -502,7 +502,7 @@ export async function POST(request: NextRequest) {
       }
 
       // Auto-create a per-shipment invoice (guarded by Automation Settings)
-      const automationSettings = getStoredAutomationSettings();
+      const automationSettings = await getHydratedAutomationSettings();
       if (automationSettings.autoInvoicingEnabled && automationSettings.autoInvoiceOnShipmentCreation) {
         const createInvoice = async (attempt = 0): Promise<{ id: string; [key: string]: unknown }> => {
           const invoiceNumber = await generateInvoiceNumber(tx);

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { createTokenRouterChatCompletion, isTokenRouterConfigured } from '@/lib/ai/tokenrouter';
@@ -134,7 +135,7 @@ export async function GET() {
     return NextResponse.json(await buildAiConnectivityStatus(), { status: 200 });
   } catch (error) {
     return NextResponse.json(
-      { message: error instanceof Error ? error.message : 'Failed to load AI connectivity status.' },
+      { message: apiErrorMessage(error, 'Failed to load AI connectivity status.') },
       { status: 500 },
     );
   }

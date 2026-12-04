@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { auth } from '@/lib/auth';
 import { hasPermission } from '@/lib/rbac';
 import { oceanCarrierSync } from '@/lib/services/ocean-carriers/ocean-carrier-service';
@@ -25,7 +26,7 @@ export async function GET(request: NextRequest) {
       supportedDCSAVersion: '2.0.2',
     });
   } catch (error: any) {
-    return NextResponse.json({ message: error.message || 'Carrier sync fetch failed' }, { status: 500 });
+    return NextResponse.json({ message: apiErrorMessage(error, 'Carrier sync fetch failed') }, { status: 500 });
   }
 }
 
@@ -60,6 +61,6 @@ export async function POST(request: NextRequest) {
     const result = await oceanCarrierSync.syncContainerWithCarrier(containerId, { force: true });
     return NextResponse.json(result);
   } catch (error: any) {
-    return NextResponse.json({ message: error.message || 'Carrier synchronization failed' }, { status: 500 });
+    return NextResponse.json({ message: apiErrorMessage(error, 'Carrier synchronization failed') }, { status: 500 });
   }
 }

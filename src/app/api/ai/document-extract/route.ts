@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { auth } from '@/lib/auth';
 import { createTokenRouterChatCompletion, isTokenRouterConfigured } from '@/lib/ai/tokenrouter';
 import { createAiInteractionLog } from '@/lib/ai/audit';
@@ -162,6 +163,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid document extraction request.', details: error.issues }, { status: 400 });
     }
 
-    return NextResponse.json({ error: error instanceof Error ? error.message : 'Failed to extract document data.' }, { status: 500 });
+    return NextResponse.json({ error: apiErrorMessage(error, 'Failed to extract document data.') }, { status: 500 });
   }
 }

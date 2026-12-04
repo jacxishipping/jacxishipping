@@ -7,7 +7,10 @@
     "testimonials": "Testimonials",
     "about": "About",
     "contact": "Contact",
-    "blog": "Blog"
+    "blog": "Blog",
+    "routes": "Routes",
+    "estimator": "Estimator",
+    "dashboard": "Dashboard"
   },
   "hero": {
     "title": "Reliable Vehicle Shipping from USA & Canada to Afghanistan",
@@ -138,6 +141,7 @@
     "next": "Next",
     "previous": "Previous",
     "readMore": "Read More",
-    "learnMore": "Learn More"
+    "learnMore": "Learn More",
+    "language": "Language"
   }
 }

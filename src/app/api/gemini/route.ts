@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { JacxiDataProvider } from '../../../../mcps/jacxishipping/src/data-provider';
 import { getGeminiTools } from '../../../../mcps/jacxishipping/src/ai-schemas';
 import { verifyAuth } from '../../../../mcps/jacxishipping/src/auth';
@@ -204,7 +205,7 @@ export async function POST(request: NextRequest) {
     );
   } catch (error: any) {
     return NextResponse.json(
-      { error: error?.message || 'Failed to execute Gemini function call' },
+      { error: apiErrorMessage(error, 'Failed to execute Gemini function call') },
       { status: 500, headers: corsHeaders }
     );
   }

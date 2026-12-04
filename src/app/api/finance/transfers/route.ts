@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { z } from 'zod';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
@@ -124,7 +125,7 @@ export async function GET(request: NextRequest) {
     });
   } catch (error: any) {
     console.error('Error fetching ledger transfers:', error);
-    return NextResponse.json({ error: error.message || 'Failed to fetch transfers' }, { status: 500 });
+    return NextResponse.json({ error: apiErrorMessage(error, 'Failed to fetch transfers') }, { status: 500 });
   }
 }
 
@@ -165,6 +166,6 @@ export async function POST(request: NextRequest) {
     });
   } catch (error: any) {
     console.error('Error executing ledger transfer:', error);
-    return NextResponse.json({ error: error.message || 'Failed to execute transfer' }, { status: 500 });
+    return NextResponse.json({ error: apiErrorMessage(error, 'Failed to execute transfer') }, { status: 500 });
   }
 }

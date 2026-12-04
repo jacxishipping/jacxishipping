@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import {
@@ -377,7 +378,7 @@ export async function POST(request: NextRequest) {
     });
   } catch (error: any) {
     return NextResponse.json(
-      { message: error?.message || 'Failed to initiate outbound Twilio call' },
+      { message: apiErrorMessage(error, 'Failed to initiate outbound Twilio call') },
       { status: 500 },
     );
   }

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { hasPermission } from '@/lib/rbac';
@@ -141,7 +142,7 @@ export async function POST(
   } catch (error: any) {
     console.error('[ai-damages-api] Error:', error);
     return NextResponse.json(
-      { message: error?.message || 'Failed to detect damages using AI' },
+      { message: apiErrorMessage(error, 'Failed to detect damages using AI') },
       { status: 500 }
     );
   }

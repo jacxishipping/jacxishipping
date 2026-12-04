@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { auth } from '@/lib/auth';
 import { hasPermission } from '@/lib/rbac';
 import { parseAuctionText, parseAuctionUrl } from '@/lib/auction-smart-parser';
@@ -86,7 +87,7 @@ export async function POST(request: NextRequest) {
   } catch (error: any) {
     console.error('[smart-parse-api] Error:', error);
     return NextResponse.json(
-      { error: error?.message || 'Failed to parse auction details' },
+      { error: apiErrorMessage(error, 'Failed to parse auction details') },
       { status: 500 }
     );
   }

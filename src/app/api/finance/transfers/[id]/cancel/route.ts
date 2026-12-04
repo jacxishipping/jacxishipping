@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { z } from 'zod';
 import { auth } from '@/lib/auth';
 import { hasPermission } from '@/lib/rbac';
@@ -48,6 +49,6 @@ export async function POST(
     });
   } catch (error: any) {
     console.error('Error cancelling ledger transfer:', error);
-    return NextResponse.json({ error: error.message || 'Failed to cancel transfer' }, { status: 500 });
+    return NextResponse.json({ error: apiErrorMessage(error, 'Failed to cancel transfer') }, { status: 500 });
   }
 }

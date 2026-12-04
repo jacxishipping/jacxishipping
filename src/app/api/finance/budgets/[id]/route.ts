@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { z } from 'zod';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
@@ -63,7 +64,7 @@ export async function GET(
 
     return NextResponse.json(budget);
   } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Failed to fetch budget' }, { status: 500 });
+    return NextResponse.json({ error: apiErrorMessage(error, 'Failed to fetch budget') }, { status: 500 });
   }
 }
 
@@ -109,7 +110,7 @@ export async function PATCH(
       budget: updated,
     });
   } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Failed to update budget' }, { status: 500 });
+    return NextResponse.json({ error: apiErrorMessage(error, 'Failed to update budget') }, { status: 500 });
   }
 }
 
@@ -140,6 +141,6 @@ export async function DELETE(
       message: 'Budget cap deleted',
     });
   } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Failed to delete budget' }, { status: 500 });
+    return NextResponse.json({ error: apiErrorMessage(error, 'Failed to delete budget') }, { status: 500 });
   }
 }

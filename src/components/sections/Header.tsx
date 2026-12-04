@@ -3,18 +3,26 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Menu, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { SiteMark } from '@/components/brand/SiteLogo';
 
 const navigation = [
-  { name: 'Services', href: '/services' },
-  { name: 'Routes', href: '/#route' },
-  { name: 'Process', href: '/#process' },
-  { name: 'Estimator', href: '/#calculator' },
-  { name: 'Tracking', href: '/tracking' },
-  { name: 'Contact', href: '/#contact' },
+  { key: 'services', href: '/services' },
+  { key: 'routes', href: '/#route' },
+  { key: 'process', href: '/#process' },
+  { key: 'estimator', href: '/#calculator' },
+  { key: 'tracking', href: '/tracking' },
+  { key: 'contact', href: '/#contact' },
+];
+
+const LANGUAGES = [
+  { code: 'en', label: 'EN' },
+  { code: 'ps', label: 'پښتو' },
+  { code: 'dr', label: 'دری' },
 ];
 
 export default function Header({ isAuthenticated: isAuthenticatedProp }: { isAuthenticated?: boolean }) {
+  const { t, i18n } = useTranslation();
   const [clientAuthenticated, setClientAuthenticated] = useState(false);
   const isAuthenticated = isAuthenticatedProp ?? clientAuthenticated;
   const [isScrolled, setIsScrolled] = useState(false);
@@ -84,28 +92,40 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: { isAut
           <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-7">
             {navigation.map((item) => (
               <Link
-                key={item.name}
+                key={item.key}
                 href={item.href}
                 className="text-sm font-medium text-[#5F6368] transition-colors hover:text-[#1C1C1E]"
               >
-                {item.name}
+                {t(`navigation.${item.key}`, item.key)}
               </Link>
             ))}
           </nav>
 
           <div className="flex items-center gap-3">
+            <label className="sr-only" htmlFor="public-language">{t('common.language', 'Language')}</label>
+            <select
+              id="public-language"
+              value={i18n.language}
+              onChange={(e) => i18n.changeLanguage(e.target.value)}
+              className="hidden sm:block rounded-md border border-[#E5E7EB] bg-white px-2 py-1 text-xs font-medium text-[#5F6368]"
+            >
+              {LANGUAGES.map((lang) => (
+                <option key={lang.code} value={lang.code}>{lang.label}</option>
+              ))}
+            </select>
+
             <Link
               href={isAuthenticated ? '/dashboard' : '/auth/signin'}
               className="hidden sm:inline-flex h-9 items-center px-3 text-sm font-medium text-[#5F6368] transition-colors hover:text-[#1C1C1E]"
             >
-              {isAuthenticated ? 'Dashboard' : 'Sign in'}
+              {isAuthenticated ? t('navigation.dashboard', 'Dashboard') : t('auth.signIn', 'Sign in')}
             </Link>
 
             <Link
               href="/#quote"
               className="hidden sm:inline-flex h-9 items-center justify-center rounded-lg bg-[#1C1C1E] px-4 text-sm font-medium text-white transition-colors hover:bg-[#333336]"
             >
-              Get a quote
+              {t('hero.cta', 'Get a quote')}
             </Link>
 
             <button
@@ -153,12 +173,12 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: { isAut
             <nav aria-label="Mobile navigation" className="divide-y divide-[#E5E7EB] border-b border-[#E5E7EB]">
               {navigation.map((item) => (
                 <Link
-                  key={item.name}
+                  key={item.key}
                   href={item.href}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className="flex min-h-[52px] items-center justify-between text-lg font-medium text-[#1C1C1E] transition-colors hover:text-[#6B5C17]"
                 >
-                  {item.name}
+                  {t(`navigation.${item.key}`, item.key)}
                 </Link>
               ))}
             </nav>
@@ -169,15 +189,29 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: { isAut
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="flex h-12 items-center justify-center rounded-lg bg-[#1C1C1E] text-sm font-medium text-white transition-colors hover:bg-[#333336]"
               >
-                Get a free quote
+                {t('hero.cta', 'Get a free quote')}
               </Link>
               <Link
                 href={isAuthenticated ? '/dashboard' : '/auth/signin'}
                 onClick={() => setIsMobileMenuOpen(false)}
                 className="flex h-12 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-sm font-medium text-[#1C1C1E] transition-colors hover:bg-[#F9FAFB]"
               >
-                {isAuthenticated ? 'Go to Dashboard' : 'Sign in'}
+                {isAuthenticated ? t('navigation.dashboard', 'Go to Dashboard') : t('auth.signIn', 'Sign in')}
               </Link>
+
+              <div className="mt-2 flex items-center justify-center gap-2">
+                <span className="text-xs text-[#5F6368]">{t('common.language', 'Language')}:</span>
+                <select
+                  value={i18n.language}
+                  onChange={(e) => i18n.changeLanguage(e.target.value)}
+                  aria-label={t('common.language', 'Language')}
+                  className="rounded-md border border-[#E5E7EB] bg-white px-2 py-1 text-sm font-medium text-[#1C1C1E]"
+                >
+                  {LANGUAGES.map((lang) => (
+                    <option key={lang.code} value={lang.code}>{lang.label}</option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
         </div>

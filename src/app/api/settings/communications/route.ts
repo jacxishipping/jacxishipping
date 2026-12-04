@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { z } from 'zod';
 import { auth } from '@/lib/auth';
 import { createAuditLog } from '@/lib/audit';
@@ -78,7 +79,7 @@ export async function GET() {
     return NextResponse.json({ settings: toClientSettings(await getStoredCommunicationSettings()) });
   } catch (error) {
     return NextResponse.json(
-      { message: error instanceof Error ? error.message : 'Failed to load communication settings.' },
+      { message: apiErrorMessage(error, 'Failed to load communication settings.') },
       { status: 500 },
     );
   }
@@ -121,7 +122,7 @@ export async function PATCH(request: NextRequest) {
     }
 
     return NextResponse.json(
-      { message: error instanceof Error ? error.message : 'Failed to save communication settings.' },
+      { message: apiErrorMessage(error, 'Failed to save communication settings.') },
       { status: 500 },
     );
   }
@@ -187,7 +188,7 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json(
-      { message: error instanceof Error ? error.message : 'Communication test failed.' },
+      { message: apiErrorMessage(error, 'Communication test failed.') },
       { status: 500 },
     );
   }

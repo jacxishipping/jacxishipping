@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { auth } from '@/lib/auth';
 import {
   buildWhatsAppDirectUrl,
@@ -153,7 +154,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ message: 'Unsupported channel' }, { status: 400 });
   } catch (error: any) {
     return NextResponse.json(
-      { message: error?.message || 'Failed to dispatch customer communication.' },
+      { message: apiErrorMessage(error, 'Failed to dispatch customer communication.') },
       { status: 500 },
     );
   }

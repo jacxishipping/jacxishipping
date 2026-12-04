@@ -425,8 +425,8 @@ export async function PATCH(
       container.status !== validatedData.status
     ) {
       try {
-        const { getStoredAutomationSettings } = await import('@/lib/settings/automation-settings');
-        const automationSettings = getStoredAutomationSettings();
+        const { getHydratedAutomationSettings } = await import('@/lib/settings/automation-settings');
+        const automationSettings = await getHydratedAutomationSettings();
 
         if (!automationSettings.autoInvoicingEnabled || !automationSettings.autoInvoiceOnContainerCompletion) {
           routeDeps.logger.info(`Automated container invoice skipped for ${params.id}: disabled in automation settings.`);

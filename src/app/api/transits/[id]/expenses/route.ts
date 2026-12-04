@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { logger } from '@/lib/logger';
 import { z } from 'zod';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
@@ -225,7 +226,7 @@ export async function POST(
           },
         },
       });
-      console.log(`[CREATE EXPENSE] Created company ledger entry ${companyLedgerEntry.id}`, {
+      logger.info(`[CREATE EXPENSE] Created company ledger entry ${companyLedgerEntry.id}`, {
         companyId: currentEvent.companyId,
         amount: validatedData.amount,
         metadata: companyLedgerEntry.metadata,
@@ -603,7 +604,7 @@ export async function DELETE(
       },
     });
 
-    console.log(`[DELETE EXPENSE] Attempting to delete expense: ${expenseId}`, {
+    logger.info(`[DELETE EXPENSE] Attempting to delete expense: ${expenseId}`, {
       found: !!expense,
       transitId: expense?.transitId,
       amount: expense?.amount,
@@ -619,7 +620,7 @@ export async function DELETE(
     }
 
     await prisma.$transaction(async (tx) => {
-      console.log(`[DELETE EXPENSE] Starting deletion for expense: ${expenseId}`);
+      logger.info(`[DELETE EXPENSE] Starting deletion for expense: ${expenseId}`);
       
       // Find and delete linked user ledger entries
       const linkedUserEntries = await tx.ledgerEntry.findMany({
@@ -631,7 +632,7 @@ export async function DELETE(
         },
         select: { id: true, userId: true },
       });
-      console.log(`[DELETE EXPENSE] Found ${linkedUserEntries.length} linked user ledger entries`);
+      logger.info(`[DELETE EXPENSE] Found ${linkedUserEntries.length} linked user ledger entries`);
 
       // Find and delete linked company ledger entries
       const linkedCompanyEntries = await tx.companyLedgerEntry.findMany({
@@ -643,39 +644,39 @@ export async function DELETE(
         },
         select: { id: true, companyId: true },
       });
-      console.log(`[DELETE EXPENSE] Found ${linkedCompanyEntries.length} linked company ledger entries`, 
+      logger.info(`[DELETE EXPENSE] Found ${linkedCompanyEntries.length} linked company ledger entries`, 
         linkedCompanyEntries.map(e => ({ id: e.id, companyId: e.companyId })));
 
       if (linkedUserEntries.length > 0) {
         const deleted = await tx.ledgerEntry.deleteMany({
           where: { id: { in: linkedUserEntries.map((e) => e.id) } },
         });
-        console.log(`[DELETE EXPENSE] Deleted ${deleted.count} user ledger entries`);
+        logger.info(`[DELETE EXPENSE] Deleted ${deleted.count} user ledger entries`);
       }
 
       if (linkedCompanyEntries.length > 0) {
         const deleted = await tx.companyLedgerEntry.deleteMany({
           where: { id: { in: linkedCompanyEntries.map((e) => e.id) } },
         });
-        console.log(`[DELETE EXPENSE] Deleted ${deleted.count} company ledger entries`);
+        logger.info(`[DELETE EXPENSE] Deleted ${deleted.count} company ledger entries`);
       }
 
       await tx.transitExpense.delete({ where: { id: expenseId } });
-      console.log(`[DELETE EXPENSE] Deleted transit expense: ${expenseId}`);
+      logger.info(`[DELETE EXPENSE] Deleted transit expense: ${expenseId}`);
 
       // Recalculate balances
       const userIds = Array.from(new Set(linkedUserEntries.map((e) => e.userId)));
       for (const userId of userIds) {
         await recalculateUserLedgerBalances(tx, userId);
       }
-      console.log(`[DELETE EXPENSE] Recalculated balances for ${userIds.length} users`);
+      logger.info(`[DELETE EXPENSE] Recalculated balances for ${userIds.length} users`);
 
       const companyIds = new Set(linkedCompanyEntries.map((e) => e.companyId));
       for (const companyId of companyIds) {
         await recalculateCompanyLedgerBalances(tx, companyId);
       }
-      console.log(`[DELETE EXPENSE] Recalculated balances for ${companyIds.size} companies`);
-      console.log(`[DELETE EXPENSE] Expense deletion completed successfully`);
+      logger.info(`[DELETE EXPENSE] Recalculated balances for ${companyIds.size} companies`);
+      logger.info(`[DELETE EXPENSE] Expense deletion completed successfully`);
     });
 
     return NextResponse.json({ message: 'Expense deleted successfully' });

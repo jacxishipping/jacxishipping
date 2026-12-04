@@ -1,6 +1,10 @@
-import fs from 'fs';
-import path from 'path';
 import { decryptSecret, encryptSecret } from './secret-crypto';
+import {
+  getCachedSetting,
+  hydrateSetting,
+  saveSetting,
+  clearCachedSetting,
+} from './settings/settings-store';
 
 export interface TrackingSettingsValues {
   supabaseUrl: string;
@@ -17,7 +21,8 @@ export interface TrackingSettingsValues {
   aisHubApiKey: string;
 }
 
-const CONFIG_FILE_PATH = path.join(process.cwd(), '.tracking-config.json');
+const SETTING_KEY = 'tracking';
+const LEGACY_CONFIG_FILE = '.tracking-config.json';
 
 export const DEFAULT_TRACKING_SETTINGS: TrackingSettingsValues = {
   supabaseUrl: process.env.SUPABASE_TRACKING_URL || '',
@@ -34,6 +39,22 @@ export const DEFAULT_TRACKING_SETTINGS: TrackingSettingsValues = {
   aisHubApiKey: process.env.NEXT_PUBLIC_AISHUB_API_KEY || '',
 };
 
+/** Persisted (encrypted-at-rest) shape stored in the AppSetting row. */
+interface PersistedTrackingSettings {
+  supabaseUrl?: string;
+  anonKey?: string;
+  accessToken?: string | null;
+  refreshToken?: string | null;
+  userId?: string;
+  subscriptionStatus?: string;
+  publicTrackingApiKey?: string | null;
+  pglEndpoint?: string;
+  turkonEndpoint?: string;
+  marineTrafficApiKey?: string | null;
+  vesselFinderApiKey?: string | null;
+  aisHubApiKey?: string | null;
+}
+
 export function maskSecret(secret?: string | null): string {
   if (!secret) return '';
   const trimmed = secret.trim();
@@ -41,32 +62,11 @@ export function maskSecret(secret?: string | null): string {
   return `${trimmed.slice(0, 4)}••••${trimmed.slice(-4)}`;
 }
 
-export function getStoredTrackingSettings(): TrackingSettingsValues {
-  let overrides: Partial<TrackingSettingsValues> = {};
+function decryptOrEmpty(value?: string | null): string | undefined {
+  return value ? decryptSecret(value) : undefined;
+}
 
-  try {
-    if (fs.existsSync(CONFIG_FILE_PATH)) {
-      const content = fs.readFileSync(CONFIG_FILE_PATH, 'utf-8');
-      const parsed = JSON.parse(content);
-      overrides = {
-        supabaseUrl: parsed.supabaseUrl,
-        anonKey: parsed.anonKey,
-        accessToken: parsed.accessToken ? decryptSecret(parsed.accessToken) : undefined,
-        refreshToken: parsed.refreshToken ? decryptSecret(parsed.refreshToken) : undefined,
-        userId: parsed.userId,
-        subscriptionStatus: parsed.subscriptionStatus,
-        publicTrackingApiKey: parsed.publicTrackingApiKey ? decryptSecret(parsed.publicTrackingApiKey) : undefined,
-        pglEndpoint: parsed.pglEndpoint,
-        turkonEndpoint: parsed.turkonEndpoint,
-        marineTrafficApiKey: parsed.marineTrafficApiKey ? decryptSecret(parsed.marineTrafficApiKey) : undefined,
-        vesselFinderApiKey: parsed.vesselFinderApiKey ? decryptSecret(parsed.vesselFinderApiKey) : undefined,
-        aisHubApiKey: parsed.aisHubApiKey ? decryptSecret(parsed.aisHubApiKey) : undefined,
-      };
-    }
-  } catch {
-    // If reading fails, ignore and use env defaults
-  }
-
+function mergeWithDefaults(overrides: Partial<TrackingSettingsValues>): TrackingSettingsValues {
   return {
     supabaseUrl: overrides.supabaseUrl?.trim() || process.env.SUPABASE_TRACKING_URL?.trim() || DEFAULT_TRACKING_SETTINGS.supabaseUrl,
     anonKey: overrides.anonKey?.trim() || process.env.SUPABASE_TRACKING_ANON_KEY?.trim() || DEFAULT_TRACKING_SETTINGS.anonKey,
@@ -83,33 +83,91 @@ export function getStoredTrackingSettings(): TrackingSettingsValues {
   };
 }
 
-export function saveStoredTrackingSettings(updates: Partial<TrackingSettingsValues>): TrackingSettingsValues {
-  const current = getStoredTrackingSettings();
-  const next: TrackingSettingsValues = {
-    ...current,
-    ...updates,
+function fromPersisted(persisted: PersistedTrackingSettings | undefined): Partial<TrackingSettingsValues> {
+  if (!persisted) return {};
+  return {
+    supabaseUrl: persisted.supabaseUrl,
+    anonKey: persisted.anonKey,
+    accessToken: decryptOrEmpty(persisted.accessToken),
+    refreshToken: decryptOrEmpty(persisted.refreshToken),
+    userId: persisted.userId,
+    subscriptionStatus: persisted.subscriptionStatus,
+    publicTrackingApiKey: decryptOrEmpty(persisted.publicTrackingApiKey),
+    pglEndpoint: persisted.pglEndpoint,
+    turkonEndpoint: persisted.turkonEndpoint,
+    marineTrafficApiKey: decryptOrEmpty(persisted.marineTrafficApiKey),
+    vesselFinderApiKey: decryptOrEmpty(persisted.vesselFinderApiKey),
+    aisHubApiKey: decryptOrEmpty(persisted.aisHubApiKey),
   };
+}
 
-  try {
-    const toPersist = {
-      supabaseUrl: next.supabaseUrl,
-      anonKey: next.anonKey,
-      accessToken: next.accessToken ? encryptSecret(next.accessToken) : null,
-      refreshToken: next.refreshToken ? encryptSecret(next.refreshToken) : null,
-      userId: next.userId,
-      subscriptionStatus: next.subscriptionStatus,
-      publicTrackingApiKey: next.publicTrackingApiKey ? encryptSecret(next.publicTrackingApiKey) : null,
-      pglEndpoint: next.pglEndpoint,
-      turkonEndpoint: next.turkonEndpoint,
-      marineTrafficApiKey: next.marineTrafficApiKey ? encryptSecret(next.marineTrafficApiKey) : null,
-      vesselFinderApiKey: next.vesselFinderApiKey ? encryptSecret(next.vesselFinderApiKey) : null,
-      aisHubApiKey: next.aisHubApiKey ? encryptSecret(next.aisHubApiKey) : null,
-    };
+function toPersisted(value: TrackingSettingsValues): PersistedTrackingSettings {
+  return {
+    supabaseUrl: value.supabaseUrl,
+    anonKey: value.anonKey,
+    accessToken: value.accessToken ? encryptSecret(value.accessToken) : null,
+    refreshToken: value.refreshToken ? encryptSecret(value.refreshToken) : null,
+    userId: value.userId,
+    subscriptionStatus: value.subscriptionStatus,
+    publicTrackingApiKey: value.publicTrackingApiKey ? encryptSecret(value.publicTrackingApiKey) : null,
+    pglEndpoint: value.pglEndpoint,
+    turkonEndpoint: value.turkonEndpoint,
+    marineTrafficApiKey: value.marineTrafficApiKey ? encryptSecret(value.marineTrafficApiKey) : null,
+    vesselFinderApiKey: value.vesselFinderApiKey ? encryptSecret(value.vesselFinderApiKey) : null,
+    aisHubApiKey: value.aisHubApiKey ? encryptSecret(value.aisHubApiKey) : null,
+  };
+}
 
-    fs.writeFileSync(CONFIG_FILE_PATH, JSON.stringify(toPersist, null, 2), 'utf-8');
-  } catch (error) {
-    console.error('Failed to persist tracking settings overrides:', error);
+let legacyRead = false;
+
+/**
+ * Synchronous read of the effective tracking settings (cached or env defaults).
+ * Call `hydrateTrackingSettings()` at the start of a request for DB freshness.
+ */
+export function getStoredTrackingSettings(): TrackingSettingsValues {
+  const cached = getCachedSetting<PersistedTrackingSettings>(SETTING_KEY);
+  if (cached) {
+    return mergeWithDefaults(fromPersisted(cached));
   }
 
+  if (!legacyRead) {
+    legacyRead = true;
+    try {
+      const fs = require('fs') as typeof import('fs');
+      const path = require('path') as typeof import('path');
+      const legacyPath = path.join(process.cwd(), LEGACY_CONFIG_FILE);
+      if (fs.existsSync(legacyPath)) {
+        const parsed = JSON.parse(fs.readFileSync(legacyPath, 'utf-8')) as PersistedTrackingSettings;
+        // Cache for this process; persists on next save/hydrate.
+        require('./settings/settings-store').setCachedSetting(SETTING_KEY, parsed);
+        return mergeWithDefaults(fromPersisted(parsed));
+      }
+    } catch {
+      // Ignore — env defaults are safe.
+    }
+  }
+
+  return mergeWithDefaults({});
+}
+
+/** Load tracking settings from the DB into the cache. */
+export async function hydrateTrackingSettings(): Promise<TrackingSettingsValues> {
+  const stored = await hydrateSetting<PersistedTrackingSettings>(SETTING_KEY);
+  return mergeWithDefaults(fromPersisted(stored));
+}
+
+export async function saveStoredTrackingSettings(
+  updates: Partial<TrackingSettingsValues>,
+  updatedBy?: string | null,
+): Promise<TrackingSettingsValues> {
+  const current = getStoredTrackingSettings();
+  const next: TrackingSettingsValues = { ...current, ...updates };
+  await saveSetting(SETTING_KEY, toPersisted(next), updatedBy);
   return next;
+}
+
+/** Clear the in-memory cache (tests). */
+export function clearTrackingSettingsCache(): void {
+  clearCachedSetting(SETTING_KEY);
+  legacyRead = false;
 }

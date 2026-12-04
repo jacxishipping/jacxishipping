@@ -57,6 +57,19 @@ See `.env.example` for the full list. Critical ones:
 - `RESEND_API_KEY` (invoice/notification emails)
 - Copart/IAAI scraping: `OXYLABS_*`, `LOT_FETCH_PROXY_*`, `IAAI_API_*` (optional)
 - `VOICE_WEBHOOK_TOKEN` (call agent); Twilio + Gemini settings are managed in Dashboard → Settings → Call Agent
+- `CARRIER_WEBHOOK_SECRET` or `CARRIER_WEBHOOK_TOKEN` (required — ocean-carrier webhook rejects all traffic when neither is set)
+- Runtime settings (automation toggles, tracking API creds, site branding) are stored in the DB `AppSetting` table, not on disk.
+
+## Client parity (web vs mobile)
+
+Mobile (`mobile/`, Expo) intentionally targets the day-to-day operator + customer
+flows: shipments, containers, dispatches, transits, invoices, customers, finance
+reports, partner portals, users, and notifications.
+
+Admin/back-office-only surfaces remain **web-only by design**: AI logs, MCP
+console, tracking diagnostics, operations overview, company get-passes, and
+bulk workflow tools. When adding a feature, decide explicitly whether it needs a
+mobile screen; do not assume parity.
 
 ## Useful scripts
 

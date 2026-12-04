@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { z } from 'zod';
 import { auth } from '@/lib/auth';
 import { createAuditLog } from '@/lib/audit';
@@ -50,7 +51,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Error syncing Plaid transactions:', error);
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to sync connected bank account' },
+      { error: apiErrorMessage(error, 'Failed to sync connected bank account') },
       { status: 400 }
     );
   }

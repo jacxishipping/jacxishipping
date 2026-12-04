@@ -117,5 +117,8 @@
   },
   "optionalDependencies": {
     "@tailwindcss/oxide-linux-x64-gnu": "^4.2.4"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

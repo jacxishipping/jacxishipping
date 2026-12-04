@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { auth } from '@/lib/auth';
 import { hasAnyPermission } from '@/lib/rbac';
 import { getLedgerTransferParties } from '@/lib/ledger-transfer';
@@ -18,6 +19,6 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(data);
   } catch (error: any) {
     console.error('Error fetching transfer parties:', error);
-    return NextResponse.json({ error: error.message || 'Failed to fetch parties' }, { status: 500 });
+    return NextResponse.json({ error: apiErrorMessage(error, 'Failed to fetch parties') }, { status: 500 });
   }
 }

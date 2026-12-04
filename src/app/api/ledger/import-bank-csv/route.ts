@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { NextRequest, NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
 import { auth } from '@/lib/auth';
@@ -352,7 +353,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Error importing user bank CSV:', error);
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to import CSV' },
+      { error: apiErrorMessage(error, 'Failed to import CSV') },
       { status: 400 }
     );
   }

@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { z } from 'zod';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { createAuditLog } from '@/lib/audit';
 import { containerTrackingClient } from '@/lib/services/container-tracking-client';
-import { 
-  getStoredTrackingSettings, 
-  saveStoredTrackingSettings, 
-  maskSecret, 
-  type TrackingSettingsValues 
+import {
+  hydrateTrackingSettings,
+  saveStoredTrackingSettings,
+  maskSecret,
+  type TrackingSettingsValues
 } from '@/lib/tracking-settings';
 
 export const dynamic = 'force-dynamic';
@@ -45,7 +46,7 @@ export async function GET() {
       return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
     }
 
-    const storedSettings = getStoredTrackingSettings();
+    const storedSettings = await hydrateTrackingSettings();
     const supabaseDiagnostics = containerTrackingClient.getDiagnostics();
 
     // Check configured public tracking API keys
@@ -142,7 +143,7 @@ export async function GET() {
     });
   } catch (error) {
     return NextResponse.json(
-      { message: error instanceof Error ? error.message : 'Failed to fetch tracking APIs status' },
+      { message: apiErrorMessage(error, 'Failed to fetch tracking APIs status') },
       { status: 500 }
     );
   }
@@ -169,7 +170,7 @@ export async function PATCH(request: NextRequest) {
     if (payload.vesselFinderApiKey !== undefined && payload.vesselFinderApiKey !== '') partial.vesselFinderApiKey = payload.vesselFinderApiKey;
     if (payload.aisHubApiKey !== undefined && payload.aisHubApiKey !== '') partial.aisHubApiKey = payload.aisHubApiKey;
 
-    const saved = saveStoredTrackingSettings(partial);
+    const saved = await saveStoredTrackingSettings(partial, session.user.id);
     containerTrackingClient.updateConfig(saved);
 
     await createAuditLog(
@@ -197,7 +198,7 @@ export async function PATCH(request: NextRequest) {
       );
     }
     return NextResponse.json(
-      { message: error instanceof Error ? error.message : 'Failed to save tracking settings' },
+      { message: apiErrorMessage(error, 'Failed to save tracking settings') },
       { status: 500 }
     );
   }

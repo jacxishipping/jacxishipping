@@ -17,7 +17,7 @@ import {
 import { createInvoiceWithUniqueNumber, generateInvoiceNumber } from '@/lib/shipment-invoice';
 import { applyPercentDiscount, roundToCents, sumCents } from '@/lib/financial/money';
 import { captureFxSnapshot } from '@/lib/financial/fx-snapshot';
-import { getStoredAutomationSettings } from '@/lib/settings/automation-settings';
+import { getHydratedAutomationSettings } from '@/lib/settings/automation-settings';
 import type { Currency } from '@/lib/financial/currency';
 
 const mutableInvoiceStatuses = new Set(['DRAFT', 'PENDING']);
@@ -269,7 +269,7 @@ export async function POST(req: NextRequest) {
 
     // Payment-terms configuration: honor the operator's configured terms, and
     // the configured auto-send-email toggle, unless the caller overrides them.
-    const automationSettings = getStoredAutomationSettings();
+    const automationSettings = await getHydratedAutomationSettings();
     const paymentTermsDays =
       Number.isFinite(automationSettings.autoInvoicePaymentTermsDays) &&
       automationSettings.autoInvoicePaymentTermsDays >= 0

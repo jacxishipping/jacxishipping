@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { auth } from '@/lib/auth';
@@ -90,7 +91,7 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error('Error exchanging Plaid public token:', error);
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to link bank account' },
+      { error: apiErrorMessage(error, 'Failed to link bank account') },
       { status: 400 }
     );
   }

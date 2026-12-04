@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { auth } from '@/lib/auth';
 import { hasPermission } from '@/lib/rbac';
 import { 
@@ -23,7 +24,7 @@ export async function GET(request: NextRequest) {
       defaultTemplates: DEFAULT_MILESTONE_TEMPLATES,
     });
   } catch (error: any) {
-    return NextResponse.json({ message: error.message || 'Failed to get milestone alerts config' }, { status: 500 });
+    return NextResponse.json({ message: apiErrorMessage(error, 'Failed to get milestone alerts config') }, { status: 500 });
   }
 }
 
@@ -70,6 +71,6 @@ export async function POST(request: NextRequest) {
     const result = await dispatchMilestoneAlert(eventData);
     return NextResponse.json(result);
   } catch (error: any) {
-    return NextResponse.json({ message: error.message || 'Milestone trigger failed' }, { status: 500 });
+    return NextResponse.json({ message: apiErrorMessage(error, 'Milestone trigger failed') }, { status: 500 });
   }
 }

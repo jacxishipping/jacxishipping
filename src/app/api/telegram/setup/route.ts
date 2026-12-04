@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { auth } from '@/lib/auth';
 import { telegramClient } from '@/lib/telegram/client';
 import { getTelegramBotConfig, getWebhookUrl } from '@/lib/telegram/config';
@@ -48,7 +49,7 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to retrieve Telegram bot status' },
+      { error: apiErrorMessage(error, 'Failed to retrieve Telegram bot status') },
       { status: 500 }
     );
   }
@@ -100,7 +101,7 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Error registering Telegram webhook' },
+      { error: apiErrorMessage(error, 'Error registering Telegram webhook') },
       { status: 500 }
     );
   }
@@ -128,7 +129,7 @@ export async function DELETE(request: NextRequest) {
     });
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Error removing Telegram webhook' },
+      { error: apiErrorMessage(error, 'Error removing Telegram webhook') },
       { status: 500 }
     );
   }

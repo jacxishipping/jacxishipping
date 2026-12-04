@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { z } from 'zod';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
@@ -61,7 +62,7 @@ export async function GET() {
     return NextResponse.json({ settings: toClientSettings(settings, { apiKeyNeedsReset }) }, { status: 200 });
   } catch (error) {
     return NextResponse.json(
-      { message: error instanceof Error ? error.message : 'Failed to load AI provider settings.' },
+      { message: apiErrorMessage(error, 'Failed to load AI provider settings.') },
       { status: 500 },
     );
   }
@@ -135,7 +136,7 @@ export async function PATCH(request: NextRequest) {
     }
 
     return NextResponse.json(
-      { message: error instanceof Error ? error.message : 'Failed to save AI provider settings.' },
+      { message: apiErrorMessage(error, 'Failed to save AI provider settings.') },
       { status: 500 },
     );
   }

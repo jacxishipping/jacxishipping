@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { validateCronRequest } from '@/lib/cron-auth';
-import { getStoredAutomationSettings } from '@/lib/settings/automation-settings';
+import { getHydratedAutomationSettings } from '@/lib/settings/automation-settings';
 
 /**
  * Cron: Mark invoices OVERDUE.
@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const automationSettings = getStoredAutomationSettings();
+    const automationSettings = await getHydratedAutomationSettings();
     if (automationSettings.autoMarkOverdueInvoices === false) {
       return NextResponse.json({
         success: true,

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { apiErrorMessage } from '@/lib/api-errors';
 import { z } from 'zod';
 import { auth } from '@/lib/auth';
 import { containerTrackingClient } from '@/lib/services/container-tracking-client';
@@ -197,7 +198,7 @@ export async function POST(request: NextRequest) {
       );
     }
     return NextResponse.json(
-      { message: error instanceof Error ? error.message : 'Test execution failed' },
+      { message: apiErrorMessage(error, 'Test execution failed') },
       { status: 500 }
     );
   }
