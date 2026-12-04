@@ -16,6 +16,15 @@ web-build/
 google-service-account.json
 credentials.json
 
+# Local EAS signing material and provider credentials. Keep documentation tracked.
+credentials/*
+!credentials/ios/
+credentials/ios/*
+!credentials/ios/README.md
+!credentials/android/
+credentials/android/*
+!credentials/android/README.md
+
 # macOS
 .DS_Store
 

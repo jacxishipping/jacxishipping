@@ -35,4 +35,4 @@ npx eas build --platform ios --profile production --local
 npx eas build --platform ios --profile production
 ```
 
-> **Security Note**: This directory's certificates (`*.p12`, `*.p8`, `*.mobileprovision`) and `credentials.json` are ignored by `.gitignore` to prevent secret leakage.
+> **Security Note**: This directory's certificates (`*.p12`, `*.p8`, `*.mobileprovision`), private keys, and `credentials.json` are local-only and ignored by `.gitignore` to prevent secret leakage. Never commit signing material or certificate passwords.
