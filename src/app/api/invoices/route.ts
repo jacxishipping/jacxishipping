@@ -7,6 +7,8 @@ import { z } from 'zod';
 import { createInvoiceWithUniqueNumber, recalculateInvoiceTotal } from '@/lib/shipment-invoice';
 import { roundToCents, sumCents } from '@/lib/financial/money';
 import { createInvoiceAuditLogs } from '@/lib/entity-audit-history';
+import { recalculateUserLedgerBalances } from '@/lib/user-ledger';
+import { shouldPostInvoiceLineToLedger } from '@/lib/invoice-ledger-sync';
 
 const manualInvoiceLineItemSchema = z.object({
   description: z.string().min(1),
@@ -184,6 +186,78 @@ export async function POST(req: NextRequest) {
         'INV',
       );
 
+      for (const lineItem of created.lineItems) {
+        if (!lineItem.shipmentId || !shouldPostInvoiceLineToLedger(lineItem.type)) {
+          continue;
+        }
+
+        const amount = roundToCents(lineItem.amount);
+        if (amount <= 0) continue;
+
+        const pendingEntries = await tx.ledgerEntry.findMany({
+          where: {
+            userId: validated.userId,
+            shipmentId: lineItem.shipmentId,
+            type: 'DEBIT',
+            metadata: { path: ['pendingInvoice'], equals: true },
+          },
+          select: { id: true, description: true, amount: true, metadata: true, shipmentId: true },
+        });
+
+        const matchingEntry = pendingEntries.find((entry) =>
+          entry.description.trim().toLowerCase() === lineItem.description.trim().toLowerCase() &&
+          Math.abs(entry.amount - amount) <= 0.01
+        );
+
+        if (matchingEntry) {
+          await tx.ledgerEntry.update({
+            where: { id: matchingEntry.id },
+            data: {
+              description: lineItem.description,
+              amount,
+              notes: validated.notes ?? null,
+              metadata: {
+                ...(matchingEntry.metadata && typeof matchingEntry.metadata === 'object' && !Array.isArray(matchingEntry.metadata)
+                  ? (matchingEntry.metadata as Record<string, unknown>)
+                  : {}),
+                invoiceId: created.id,
+                invoiceNumber: created.invoiceNumber,
+                invoiceLineItemId: lineItem.id,
+                pendingInvoice: true,
+                isExpense: true,
+                expenseType: lineItem.type,
+                expenseSource: 'SHIPMENT',
+                paymentMode: 'DUE',
+              },
+            },
+          });
+        } else {
+          await tx.ledgerEntry.create({
+            data: {
+              userId: validated.userId,
+              shipmentId: lineItem.shipmentId,
+              description: lineItem.description,
+              type: 'DEBIT',
+              amount,
+              balance: 0,
+              createdBy: actorId,
+              notes: validated.notes ?? null,
+              metadata: {
+                invoiceId: created.id,
+                invoiceNumber: created.invoiceNumber,
+                invoiceLineItemId: lineItem.id,
+                pendingInvoice: true,
+                isExpense: true,
+                expenseType: lineItem.type,
+                expenseSource: 'SHIPMENT',
+                paymentMode: 'DUE',
+              },
+            },
+          });
+        }
+      }
+
+      await recalculateUserLedgerBalances(tx, validated.userId);
       return created;
     });
 

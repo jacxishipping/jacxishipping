@@ -1,6 +1,8 @@
 import { AppState, Platform } from 'react-native';
 import { API_URL } from '../api/client';
 import * as secureStorage from './secureStorage';
+import { createOfflineQueue } from './offlineQueue';
+import type { QueuedRequest, QueueListener } from './offlineQueue';
 
 /**
  * Lightweight offline support without extra native dependencies.
@@ -108,91 +110,29 @@ export async function writeCache<T>(key: string, value: T): Promise<void> {
 // Write queue
 // ---------------------------------------------------------------------------
 
-type QueuedRequest = {
-  id: string;
-  baseURL: string;
-  method: 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-  url: string;
-  data?: unknown;
-  createdAt: number;
-};
+// Queue logic lives in `offlineQueue.ts` (dependency-free for testing); this
+// wires it to secure storage and the global fetch.
+const offlineQueue = createOfflineQueue({
+  storage: secureStorage,
+  fetch: (url, init) => fetch(url, init),
+});
 
-const QUEUE_KEY = 'offline:queue';
-let queue: QueuedRequest[] = [];
-let queueLoaded = false;
-
-async function loadQueue(): Promise<void> {
-  if (queueLoaded) return;
-  queueLoaded = true;
-  try {
-    const raw = await secureStorage.getItem(QUEUE_KEY);
-    queue = raw ? (JSON.parse(raw) as QueuedRequest[]) : [];
-  } catch {
-    queue = [];
-  }
+export function enqueueRequest(req: Omit<QueuedRequest, 'id' | 'createdAt'>): Promise<void> {
+  return offlineQueue.enqueueRequest(req);
 }
 
-async function persistQueue(): Promise<void> {
-  try {
-    await secureStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
-  } catch {
-    // Best-effort.
-  }
+export function getQueuedRequestCount(): Promise<number> {
+  return offlineQueue.getQueuedRequestCount();
 }
 
-export async function enqueueRequest(
-  req: Omit<QueuedRequest, 'id' | 'createdAt'>,
-): Promise<void> {
-  await loadQueue();
-  queue.push({ ...req, id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, createdAt: Date.now() });
-  await persistQueue();
+export function flushQueue(): Promise<void> {
+  return offlineQueue.flushQueue();
 }
 
-export async function getQueuedRequestCount(): Promise<number> {
-  await loadQueue();
-  return queue.length;
-}
-
-let flushing = false;
-export async function flushQueue(): Promise<void> {
-  if (flushing) return;
-  flushing = true;
-  try {
-    await loadQueue();
-    if (queue.length === 0) return;
-
-    const remaining: QueuedRequest[] = [];
-    for (const item of queue) {
-      try {
-        // Axios may store request bodies pre-serialized as strings; avoid
-        // double-encoding by passing strings through untouched.
-        const body =
-          item.data === undefined
-            ? undefined
-            : typeof item.data === 'string'
-            ? item.data
-            : JSON.stringify(item.data);
-        const res = await fetch(`${item.baseURL}${item.url}`, {
-          method: item.method,
-          headers: { 'Content-Type': 'application/json' },
-          body,
-        });
-        // 4xx (except 429) means the payload is invalid — drop it rather than
-        // retry forever. Transport failures & 5xx are retried next time.
-        if (!res.ok && res.status >= 400 && res.status < 500 && res.status !== 429) {
-          continue;
-        }
-        if (!res.ok) {
-          remaining.push(item);
-        }
-      } catch {
-        remaining.push(item);
-      }
-    }
-
-    queue = remaining;
-    await persistQueue();
-  } finally {
-    flushing = false;
-  }
+/**
+ * Subscribe to write-queue changes. The listener receives the current queued
+ * request count after every enqueue and after each flush completes.
+ */
+export function subscribeQueue(listener: QueueListener): () => void {
+  return offlineQueue.subscribeQueue(listener);
 }

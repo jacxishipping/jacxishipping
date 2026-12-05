@@ -15,7 +15,7 @@ import {
   resetInvoiceShipmentCharges,
   recordInvoiceReversalMarker,
 } from '@/lib/billing/shipment-charges';
-import { invoiceTransitionError } from '@/lib/billing/invoice-status';
+import { invoiceTransitionError, reconcileInvoicePaymentFields } from '@/lib/billing/invoice-status';
 import { recalculateInvoiceTotal } from '@/lib/shipment-invoice';
 import { invoiceLineItemMatchesLedgerEntry, normalizeInvoiceExpenseDescription } from '@/lib/invoice-ledger-sync';
 import { roundToCents, withinOneCent } from '@/lib/financial/money';
@@ -974,7 +974,12 @@ export async function PATCH(
         // Partially paid: update amountPaid via payments/allocation later;
         // for now, keep existing amountPaid (will be set by the payment endpoint).
       }
-      const amountRemaining = roundToCents(Math.max(0, total - amountPaid));
+      const reconciled = reconcileInvoicePaymentFields(
+        invoiceUpdateData.status ?? currentInvoice.status,
+        total,
+        amountPaid,
+      );
+      const amountRemaining = reconciled.amountRemaining;
 
       const updatedInvoice = await tx.userInvoice.update({
         where: { id: params.id },
@@ -982,7 +987,7 @@ export async function PATCH(
           ...invoiceUpdateData,
           total,
           subtotal,
-          amountPaid,
+          amountPaid: reconciled.amountPaid,
           amountRemaining,
           dueDate: invoiceUpdateData.dueDate ? new Date(invoiceUpdateData.dueDate) : invoiceUpdateData.dueDate === null ? null : undefined,
           paidDate: invoiceUpdateData.paidDate ? new Date(invoiceUpdateData.paidDate) : invoiceUpdateData.paidDate === null ? null : undefined,
@@ -995,7 +1000,7 @@ export async function PATCH(
           internalNotes: invoiceUpdateData.internalNotes === undefined ? undefined : invoiceUpdateData.internalNotes,
           discount,
           tax,
-          status: invoiceUpdateData.status ?? currentInvoice.status,
+          status: reconciled.status,
           ...(invoiceUpdateData.status === 'VOID' && previousStatus !== 'VOID'
             ? {
                 voidedAt: new Date(),

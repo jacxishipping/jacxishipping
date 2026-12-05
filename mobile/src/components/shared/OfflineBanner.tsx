@@ -3,7 +3,13 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useAppTheme } from '../../hooks/useAppTheme';
 import { Spacing } from '../../constants/spacing';
 import { Typography } from '../../constants/typography';
-import { getQueuedRequestCount, isOnline, subscribeConnectivity } from '../../utils/offline';
+import {
+  getQueuedRequestCount,
+  isOnline,
+  subscribeConnectivity,
+  subscribeQueue,
+} from '../../utils/offline';
+import { watchOfflineStatus } from '../../utils/offlineStatus';
 
 /**
  * Slim banner shown at the top of the app when the device is offline (or when
@@ -15,14 +21,14 @@ export const OfflineBanner: React.FC = () => {
   const [online, setOnline] = useState(isOnline());
   const [queued, setQueued] = useState(0);
 
-  useEffect(() => {
-    const unsubscribe = subscribeConnectivity((next) => {
-      setOnline(next);
-      void getQueuedRequestCount().then(setQueued).catch(() => undefined);
-    });
-    void getQueuedRequestCount().then(setQueued).catch(() => undefined);
-    return unsubscribe;
-  }, []);
+  useEffect(
+    () =>
+      watchOfflineStatus(
+        { subscribeConnectivity, subscribeQueue, getQueuedRequestCount },
+        { onOnlineChange: setOnline, onQueuedChange: setQueued },
+      ),
+    [],
+  );
 
   if (online && queued === 0) return null;
 
