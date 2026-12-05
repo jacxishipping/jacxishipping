@@ -41,14 +41,11 @@ export default function PageHeader({ title, description, actions, showBreadcrumb
 				padding="none"
 				className={`flex flex-col md:flex-row justify-between items-start md:items-center !bg-[var(--panel)] !border-[var(--border)] ${
 					isCompact
-						? 'gap-2.5 !rounded-[12px] px-3 py-2 md:px-3.5 md:py-2.5'
-						: 'gap-4 !rounded-[16px] px-4 py-3.5 md:px-[18px] md:py-4'
+						? 'gap-2.5 !rounded-[10px] px-3 py-2 md:px-3.5 md:py-2.5'
+						: 'gap-3 !rounded-[12px] px-4 py-3 md:px-5 md:py-3.5'
 				}`}
 				style={{
-					borderTop: '2px solid rgba(var(--accent-gold-rgb), 0.3)',
-					boxShadow: isCompact
-						? '0 6px 18px rgba(var(--text-primary-rgb), 0.05)'
-						: '0 14px 34px rgba(var(--text-primary-rgb), 0.08)',
+					boxShadow: 'none',
 					fontFamily: 'inherit',
 				}}
 			>

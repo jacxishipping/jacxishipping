@@ -125,7 +125,7 @@ export default function StatsCard({
 				padding="none"
 				className="stats-card relative z-[1] hover:z-[2] flex h-full w-full min-w-0 flex-wrap items-center overflow-hidden !bg-[var(--panel)] !border-[var(--border)] hover:!border-[rgba(var(--accent-gold-rgb),0.35)] jx-elevation-1"
 				style={{
-					borderRadius: isCompact ? '12px' : '16px',
+					borderRadius: isCompact ? '10px' : '12px',
 					padding: `${sizes.padding * 8}px`,
 					gap: isCompact ? '8px' : '12px',
 					transition: 'transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease',

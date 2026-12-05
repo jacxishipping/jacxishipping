@@ -16,7 +16,7 @@ export function DashboardSurface({ children, className, noPadding = false }: Das
 			padding="none"
 			border={false}
 			className={cn(
-				'dashboard-surface relative mx-auto flex w-full max-w-[1380px] flex-col gap-6 px-4 pt-4 pb-24 sm:px-5 md:px-8 md:pb-4',
+				'dashboard-surface relative mx-auto flex w-full max-w-[1380px] flex-col gap-4 px-3 pt-3 pb-24 sm:px-4 md:px-6 md:pb-5',
 				'text-[var(--text-primary)]',
 				'min-w-0 overflow-hidden',
 				'animate-fade-in-up',
@@ -51,7 +51,7 @@ export function DashboardHeader({ title, description, meta, actions, className }
 			surface="elevated"
 			padding="none"
 			className={cn(
-				'dashboard-header flex flex-col gap-3 rounded-lg border px-4 py-4 text-[var(--text-primary)]',
+				'dashboard-header flex flex-col gap-3 rounded-xl border px-4 py-3 text-[var(--text-primary)]',
 				'sm:flex-row sm:items-center sm:justify-between',
 				'bg-[var(--panel)]',
 				className,
@@ -130,7 +130,7 @@ export function DashboardPanel({
 			surface="elevated"
 			padding="none"
 			className={cn(
-				'dashboard-panel relative flex flex-col rounded-lg !border-[var(--border)] !bg-[var(--panel)] text-[var(--text-primary)]',
+				'dashboard-panel relative flex flex-col rounded-xl !border-[var(--border)] !bg-[var(--panel)] text-[var(--text-primary)]',
 				'min-w-0 overflow-hidden transition-shadow duration-200',
 				fullHeight && 'h-full',
 				className,

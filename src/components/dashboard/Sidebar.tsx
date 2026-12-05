@@ -247,7 +247,7 @@ export default function Sidebar({ mobileOpen = false, onMobileClose }: SidebarPr
 	const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(false);
 
 	const adminCollapsed = hasActiveAdminItem ? false : adminCollapsedPreference;
-	const desktopDrawerWidth = isDesktopCollapsed ? 72 : 260;
+	const desktopDrawerWidth = isDesktopCollapsed ? 72 : 248;
 
 	useEffect(() => {
 		setAdminCollapsedPreference(window.localStorage.getItem(ADMIN_SECTION_STORAGE_KEY) === 'true');

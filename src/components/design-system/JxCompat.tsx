@@ -12,8 +12,23 @@ export type JXBoxProps = {
   [key: string]: any;
 };
 
-export function JXBox({ component: Component = 'div', padding, border, surface, children, ...props }: JXBoxProps) {
-  return <Component {...(props as Record<string, unknown>)}>{children}</Component>;
+export function JXBox({ component: Component = 'div', padding, border, surface, children, style, className = '', ...props }: JXBoxProps) {
+  const paddingClass = padding === 'sm' ? 'p-3' : padding === 'md' ? 'p-4' : padding === 'lg' ? 'p-6' : '';
+  const surfaceClass = surface === 'elevated'
+    ? 'border border-[var(--border)] bg-[var(--panel)]'
+    : surface === 'subtle'
+      ? 'bg-[var(--background)]'
+      : '';
+
+  return (
+    <Component
+      {...(props as Record<string, unknown>)}
+      className={`${surfaceClass} ${paddingClass} ${className}`.trim()}
+      style={style}
+    >
+      {children}
+    </Component>
+  );
 }
 
 export function JXDivider({ className = '', ...props }: ComponentPropsWithoutRef<'hr'>) {
@@ -73,7 +88,7 @@ export function JXButton({
     <button
       {...props}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg border font-semibold transition-colors ${sizeClass} ${fullWidth ? 'w-full' : ''} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg border font-semibold shadow-none transition-colors ${sizeClass} ${fullWidth ? 'w-full' : ''} ${className}`}
     >
       {startIcon}
       {loading ? 'Loading...' : children}

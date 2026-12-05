@@ -584,6 +584,43 @@ html[data-density="compact"],
 	scrollbar-color: rgba(var(--text-primary-rgb), 0.24) var(--background);
 }
 
+/* Dashboard and application-wide restraint pass */
+.dashboard-surface [class*="shadow-"],
+.dashboard-surface [style*="boxShadow"] {
+  box-shadow: none !important;
+}
+
+.dashboard-surface [class*="rounded-2xl"] {
+  border-radius: 12px !important;
+}
+
+.dashboard-surface [class*="rounded-3xl"] {
+  border-radius: 12px !important;
+}
+
+.dashboard-surface [class*="text-2xl"] {
+  font-size: 1.25rem !important;
+  line-height: 1.35 !important;
+}
+
+.dashboard-surface [class*="text-3xl"] {
+  font-size: 1.5rem !important;
+  line-height: 1.35 !important;
+}
+
+.dashboard-surface [class*="ring-"] {
+  box-shadow: none !important;
+}
+
+.dashboard-surface table {
+  border-collapse: collapse;
+}
+
+.dashboard-surface table th,
+.dashboard-surface table td {
+  border-color: var(--border);
+}
+
 /* Barcode scanner laser line (moved from the MUI sx '@keyframes scanLine'
    that lived in BarcodeScannerModal). */
 @keyframes barcode-scan-line {

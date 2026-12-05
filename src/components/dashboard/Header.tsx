@@ -205,7 +205,7 @@ export default function Header({ onMenuClick, pageTitle }: HeaderProps) {
 
   return (
     <header
-      className="sticky top-0 z-[1020] border-b border-[var(--border)] bg-[var(--panel)] shadow-[0_8px_16px_rgba(var(--text-primary-rgb),0.06)]"
+      className="sticky top-0 z-[1020] border-b border-[var(--border)] bg-[var(--panel)] shadow-none"
     >
       <div
         className="flex items-center px-3 py-0 text-[var(--text-primary)] sm:px-5"
