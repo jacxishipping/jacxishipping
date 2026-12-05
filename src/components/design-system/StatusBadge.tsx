@@ -116,7 +116,7 @@ const statusColors: Record<string, { bg: string; text: string; border: string }>
   },
   CUSTOMS: {
     bg: 'rgba(var(--accent-gold-rgb), 0.12)',
-    text: 'var(--accent-gold)',
+    text: 'var(--accent-gold-text)',
     border: 'rgba(var(--accent-gold-rgb), 0.3)',
   },
   RELEASED: {
@@ -163,7 +163,7 @@ const statusColors: Record<string, { bg: string; text: string; border: string }>
   },
   CUSTOMS_CLEARANCE: {
     bg: 'rgba(var(--accent-gold-rgb), 0.12)',
-    text: 'var(--accent-gold)',
+    text: 'var(--accent-gold-text)',
     border: 'rgba(var(--accent-gold-rgb), 0.3)',
   },
   CLOSED: {
@@ -223,7 +223,7 @@ const statusColors: Record<string, { bg: string; text: string; border: string }>
   // User Roles
   ADMIN: {
     bg: 'rgba(var(--accent-gold-rgb), 0.15)',
-    text: 'var(--accent-gold)',
+    text: 'var(--accent-gold-text)',
     border: 'rgba(var(--accent-gold-rgb), 0.3)',
   },
   MANAGER: {
@@ -317,7 +317,7 @@ export default function StatusBadge({
         padding="none"
         border={false}
         className={[
-          'inline-flex items-center justify-center font-semibold whitespace-nowrap transition-all duration-200 hover:-translate-y-px hover:shadow-[0_2px_4px_rgba(0,0,0,0.1)]',
+          'inline-flex items-center justify-center font-semibold whitespace-nowrap transition-colors duration-150',
           badgeClassName,
         ]
           .filter(Boolean)
@@ -332,7 +332,7 @@ export default function StatusBadge({
           border: `1px solid ${colors.border}`,
           fontSize: config.fontSize,
           color: colors.text,
-          boxShadow: '0 1px 2px rgba(0, 0, 0, 0.05)',
+          boxShadow: 'var(--shadow-rest)',
           fontFamily: 'inherit',
         }}
       >

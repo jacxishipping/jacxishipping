@@ -117,7 +117,7 @@ export default function Modal({
             exit={{ opacity: 0, y: 24, scale: 0.98 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
             className={[
-              "relative flex max-h-[calc(100%-16px)] w-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] shadow-[0_24px_60px_rgba(var(--text-primary-rgb),0.15),0_8px_16px_rgba(var(--text-primary-rgb),0.1)] outline-none sm:max-h-[calc(100%-40px)] sm:rounded-3xl",
+              "relative flex max-h-[calc(100%-16px)] w-full flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] shadow-[var(--shadow-overlay)] outline-none sm:max-h-[calc(100%-40px)] sm:rounded-xl",
               className,
             ]
               .filter(Boolean)

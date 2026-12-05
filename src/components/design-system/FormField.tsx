@@ -74,8 +74,8 @@ const FormField = forwardRef<HTMLInputElement | HTMLTextAreaElement, BaseProps>(
     const fieldSize = size || (isCompact ? 'small' : 'medium');
 
     const controlClass = [
-      'ds-form-field-control w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)]',
-      fieldSize === 'small' ? 'px-2.5 py-1.5 text-[0.8125rem]' : 'px-3 py-2 text-[0.875rem]',
+      'ds-form-field-control w-full rounded-[var(--radius-control)] border bg-[var(--panel)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)]',
+      fieldSize === 'small' ? 'h-[32px] px-2.5 text-[0.8125rem]' : 'h-[40px] px-3 text-[0.875rem]',
       leftIcon ? 'pl-9' : '',
       rightIcon ? 'pr-9' : '',
       error

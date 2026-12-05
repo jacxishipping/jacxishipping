@@ -15,7 +15,7 @@ export default function EmptyState({ icon, title, description, action }: EmptySt
 		<JXBox
 			padding="none"
 			border={false}
-			className="animate-fade-in-up !bg-transparent flex min-h-[240px] flex-col items-center justify-center gap-3 py-8 text-center"
+			className="animate-fade-in-up !bg-transparent flex min-h-[180px] flex-col items-center justify-center gap-3 px-4 py-6 text-center"
 			style={{ fontFamily: 'inherit' }}
 		>
 			<div

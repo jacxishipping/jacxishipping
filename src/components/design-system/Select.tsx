@@ -104,8 +104,8 @@ export default function Select({
           disabled={disabled}
           aria-invalid={error || undefined}
           className={[
-            'ds-select-control w-full appearance-none rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors',
-            fieldSize === 'small' ? 'px-2.5 py-1.5 text-[0.8125rem]' : 'px-3 py-2 text-[0.875rem]',
+            'ds-select-control w-full appearance-none rounded-[var(--radius-control)] border bg-[var(--panel)] text-[var(--text-primary)] outline-none transition-colors',
+            fieldSize === 'small' ? 'h-[32px] px-2.5 text-[0.8125rem]' : 'h-[40px] px-3 text-[0.875rem]',
             leftIcon ? 'pl-9' : '',
             'pr-9',
             value === '' ? 'text-[var(--text-secondary)]' : '',

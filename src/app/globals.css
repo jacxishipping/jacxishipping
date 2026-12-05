@@ -244,6 +244,15 @@ html {
 	
 	/* Other */
 	--radius: 0.75rem;
+	--radius-control: 8px;
+	--radius-panel: 12px;
+	--radius-badge: 6px;
+	--control-h-sm: 32px;
+	--control-h-md: 40px;
+	--control-h-lg: 44px;
+	--shadow-rest: none;
+	--shadow-hover: 0 4px 12px rgba(var(--text-primary-rgb), 0.08);
+	--shadow-overlay: 0 16px 48px rgba(var(--text-primary-rgb), 0.16);
 
 	/* Fonts: --font-inter / --font-urbanist are owned by next/font on <html> */
 
