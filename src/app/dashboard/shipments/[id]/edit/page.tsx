@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';

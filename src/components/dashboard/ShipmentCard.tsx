@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { useState, useEffect } from 'react';
 import { Button, StatusBadge } from '@/components/design-system';
 import { ArrowRight, Calendar, MapPin, Truck } from 'lucide-react';

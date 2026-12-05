@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { AdminRoute } from '@/components/auth/AdminRoute';

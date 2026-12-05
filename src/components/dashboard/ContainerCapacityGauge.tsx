@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { Box as BoxIcon, Car, Scale, ShieldAlert, Sparkles, CheckCircle2 } from 'lucide-react';
 
 export interface ContainerCapacityGaugeProps {

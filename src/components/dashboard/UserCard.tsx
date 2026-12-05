@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { Check, Copy, Eye, EyeOff, Key, Package, User, Eye as VisibilityIcon, Pencil as EditIcon, Trash2 as DeleteIcon } from 'lucide-react';
-import { JXBox } from "@jacxishippingorg/jx-ui-react";
+import { JXBox } from "@/components/design-system/JxCompat";
 import { JacxiButton } from '@/components/design-system/JacxiButton';
 import { Button, Tooltip } from '@/components/design-system';
 

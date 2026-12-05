@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Eye, Pencil, Plus, Search, Trash2, Truck, Layers } from 'lucide-react';

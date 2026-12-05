@@ -1,9 +1,13 @@
 'use client';
 
-import type { ComponentProps, CSSProperties } from 'react';
-import { SpringButton } from '@jacxishippingorg/jx-ui-react';
+import type { ButtonHTMLAttributes, CSSProperties } from 'react';
+import { SpringButton } from '@/components/design-system/JxCompat';
 
-export type JacxiButtonProps = ComponentProps<typeof SpringButton>;
+export type JacxiButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  tone?: 'primary' | 'secondary' | 'success' | 'warning' | 'danger';
+  variant?: 'solid' | 'outline' | 'soft' | 'glass';
+  icon?: React.ReactNode;
+};
 
 /**
  * JacxiButton — the Jacxi-gold primary button.

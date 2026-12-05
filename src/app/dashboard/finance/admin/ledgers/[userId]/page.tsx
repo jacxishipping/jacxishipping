@@ -1,7 +1,7 @@
 "use client";
 import { forwardRef, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { formatMoney as formatCurrency } from "@/lib/format";
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { ArrowLeft as ArrowBack, Check, ChevronLeft, ChevronRight, DollarSign as AttachMoney, Download, ListFilter as FilterList, Pencil as Edit, Plus as Add, Printer as Print, Search, Trash2 as Delete, TrendingDown as TrendingDownIcon, TrendingUp as TrendingUpIcon, Truck as LocalShipping, X as Close } from 'lucide-react';
 
 import { useSession } from "next-auth/react";

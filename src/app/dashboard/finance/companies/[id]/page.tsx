@@ -1,7 +1,7 @@
 'use client';
 
 import { formatMoney as formatCurrency } from '@/lib/format';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 
 import { Suspense, ChangeEvent, ReactNode, useEffect, useMemo, useState, forwardRef, type CSSProperties, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import Link from 'next/link';

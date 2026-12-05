@@ -14,7 +14,7 @@ import { Eye as Visibility, EyeOff as VisibilityOff, Mail as Email, Lock, ArrowR
 // TextField look: --background surface, gold focus ring). Worker C's
 // migration referenced INPUT_CLS but never defined it.
 const INPUT_CLS =
-  'w-full rounded-lg border border-[rgba(var(--border-rgb),0.9)] bg-[var(--background)] px-3 py-2.5 text-base text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]';
+  'h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--panel)] px-3 text-sm text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] hover:border-[var(--text-secondary)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.14)]';
 
 
 function SignInPageContent() {
@@ -119,53 +119,34 @@ function SignInPageContent() {
 
 
 	return (
-		<div
-			className="py-12 px-4 sm:py-20 sm:px-6 lg:px-8"
-			style={{ minHeight: '100vh', backgroundColor: 'var(--background)', display: 'flex', alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'hidden' }}
-		>
+		<main className="min-h-[100vh] bg-[var(--background)] px-4 py-8 sm:px-6 lg:grid lg:place-items-center lg:px-8">
 			<motion.div
-				initial={{ opacity: 1 }}
-				animate={{ opacity: 1 }}
-				transition={{ duration: 1.2 }}
-				style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}
-			>
-				<div
-					style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 80% 60% at 50% -10%, rgba(var(--accent-gold-rgb), 0.08) 0%, transparent 60%)' }}
-				/>
-				<div
-					style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse 55% 45% at 100% 100%, rgba(var(--accent-gold-rgb), 0.04) 0%, transparent 70%)' }}
-				/>
-			</motion.div>
-
-			{/* Main Content */}
-			<motion.div
-				// Start visible so SSR HTML is never blank; animation only from a small offset
-				initial={{ opacity: 1, y: 20 }}
+				initial={{ opacity: 1, y: 12 }}
 				animate={{ opacity: 1, y: 0 }}
-				transition={{ duration: 0.6 }}
-				style={{ maxWidth: 448, width: '100%', position: 'relative', zIndex: 10 }}
+				transition={{ duration: 0.35 }}
+				className="mx-auto grid w-full max-w-[980px] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)] shadow-[0_16px_48px_rgba(var(--text-primary-rgb),0.10)] lg:min-h-[620px] lg:grid-cols-[0.92fr_1.08fr]"
 			>
-				{/* Glass Card */}
-				<div
-					className="relative overflow-hidden rounded-[32px] border border-[rgba(var(--accent-gold-rgb),0.15)] p-8 shadow-[0_32px_80px_rgba(var(--text-primary-rgb),0.16),0_0_0_1px_rgba(var(--accent-gold-rgb),0.08)] sm:p-10"
-					style={{ position: 'relative', backdropFilter: 'blur(20px)', background: 'rgba(var(--panel-rgb), 0.92)', overflow: 'hidden' }}
-				>
+				<section className="hidden min-h-[620px] flex-col justify-between border-r border-[var(--border)] bg-[var(--text-primary)] p-10 text-white lg:flex">
+					<SiteLogo variant="dashboard" theme="dark" className="w-[132px]" priority />
+					<div className="max-w-[340px]">
+						<p className="mb-4 text-xs font-semibold uppercase text-[rgba(255,255,255,0.64)]">Operations portal</p>
+						<h2 className="text-[2.25rem] font-semibold leading-[1.08] tracking-normal">Shipments, documents, and accounts in one place.</h2>
+					</div>
+					<p className="text-sm text-[rgba(255,255,255,0.58)]">JACXI Shipping</p>
+				</section>
+
+				<section className="flex min-h-[560px] flex-col justify-center px-6 py-10 sm:px-10 lg:min-h-[620px] lg:px-12">
+					<div className="mb-8 lg:hidden">
+						<SiteLogo variant="dashboard" className="w-[132px]" priority />
+					</div>
 					<div style={{ position: 'relative', zIndex: 1 }}>
 						{/* Header */}
-						<div style={{ textAlign: 'center', marginBottom: 24 }}>
-							<div style={{ display: 'flex', justifyContent: 'center', marginBottom: 24 }}>
-								<SiteLogo variant="dashboard" className="w-[120px]" priority />
-							</div>
-							<h1
-								className="text-[1.875rem] sm:text-4xl"
-								style={{ fontWeight: 700, background: 'linear-gradient(135deg, var(--text-primary) 0%, var(--accent-gold) 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', marginBottom: 8 }}
-							>
+						<div className="mb-7">
+							<p className="mb-2 text-xs font-semibold uppercase text-[var(--text-secondary)]">Secure account access</p>
+							<h1 className="mb-2 text-[1.75rem] font-semibold leading-tight text-[var(--text-primary)] sm:text-[2rem]">
 								{t('auth.signIn')}
 							</h1>
-							<p
-								
-								style={{ color: 'var(--text-secondary)' }}
-							>
+							<p className="text-sm leading-6 text-[var(--text-secondary)]">
 								{t('auth.signInSubtitle')}
 							</p>
 						</div>
@@ -262,8 +243,7 @@ function SignInPageContent() {
 						<button
 							type="submit"
 							disabled={isLoading}
-							className="flex w-full items-center justify-center gap-2 rounded-lg py-3 text-base font-semibold text-white shadow-[0_4px_14px_rgba(var(--accent-gold-rgb),0.25)] transition-all hover:shadow-[0_4px_14px_rgba(var(--accent-gold-rgb),0.35)] disabled:opacity-60"
-							style={{ background: 'linear-gradient(135deg, var(--accent-gold) 0%, #B8960C 100%)' }}
+							className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent-gold)] text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--accent-gold-400,#ddbE57)] disabled:cursor-not-allowed disabled:opacity-60"
 						>
 							{isLoading ? (
 								<span className="flex items-center gap-2">
@@ -318,9 +298,9 @@ function SignInPageContent() {
 							</DSButton>
 						</div>
 					</div>
-				</div>
+				</section>
 			</motion.div>
-		</div>
+		</main>
 	);
 }
 

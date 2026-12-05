@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Activity, Calculator, Truck, Bot, ArrowRight } from 'lucide-react';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import Modal from '@/components/design-system/Modal';
 import ShipmentCalculator from '@/components/dashboard/ShipmentCalculator';
 import DashboardAiBrief from '@/components/dashboard/DashboardAiBrief';

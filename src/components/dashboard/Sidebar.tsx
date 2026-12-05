@@ -36,7 +36,7 @@ import {
 } from 'lucide-react';
 import { signOut, useSession } from 'next-auth/react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { JXBox, JXButton, JXDivider, JXAvatar } from "@jacxishippingorg/jx-ui-react";
+import { JXBox, JXButton, JXDivider, JXAvatar } from "@/components/design-system/JxCompat";
 import { JacxiButton } from '@/components/design-system/JacxiButton';
 import Tooltip from '@/components/design-system/Tooltip';
 import { hasPermission, type Permission } from '@/lib/rbac';

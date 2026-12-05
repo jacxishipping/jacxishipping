@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@source "../../node_modules/@jacxishippingorg/jx-ui-react/dist-lib";
 
 /* Smooth Scroll Behavior */
 html {
@@ -593,6 +592,52 @@ html[data-density="compact"],
 }
 .barcode-scan-line {
 	animation: barcode-scan-line 2s ease-in-out infinite alternate;
+}
+
+/* --------------------------------------------------------------------------
+   Dashboard-native surface pass
+   -------------------------------------------------------------------------- */
+.dashboard-surface {
+  gap: 20px;
+}
+
+.dashboard-header,
+.dashboard-panel,
+.stats-card,
+.page-header-root > div,
+.ds-modal,
+[class*="rounded-2xl"][class*="border"] {
+  border-radius: 12px !important;
+}
+
+.dashboard-header {
+  box-shadow: none;
+  border-top: 0 !important;
+}
+
+.dashboard-panel {
+  border-top: 0 !important;
+  box-shadow: none;
+}
+
+.dashboard-panel > header {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.dashboard-panel > div:not(header):not(footer) {
+  padding-top: 12px;
+}
+
+.stats-card {
+  box-shadow: none !important;
+}
+
+.ds-button,
+button.ds-compact-btn {
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
 body {

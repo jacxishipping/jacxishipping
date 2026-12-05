@@ -1,6 +1,6 @@
 'use client';
 import { formatMoney as formatCurrency } from '@/lib/format';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { CreditCard as Payment, DollarSign as AttachMoney, Eye as Visibility, ListFilter as FilterList, Search, TrendingDown as TrendingDownIcon, TrendingUp as TrendingUpIcon, Users as People } from 'lucide-react';
 
 import { useSession } from 'next-auth/react';

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { JXBox, JXDivider, JXAvatar } from "@jacxishippingorg/jx-ui-react";
+import { JXBox, JXDivider, JXAvatar } from "@/components/design-system/JxCompat";
 import { JacxiButton } from '@/components/design-system/JacxiButton';
 import {
   Settings,

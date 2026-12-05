@@ -1,7 +1,7 @@
 "use client";
 
 import { Anchor, AlertTriangle, CheckCircle2, Clock, Truck, XCircle } from 'lucide-react';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { ReactNode, type CSSProperties } from 'react';
 import { useTheme } from '@/hooks/useTheme';
 

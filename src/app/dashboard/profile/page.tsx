@@ -1,7 +1,7 @@
 'use client';
 
 import { ChangeEvent, useEffect, useRef, useState } from 'react';
-import { JXBox, JXAvatar } from '@jacxishippingorg/jx-ui-react';
+import { JXBox, JXAvatar } from '@/components/design-system/JxCompat';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import {

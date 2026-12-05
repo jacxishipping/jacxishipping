@@ -1,6 +1,6 @@
 "use client";
 
-import { JXButton } from '@jacxishippingorg/jx-ui-react';
+import { JXButton } from '@/components/design-system/JxCompat';
 import type { ButtonHTMLAttributes, ElementType, ReactNode } from 'react';
 import Link from 'next/link';
 import { useTheme } from '@/hooks/useTheme';

@@ -2,7 +2,7 @@
 
 
 import { Suspense, useState, forwardRef, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { Badge as BadgeIcon, Building as LocationCityIcon, ChevronDown, Eye as Visibility, EyeOff as VisibilityOff, Globe as PublicIcon, House as HomeIcon, Lock as LockIcon, Mail as EmailIcon, Phone as PhoneIcon, User as PersonIcon } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';

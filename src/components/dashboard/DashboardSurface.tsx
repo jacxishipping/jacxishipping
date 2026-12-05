@@ -1,7 +1,7 @@
 "use client";
 
 import { ReactNode } from 'react';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { cn } from '@/lib/utils';
 
 type DashboardSurfaceProps = {
@@ -51,15 +51,14 @@ export function DashboardHeader({ title, description, meta, actions, className }
 			surface="elevated"
 			padding="none"
 			className={cn(
-				'dashboard-header flex flex-col gap-3 !rounded-2xl border px-4 py-4 text-[var(--text-primary)]',
+				'dashboard-header flex flex-col gap-3 rounded-lg border px-4 py-4 text-[var(--text-primary)]',
 				'sm:flex-row sm:items-center sm:justify-between',
-				'glass-gold',
+				'bg-[var(--panel)]',
 				className,
 			)}
 			style={{
 				borderColor: 'var(--border)',
-				borderTop: '2px solid rgba(var(--accent-gold-rgb), 0.3)',
-				boxShadow: '0 12px 30px rgba(var(--text-primary-rgb),0.08)',
+				boxShadow: 'none',
 				fontFamily: 'inherit',
 			}}
 		>
@@ -131,14 +130,13 @@ export function DashboardPanel({
 			surface="elevated"
 			padding="none"
 			className={cn(
-				'dashboard-panel relative flex flex-col !rounded-2xl !border-[var(--border)] !bg-[var(--panel)] text-[var(--text-primary)]',
+				'dashboard-panel relative flex flex-col rounded-lg !border-[var(--border)] !bg-[var(--panel)] text-[var(--text-primary)]',
 				'min-w-0 overflow-hidden transition-shadow duration-200',
 				fullHeight && 'h-full',
 				className,
 			)}
 			style={{
-				borderTop: '2px solid rgba(var(--accent-gold-rgb), 0.3)',
-				boxShadow: '0 1px 3px rgba(15, 23, 42, 0.04), 0 12px 28px rgba(var(--text-primary-rgb), 0.06)',
+				boxShadow: 'none',
 				maxWidth: '100%',
 				fontFamily: 'inherit',
 			}}

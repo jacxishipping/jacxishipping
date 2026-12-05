@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { JXBox } from "@jacxishippingorg/jx-ui-react";
+import { JXBox } from "@/components/design-system/JxCompat";
 import { JacxiButton } from './JacxiButton';
 import { X } from "lucide-react";
 import { ReactNode, useEffect, useRef } from "react";

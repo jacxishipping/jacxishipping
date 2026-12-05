@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from 'framer-motion';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { ReactNode, useState, useEffect } from 'react';
 import { useTheme } from '@/hooks/useTheme';
 

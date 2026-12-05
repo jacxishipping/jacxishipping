@@ -2,7 +2,7 @@
 
 
 import { Suspense, useState, useEffect, forwardRef, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
-import { JXBox, JXChip } from '@jacxishippingorg/jx-ui-react';
+import { JXBox, JXChip } from '@/components/design-system/JxCompat';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';

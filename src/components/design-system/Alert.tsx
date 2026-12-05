@@ -1,6 +1,6 @@
 "use client";
 
-import { JXBox, JXButton } from "@jacxishippingorg/jx-ui-react";
+import { JXBox, JXButton } from "@/components/design-system/JxCompat";
 import { ReactNode } from "react";
 import Tooltip from "./Tooltip";
 import {

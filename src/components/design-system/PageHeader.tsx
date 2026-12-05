@@ -1,6 +1,6 @@
 "use client";
 
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { ReactNode } from 'react';
 import Breadcrumbs, { BreadcrumbsCompact } from './Breadcrumbs';
 import { useTheme } from '@/hooks/useTheme';

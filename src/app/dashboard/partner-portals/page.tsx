@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Building2, Users, Package, ShieldCheck } from 'lucide-react';

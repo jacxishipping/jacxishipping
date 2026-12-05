@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { JXBox } from "@jacxishippingorg/jx-ui-react";
+import { JXBox } from "@/components/design-system/JxCompat";
 import { JacxiButton } from '@/components/design-system/JacxiButton';
 import { 
   LayoutGrid, 
