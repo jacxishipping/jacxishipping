@@ -1,6 +1,7 @@
 import { LineItemType, Prisma } from '@prisma/client';
 import { prisma } from '@/lib/db';
 import { roundToCents } from '@/lib/financial/money';
+import { normalizeInvoiceExpenseDescription } from '@/lib/invoice-ledger-sync';
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 
