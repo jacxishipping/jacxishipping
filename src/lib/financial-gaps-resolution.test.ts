@@ -7,6 +7,7 @@ import { OPEN_INVOICE_STATUSES, reconcileInvoicePaymentFields, TERMINAL_INVOICE_
 import { calculateInvoiceExpenseBalance } from './financial/invoice-balances';
 import { syncShipmentPurchasePriceEntries } from './shipment-purchase-price';
 import { normalizeRecordedPaymentMethod, validateRecordedPaymentAmount } from './financial/record-payment';
+import { normalizePaymentMethod } from './billing/shipment-charges';
 
 describe('Financial Ledger & Invoicing Gap Resolutions', () => {
   it('preserves supported recorded payment methods', () => {
@@ -14,6 +15,11 @@ describe('Financial Ledger & Invoicing Gap Resolutions', () => {
     assert.strictEqual(normalizeRecordedPaymentMethod('CHECK'), 'CHECK');
     assert.strictEqual(normalizeRecordedPaymentMethod('WIRE'), 'WIRE_TRANSFER');
     assert.strictEqual(normalizeRecordedPaymentMethod('CREDIT_CARD'), 'CREDIT_CARD');
+  });
+
+  it('normalizes invoice refund methods without losing CASH or CHECK', () => {
+    assert.strictEqual(normalizePaymentMethod('CASH'), 'CASH');
+    assert.strictEqual(normalizePaymentMethod('CHECK'), 'CHECK');
   });
 
   it('rejects overpayments and accepts exact or partial category payments', () => {
