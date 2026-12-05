@@ -2,9 +2,68 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert';
 import { recalculateUserLedgerBalances } from './user-ledger';
 import { recalculateCompanyLedgerBalances } from './company-ledger';
-import { invoiceLineItemMatchesLedgerEntry, normalizeInvoiceExpenseDescription } from './invoice-ledger-sync';
+import { invoiceLineItemMatchesLedgerEntry, normalizeInvoiceExpenseDescription, shouldPostInvoiceLineToLedger } from './invoice-ledger-sync';
+import { OPEN_INVOICE_STATUSES } from './billing/invoice-status';
+import { calculateInvoiceExpenseBalance } from './financial/invoice-balances';
+import { syncShipmentPurchasePriceEntries } from './shipment-purchase-price';
 
 describe('Financial Ledger & Invoicing Gap Resolutions', () => {
+  it('includes partially paid invoices in shared open-invoice status lists', () => {
+    assert.deepStrictEqual(
+      OPEN_INVOICE_STATUSES,
+      ['PENDING', 'SENT', 'PARTIALLY_PAID', 'OVERDUE'],
+    );
+  });
+
+  it('only posts non-purchase, non-discount manual invoice lines to the ledger', () => {
+    assert.strictEqual(shouldPostInvoiceLineToLedger('SHIPPING_FEE'), true);
+    assert.strictEqual(shouldPostInvoiceLineToLedger('PURCHASE_PRICE'), false);
+    assert.strictEqual(shouldPostInvoiceLineToLedger('VEHICLE_PRICE'), false);
+    assert.strictEqual(shouldPostInvoiceLineToLedger('DISCOUNT'), false);
+  });
+
+  it('calculates only the expense balance that an expenses payment may settle', () => {
+    const balance = calculateInvoiceExpenseBalance({
+      total: 500,
+      amountPaid: 50,
+      lineItems: [
+        { type: 'PURCHASE_PRICE', amount: 400 },
+        { type: 'SHIPPING_FEE', amount: 100 },
+      ],
+    });
+
+    assert.strictEqual(balance, 50);
+  });
+
+  it('posts purchase debits and matching cash credits without duplicating due entries', async () => {
+    const created: Array<{ type: string; amount: number; metadata: unknown }> = [];
+    const fakeDb = {
+      ledgerEntry: {
+        findMany: async () => [],
+        deleteMany: async () => ({ count: 0 }),
+        create: async ({ data }: { data: { type: string; amount: number; metadata: unknown } }) => {
+          created.push({ type: data.type, amount: data.amount, metadata: data.metadata });
+          return { id: `entry-${created.length}`, ...data };
+        },
+      },
+    };
+
+    await syncShipmentPurchasePriceEntries(fakeDb as any, {
+      shipmentId: 'ship-1',
+      userId: 'user-1',
+      purchasePriceAmount: 5000,
+      serviceType: 'PURCHASE_AND_SHIPPING',
+      vehicleLabel: '2020 Test Vehicle',
+      actorUserId: 'admin-1',
+      paymentMode: 'CASH',
+    });
+
+    assert.deepStrictEqual(created.map((entry) => [entry.type, entry.amount]), [
+      ['DEBIT', 5000],
+      ['CREDIT', 5000],
+    ]);
+  });
+
   it('user ledger recalculation correctly accumulates balances and batches updates', async () => {
     const entries = [
       { id: 'e1', type: 'DEBIT', amount: 500, balance: 0, metadata: {} },

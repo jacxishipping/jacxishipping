@@ -7,6 +7,7 @@ import { recalculateUserLedgerBalances } from '@/lib/user-ledger';
 import { TransactionInfoType, PaymentMethod } from '@prisma/client';
 import { sendLedgerTransactionEmail } from '@/lib/email';
 import { roundToCents } from '@/lib/financial/money';
+import { calculateInvoiceExpenseBalance } from '@/lib/financial/invoice-balances';
 
 type PaymentCategory = 'PURCHASE_PRICE' | 'EXPENSES';
 
@@ -419,7 +420,13 @@ export async function POST(request: NextRequest) {
               ...(shipmentContainerIds.length > 0 ? [{ containerId: { in: shipmentContainerIds } }] : []),
             ],
           },
-          select: { id: true, total: true, amountPaid: true, shipmentId: true },
+          select: {
+            id: true,
+            total: true,
+            amountPaid: true,
+            shipmentId: true,
+            lineItems: { select: { type: true, amount: true } },
+          },
           orderBy: { createdAt: 'asc' },
         });
 
@@ -436,7 +443,13 @@ export async function POST(request: NextRequest) {
           if (remainingPaymentForInvoices <= 0) break;
 
           const currentPaid = inv.amountPaid ?? 0;
-          const unpaid = roundToCents(Math.max(0, inv.total - currentPaid));
+          const unpaid = validatedData.paymentCategory === 'EXPENSES'
+            ? calculateInvoiceExpenseBalance({
+                total: inv.total,
+                amountPaid: currentPaid,
+                lineItems: inv.lineItems,
+              })
+            : roundToCents(Math.max(0, inv.total - currentPaid));
           if (unpaid <= 0) continue;
 
           const appliedToInvoice = roundToCents(Math.min(remainingPaymentForInvoices, unpaid));

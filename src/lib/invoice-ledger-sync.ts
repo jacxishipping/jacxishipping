@@ -1,3 +1,8 @@
+export function shouldPostInvoiceLineToLedger(lineItemType: string): boolean {
+  const excludedTypes = new Set(['PURCHASE_PRICE', 'VEHICLE_PRICE', 'DISCOUNT']);
+  return !excludedTypes.has(String(lineItemType).toUpperCase());
+}
+
 export function normalizeInvoiceExpenseDescription(value: string) {
   return value
     .toLowerCase()

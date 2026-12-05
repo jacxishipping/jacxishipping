@@ -1,5 +1,12 @@
 import { UserInvoiceStatus } from '@prisma/client';
 
+export const OPEN_INVOICE_STATUSES: UserInvoiceStatus[] = [
+  'PENDING',
+  'SENT',
+  'PARTIALLY_PAID',
+  'OVERDUE',
+];
+
 /**
  * Allowed status transitions for a UserInvoice.
  *

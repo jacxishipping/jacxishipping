@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { OPEN_INVOICE_STATUSES } from '@/lib/billing/invoice-status';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { hasPermission } from '@/lib/rbac';
@@ -31,7 +32,7 @@ export async function GET(request: NextRequest) {
     const now = new Date();
 
     const where: Record<string, unknown> = {
-      status: { in: ['PENDING', 'SENT', 'OVERDUE'] },
+      status: { in: OPEN_INVOICE_STATUSES },
       dueDate: { lt: now },
     };
 

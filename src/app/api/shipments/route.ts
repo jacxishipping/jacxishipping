@@ -513,11 +513,13 @@ export async function POST(request: NextRequest) {
                 invoiceNumber,
                 userId,
                 shipmentId: createdShipment.id,
-                status: 'PENDING',
+                status: paymentMode === 'CASH' ? 'PAID' : 'PENDING',
                 subtotal: parsedPurchasePrice && parsedPurchasePrice > 0 ? parsedPurchasePrice : 0,
                 total: parsedPurchasePrice && parsedPurchasePrice > 0 ? parsedPurchasePrice : 0,
-                amountPaid: 0,
-                amountRemaining: parsedPurchasePrice && parsedPurchasePrice > 0 ? parsedPurchasePrice : 0,
+                amountPaid: paymentMode === 'CASH' && parsedPurchasePrice && parsedPurchasePrice > 0 ? parsedPurchasePrice : 0,
+                amountRemaining: paymentMode === 'CASH' ? 0 : parsedPurchasePrice && parsedPurchasePrice > 0 ? parsedPurchasePrice : 0,
+                paidDate: paymentMode === 'CASH' ? new Date() : null,
+                paymentMethod: paymentMode === 'CASH' ? 'CASH' : null,
                 tax: 0,
                 discount: 0,
               },
@@ -566,6 +568,7 @@ export async function POST(request: NextRequest) {
                 [parsedVehicleYear, vehicleMake, vehicleModel].filter(Boolean).join(' ') || vehicleType,
               vehicleVIN: vehicleVIN ?? null,
               actorUserId: actorId,
+              paymentMode: paymentMode || null,
             }
           : null;
 
