@@ -17,6 +17,7 @@ import CarrierSettlementModal from '@/components/finance/CarrierSettlementModal'
 import { printCompanyPriceList, printTransitPriceList } from '@/lib/price-list-print';
 import { openUniversalShipmentExport } from '@/components/shipments/UniversalShipmentExportModal';
 import { detectPriceListCorridor, isTransitPriceList, CORRIDOR_DEFINITIONS } from '@/lib/price-list-corridors';
+import LedgerAttachmentField, { LedgerAttachment } from '@/components/finance/LedgerAttachmentField';
 
 /** Bare input with the Jacxi field look (no label) — search fields, table-cell editors. */
 const BareInput = forwardRef<HTMLInputElement | HTMLTextAreaElement, BareInputProps>(function BareInput(
@@ -446,7 +447,7 @@ function CompanyLedgerDetailPageContent() {
     effectiveFrom: '',
     mode: 'merge' as PriceListImportMode,
   });
-  const [filters, setFilters] = useState({ search: '', type: '', source: '', shipmentId: '' });
+  const [filters, setFilters] = useState({ search: '', type: '', source: '', shipmentId: '', startDate: '', endDate: '' });
   const [shipmentSearch, setShipmentSearch] = useState('');
   const [shipmentRoleFilter, setShipmentRoleFilter] = useState<'ALL' | 'DISPATCH' | 'SHIPPING' | 'TRANSIT'>('ALL');
   const [shipmentStatusFilter, setShipmentStatusFilter] = useState('ALL');
@@ -499,6 +500,7 @@ function CompanyLedgerDetailPageContent() {
     reference: '',
     notes: '',
   });
+  const [attachment, setAttachment] = useState<LedgerAttachment | null>(null);
 
   // Edit entry state
   const [openEditEntry, setOpenEditEntry] = useState(false);
@@ -774,6 +776,8 @@ function CompanyLedgerDetailPageContent() {
     if (filters.type) params.append('type', filters.type);
     if (filters.source) params.append('source', filters.source);
     if (filters.shipmentId) params.append('shipmentId', filters.shipmentId);
+    if (filters.startDate) params.append('startDate', filters.startDate);
+    if (filters.endDate) params.append('endDate', filters.endDate);
 
     const response = await fetch(`/api/finance/companies/${companyId}/ledger?${params}`);
     const data = await response.json();
@@ -820,7 +824,7 @@ function CompanyLedgerDetailPageContent() {
   useEffect(() => {
     if (!companyId) return;
     void fetchLedger();
-  }, [filters.search, filters.type, filters.source, filters.shipmentId]);
+  }, [filters.search, filters.type, filters.source, filters.shipmentId, filters.startDate, filters.endDate]);
 
   useEffect(() => {
     if (!focusedEntryId) {
@@ -887,6 +891,11 @@ function CompanyLedgerDetailPageContent() {
           category: formData.category || undefined,
           reference: formData.reference || undefined,
           notes: formData.notes || undefined,
+          metadata: attachment ? {
+            attachmentUrl: attachment.url,
+            attachmentName: attachment.name,
+            attachmentType: attachment.type,
+          } : undefined,
         }),
       });
 
@@ -899,6 +908,7 @@ function CompanyLedgerDetailPageContent() {
       toast.success('Transaction created');
       setOpenEntry(false);
       setIsPaymentMode(false);
+      setAttachment(null);
       setFormData({
         description: '',
         type: 'CREDIT',
@@ -1223,7 +1233,7 @@ function CompanyLedgerDetailPageContent() {
         );
       }
 
-      setFilters({ search: '', type: '', source: 'BANK_IMPORT', shipmentId: '' });
+      setFilters({ search: '', type: '', source: 'BANK_IMPORT', shipmentId: '', startDate: '', endDate: '' });
       setOpenImportDialog(false);
       resetImportForm();
       await Promise.all([fetchCompany(), fetchLedger(), fetchReport()]);
@@ -1336,6 +1346,17 @@ function CompanyLedgerDetailPageContent() {
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
                 {row.category || 'General'}{row.reference ? ` • Ref: ${row.reference}` : ''}
               </JXBox>
+              {typeof metadata.attachmentUrl === 'string' && (
+                <a
+                  href={metadata.attachmentUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  onClick={(event) => event.stopPropagation()}
+                  className="mt-1 inline-flex text-xs font-semibold text-[var(--accent-gold)] hover:underline"
+                >
+                  Attachment: {typeof metadata.attachmentName === 'string' ? metadata.attachmentName : 'View file'}
+                </a>
+              )}
             {(() => {
               const metadata = (row.metadata || {}) as Record<string, unknown>;
               const metaShipmentId = typeof metadata.shipmentId === 'string' ? metadata.shipmentId : null;
@@ -1916,11 +1937,19 @@ function CompanyLedgerDetailPageContent() {
             )}
           </JXBox>
 
-          <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '12px', marginBottom: '16px'}} className="grid-cols-1 grid md:grid-cols-[minmax(0,_1fr)_160px_160px_220px]">
+          <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '12px', marginBottom: '16px'}} className="grid-cols-1 grid md:grid-cols-[minmax(0,_1fr)_160px_160px_220px_150px_150px]">
             <BareInput placeholder="Search description / category / notes" value={filters.search} onChange={(event) => setFilters((prev) => ({ ...prev, search: event.target.value }))} size="small" />
             <BareSelect options={[{ value: "", label: 'All Types' }, { value: "DEBIT", label: 'DEBIT' }, { value: "CREDIT", label: 'CREDIT' }]} value={filters.type} size="small" onChange={(event) => setFilters((prev) => ({ ...prev, type: event.target.value }))} />
             <BareSelect options={[{ value: "", label: 'All Sources' }, { value: "BANK_IMPORT", label: 'Bank Imports' }, { value: "MANUAL", label: 'Manual Entries' }]} value={filters.source} size="small" onChange={(event) => setFilters((prev) => ({ ...prev, source: event.target.value }))} />
             <BareSelect options={[{ value: "", label: `All Shipments (${company.shipments?.length || 0})` }, ...(company.shipments || []).map((s) => ({ value: s.id, label: `${s.vehicleVIN ? `${s.vehicleVIN.slice(-8)} • ` : ''}${[s.vehicleMake, s.vehicleModel].filter(Boolean).join(' ') || 'Shipment'}` }))]} value={filters.shipmentId} size="small" onChange={(event) => setFilters((prev) => ({ ...prev, shipmentId: event.target.value }))} />
+            <div className="min-w-0">
+              <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]" htmlFor="company-ledger-start-date">From date</label>
+              <BareInput id="company-ledger-start-date" type="date" value={filters.startDate} onChange={(event) => setFilters((prev) => ({ ...prev, startDate: event.target.value }))} size="small" />
+            </div>
+            <div className="min-w-0">
+              <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]" htmlFor="company-ledger-end-date">To date</label>
+              <BareInput id="company-ledger-end-date" type="date" value={filters.endDate} onChange={(event) => setFilters((prev) => ({ ...prev, endDate: event.target.value }))} size="small" />
+            </div>
           </JXBox>
 
           {filters.shipmentId && (
@@ -3018,6 +3047,10 @@ function CompanyLedgerDetailPageContent() {
               <FormField label="Reference" value={formData.reference} onChange={(event) => setFormData((prev) => ({ ...prev, reference: event.target.value }))} />
             </JXBox>
             <FormField label="Notes" rows={3} multiline value={formData.notes} onChange={(event) => setFormData((prev) => ({ ...prev, notes: event.target.value }))} />
+            <div>
+              <div className="mb-2 text-sm font-semibold text-[var(--text-primary)]">Attachment</div>
+              <LedgerAttachmentField value={attachment} onChange={setAttachment} />
+            </div>
         </Modal>
 
         <Modal

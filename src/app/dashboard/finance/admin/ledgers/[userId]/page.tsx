@@ -8,6 +8,7 @@ import { useSession } from "next-auth/react";
 import { useRouter, useParams } from "next/navigation";
 import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
+import LedgerAttachmentField, { LedgerAttachment } from '@/components/finance/LedgerAttachmentField';
 import { hasPermission } from "@/lib/rbac";
 import {
   Breadcrumbs,
@@ -193,6 +194,7 @@ export default function UserLedgerManagementPage() {
     amount: "",
     notes: "",
   });
+  const [attachment, setAttachment] = useState<LedgerAttachment | null>(null);
 
   useEffect(() => {
     if (status === "loading") return;
@@ -268,12 +270,18 @@ export default function UserLedgerManagementPage() {
           transactionInfoType: formData.transactionInfoType,
           amount,
           notes: formData.notes,
+          metadata: attachment ? {
+            attachmentUrl: attachment.url,
+            attachmentName: attachment.name,
+            attachmentType: attachment.type,
+          } : undefined,
         }),
       });
 
       if (response.ok) {
         toast.success("Transaction added successfully");
         setShowAddModal(false);
+        setAttachment(null);
         setFormData({
           description: "",
           type: "DEBIT",
@@ -466,6 +474,16 @@ export default function UserLedgerManagementPage() {
                 <p className="text-sm leading-relaxed" style={{fontSize: "0.75rem", color: "var(--text-secondary)", marginTop: '4px'}}>
                   {row.notes}
                 </p>
+              )}
+              {typeof row.metadata?.attachmentUrl === 'string' && (
+                <a
+                  href={row.metadata.attachmentUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-1 inline-flex text-xs font-semibold text-[var(--accent-gold)] hover:underline"
+                >
+                  Attachment: {typeof row.metadata.attachmentName === 'string' ? row.metadata.attachmentName : 'View file'}
+                </a>
               )}
               {row.shipment && (
                 <p className="text-sm leading-relaxed" style={{fontSize: "0.75rem", color: "var(--accent-gold)", marginTop: '4px'}}>
@@ -830,6 +848,10 @@ export default function UserLedgerManagementPage() {
               <div className="min-w-0 flex-1"><FormField label="Notes (Optional)" value={formData.notes} onChange={(e) =>
                   setFormData({ ...formData, notes: e.target.value })
                 } placeholder="Add any additional notes" multiline rows={3} /></div>
+              <div className="min-w-0 flex-1">
+                <div className="mb-2 text-sm font-semibold text-[var(--text-primary)]">Attachment</div>
+                <LedgerAttachmentField value={attachment} onChange={setAttachment} />
+              </div>
             </JXBox>
       </Modal>
       </form>

@@ -94,8 +94,7 @@ export default function DocumentsPage() {
 	const [loading, setLoading] = useState(true);
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
-    
-    // Preview & Tab State
+    const [totalDocuments, setTotalDocuments] = useState(0);
     const [activeTab, setActiveTab] = useState<'documents' | 'invoices'>('documents');
     const [previewDocument, setPreviewDocument] = useState<Document | null>(null);
     const [previewInvoice, setPreviewInvoice] = useState<{ id: string; invoiceNumber?: string; customerName?: string; totalAmount?: number; status?: string } | null>(null);
@@ -123,6 +122,7 @@ export default function DocumentsPage() {
                 const data = await response.json();
                 setDocuments(data.documents);
                 setTotalPages(data.pagination.pages);
+                setTotalDocuments(Number(data.pagination.total) || 0);
             }
         } catch (error) {
             console.error('Failed to fetch documents:', error);
@@ -270,8 +270,8 @@ export default function DocumentsPage() {
 
 	const categories = useMemo<DocumentCategory[]>(
 		() => {
-			const complianceTypes = ['CUSTOMS', 'INSURANCE', 'TITLE', 'INSPECTION_REPORT', 'CONTRACT'];
-            const templateTypes = ['TEMPLATE', 'INVOICE', 'BILL_OF_LADING']; // Mapping some types to "Templates" concept if needed
+			const complianceTypes = ['CUSTOMS', 'INSURANCE', 'TITLE', 'INSPECTION_REPORT', 'CONTRACT', 'EXPORT_DOCUMENT'];
+            const templateTypes = ['TEMPLATE', 'INVOICE', 'BILL_OF_LADING', 'PACKING_LIST'];
 
 			return [
 				{
@@ -370,7 +370,7 @@ export default function DocumentsPage() {
 					<StatsCard
 						icon={<FileText style={{ fontSize: 18 }} />}
 						title="Total Documents"
-						value={documents.length}
+						value={totalDocuments}
 						subtitle={activeTab === 'documents' ? 'Viewing Documents' : 'Click to View'}
 					/>
 				</div>
@@ -496,7 +496,10 @@ export default function DocumentsPage() {
 							label=""
 							placeholder="Search documents..."
 							value={search}
-							onChange={(e) => setSearch(e.target.value)}
+							onChange={(e) => {
+                                setSearch(e.target.value);
+                                setPage(1);
+                            }}
 							leftIcon={<SearchIcon style={{ fontSize: 20, color: 'var(--text-secondary)' }} />}
 						/>
 					</DashboardPanel>

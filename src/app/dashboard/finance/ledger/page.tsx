@@ -30,6 +30,7 @@ import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/da
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { hasPermission } from '@/lib/rbac';
 import { formatMoney as formatCurrency } from '@/lib/format';
+import LedgerAttachmentField, { LedgerAttachment } from '@/components/finance/LedgerAttachmentField';
 
 /** Bare input with the Jacxi field look (no label) — search fields, table-cell editors. */
 const BareInput = forwardRef<HTMLInputElement | HTMLTextAreaElement, BareInputProps>(function BareInput(
@@ -181,6 +182,7 @@ export default function LedgerPage() {
     amount: '',
     notes: '',
   });
+  const [attachment, setAttachment] = useState<LedgerAttachment | null>(null);
 
   useEffect(() => {
     if (status === 'loading') return;
@@ -359,12 +361,18 @@ export default function LedgerPage() {
           transactionInfoType: formData.transactionInfoType,
           amount,
           notes: formData.notes,
+          metadata: attachment ? {
+            attachmentUrl: attachment.url,
+            attachmentName: attachment.name,
+            attachmentType: attachment.type,
+          } : undefined,
         }),
       });
 
       if (response.ok) {
         toast.success('Transaction added successfully');
         setShowAddModal(false);
+        setAttachment(null);
         setFormData({ description: '', type: 'DEBIT', transactionInfoType: 'SHIPPING_PAYMENT', amount: '', notes: '' });
         fetchLedgerEntries();
       } else {
@@ -477,6 +485,16 @@ export default function LedgerPage() {
               <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
                 {row.notes}
               </p>
+            )}
+            {typeof row.metadata?.attachmentUrl === 'string' && (
+              <a
+                href={row.metadata.attachmentUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-1 inline-flex text-xs font-semibold text-[var(--accent-gold)] hover:underline"
+              >
+                Attachment: {typeof row.metadata.attachmentName === 'string' ? row.metadata.attachmentName : 'View file'}
+              </a>
             )}
             {row.shipment && (
               <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
@@ -757,6 +775,11 @@ export default function LedgerPage() {
               <div className="min-w-0 flex-1"><FormField label="Amount * (USD)" type="number" value={formData.amount} onChange={(e) => setFormData({ ...formData, amount: e.target.value })} placeholder="0.00" inputProps={{ step: '0.01', min: '0.01' }} required size="small" /></div>
 
               <div className="min-w-0 flex-1"><FormField label="Notes (Optional)" value={formData.notes} onChange={(e) => setFormData({ ...formData, notes: e.target.value })} placeholder="Add any additional notes" multiline rows={3} size="small" /></div>
+
+              <div className="min-w-0 flex-1">
+                <div className="mb-2 text-sm font-semibold text-[var(--text-primary)]">Attachment</div>
+                <LedgerAttachmentField value={attachment} onChange={setAttachment} />
+              </div>
 
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '8px'}}>
                 <Button type="button" variant="outline" size="sm" onClick={() => setShowAddModal(false)}>
