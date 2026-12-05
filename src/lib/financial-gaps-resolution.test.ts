@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import { recalculateUserLedgerBalances } from './user-ledger';
 import { recalculateCompanyLedgerBalances } from './company-ledger';
 import { invoiceLineItemMatchesLedgerEntry, normalizeInvoiceExpenseDescription, shouldPostInvoiceLineToLedger } from './invoice-ledger-sync';
-import { OPEN_INVOICE_STATUSES } from './billing/invoice-status';
+import { OPEN_INVOICE_STATUSES, reconcileInvoicePaymentFields, TERMINAL_INVOICE_STATUSES } from './billing/invoice-status';
 import { calculateInvoiceExpenseBalance } from './financial/invoice-balances';
 import { syncShipmentPurchasePriceEntries } from './shipment-purchase-price';
 
@@ -13,6 +13,28 @@ describe('Financial Ledger & Invoicing Gap Resolutions', () => {
       OPEN_INVOICE_STATUSES,
       ['PENDING', 'SENT', 'PARTIALLY_PAID', 'OVERDUE'],
     );
+  });
+
+  it('enforces invoice payment invariants for paid, refunded, and open statuses', () => {
+    assert.deepStrictEqual(reconcileInvoicePaymentFields('PAID', 500, 100), {
+      amountPaid: 500,
+      amountRemaining: 0,
+      status: 'PAID',
+    });
+    assert.deepStrictEqual(reconcileInvoicePaymentFields('REFUNDED', 500, 100), {
+      amountPaid: 0,
+      amountRemaining: 0,
+      status: 'REFUNDED',
+    });
+    assert.deepStrictEqual(reconcileInvoicePaymentFields('PENDING', 500, 600), {
+      amountPaid: 500,
+      amountRemaining: 0,
+      status: 'PAID',
+    });
+  });
+
+  it('excludes terminal invoice statuses from aging and open-balance sets', () => {
+    assert.deepStrictEqual(TERMINAL_INVOICE_STATUSES, ['CANCELLED', 'VOID', 'REFUNDED']);
   });
 
   it('only posts non-purchase, non-discount manual invoice lines to the ledger', () => {

@@ -3,6 +3,7 @@ import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { hasPermission } from '@/lib/rbac';
 import { roundToCents, sumCents } from '@/lib/financial/money';
+import { TERMINAL_INVOICE_STATUSES } from '@/lib/billing/invoice-status';
 
 // GET - Generate due aging report.
 // Phase 2: now ages by **invoice dueDate** (or shipment createdAt as fallback),
@@ -52,7 +53,7 @@ export async function GET(request: NextRequest) {
         },
         invoices: {
           where: {
-            status: { not: 'CANCELLED' },
+            status: { notIn: TERMINAL_INVOICE_STATUSES },
           },
           select: {
             id: true,
@@ -102,7 +103,9 @@ export async function GET(request: NextRequest) {
 
       // Phase 2: age by the earliest open invoice dueDate; fall back to
       // shipment createdAt when the shipment has no open invoices yet.
-      const openInvoices = shipment.invoices.filter((inv) => inv.status !== 'CANCELLED');
+      const openInvoices = shipment.invoices.filter(
+        (inv) => !TERMINAL_INVOICE_STATUSES.includes(inv.status as any),
+      );
       let ageReference: ShipmentData['ageReference'] = 'shipmentCreatedAt';
       let referenceDate = shipment.createdAt;
 

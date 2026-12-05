@@ -7,6 +7,7 @@ import { recalculateUserLedgerBalances } from '@/lib/user-ledger';
 import { roundToCents, computeCumulativeRefund } from '@/lib/financial/money';
 import { normalizePaymentMethod } from '@/lib/billing/shipment-charges';
 import { UserInvoiceStatus } from '@prisma/client';
+import { reconcileInvoicePaymentFields } from '@/lib/billing/invoice-status';
 
 /**
  * POST /api/invoices/[id]/refund
@@ -183,15 +184,19 @@ export async function POST(
       // 3. Update the invoice: status + amountPaid/amountRemaining. amountPaid
       //    represents the net amount the customer has paid after refunds.
       const newAmountPaid = roundToCents(Math.max(0, (invoice.amountPaid ?? 0) - refundAmount));
-      const newAmountRemaining = roundToCents(Math.max(0, invoice.total - newAmountPaid));
-      const newStatus: UserInvoiceStatus = willBeFullyRefunded ? 'REFUNDED' : 'PARTIALLY_PAID';
+      const reconciled = reconcileInvoicePaymentFields(
+        willBeFullyRefunded ? 'REFUNDED' : 'PARTIALLY_PAID',
+        invoice.total,
+        newAmountPaid,
+      );
+      const newStatus: UserInvoiceStatus = reconciled.status;
 
       await tx.userInvoice.update({
         where: { id: invoice.id },
         data: {
           status: newStatus,
-          amountPaid: newAmountPaid,
-          amountRemaining: newAmountRemaining,
+          amountPaid: reconciled.amountPaid,
+          amountRemaining: reconciled.amountRemaining,
           paidDate: willBeFullyRefunded ? null : invoice.paidDate,
         },
       });
