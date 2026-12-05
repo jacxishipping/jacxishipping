@@ -8,6 +8,7 @@ import { TransactionInfoType, PaymentMethod } from '@prisma/client';
 import { sendLedgerTransactionEmail } from '@/lib/email';
 import { roundToCents } from '@/lib/financial/money';
 import { calculateInvoiceExpenseBalance } from '@/lib/financial/invoice-balances';
+import { normalizeRecordedPaymentMethod, validateRecordedPaymentAmount } from '@/lib/financial/record-payment';
 
 type PaymentCategory = 'PURCHASE_PRICE' | 'EXPENSES';
 
@@ -59,7 +60,7 @@ const recordPaymentSchema = z.object({
   shipmentIds: z.array(z.string()).min(1),
   amount: z.number().positive(),
   paymentCategory: z.enum(['PURCHASE_PRICE', 'EXPENSES']).default('PURCHASE_PRICE'),
-  paymentMethod: z.enum(['CASH', 'BANK_TRANSFER', 'CHECK', 'CREDIT_CARD', 'WIRE']).optional().default('CASH'),
+  paymentMethod: z.enum(['CASH', 'CHECK', 'CREDIT_CARD', 'DEBIT_CARD', 'BANK_TRANSFER', 'WIRE', 'WIRE_TRANSFER', 'PAYPAL', 'STRIPE']).optional().default('CASH'),
   invoiceId: z.string().nullable().optional(), // Phase 1: link payment to an invoice
   notes: z.string().optional(),
   // Idempotency key: client-supplied unique string (e.g. UUID). If the same key
@@ -90,6 +91,27 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const validatedData = recordPaymentSchema.parse(body);
     const transactionInfoType = resolveTransactionInfoType(validatedData.paymentCategory);
+
+    // Replay an idempotent request before balance validation or ledger writes.
+    if (validatedData.idempotencyKey) {
+      const existingPayment = await prisma.payment.findFirst({
+        where: { idempotencyKey: validatedData.idempotencyKey, userId: validatedData.userId },
+        select: {
+          id: true,
+          amount: true,
+          status: true,
+          allocations: { select: { invoiceId: true, amount: true } },
+        },
+      });
+      if (existingPayment) {
+        return NextResponse.json({
+          entry: { id: existingPayment.id, amount: existingPayment.amount, status: existingPayment.status },
+          allocations: existingPayment.allocations,
+          remainingAmount: 0,
+          message: 'Payment already recorded (idempotent replay).',
+        }, { status: 200 });
+      }
+    }
 
     // Validate that shipments exist and belong to the user
     const shipments = await prisma.shipment.findMany({
@@ -174,6 +196,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const paymentAmount = roundToCents(validatedData.amount);
+    if (!validateRecordedPaymentAmount(paymentAmount, totalRemainingDue)) {
+      return NextResponse.json({
+        error: `Payment amount $${paymentAmount.toFixed(2)} exceeds the selected shipment ${validatedData.paymentCategory === 'PURCHASE_PRICE' ? 'purchase' : 'expense'} balance of $${roundToCents(totalRemainingDue).toFixed(2)}.`,
+      }, { status: 400 });
+    }
+
     // Get current balance for the user
     const latestEntry = await prisma.ledgerEntry.findFirst({
       where: { userId: validatedData.userId },
@@ -186,7 +215,7 @@ export async function POST(request: NextRequest) {
     // Balance sign convention: positive balance = customer owes money (more DEBIT than CREDIT),
     // negative balance = customer has pre-deposited credit (more CREDIT than DEBIT).
     // A received payment must reduce what the customer owes, so it posts as CREDIT.
-    const newBalance = currentBalance - validatedData.amount;
+    const newBalance = currentBalance - paymentAmount;
 
     // Create a CREDIT ledger entry — recording the payment received from the customer.
     const shipmentInfo = shipments
@@ -195,25 +224,6 @@ export async function POST(request: NextRequest) {
     const paymentCategoryLabel = paymentCategoryLabels[validatedData.paymentCategory];
     const description = `${paymentCategoryLabel} payment received for shipment(s): ${shipmentInfo}`;
 
-    // Phase 1 – Idempotency: if an idempotencyKey was supplied and a payment
-    // with that key already exists, return the existing result instead of
-    // double-applying.
-    if (validatedData.idempotencyKey) {
-      const existingPayment = await prisma.payment.findFirst({
-        where: { idempotencyKey: validatedData.idempotencyKey, userId: validatedData.userId },
-        select: { id: true, amount: true, status: true },
-      });
-      if (existingPayment) {
-        return NextResponse.json(
-          {
-            entry: { id: existingPayment.id, amount: existingPayment.amount, status: existingPayment.status },
-            message: 'Payment already recorded (idempotent replay).',
-          },
-          { status: 200 },
-        );
-      }
-    }
-
     const result = await prisma.$transaction(async (tx) => {
       // Create the Payment row (Phase 1) and link it to the invoice if provided.
       const payment = await tx.payment.create({
@@ -221,12 +231,15 @@ export async function POST(request: NextRequest) {
           userId: validatedData.userId,
           shipmentId: validatedData.shipmentIds[0],
           invoiceId: validatedData.invoiceId ?? null,
-          amount: roundToCents(validatedData.amount),
+          amount: paymentAmount,
           status: 'COMPLETED',
-          method: (['CREDIT_CARD', 'DEBIT_CARD', 'BANK_TRANSFER', 'WIRE_TRANSFER'].includes(validatedData.paymentMethod)
-            ? validatedData.paymentMethod
-            : 'BANK_TRANSFER') as PaymentMethod,
+          method: normalizeRecordedPaymentMethod(validatedData.paymentMethod) as PaymentMethod,
           idempotencyKey: validatedData.idempotencyKey ?? null,
+          metadata: {
+            paymentCategory: validatedData.paymentCategory,
+            paymentMethod: normalizeRecordedPaymentMethod(validatedData.paymentMethod),
+            shipmentIds: validatedData.shipmentIds,
+          },
         },
         select: { id: true },
       });
@@ -237,7 +250,7 @@ export async function POST(request: NextRequest) {
           description,
           type: 'CREDIT',
           transactionInfoType,
-          amount: validatedData.amount,
+          amount: paymentAmount,
           balance: newBalance,
           createdBy: session.user.id as string,
           notes: validatedData.notes,
@@ -260,7 +273,7 @@ export async function POST(request: NextRequest) {
         },
       });
 
-      let remainingAmount = validatedData.amount;
+      let remainingAmount = paymentAmount;
       const updatedShipments = [];
       const ledgerEntryCreations = [];
       const completedShipmentIds: string[] = [];
@@ -413,7 +426,7 @@ export async function POST(request: NextRequest) {
         const candidateInvoices = await tx.userInvoice.findMany({
           where: {
             userId: validatedData.userId,
-            status: { in: ['DRAFT', 'PENDING', 'SENT', 'OVERDUE'] },
+            status: { in: ['DRAFT', 'PENDING', 'SENT', 'PARTIALLY_PAID', 'OVERDUE'] },
             OR: [
               ...(validatedData.invoiceId ? [{ id: validatedData.invoiceId }] : []),
               { shipmentId: { in: validatedData.shipmentIds } },
@@ -437,7 +450,7 @@ export async function POST(request: NextRequest) {
           );
         }
 
-        let remainingPaymentForInvoices = roundToCents(validatedData.amount);
+        let remainingPaymentForInvoices = paymentAmount;
 
         for (const inv of candidateInvoices) {
           if (remainingPaymentForInvoices <= 0) break;

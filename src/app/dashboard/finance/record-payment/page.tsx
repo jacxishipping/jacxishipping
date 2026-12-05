@@ -347,6 +347,10 @@ export default function RecordPaymentPage() {
 
     try {
       setLoading(true);
+      const idempotencyKey = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
       const response = await fetch('/api/ledger/payment', {
         method: 'POST',
         headers: {
@@ -359,6 +363,7 @@ export default function RecordPaymentPage() {
           paymentCategory,
           paymentMethod,
           notes,
+          idempotencyKey,
         }),
       });
 
