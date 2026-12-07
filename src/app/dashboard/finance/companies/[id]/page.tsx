@@ -1653,6 +1653,13 @@ function CompanyLedgerDetailPageContent() {
           showBreadcrumbs
           title={company.name}
           description={`${companyTypeLabel} Company Ledger${company.code ? ` • ${company.code}` : ''}`}
+          meta={[
+            { label: 'Expenses', value: formatCurrency(summary.totalExpenseCharges) },
+            { label: 'Paid', value: formatCurrency(summary.totalDebit) },
+            { label: 'Owed', value: formatCurrency(Math.abs(summary.currentBalance)), helper: summary.currentBalance < 0 ? 'Credit' : summary.currentBalance > 0 ? 'Open' : 'Settled' },
+            { label: 'Entries', value: report?.summary.transactionCount || entries.length },
+            { label: 'Shipments', value: company._count?.shipments ?? (company.shipments || []).length },
+          ]}
           actions={
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
               <Link href="/dashboard/finance/companies" style={{ textDecoration: 'none' }}>
@@ -1709,19 +1716,6 @@ function CompanyLedgerDetailPageContent() {
             </JXBox>
           }
         />
-
-        <DashboardGrid className="grid-cols-1 sm:grid-cols-2 md:grid-cols-5 mb-4">
-          <StatsCard icon={<DollarSign className="w-5 h-5" />} title="Total Expenses" value={formatCurrency(summary.totalExpenseCharges)} variant="error" />
-          <StatsCard icon={<DollarSign className="w-5 h-5" />} title="Total Paid" value={formatCurrency(summary.totalDebit)} variant="success" />
-          <StatsCard icon={<Building2 className="w-5 h-5" />} title="Total Owed" value={formatCurrency(Math.abs(summary.currentBalance))} variant="info" />
-          <StatsCard icon={<ReceiptText className="w-5 h-5" />} title="Total Transactions" value={report?.summary.transactionCount || entries.length} variant="default" />
-          <StatsCard
-            icon={<Package className="w-5 h-5" />}
-            title="Total Shipments"
-            value={company._count?.shipments ?? (company.shipments || []).length}
-            variant="default"
-          />
-        </DashboardGrid>
 
         <JXBox padding="none" border={false} style={{position: 'sticky', top: '0px', zIndex: 15, border: '1px solid var(--border)', borderRadius: '12px', backgroundColor: 'var(--panel)', boxShadow: '0 12px 28px rgba(var(--text-primary-rgb),0.08)', overflow: 'hidden'}}>
           <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-[var(--border)]">

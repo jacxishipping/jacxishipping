@@ -18,7 +18,7 @@ import {
   ArrowRight,
   Info
 } from 'lucide-react';
-import { DashboardSurface, DashboardPanel } from '@/components/dashboard/DashboardSurface';
+import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
 import { Alert, Button, FormPageSkeleton, EmptyState, FormField, LoadingState, PageHeader, Select, toast, Modal, MilestoneStepper } from '@/components/design-system';
 import AdminRoute from '@/components/auth/AdminRoute';
 
@@ -418,18 +418,15 @@ export default function RecordPaymentPage() {
           }
         />
 
-        {/* Progress Stepper */}
-        <JXBox padding="none" border={false} style={{borderRadius: 0, paddingLeft: '32px', paddingRight: '32px', paddingTop: '24px', paddingBottom: '24px', backgroundColor: 'var(--surface)', borderBottom: '1px solid var(--border)'}}>
-          <MilestoneStepper steps={steps.map((label, index) => ({ id: String(index), label: label }))} currentStepId={String(activeStep)} />
-        </JXBox>
-
-        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingLeft: '16px', paddingRight: '16px', paddingBottom: '32px', paddingTop: '24px'}}>
-          {/* Step 1: Customer Selection */}
+        <section className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+          <div className="border-b border-[var(--border)] px-4 py-4">
+            <MilestoneStepper steps={steps.map((label, index) => ({ id: String(index), label: label }))} currentStepId={String(activeStep)} />
+          </div>
+          <div className="px-4 py-4">
           {activeStep === 0 && (
-            <DashboardPanel
-              title="Step 1: Select Customer"
-              description="Choose the customer who made the payment"
-            >
+            <div>
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">Select customer</h2>
+              <p className="mb-4 text-sm text-[var(--text-secondary)]">Choose the customer who made the payment.</p>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
                 {/* Search field */}
                 <div className="min-w-0 flex-1"><BareInput placeholder="Search by name or email..." value={customerSearch} onChange={(e) => {
@@ -524,15 +521,14 @@ export default function RecordPaymentPage() {
                   </JXBox>
                 )}
               </JXBox>
-            </DashboardPanel>
+            </div>
           )}
 
           {/* Step 2: Shipment Selection */}
           {activeStep === 1 && (
-            <DashboardPanel
-              title="Step 2: Select Vehicle Shipment"
-              description={`Choose the shipment and payment category — ${selectedUser?.name || selectedUser?.email}`}
-            >
+            <div>
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">Select shipment</h2>
+              <p className="mb-4 text-sm text-[var(--text-secondary)]">Choose the shipment and payment category.</p>
               {loadingShipments ? (
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, textAlign: 'center', paddingTop: '32px', paddingBottom: '32px'}}>
                   <LoadingState message="Loading shipments..." />
@@ -666,15 +662,14 @@ export default function RecordPaymentPage() {
                   </JXBox>
                 </JXBox>
               )}
-            </DashboardPanel>
+            </div>
           )}
 
           {/* Step 3: Payment Details */}
           {activeStep === 2 && (
-            <DashboardPanel
-              title="Step 3: Enter Payment Details"
-              description={`Enter the amount to apply against the shipment's ${paymentCategoryLabels[paymentCategory].toLowerCase()} balance`}
-            >
+            <div>
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">Payment details</h2>
+              <p className="mb-4 text-sm text-[var(--text-secondary)]">Enter the amount to apply.</p>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '24px'}}>
                 {/* Payment Summary */}
                 <JXBox padding="none" border={false} style={{padding: '20px', borderRadius: '16px', backgroundColor: 'rgba(201, 155, 47, 0.08)', border: '1px solid var(--accent-gold)'}}>
@@ -742,15 +737,14 @@ export default function RecordPaymentPage() {
                   </Button>
                 </JXBox>
               </JXBox>
-            </DashboardPanel>
+            </div>
           )}
 
           {/* Step 4: Review & Confirm */}
           {activeStep === 3 && (
-            <DashboardPanel
-              title="Step 4: Review & Confirm"
-              description="Review the payment details before submitting"
-            >
+            <div>
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">Review</h2>
+              <p className="mb-4 text-sm text-[var(--text-secondary)]">Check the payment before it is recorded.</p>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '24px'}}>
                 {/* Customer Info */}
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
@@ -883,9 +877,10 @@ export default function RecordPaymentPage() {
                   </Button>
                 </JXBox>
               </JXBox>
-            </DashboardPanel>
+            </div>
           )}
-        </JXBox>
+          </div>
+        </section>
 
         {/* Confirmation Dialog */}
         <Modal

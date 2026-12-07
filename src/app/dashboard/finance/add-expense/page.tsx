@@ -10,7 +10,7 @@ import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, DollarSign, AlertCircle, CheckCircle, Package } from 'lucide-react';
 import AdminRoute from '@/components/auth/AdminRoute';
-import { DashboardSurface, DashboardPanel } from '@/components/dashboard/DashboardSurface';
+import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
 import { Button, FormPageSkeleton, PageHeader, toast } from '@/components/design-system';
 
 interface Shipment {
@@ -172,10 +172,10 @@ function AddExpensePageContent() {
           }
         />
 
-        <form onSubmit={handleSubmit} className="space-y-6 max-w-3xl">
-          {/* Shipment Selection Panel */}
-          <DashboardPanel title="Select Shipment" description="Choose the vehicle or shipment to apply this expense to">
-            <div>
+        <form onSubmit={handleSubmit} className="mx-auto max-w-3xl overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+          <div className="border-b border-[var(--border)] px-4 py-4">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">Shipment</h2>
+            <p className="mb-3 text-xs text-[var(--text-secondary)]">Choose the vehicle this expense belongs to.</p>
               <label htmlFor="shipment" className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-2">
                 Shipment <span className="text-[var(--error)]">*</span>
               </label>
@@ -199,7 +199,6 @@ function AddExpensePageContent() {
                   Shipment pre-selected from URL
                 </p>
               )}
-            </div>
 
             {selectedShipment && (
               <div className="mt-4 p-4 rounded-xl bg-[rgba(var(--info-rgb),0.08)] border border-[rgba(var(--info-rgb),0.25)]">
@@ -216,11 +215,12 @@ function AddExpensePageContent() {
                 </div>
               </div>
             )}
-          </DashboardPanel>
+          </div>
 
-          {/* Expense Details Panel */}
           {selectedShipmentId && (
-            <DashboardPanel title="Expense Details" description="Define the amount, category, and payment handling mode">
+            <div className="px-4 py-4">
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">Expense</h2>
+              <p className="mb-3 text-xs text-[var(--text-secondary)]">Amount, category, and how the payment is handled.</p>
               <div className="space-y-4">
                 <div>
                   <label htmlFor="expenseType" className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-2">
@@ -345,7 +345,7 @@ function AddExpensePageContent() {
                   </div>
                 </div>
               </div>
-            </DashboardPanel>
+            </div>
           )}
 
           {/* Error/Success Messages */}

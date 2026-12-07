@@ -5,10 +5,10 @@ import { JXBox } from '@/components/design-system/JxCompat';
 import { ChangeEvent, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
-import { ArrowRightLeft, ExternalLink, Landmark, Link2, ReceiptText, RefreshCcw, Upload } from 'lucide-react';
+import { ExternalLink, Link2, RefreshCcw, Upload } from 'lucide-react';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
-import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
-import { Button, FormField, Modal, PageHeader, StatsCard, TableSkeleton, toast } from '@/components/design-system';
+import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
+import { Button, FormField, Modal, PageHeader, TableSkeleton, toast } from '@/components/design-system';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 
 interface BankingSummary {
@@ -396,6 +396,12 @@ export default function BankingFinancePage() {
           showBreadcrumbs
           title="Banking"
           description="Match the bank statement to the ledger. Import a statement or sync a connected account."
+          meta={[
+            { label: 'Rows', value: summary.entryCount },
+            { label: 'Money in', value: formatCurrency(summary.totalCredit) },
+            { label: 'Money out', value: formatCurrency(summary.totalDebit) },
+            { label: 'Net', value: formatCurrency(summary.totalCredit - summary.totalDebit) },
+          ]}
           actions={
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
               <Link href="/dashboard/finance/ledger" style={{ textDecoration: 'none' }}>
@@ -428,87 +434,47 @@ export default function BankingFinancePage() {
           }
         />
 
-        <DashboardPanel
-          title="Account Overview"
-          description="Bank imports and active integrations"
-        >
-          <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginBottom: '16px', color: 'var(--text-secondary)', fontSize: '0.9rem'}}>
-            Bank imports now post into <strong>{session?.user?.name || session?.user?.email || 'your account'}</strong> instead of a company ledger. Use Finicity to auto-sync a Bank of America account or keep using CSV uploads when needed.
-          </JXBox>
-
-          <JXBox padding="none" border={false} style={{marginBottom: '16px', padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: bankProviderConfigured ? 'rgba(16, 185, 129, 0.06)' : 'rgba(234, 179, 8, 0.08)', color: 'var(--text-secondary)', fontSize: '0.82rem'}}>
+        <section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+          <div className="border-b border-[var(--border)] px-4 py-3 text-sm text-[var(--text-secondary)]">
+            Bank imports post into <strong className="font-semibold text-[var(--text-primary)]">{session?.user?.name || session?.user?.email || 'your account'}</strong>.
+            {' '}
             {bankProviderConfigured
-              ? `Connected bank accounts: ${loadingBankItems ? 'Loading...' : bankItems.length}. Background auto-sync is available through the protected cron endpoint once Finicity credentials and CRON_SECRET are configured in deployment.`
-              : 'Finicity is not configured yet. Add FINICITY_PARTNER_ID, FINICITY_PARTNER_SECRET, FINICITY_APP_KEY, and FINICITY_ENCRYPTION_KEY to enable automatic Bank of America sync.'}
-          </JXBox>
+              ? `Connected accounts: ${loadingBankItems ? '…' : bankItems.length}.`
+              : 'Finicity is not configured. CSV import still works.'}
+          </div>
 
-          <DashboardPanel
-            title="Connected Accounts"
-            description="Linked bank accounts that can auto-sync into this ledger"
-          >
+          <div className="border-b border-[var(--border)] px-4 py-3">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">Connected accounts</h2>
             {loadingBankItems ? (
-              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingTop: '16px', paddingBottom: '16px', color: 'var(--text-secondary)'}}>Loading connected accounts...</JXBox>
+              <p className="mt-2 text-sm text-[var(--text-secondary)]">Loading connected accounts...</p>
             ) : bankItems.length === 0 ? (
-              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingTop: '16px', paddingBottom: '16px', color: 'var(--text-secondary)'}}>
-                No connected bank account yet. Use <strong>Connect Bank</strong> to link Bank of America through Finicity.
-              </JXBox>
+              <p className="mt-2 text-sm text-[var(--text-secondary)]">No connected bank account yet. Use Connect Bank to link an account.</p>
             ) : (
-              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '12px', marginBottom: '16px'}}>
+              <div className="mt-3 grid gap-2">
                 {bankItems.map((item) => (
-                  <JXBox padding="none" border={false} key={item.id} style={{padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)'}}>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap'}}>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700}}>{item.institutionName || 'Connected Bank'}</JXBox>
-                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
-                          Last sync: {item.lastSyncAt ? new Date(item.lastSyncAt).toLocaleString() : 'Not synced yet'}
-                        </JXBox>
-                      </JXBox>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.78rem', color: 'var(--text-secondary)'}}>
-                        {item.selectedAccounts?.map((account) => `${account.name}${account.mask ? ` • ${account.mask}` : ''}`).join(', ') || 'Accounts not captured yet'}
-                      </JXBox>
-                    </JXBox>
-                  </JXBox>
+                  <div key={item.id} className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-[var(--border)] px-3 py-2">
+                    <div>
+                      <p className="text-sm font-semibold text-[var(--text-primary)]">{item.institutionName || 'Connected Bank'}</p>
+                      <p className="text-xs text-[var(--text-secondary)]">Last sync: {item.lastSyncAt ? new Date(item.lastSyncAt).toLocaleString() : 'Not synced yet'}</p>
+                    </div>
+                    <p className="text-xs text-[var(--text-secondary)]">
+                      {item.selectedAccounts?.map((account) => `${account.name}${account.mask ? ` • ${account.mask}` : ''}`).join(', ') || 'Accounts not captured yet'}
+                    </p>
+                  </div>
                 ))}
-              </JXBox>
+              </div>
             )}
-          </DashboardPanel>
+          </div>
 
-          <DashboardGrid className="grid-cols-1 md:grid-cols-2 xl:grid-cols-4 mb-4">
-            <StatsCard icon={<ReceiptText className="w-5 h-5" />} title="Imported Rows" value={summary.entryCount} variant="default" />
-            {/*
-              Money direction (Round 3 F4): DEBIT rows are money out, CREDIT
-              rows money in — so Money In totals CREDIT and Money Out totals
-              DEBIT, and Imported Net is In minus Out. NOTE: this only fixes
-              the display. The bank-import path still stores every imported
-              row as a DEBIT that adds to the ledger balance (including rows
-              that are plainly withdrawals/purchases, and even credits such
-              as "Interest Credit"), so the stored balances move the opposite
-              way from these signs. That classification lives in the import
-              path / API, not here — flagging, not silently reclassifying.
-            */}
-            <StatsCard icon={<ArrowRightLeft className="w-5 h-5" />} title="Money In" value={formatCurrency(summary.totalCredit)} variant="success" />
-            <StatsCard icon={<ArrowRightLeft className="w-5 h-5" />} title="Money Out" value={formatCurrency(summary.totalDebit)} variant="error" />
-            <StatsCard icon={<Landmark className="w-5 h-5" />} title="Imported Net" value={formatCurrency(summary.totalCredit - summary.totalDebit)} variant="info" />
-          </DashboardGrid>
-
-          <JXBox padding="none" border={false} style={{marginBottom: '16px', padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: 'rgba(59, 130, 246, 0.06)', color: 'var(--text-secondary)', fontSize: '0.82rem'}}>
-            Imported bank rows are stored on your ledger with bank-import metadata, but CSV upload starts here in Banking instead of from the ledger screen.
-          </JXBox>
-
-          <DashboardPanel
-            title="Bank Ledger"
-            description="Bank-imported rows in your ledger"
-            fullHeight
-          >
+          <div className="min-w-0 p-3">
+            <h2 className="mb-3 text-sm font-semibold text-[var(--text-primary)]">Imported rows</h2>
             {entries.length === 0 ? (
-              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingTop: '24px', paddingBottom: '24px', textAlign: 'center', color: 'var(--text-secondary)'}}>
-                No bank-imported transactions yet.
-              </JXBox>
+              <p className="py-6 text-center text-sm text-[var(--text-secondary)]">No bank-imported transactions yet.</p>
             ) : (
               <DataTable data={entries} columns={columns} keyField="id" />
             )}
-          </DashboardPanel>
-        </DashboardPanel>
+          </div>
+        </section>
 
         {/* Modal for Bank CSV Import */}
         <Modal

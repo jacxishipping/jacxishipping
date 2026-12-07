@@ -16,17 +16,14 @@ import {
   ChevronRight,
   TrendingUp,
   TrendingDown,
-  DollarSign,
-  Truck,
   Trash2,
   Edit2,
   FileText,
   FileSpreadsheet,
-  BookOpen,
 } from 'lucide-react';
-import { Alert, Button, FormField, IconButton, Modal, PageHeader, Select, StatsCard, TableSkeleton, Tooltip, toast } from '@/components/design-system';
+import { Alert, Button, FormField, IconButton, Modal, PageHeader, Select, TableSkeleton, Tooltip, toast } from '@/components/design-system';
 import { DataTable, Column } from '@/components/ui/DataTable';
-import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
+import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { hasPermission } from '@/lib/rbac';
 import { formatMoney as formatCurrency } from '@/lib/format';
@@ -588,6 +585,16 @@ export default function LedgerPage() {
           title="General Ledger"
           description="Journal of every debit and credit posted to this ledger."
           showBreadcrumbs
+          meta={[
+            {
+              label: 'Balance',
+              value: formatCurrency(Math.abs(summary.currentBalance)),
+              helper: summary.currentBalance > 0 ? 'Owed' : summary.currentBalance < 0 ? 'Credit' : 'Settled',
+            },
+            { label: 'Credits', value: formatCurrency(summary.totalCredit) },
+            { label: 'Debits', value: formatCurrency(summary.totalDebit) },
+            { label: 'Expenses', value: formatCurrency(summary.totalShipmentExpenses), helper: `Purchases ${formatCurrency(summary.totalShipmentPurchaseAmount)}` },
+          ]}
           actions={
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
               {isAdmin && (
@@ -628,111 +635,51 @@ export default function LedgerPage() {
           }
         />
 
-        {/* Stats Cards */}
-        <DashboardGrid className="grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
-          <StatsCard
-            icon={<TrendingUp size={22} />}
-            title="Total Credits"
-            value={formatCurrency(summary.totalCredit)}
-            subtitle="Amount paid into accounts"
-            variant="success"
-          />
-          <StatsCard
-            icon={<TrendingDown size={22} />}
-            title="Total Debits"
-            value={formatCurrency(summary.totalDebit)}
-            subtitle="Total amount charged"
-            variant="error"
-          />
-          <StatsCard
-            icon={<Truck size={22} />}
-            title="Shipment Purchases"
-            value={formatCurrency(summary.totalShipmentPurchaseAmount)}
-            subtitle="Total car purchase amount in ledger"
-            variant="default"
-          />
-          <StatsCard
-            icon={<DollarSign size={22} />}
-            title="Shipment Expenses"
-            value={formatCurrency(summary.totalShipmentExpenses)}
-            subtitle="All shipment expense debits"
-            variant="info"
-          />
-        </DashboardGrid>
-
-        {/* Filters Panel */}
-        <DashboardPanel
-          title="Filters & Search"
-          description="Filter ledger transactions by type, category, date range, or origin"
-          noBodyPadding={!showFilters}
-          actions={
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowFilters(!showFilters)}
-              icon={<Filter size={15} />}
-            >
-              {showFilters ? 'Hide Filters' : 'Show Filters'}
-            </Button>
-          }
-        >
-          {showFilters && (
-            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
-              <div className="min-w-0 flex-1"><BareInput placeholder="Search transactions..." value={filters.search} onChange={(e) => setFilters({ ...filters, search: e.target.value })} leftIcon={<Search size={18} style={{ marginRight: 8, color: 'var(--text-secondary)' }} />} size="small" /></div>
-              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}} className="grid-cols-1 sm:grid-cols-4">
-                <div className="min-w-0 flex-1"><Select label="Type" options={[{ value: "", label: 'All Types' }, { value: "DEBIT", label: 'Debit' }, { value: "CREDIT", label: 'Credit' }]} value={filters.type} size="small" onChange={(val) => setFilters({ ...filters, type: val as string })} /></div>
-                <div className="min-w-0 flex-1"><Select label="Source" options={[{ value: "", label: 'All Sources' }, { value: "BANK_IMPORT", label: 'Bank Imports' }, { value: "MANUAL", label: 'Manual Entries' }]} value={filters.source} size="small" onChange={(val) => setFilters({ ...filters, source: val as LedgerSourceFilter })} /></div>
-                <div className="min-w-0 flex-1"><Select label="Transaction Info" options={[{ value: "", label: 'All Transaction Types' }, ...Object.entries(transactionInfoTypeLabels).map(([value, label]) => ({ value, label }))]} value={filters.transactionInfoType} size="small" onChange={(val) => setFilters({ ...filters, transactionInfoType: val as string })} /></div>
-                <div className="min-w-0 flex-1"><FormField label="Start Date" type="date" value={filters.startDate} onChange={(e) => setFilters({ ...filters, startDate: e.target.value })} InputLabelProps={{ shrink: true }} size="small" /></div>
-              </JXBox>
-              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}} className="grid-cols-1 sm:grid-cols-4">
-                <div className="min-w-0 flex-1"><FormField label="End Date" type="date" value={filters.endDate} onChange={(e) => setFilters({ ...filters, endDate: e.target.value })} InputLabelProps={{ shrink: true }} size="small" /></div>
-              </JXBox>
-            </JXBox>
-          )}
-        </DashboardPanel>
-
-        {/* Transactions Table */}
-        <DashboardPanel
-          title="Transaction History"
-          description={`Showing ${entries.length} transaction${entries.length !== 1 ? 's' : ''}${filters.source === 'BANK_IMPORT' ? ' from bank imports' : filters.source === 'MANUAL' ? ' from manual entries' : ''}`}
-          fullHeight
-        >
-          <DataTable 
-            data={entries}
-            columns={columns}
-            keyField="id"
-          />
-
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--border)'}}>
-              <p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', color: 'var(--text-secondary)'}}>
-                Page {page} of {totalPages}
-              </p>
-              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px'}}>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setPage(p => Math.max(1, p - 1))}
-                  disabled={page === 1}
-                  icon={<ChevronLeft size={16} />}
-                >
-                  Previous
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-                  disabled={page === totalPages}
-                  icon={<ChevronRight size={16} />}
-                >
-                  Next
-                </Button>
-              </JXBox>
-            </JXBox>
-          )}
-        </DashboardPanel>
+        <section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+          <div className="flex flex-col gap-3 border-b border-[var(--border)] px-3 py-3">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+              <div className="min-w-0 flex-1">
+                <BareInput aria-label="Search transactions" placeholder="Search transactions..." value={filters.search} onChange={(e) => setFilters({ ...filters, search: e.target.value })} leftIcon={<Search size={18} />} size="small" />
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowFilters(!showFilters)}
+                icon={<Filter size={15} />}
+              >
+                {showFilters ? 'Hide filters' : 'Filters'}
+              </Button>
+              <span className="inline-flex min-w-8 items-center justify-center self-start rounded-full border border-[rgba(var(--accent-gold-rgb),0.25)] bg-[rgba(var(--accent-gold-rgb),0.12)] px-2 py-1 text-xs font-semibold tabular-nums text-[var(--accent-gold-text)]">
+                {entries.length}
+              </span>
+            </div>
+            {showFilters && (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <Select label="Type" options={[{ value: "", label: 'All Types' }, { value: "DEBIT", label: 'Debit' }, { value: "CREDIT", label: 'Credit' }]} value={filters.type} size="small" onChange={(val) => setFilters({ ...filters, type: val as string })} />
+                <Select label="Source" options={[{ value: "", label: 'All Sources' }, { value: "BANK_IMPORT", label: 'Bank Imports' }, { value: "MANUAL", label: 'Manual Entries' }]} value={filters.source} size="small" onChange={(val) => setFilters({ ...filters, source: val as LedgerSourceFilter })} />
+                <Select label="Transaction Info" options={[{ value: "", label: 'All Transaction Types' }, ...Object.entries(transactionInfoTypeLabels).map(([value, label]) => ({ value, label }))]} value={filters.transactionInfoType} size="small" onChange={(val) => setFilters({ ...filters, transactionInfoType: val as string })} />
+                <FormField label="Start Date" type="date" value={filters.startDate} onChange={(e) => setFilters({ ...filters, startDate: e.target.value })} InputLabelProps={{ shrink: true }} size="small" />
+                <FormField label="End Date" type="date" value={filters.endDate} onChange={(e) => setFilters({ ...filters, endDate: e.target.value })} InputLabelProps={{ shrink: true }} size="small" />
+              </div>
+            )}
+          </div>
+          <div className="min-w-0 p-3">
+            <DataTable
+              data={entries}
+              columns={columns}
+              keyField="id"
+            />
+            {totalPages > 1 && (
+              <div className="mt-4 flex items-center justify-between border-t border-[var(--border)] pt-3">
+                <p className="text-sm text-[var(--text-secondary)]">Page {page} of {totalPages}</p>
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} icon={<ChevronLeft size={16} />}>Previous</Button>
+                  <Button variant="outline" size="sm" onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages} icon={<ChevronRight size={16} />}>Next</Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
 
         {/* Add Transaction Modal */}
         <Modal

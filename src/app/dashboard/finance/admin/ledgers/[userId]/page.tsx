@@ -2,7 +2,7 @@
 import { forwardRef, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { formatMoney as formatCurrency } from "@/lib/format";
 import { JXBox } from '@/components/design-system/JxCompat';
-import { ArrowLeft as ArrowBack, Check, ChevronLeft, ChevronRight, DollarSign as AttachMoney, Download, ListFilter as FilterList, Pencil as Edit, Plus as Add, Printer as Print, Search, Trash2 as Delete, TrendingDown as TrendingDownIcon, TrendingUp as TrendingUpIcon, Truck as LocalShipping, X as Close } from 'lucide-react';
+import { ArrowLeft as ArrowBack, Check, ChevronLeft, ChevronRight, Download, ListFilter as FilterList, Pencil as Edit, Plus as Add, Printer as Print, Search, Trash2 as Delete, TrendingDown as TrendingDownIcon, TrendingUp as TrendingUpIcon, X as Close } from 'lucide-react';
 
 import { useSession } from "next-auth/react";
 import { useRouter, useParams } from "next/navigation";
@@ -11,7 +11,6 @@ import Link from "next/link";
 import LedgerAttachmentField, { LedgerAttachment } from '@/components/finance/LedgerAttachmentField';
 import { hasPermission } from "@/lib/rbac";
 import {
-  Breadcrumbs,
   Button,
   toast,
   EmptyState,
@@ -20,13 +19,11 @@ import {
   Tooltip,
   StatusBadge,
   DashboardPageSkeleton,
-  StatsCard,
+  PageHeader,
 } from "@/components/design-system";
 import { DataTable, Column } from "@/components/ui/DataTable";
 import {
   DashboardSurface,
-  DashboardPanel,
-  DashboardGrid,
 } from "@/components/dashboard/DashboardSurface";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import { Alert, FormField, IconButton, Select, Modal } from '@/components/design-system';
@@ -577,138 +574,54 @@ export default function UserLedgerManagementPage() {
 
   return (
     <ProtectedRoute>
-      <DashboardSurface>
-        {/* Back Button & Title */}
-        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginBottom: '16px'}}>
-          <Link
-            href="/dashboard/finance/admin/ledgers"
-            style={{ textDecoration: "none" }}
-          >
-            <Button
-              variant="outline"
-              size="sm"
-              icon={<ArrowBack />}
-              style={{textTransform: "none", fontSize: "0.78rem", marginBottom: '16px'}}
-            >
-              Back to All Ledgers
-            </Button>
-          </Link>
-          <h5 className="text-base font-semibold" style={{fontWeight: 600, color: "var(--text-primary)"}}>
-            {user.name || user.email}'s Ledger
-          </h5>
-          <p className="text-sm leading-relaxed" style={{fontSize: "0.9rem", color: "var(--text-secondary)", marginTop: '4px'}}>
-            Manage financial transactions for {user.email}
-          </p>
-        </JXBox>
-
-        {/* Summary Cards */}
-        <DashboardGrid className="grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
-          <StatsCard
-            icon={<TrendingUpIcon />}
-            title="Total Credits"
-            value={formatCurrency(summary.totalCredit)}
-            subtitle="Amount paid"
-            variant="success"
-          />
-          <StatsCard
-            icon={<TrendingDownIcon />}
-            title="Total Debits"
-            value={formatCurrency(summary.totalDebit)}
-            subtitle="Amount charged"
-            variant="error"
-          />
-          <StatsCard
-            icon={<LocalShipping />}
-            title="Total Shipment Purchase Amount"
-            value={formatCurrency(summary.totalShipmentPurchaseAmount)}
-            subtitle="Total car purchase amount for this customer"
-            variant="default"
-          />
-          <StatsCard
-            icon={<AttachMoney />}
-            title="Total Shipment Expenses"
-            value={formatCurrency(summary.totalShipmentExpenses)}
-            subtitle="All shipment expense debits"
-            variant="info"
-          />
-        </DashboardGrid>
+        <DashboardSurface>
+        <PageHeader
+          showBreadcrumbs
+          title={`${user.name || user.email}'s ledger`}
+          description={user.email}
+          meta={[
+            {
+              label: 'Balance',
+              value: formatCurrency(Math.abs(summary.currentBalance)),
+              helper: summary.currentBalance > 0 ? 'Owed' : summary.currentBalance < 0 ? 'Credit' : 'Settled',
+            },
+            { label: 'Credits', value: formatCurrency(summary.totalCredit) },
+            { label: 'Debits', value: formatCurrency(summary.totalDebit) },
+            { label: 'Expenses', value: formatCurrency(summary.totalShipmentExpenses), helper: `Purchases ${formatCurrency(summary.totalShipmentPurchaseAmount)}` },
+          ]}
+          actions={
+            <div className="flex flex-wrap gap-2">
+              <Link href="/dashboard/finance/admin/ledgers" className="no-underline">
+                <Button variant="outline" size="sm" icon={<ArrowBack />}>All ledgers</Button>
+              </Link>
+              <Button variant="outline" size="sm" onClick={() => window.print()} icon={<Print />}>Print</Button>
+              <Button variant="outline" size="sm" onClick={() => handleExport("pdf")} icon={<Download />}>PDF</Button>
+              <Button variant="outline" size="sm" onClick={() => handleExport("excel")} icon={<Download />}>Excel</Button>
+              <Button variant="primary" size="sm" onClick={() => setShowAddModal(true)} icon={<Add />}>Add transaction</Button>
+            </div>
+          }
+        />
 
         <section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
           <div className="flex flex-col gap-3 border-b border-[var(--border)] px-3 py-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex min-w-8 items-center justify-center rounded-full border border-[rgba(var(--accent-gold-rgb),0.25)] bg-[rgba(var(--accent-gold-rgb),0.12)] px-2 py-1 text-xs font-semibold tabular-nums text-[var(--accent-gold-text)]" aria-label={`${entries.length} transactions`}>
-                {entries.length} {entries.length === 1 ? 'transaction' : 'transactions'}
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+              <div className="min-w-0 flex-1">
+                <BareInput aria-label="Search transactions" placeholder="Search transactions..." value={filters.search} onChange={(e) => setFilters({ ...filters, search: e.target.value })} leftIcon={<Search className="h-4 w-4" />} size="small" />
+              </div>
+              <Button variant="outline" size="sm" onClick={() => setShowFilters(!showFilters)} icon={<FilterList />}>
+                {showFilters ? "Hide filters" : "Filters"}
+              </Button>
+              <span className="inline-flex min-w-8 items-center justify-center self-start rounded-full border border-[rgba(var(--accent-gold-rgb),0.25)] bg-[rgba(var(--accent-gold-rgb),0.12)] px-2 py-1 text-xs font-semibold tabular-nums text-[var(--accent-gold-text)]">
+                {entries.length}
               </span>
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => setShowAddModal(true)}
-                icon={<Add />}
-                style={{textTransform: "none", fontSize: "0.78rem", fontWeight: 600}}
-              >
-                Add Transaction
-              </Button>
             </div>
-          <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: "flex", flexDirection: "column", gap: '16px'}}>
-            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: "flex", gap: '16px', alignItems: "center"}}>
-              <div className="min-w-0 flex-1"><BareInput placeholder="Search transactions..." value={filters.search} onChange={(e) =>
-                  setFilters({ ...filters, search: e.target.value })
-                } leftIcon={(
-                    <Search className="mr-2 h-[20px] w-[20px]" style={{color: "var(--text-secondary)"}} />
-                  )} size="small" /></div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowFilters(!showFilters)}
-                icon={<FilterList />}
-                style={{textTransform: "none", fontSize: "0.75rem", minWidth: '120px'}}
-              >
-                {showFilters ? "Hide" : "Show"} Filters
-              </Button>
-            </JXBox>
-
             {showFilters && (
-              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: "grid", gap: '16px'}} className="grid-cols-1 sm:grid-cols-3">
-                <div className="min-w-0 flex-1"><Select label="Type" options={[{ value: "", label: 'All Types' }, { value: "DEBIT", label: 'Debit Only' }, { value: "CREDIT", label: 'Credit Only' }]} value={filters.type} size="small" onChange={(val) => setFilters({ ...filters, type: val as string })} /></div>
-                <div className="min-w-0 flex-1"><FormField label="Start Date" type="date" value={filters.startDate} onChange={(e) =>
-                    setFilters({ ...filters, startDate: e.target.value })
-                  } InputLabelProps={{ shrink: true }} size="small" /></div>
-                <div className="min-w-0 flex-1"><FormField label="End Date" type="date" value={filters.endDate} onChange={(e) =>
-                    setFilters({ ...filters, endDate: e.target.value })
-                  } InputLabelProps={{ shrink: true }} size="small" /></div>
-              </JXBox>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <Select label="Type" options={[{ value: "", label: 'All Types' }, { value: "DEBIT", label: 'Debit Only' }, { value: "CREDIT", label: 'Credit Only' }]} value={filters.type} size="small" onChange={(val) => setFilters({ ...filters, type: val as string })} />
+                <FormField label="Start Date" type="date" value={filters.startDate} onChange={(e) => setFilters({ ...filters, startDate: e.target.value })} InputLabelProps={{ shrink: true }} size="small" />
+                <FormField label="End Date" type="date" value={filters.endDate} onChange={(e) => setFilters({ ...filters, endDate: e.target.value })} InputLabelProps={{ shrink: true }} size="small" />
+              </div>
             )}
-
-            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: "flex", gap: '8px'}}>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => window.print()}
-                icon={<Print />}
-                style={{textTransform: "none", fontSize: "0.75rem"}}
-              >
-                Print
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleExport("pdf")}
-                icon={<Download />}
-                style={{textTransform: "none", fontSize: "0.75rem"}}
-              >
-                PDF
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleExport("excel")}
-                icon={<Download />}
-                style={{textTransform: "none", fontSize: "0.75rem"}}
-              >
-                Excel
-              </Button>
-            </JXBox>
-          </JXBox>
           </div>
           <div className="min-w-0 p-3">
           <DataTable data={entries} columns={columns} keyField="id" />
