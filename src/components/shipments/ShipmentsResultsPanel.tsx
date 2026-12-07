@@ -327,10 +327,10 @@ export default function ShipmentsResultsPanel({
 					)}
 
 					{viewMode === 'cards' && (
-						<div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+						<div className="flex min-w-0 flex-col gap-3">
 							{/* Select All Quick Bar */}
 							{canUseBulkMode && shipments.length > 0 && (
-								<div className="col-span-full flex items-center justify-between px-1 py-0.5">
+								<div className="flex items-center justify-between px-1 py-0.5">
 									<button
 										type="button"
 										onClick={() => {

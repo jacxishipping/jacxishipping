@@ -14,7 +14,7 @@ test('keeps the closed Copilot out of the accessibility tree and focus order', a
 });
 
 test('traps focus, restores the opener on Escape, and preserves the message draft', async ({ page }) => {
-  const opener = page.getByRole('button', { name: 'Open Admin AI Copilot' });
+  const opener = page.getByRole('button', { name: 'Admin Copilot', exact: true });
   await opener.click();
 
   const dialog = page.getByRole('dialog', { name: 'Admin Copilot' });
@@ -39,7 +39,7 @@ test('traps focus, restores the opener on Escape, and preserves the message draf
 });
 
 test('does not move focus back into the drawer after a rapid close', async ({ page }) => {
-  const opener = page.getByRole('button', { name: 'Open Admin AI Copilot' });
+  const opener = page.getByRole('button', { name: 'Admin Copilot', exact: true });
   await page.clock.install();
   await opener.click();
   await page.getByRole('button', { name: 'Close Copilot', exact: true }).click();
@@ -79,7 +79,7 @@ test('keeps consecutive messages distinct when the clock has not advanced', asyn
   await page.route('**/api/admin/copilot', (route) =>
     route.fulfill({ json: { reply: `Test response ${++replies}` } }),
   );
-  await page.getByRole('button', { name: 'Open Admin AI Copilot' }).click();
+  await page.getByRole('button', { name: 'Admin Copilot', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Admin Copilot' });
   const input = dialog.getByRole('textbox', { name: 'Message Admin Copilot' });
 
@@ -97,7 +97,7 @@ test('reports a failed Copilot request and enables another message', async ({ pa
   await page.route('**/api/admin/copilot', (route) =>
     route.fulfill({ status: 503, json: { error: 'Test Copilot is unavailable' } }),
   );
-  await page.getByRole('button', { name: 'Open Admin AI Copilot' }).click();
+  await page.getByRole('button', { name: 'Admin Copilot', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Admin Copilot' });
   const input = dialog.getByRole('textbox', { name: 'Message Admin Copilot' });
   await input.fill('Check a shipment');

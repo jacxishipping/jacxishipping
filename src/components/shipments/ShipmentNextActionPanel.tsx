@@ -215,27 +215,6 @@ export default function ShipmentNextActionPanel(props: ShipmentNextActionPanelPr
           ) : null}
         </div>
       </div>
-
-      <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--panel)] p-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Dispatch Charge</p>
-          <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
-            {hasPriceListDispatchPosted(props.shipment) ? 'Posted' : 'Not posted yet'}
-          </p>
-        </div>
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--panel)] p-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Shipping Charge</p>
-          <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
-            {hasPriceListShippingPosted(props.shipment) ? 'Posted' : 'Not posted yet'}
-          </p>
-        </div>
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--panel)] p-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Billing</p>
-          <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
-            {props.shipment.paymentStatus ? props.shipment.paymentStatus.replace(/_/g, ' ') : 'Unknown'}
-          </p>
-        </div>
-      </div>
     </div>
   );
 }

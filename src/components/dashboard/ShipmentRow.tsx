@@ -111,11 +111,11 @@ export default function ShipmentRow({
 	return (
 		<article
 			className={cn(
-				'flex h-full flex-col rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4',
+				'flex flex-col gap-4 rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4 lg:flex-row lg:items-center',
 				selected && 'border-[var(--accent-gold)] bg-[rgba(var(--accent-gold-rgb),0.05)]',
 			)}
 		>
-			<div className="flex items-start gap-3">
+			<div className="flex min-w-0 flex-1 items-start gap-3">
 				{selectable && (
 					<input
 						type="checkbox"
@@ -125,7 +125,7 @@ export default function ShipmentRow({
 						className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent-gold)]"
 					/>
 				)}
-				<div className="min-w-0 flex-1">
+				<div className="min-w-0">
 					{onQuickPeek ? (
 						<button
 							type="button"
@@ -140,32 +140,31 @@ export default function ShipmentRow({
 						</Link>
 					)}
 					<p className="mt-1 font-mono text-xs text-[var(--text-secondary)]">{vehicleVIN || 'No VIN'}</p>
+					<div className="mt-2 flex flex-wrap items-center gap-1.5">
+						<StatusBadge status={status} size="sm" />
+						{yardReceived && (
+							<span className="inline-flex rounded-full border border-[rgba(34,197,94,0.28)] bg-[rgba(34,197,94,0.12)] px-2 py-0.5 text-[0.68rem] font-semibold text-[rgb(21,128,61)]">
+								Yard received
+							</span>
+						)}
+						{paymentStatus && <StatusBadge status={paymentStatus} size="sm" />}
+					</div>
 				</div>
 			</div>
 
-			<div className="mt-3 flex flex-wrap items-center gap-1.5">
-				<StatusBadge status={status} size="sm" />
-				{yardReceived && (
-					<span className="inline-flex rounded-full border border-[rgba(34,197,94,0.28)] bg-[rgba(34,197,94,0.12)] px-2 py-0.5 text-[0.68rem] font-semibold text-[rgb(21,128,61)]">
-						Yard received
-					</span>
-				)}
-				{paymentStatus && <StatusBadge status={paymentStatus} size="sm" />}
-			</div>
-
-			<dl className="mt-4 mb-4 grid grid-cols-2 gap-x-4 gap-y-3">
+			<dl className="grid min-w-0 grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4 lg:w-[34rem] lg:shrink-0">
 				<Field label="Workflow">
-					<p className="font-medium">{workflow}</p>
+					<p className="truncate font-medium">{workflow}</p>
 				</Field>
 				<Field label="Created">
-					<p>{new Date(createdAt).toLocaleDateString()}</p>
+					<p className="truncate">{new Date(createdAt).toLocaleDateString()}</p>
 				</Field>
 				{customer && (
-					<Field label="Customer" className="col-span-2">
+					<Field label="Customer">
 						<p className="truncate">{customer}</p>
 					</Field>
 				)}
-				<Field label="Balance" className={customer ? undefined : 'col-span-2'}>
+				<Field label="Balance">
 					{balance ? (
 						<>
 							<p className="font-semibold tabular-nums">{money(balance.remaining)}</p>
@@ -179,7 +178,7 @@ export default function ShipmentRow({
 				</Field>
 			</dl>
 
-			<div className="mt-auto flex items-center justify-end gap-1 border-t border-[var(--border)] pt-3">
+			<div className="flex shrink-0 items-center justify-end gap-1 border-t border-[var(--border)] pt-3 lg:border-l lg:border-t-0 lg:pl-3 lg:pt-0">
 				{onQuickPeek && (
 					<button type="button" className={iconButtonClass} aria-label="Quick peek shipment" title="Quick peek shipment" onClick={() => onQuickPeek(id)}>
 						<PanelRightOpen className="h-4 w-4" />

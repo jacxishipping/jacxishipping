@@ -197,7 +197,7 @@ export function WorkspaceTray() {
   return (
     <div
       ref={panelRef}
-      className="hidden sm:block fixed bottom-[calc(76px+env(safe-area-inset-bottom,0px))] lg:bottom-4 right-3 sm:right-4 lg:right-[220px] z-40"
+      className="hidden sm:block fixed bottom-[calc(76px+env(safe-area-inset-bottom,0px))] lg:bottom-4 right-4 z-40"
     >
       {!expanded ? (
         <div className="flex items-center rounded-lg border border-[var(--border)] bg-[var(--panel)] shadow-sm">

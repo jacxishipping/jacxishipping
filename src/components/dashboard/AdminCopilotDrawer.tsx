@@ -382,23 +382,6 @@ export function AdminCopilotDrawer() {
 
   return (
     <>
-      {/* Keep the opener mounted so closing can restore keyboard focus. */}
-      <div className="fixed bottom-[calc(76px+env(safe-area-inset-bottom,0px))] right-4 z-40 hidden sm:block lg:bottom-6">
-        <button
-          type="button"
-          onClick={() => {
-            initializeMessages();
-            setIsOpen(true);
-          }}
-          aria-label="Open Admin AI Copilot"
-          aria-expanded={isOpen}
-          aria-controls="admin-copilot-dialog"
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--panel)] text-[var(--accent-gold-text)] shadow-sm hover:bg-[rgba(var(--accent-gold-rgb),0.12)]"
-        >
-          <Sparkles className="h-5 w-5" />
-        </button>
-      </div>
-
       {/* Drawer Overlay Backdrop */}
       {isOpen && (
         <div

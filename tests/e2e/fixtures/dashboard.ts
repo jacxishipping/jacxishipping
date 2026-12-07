@@ -30,5 +30,5 @@ export async function openTestDashboard(page: Page) {
   await page.route('**/api/settings/branding', (route) => route.fulfill({ json: {} }));
 
   await page.goto('/dashboard/documents');
-  await expect(page.getByRole('button', { name: 'Open Admin AI Copilot' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Admin Copilot', exact: true })).toBeVisible();
 }
