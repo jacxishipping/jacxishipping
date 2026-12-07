@@ -15,6 +15,7 @@ import {
   sendConfiguredWhatsApp,
   type CommunicationProviderSettingsValues,
 } from '@/lib/communication-settings';
+import { getWhatsAppWebhookInfo } from '@/lib/whatsapp/webhook';
 
 export const dynamic = 'force-dynamic';
 
@@ -72,11 +73,14 @@ function toClientSettings(settings: CommunicationProviderSettingsValues) {
   };
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     const session = await requireAdmin();
     if (!session) return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
-    return NextResponse.json({ settings: toClientSettings(await getStoredCommunicationSettings()) });
+    return NextResponse.json({
+      settings: toClientSettings(await getStoredCommunicationSettings()),
+      whatsappWebhook: getWhatsAppWebhookInfo(request),
+    });
   } catch (error) {
     return NextResponse.json(
       { message: apiErrorMessage(error, 'Failed to load communication settings.') },
