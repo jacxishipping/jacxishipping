@@ -65,7 +65,7 @@ interface ShipmentRowProps {
 function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
 	return (
 		<div className={cn('min-w-0', className)}>
-			<p className="text-[0.65rem] uppercase tracking-[0.14em] text-[var(--text-secondary)]">{label}</p>
+			<p className="text-xs text-[var(--text-secondary)]">{label}</p>
 			<div className="mt-0.5 min-w-0 text-sm text-[var(--text-primary)]">{children}</div>
 		</div>
 	);
@@ -111,76 +111,75 @@ export default function ShipmentRow({
 	return (
 		<article
 			className={cn(
-				'grid grid-cols-2 items-center gap-x-4 gap-y-3 rounded-xl border border-[var(--border)] bg-[var(--panel)] p-3 sm:grid-cols-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(9rem,1fr)_auto_minmax(0,1fr)_minmax(0,0.9fr)_minmax(6.5rem,0.7fr)_auto]',
+				'flex h-full flex-col rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4',
 				selected && 'border-[var(--accent-gold)] bg-[rgba(var(--accent-gold-rgb),0.05)]',
 			)}
 		>
-			<Field label="Vehicle" className="col-span-2 sm:col-span-1">
-				<div className="flex items-center gap-2">
-					{selectable && (
-						<input
-							type="checkbox"
-							checked={selected}
-							onChange={() => onToggleSelect?.(id)}
-							aria-label={selected ? 'Deselect shipment for batch action' : 'Select shipment for batch action'}
-							className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent-gold)]"
-						/>
-					)}
+			<div className="flex items-start gap-3">
+				{selectable && (
+					<input
+						type="checkbox"
+						checked={selected}
+						onChange={() => onToggleSelect?.(id)}
+						aria-label={selected ? 'Deselect shipment for batch action' : 'Select shipment for batch action'}
+						className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent-gold)]"
+					/>
+				)}
+				<div className="min-w-0 flex-1">
 					{onQuickPeek ? (
 						<button
 							type="button"
 							onClick={() => onQuickPeek(id)}
-							className="truncate text-left font-semibold text-[var(--text-primary)] hover:text-[var(--accent-gold-text)]"
+							className="text-left text-base font-semibold leading-snug text-[var(--text-primary)] hover:text-[var(--accent-gold-text)]"
 						>
 							{vehicleInfo}
 						</button>
 					) : (
-						<Link href={shipmentHref} className="truncate font-semibold text-[var(--text-primary)] no-underline">
+						<Link href={shipmentHref} className="text-base font-semibold leading-snug text-[var(--text-primary)] no-underline">
 							{vehicleInfo}
 						</Link>
 					)}
+					<p className="mt-1 font-mono text-xs text-[var(--text-secondary)]">{vehicleVIN || 'No VIN'}</p>
 				</div>
-			</Field>
+			</div>
 
-			<Field label="VIN">
-				<p className="truncate font-mono text-xs">{vehicleVIN || '—'}</p>
-			</Field>
-
-			<Field label="Status">
-				<div className="flex flex-wrap items-center gap-1.5">
-					<StatusBadge status={status} size="sm" />
-					{yardReceived && (
-						<span className="inline-flex rounded-full border border-[rgba(34,197,94,0.28)] bg-[rgba(34,197,94,0.12)] px-2 py-0.5 text-[0.68rem] font-semibold text-[rgb(21,128,61)]">
-							Yard received
-						</span>
-					)}
-					{paymentStatus && <StatusBadge status={paymentStatus} size="sm" />}
-				</div>
-			</Field>
-
-			<Field label="Workflow">
-				<p className="truncate font-medium">{workflow}</p>
-				<p className="truncate text-xs text-[var(--text-secondary)]">{new Date(createdAt).toLocaleDateString()}</p>
-			</Field>
-
-			<Field label="Customer">
-				<p className="truncate">{customer || '—'}</p>
-			</Field>
-
-			<Field label="Balance" className="text-right">
-				{balance ? (
-					<>
-						<p className="font-semibold tabular-nums">{money(balance.remaining)}</p>
-						<p className="text-xs text-[var(--text-secondary)]">
-							{balance.paidOff ? 'Paid off' : balance.paid > 0 ? `of ${money(balance.total)}` : 'Unpaid'}
-						</p>
-					</>
-				) : (
-					<p className="text-[var(--text-secondary)]">—</p>
+			<div className="mt-3 flex flex-wrap items-center gap-1.5">
+				<StatusBadge status={status} size="sm" />
+				{yardReceived && (
+					<span className="inline-flex rounded-full border border-[rgba(34,197,94,0.28)] bg-[rgba(34,197,94,0.12)] px-2 py-0.5 text-[0.68rem] font-semibold text-[rgb(21,128,61)]">
+						Yard received
+					</span>
 				)}
-			</Field>
+				{paymentStatus && <StatusBadge status={paymentStatus} size="sm" />}
+			</div>
 
-			<div className="col-span-2 flex items-center justify-end gap-1 sm:col-span-1 lg:col-span-1">
+			<dl className="mt-4 mb-4 grid grid-cols-2 gap-x-4 gap-y-3">
+				<Field label="Workflow">
+					<p className="font-medium">{workflow}</p>
+				</Field>
+				<Field label="Created">
+					<p>{new Date(createdAt).toLocaleDateString()}</p>
+				</Field>
+				{customer && (
+					<Field label="Customer" className="col-span-2">
+						<p className="truncate">{customer}</p>
+					</Field>
+				)}
+				<Field label="Balance" className={customer ? undefined : 'col-span-2'}>
+					{balance ? (
+						<>
+							<p className="font-semibold tabular-nums">{money(balance.remaining)}</p>
+							<p className="text-xs text-[var(--text-secondary)]">
+								{balance.paidOff ? 'Paid off' : balance.paid > 0 ? `of ${money(balance.total)}` : 'Unpaid'}
+							</p>
+						</>
+					) : (
+						<p className="text-[var(--text-secondary)]">—</p>
+					)}
+				</Field>
+			</dl>
+
+			<div className="mt-auto flex items-center justify-end gap-1 border-t border-[var(--border)] pt-3">
 				{onQuickPeek && (
 					<button type="button" className={iconButtonClass} aria-label="Quick peek shipment" title="Quick peek shipment" onClick={() => onQuickPeek(id)}>
 						<PanelRightOpen className="h-4 w-4" />
