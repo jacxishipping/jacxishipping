@@ -10,7 +10,7 @@ import { Alert, Button } from '@/components/design-system';
 import { Eye, EyeOff, KeyRound, Mail } from 'lucide-react';
 
 const INPUT_CLS =
-	'h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-sm text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] hover:border-[var(--text-secondary)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.18)]';
+	'h-12 w-full rounded-lg border border-[var(--border)] bg-[var(--panel)] px-3 text-base text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] hover:border-[var(--text-secondary)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.18)] lg:h-11 lg:bg-[var(--background)] lg:text-sm';
 
 type SignInMode = 'email' | 'code';
 
@@ -115,8 +115,8 @@ function SignInPageContent() {
 	};
 
 	return (
-		<main className="min-h-dvh bg-[var(--background)] px-4 py-8 sm:px-6 lg:grid lg:place-items-center lg:px-8">
-			<div className="mx-auto grid w-full max-w-[980px] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)] shadow-[0_16px_48px_rgba(var(--text-primary-rgb),0.08)] lg:min-h-[620px] lg:grid-cols-[0.86fr_1.14fr]">
+		<main className="min-h-dvh bg-[var(--background)] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6 sm:px-6 lg:grid lg:place-items-center lg:px-8 lg:py-8">
+			<div className="mx-auto flex w-full max-w-[420px] flex-col lg:grid lg:max-w-[980px] lg:min-h-[620px] lg:grid-cols-[0.86fr_1.14fr] lg:overflow-hidden lg:rounded-xl lg:border lg:border-[var(--border)] lg:bg-[var(--panel)] lg:shadow-[0_16px_48px_rgba(var(--text-primary-rgb),0.08)]">
 				<aside className="hidden min-h-[620px] flex-col justify-between bg-[var(--text-primary)] p-10 text-white lg:flex">
 					<SiteLogo variant="dashboard" theme="dark" className="w-[132px]" priority />
 					<div className="max-w-[340px]">
@@ -134,14 +134,7 @@ function SignInPageContent() {
 					</ul>
 				</aside>
 
-				<section className="flex min-h-[560px] flex-col justify-center px-6 py-10 sm:px-10 lg:min-h-[620px] lg:px-12">
-					<div className="mb-8 lg:hidden">
-						<SiteLogo variant="dashboard" className="w-[132px]" priority />
-						<p className="mt-4 text-sm leading-6 text-[var(--text-secondary)]">
-							Vehicle shipping from the USA and Canada to Afghanistan.
-						</p>
-					</div>
-
+				<section className="flex flex-col lg:min-h-[620px] lg:justify-center lg:px-12 lg:py-10">
 					<div className="mb-6">
 						<h1 className="text-[1.75rem] font-semibold leading-tight text-[var(--text-primary)] sm:text-[2rem]">
 							{t('auth.signIn')}
@@ -151,14 +144,14 @@ function SignInPageContent() {
 						</p>
 					</div>
 
-					<div className="mb-6 grid grid-cols-2 rounded-lg border border-[var(--border)] bg-[var(--background)] p-1" role="tablist" aria-label="Sign-in method">
+					<div className="mb-6 grid grid-cols-2 rounded-lg border border-[var(--border)] bg-[var(--panel)] p-1 lg:bg-[var(--background)]" role="tablist" aria-label="Sign-in method">
 						<button
 							type="button"
 							role="tab"
 							id="signin-tab-email"
 							aria-selected={mode === 'email'}
 							aria-controls="signin-panel"
-							className={`h-9 rounded-md text-sm font-semibold ${mode === 'email' ? 'bg-[var(--panel)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(var(--text-primary-rgb),0.08)]' : 'text-[var(--text-secondary)]'}`}
+							className={`min-h-11 rounded-md text-base font-semibold lg:h-9 lg:min-h-0 lg:text-sm ${mode === 'email' ? 'bg-[var(--background)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(var(--text-primary-rgb),0.08)] lg:bg-[var(--panel)]' : 'text-[var(--text-secondary)]'}`}
 							onClick={() => switchMode('email')}
 						>
 							Email
@@ -169,7 +162,7 @@ function SignInPageContent() {
 							id="signin-tab-code"
 							aria-selected={mode === 'code'}
 							aria-controls="signin-panel"
-							className={`h-9 rounded-md text-sm font-semibold ${mode === 'code' ? 'bg-[var(--panel)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(var(--text-primary-rgb),0.08)]' : 'text-[var(--text-secondary)]'}`}
+							className={`min-h-11 rounded-md text-base font-semibold lg:h-9 lg:min-h-0 lg:text-sm ${mode === 'code' ? 'bg-[var(--background)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(var(--text-primary-rgb),0.08)] lg:bg-[var(--panel)]' : 'text-[var(--text-secondary)]'}`}
 							onClick={() => switchMode('code')}
 						>
 							Access code
@@ -233,7 +226,7 @@ function SignInPageContent() {
 											onClick={() => setShowPassword((current) => !current)}
 											aria-label={showPassword ? 'Hide password' : 'Show password'}
 											aria-pressed={showPassword}
-											className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+											className="absolute right-0 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] lg:h-11 lg:w-11"
 										>
 											{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
 										</button>
@@ -259,7 +252,7 @@ function SignInPageContent() {
 										spellCheck={false}
 										aria-invalid={Boolean(error)}
 										aria-describedby="login-code-hint"
-										className={`${INPUT_CLS} pl-9 font-semibold tracking-[0.18em]`}
+										className={`${INPUT_CLS} pl-9 font-semibold tracking-[0.12em] sm:tracking-[0.18em]`}
 									/>
 								</div>
 								<p id="login-code-hint" className="mt-2 text-sm text-[var(--text-secondary)]">
