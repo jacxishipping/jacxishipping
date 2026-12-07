@@ -4,10 +4,10 @@ import { JXBox } from '@/components/design-system/JxCompat';
 
 import { useEffect, useMemo, useState, forwardRef, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { useRouter } from 'next/navigation';
-import { Building2, ChevronDown, Download, GitCompareArrows, Pencil, Plus, ReceiptText, Search, Trash2 } from 'lucide-react';
+import { ChevronDown, Download, GitCompareArrows, Pencil, Plus, ReceiptText, Search, Trash2 } from 'lucide-react';
 import PermissionRoute from '@/components/auth/PermissionRoute';
-import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
-import { Breadcrumbs, Button, FormField, IconButton, PageHeader, StatsCard, Tooltip, toast, Modal } from '@/components/design-system';
+import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
+import { Button, FormField, IconButton, PageHeader, Tooltip, toast, Modal } from '@/components/design-system';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { openUniversalShipmentExport } from '@/components/shipments/UniversalShipmentExportModal';
 
@@ -177,15 +177,6 @@ export default function CompanyFinancePage() {
 
   // Delete state
   const [deleting, setDeleting] = useState<string | null>(null);
-
-  const activeTypeLabel =
-    typeFilter === 'ALL'
-      ? 'All Companies'
-      : typeFilter === 'SHIPPING'
-      ? 'Shipping Companies'
-      : typeFilter === 'DISPATCH'
-      ? 'Dispatch Companies'
-      : 'Transit Companies';
 
   const fetchCompanies = async () => {
     try {
@@ -485,6 +476,12 @@ export default function CompanyFinancePage() {
           showBreadcrumbs
           title="Company Finance Ledgers"
           description="Customer balances. Open a company to see what they still owe."
+          meta={[
+            { label: 'Companies', value: stats.companies },
+            { label: 'Debit', value: formatCurrency(stats.totalDebit) },
+            { label: 'Credit', value: formatCurrency(stats.totalCredit) },
+            { label: 'Net', value: formatCurrency(stats.netBalance) },
+          ]}
           actions={
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
               <Button
@@ -509,27 +506,19 @@ export default function CompanyFinancePage() {
           }
         />
 
-        <DashboardPanel noHeaderBorder>
-          <DashboardGrid className="grid-cols-1 md:grid-cols-4 mb-4">
-            <StatsCard icon={<Building2 className="w-5 h-5" />} title="Companies" value={stats.companies} variant="default" />
-            <StatsCard icon={<Building2 className="w-5 h-5" />} title="Total Debit" value={formatCurrency(stats.totalDebit)} variant="error" />
-            <StatsCard icon={<Building2 className="w-5 h-5" />} title="Total Credit" value={formatCurrency(stats.totalCredit)} variant="success" />
-            <StatsCard icon={<Building2 className="w-5 h-5" />} title="Net Balance" value={formatCurrency(stats.netBalance)} variant="info" />
-          </DashboardGrid>
-
-          <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginBottom: '16px', display: 'grid', gap: '12px'}} className="grid-cols-1 grid md:grid-cols-[1fr_220px]">
-            <div className="min-w-0 flex-1"><BareInput value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search company by name, code, email" leftIcon={<Search className="w-4 h-4 mr-2 text-[var(--text-secondary)]" />} size="small" /></div>
-            <BareSelect options={[{ value: "ALL", label: 'All Types' }, { value: "SHIPPING", label: 'Shipping' }, { value: "DISPATCH", label: 'Dispatch' }, { value: "TRANSIT", label: 'Transit' }]} value={typeFilter} size="small" onChange={(event) => setTypeFilter(event.target.value as 'ALL' | 'SHIPPING' | 'DISPATCH' | 'TRANSIT')} />
-          </JXBox>
-
-          <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginBottom: '16px'}}>
-            <JXBox padding="none" border={false} style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '10px', paddingRight: '10px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '79992px', border: '1px solid var(--border)', background: 'var(--panel)', color: 'var(--text-secondary)', fontSize: '0.75rem'}}>
-              Showing:
-              <JXBox padding="none" border={false} component="span" style={{backgroundColor: 'transparent', borderRadius: 0, marginLeft: '6px', fontWeight: 700, color: 'var(--text-primary)'}}>
-                {activeTypeLabel}
-              </JXBox>
-            </JXBox>
-          </JXBox>
+        <section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+          <div className="flex flex-col gap-3 border-b border-[var(--border)] px-3 py-3 md:flex-row md:items-center">
+            <div className="min-w-0 flex-1">
+              <BareInput aria-label="Search companies" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search company by name, code, email" leftIcon={<Search className="h-4 w-4" />} size="small" />
+            </div>
+            <div className="min-w-[220px]">
+              <BareSelect options={[{ value: "ALL", label: 'All Types' }, { value: "SHIPPING", label: 'Shipping' }, { value: "DISPATCH", label: 'Dispatch' }, { value: "TRANSIT", label: 'Transit' }]} value={typeFilter} size="small" onChange={(event) => setTypeFilter(event.target.value as 'ALL' | 'SHIPPING' | 'DISPATCH' | 'TRANSIT')} />
+            </div>
+            <span className="inline-flex min-w-8 items-center justify-center self-start rounded-full border border-[rgba(var(--accent-gold-rgb),0.25)] bg-[rgba(var(--accent-gold-rgb),0.12)] px-2 py-1 text-xs font-semibold tabular-nums text-[var(--accent-gold-text)]">
+              {companies.length}
+            </span>
+          </div>
+          <div className="min-w-0 p-3">
 
           {loading ? (
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingTop: '24px', paddingBottom: '24px', textAlign: 'center', color: 'var(--text-secondary)'}}>Loading companies...</JXBox>
@@ -541,7 +530,8 @@ export default function CompanyFinancePage() {
               onRowClick={(row) => router.push(`/dashboard/finance/companies/${row.id}`)}
             />
           )}
-        </DashboardPanel>
+          </div>
+        </section>
 
         <Modal
           open={openCreate}

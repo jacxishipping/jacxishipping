@@ -1,15 +1,15 @@
 'use client';
 import { formatMoney as formatCurrency } from '@/lib/format';
 import { JXBox } from '@/components/design-system/JxCompat';
-import { CreditCard as Payment, DollarSign as AttachMoney, Eye as Visibility, ListFilter as FilterList, Search, TrendingDown as TrendingDownIcon, TrendingUp as TrendingUpIcon, Users as People } from 'lucide-react';
+import { CreditCard as Payment, Eye as Visibility, Search, TrendingDown as TrendingDownIcon, TrendingUp as TrendingUpIcon } from 'lucide-react';
 
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useMemo, forwardRef, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import Link from 'next/link';
-import { Breadcrumbs, Button, DashboardPageSkeleton, EmptyState, Select, SkeletonCard, SkeletonTable, StatsCard, StatusBadge, Tooltip, toast } from '@/components/design-system';
+import { Button, DashboardPageSkeleton, PageHeader, Select } from '@/components/design-system';
 import { DataTable, Column } from '@/components/ui/DataTable';
-import { DashboardSurface, DashboardGrid } from '@/components/dashboard/DashboardSurface';
+import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { hasPermission } from '@/lib/rbac';
 
@@ -320,10 +320,11 @@ export default function AdminLedgersPage() {
     return (
       <ProtectedRoute>
         <DashboardSurface>
-				{/* Breadcrumbs */}
-				<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingLeft: '16px', paddingRight: '16px', paddingTop: '16px'}}>
-					<Breadcrumbs />
-				</JXBox>
+          <PageHeader
+            showBreadcrumbs
+            title="User ledgers"
+            description="Staff and customer open balances. Open a person to see their entries."
+          />
           <DashboardPageSkeleton />
         </DashboardSurface>
       </ProtectedRoute>
@@ -333,45 +334,17 @@ export default function AdminLedgersPage() {
   return (
     <ProtectedRoute>
       <DashboardSurface>
-				{/* Breadcrumbs */}
-				<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingLeft: '16px', paddingRight: '16px', paddingTop: '16px'}}>
-					<Breadcrumbs />
-				</JXBox>
-        <div className="px-4">
-          <h1 className="text-lg font-semibold text-[var(--text-primary)]">User ledgers</h1>
-          <p className="text-sm text-[var(--text-secondary)]">Staff and customer open balances. Open a person to see their entries.</p>
-        </div>
-        {/* Summary Cards */}
-        <DashboardGrid className="grid-cols-1 md:grid-cols-4">
-          <StatsCard
-            icon={<TrendingUpIcon />}
-            title="Total Outstanding"
-            value={formatCurrency(totalBalance)}
-            subtitle={`${usersWithBalance} users with balance`}
-            variant="error"
-          />
-          <StatsCard
-            icon={<AttachMoney />}
-            title="Total Debits"
-            value={formatCurrency(totalDebit)}
-            subtitle="All charges"
-            variant="warning"
-          />
-          <StatsCard
-            icon={<TrendingDownIcon />}
-            title="Total Credits"
-            value={formatCurrency(totalCredit)}
-            subtitle="All payments"
-            variant="success"
-          />
-          <StatsCard
-            icon={<People />}
-            title="Users With Balance"
-            value={`${usersWithBalance} / ${users.length}`}
-            subtitle="Active accounts"
-            variant="info"
-          />
-        </DashboardGrid>
+        <PageHeader
+          showBreadcrumbs
+          title="User ledgers"
+          description="Staff and customer open balances. Open a person to see their entries."
+          meta={[
+            { label: 'Outstanding', value: formatCurrency(totalBalance), helper: `${usersWithBalance} with a balance` },
+            { label: 'Debits', value: formatCurrency(totalDebit) },
+            { label: 'Credits', value: formatCurrency(totalCredit) },
+            { label: 'Accounts', value: `${usersWithBalance}/${users.length}` },
+          ]}
+        />
 
         <section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
           <div className="flex flex-col gap-3 border-b border-[var(--border)] px-3 py-3 lg:flex-row lg:items-end">

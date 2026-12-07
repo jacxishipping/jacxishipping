@@ -26,13 +26,11 @@ import {
 import {
   Button,
   toast,
-  StatsCard,
-  SkeletonStatsCard,
   PageHeader,
   Modal,
   FormField,
 } from '@/components/design-system';
-import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
+import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { hasPermission } from '@/lib/rbac';
 import { formatMoney as formatCurrency } from '@/lib/format';
@@ -350,6 +348,12 @@ export default function LedgerTransfersPage() {
           showBreadcrumbs
           title="Inter-Ledger Transfers"
           description="Move a balance from one ledger to another."
+          meta={isLoading ? undefined : [
+            { label: 'Transferred', value: loadError ? '—' : formatCurrency(stats.totalAmount), helper: loadError ? 'Could not load' : `${stats.completedCount} completed` },
+            { label: 'Customers', value: loadError ? '—' : stats.userToUserCount },
+            { label: 'Company', value: loadError ? '—' : stats.userToCompanyCount + stats.companyToUserCount },
+            { label: 'Partners', value: loadError ? '—' : stats.companyToCompanyCount },
+          ]}
           actions={
             <div className="flex items-center gap-2">
               <Button
@@ -375,52 +379,8 @@ export default function LedgerTransfersPage() {
           }
         />
 
-        {/* KPI Metrics — skeletons while loading, "—" (not $0.00) when the
-            load failed (Round 3 F8/F9). */}
-        {isLoading ? (
-          <DashboardGrid className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-            {[0, 1, 2, 3].map((i) => (
-              <SkeletonStatsCard key={i} />
-            ))}
-          </DashboardGrid>
-        ) : (
-        <DashboardGrid className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-          <StatsCard
-            icon={<DollarSign className="w-5 h-5" />}
-            title="Total Transferred"
-            value={loadError ? '—' : formatCurrency(stats.totalAmount)}
-            subtitle={loadError ? 'Could not load' : `${stats.completedCount} completed transfers`}
-            variant="default"
-          />
-          <StatsCard
-            icon={<User className="w-5 h-5" />}
-            title="Customer Transfers"
-            value={loadError ? '—' : stats.userToUserCount}
-            subtitle="Customer-to-Customer balance moves"
-            variant="success"
-          />
-          <StatsCard
-            icon={<Building2 className="w-5 h-5" />}
-            title="Company Allocations"
-            value={loadError ? '—' : stats.userToCompanyCount + stats.companyToUserCount}
-            subtitle="Customer ⇄ Company cross-transfers"
-            variant="warning"
-          />
-          <StatsCard
-            icon={<ArrowLeftRight className="w-5 h-5" />}
-            title="Company-to-Company"
-            value={loadError ? '—' : stats.companyToCompanyCount}
-            subtitle="Partner settlements & reallocations"
-            variant="default"
-          />
-        </DashboardGrid>
-        )}
-
-        {/* Filter Toolbar */}
-        <DashboardPanel>
-          <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-            {/* Round 3 part 2 C-2: search = design-system FormField
-                (was a hand-rolled Search icon + raw input). */}
+        <section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+          <div className="flex flex-col gap-3 border-b border-[var(--border)] px-3 py-3">
             <FormField
               label=""
               placeholder="Search by Transfer #, Customer, Company, Ref, or notes..."
@@ -428,56 +388,47 @@ export default function LedgerTransfersPage() {
               onChange={(e) => setSearchQuery(e.target.value)}
               leftIcon={<Search className="w-4 h-4" />}
             />
-
             <div className="flex flex-wrap items-center gap-2">
               <select
                 value={selectedType}
                 onChange={(e) => setSelectedType(e.target.value)}
                 aria-label="Filter by transfer type"
-                className="px-3 py-2 bg-background border border-border rounded-lg text-xs font-medium text-foreground focus:outline-none focus:border-[var(--accent-gold)]"
+                className="h-11 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-base text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none lg:h-9 lg:text-sm"
               >
                 <option value="ALL">All Types</option>
-                <option value="USER_TO_USER">Customer ➔ Customer</option>
-                <option value="USER_TO_COMPANY">Customer ➔ Company</option>
-                <option value="COMPANY_TO_USER">Company ➔ Customer</option>
-                <option value="COMPANY_TO_COMPANY">Company ➔ Company</option>
+                <option value="USER_TO_USER">Customer to Customer</option>
+                <option value="USER_TO_COMPANY">Customer to Company</option>
+                <option value="COMPANY_TO_USER">Company to Customer</option>
+                <option value="COMPANY_TO_COMPANY">Company to Company</option>
               </select>
-
               <select
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
                 aria-label="Filter by transfer status"
-                className="px-3 py-2 bg-background border border-border rounded-lg text-xs font-medium text-foreground focus:outline-none focus:border-[var(--accent-gold)]"
+                className="h-11 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-base text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none lg:h-9 lg:text-sm"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="COMPLETED">Completed</option>
                 <option value="CANCELLED">Cancelled</option>
               </select>
-
               <input
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
                 aria-label="Transfer start date filter"
-                className="px-2 py-2 bg-background border border-border rounded-lg text-xs text-foreground focus:outline-none focus:border-[var(--accent-gold)]"
-                title="Start Date"
+                className="h-11 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-base text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none lg:h-9 lg:text-sm"
               />
-              <span className="text-muted-foreground text-xs">to</span>
+              <span className="text-xs text-[var(--text-secondary)]">to</span>
               <input
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
                 aria-label="Transfer end date filter"
-                className="px-2 py-2 bg-background border border-border rounded-lg text-xs text-foreground focus:outline-none focus:border-[var(--accent-gold)]"
-                title="End Date"
+                className="h-11 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-base text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none lg:h-9 lg:text-sm"
               />
             </div>
           </div>
-        </DashboardPanel>
-
-        {/* Transfers Table */}
-        <DashboardPanel noBodyPadding>
-          <div className="overflow-x-auto">
+          <div className="min-w-0 overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/40 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
@@ -615,7 +566,7 @@ export default function LedgerTransfersPage() {
               </tbody>
             </table>
           </div>
-        </DashboardPanel>
+        </section>
 
         {/* Modal: Execute New Transfer */}
         <Modal

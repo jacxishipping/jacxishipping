@@ -6,8 +6,8 @@ import { useSession } from 'next-auth/react';
 import { formatMoney } from '@/lib/format';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
-import { Button, IconButton, Modal, PageHeader, Select, StatsCard, SkeletonStatsCard, TableSkeleton, Tooltip, toast } from '@/components/design-system';
-import { ArrowUpRight, Building2, Calendar, CheckCircle2, ChevronDown, ChevronRight, Clock, CreditCard, DollarSign, Download, Edit2, ExternalLink, FileCheck, FileText, Filter, Layers, PieChart as PieIcon, Plus, Receipt, Repeat, Search, Sliders, Store, Tag, Trash2, TrendingUp, XCircle } from 'lucide-react';
+import { Button, IconButton, Modal, PageHeader, Select, TableSkeleton, Tooltip, toast } from '@/components/design-system';
+import { ArrowUpRight, Building2, CheckCircle2, ChevronDown, ChevronRight, Clock, CreditCard, Download, Edit2, ExternalLink, FileCheck, FileText, Filter, Layers, PieChart as PieIcon, Plus, Receipt, Repeat, Search, Sliders, Store, Tag, Trash2, XCircle } from 'lucide-react';
 import RecurringExpensesTab from './RecurringExpensesTab';
 import BudgetsTab from './BudgetsTab';
 
@@ -486,6 +486,12 @@ export default function OfficeExpensesPage() {
           showBreadcrumbs
           title="Office & Operating Expenses"
           description="Manage operational overhead, facilities, staff compensation, vendor bills, and office running costs."
+          meta={[
+            { label: 'This month', value: loading ? '…' : formatMoney(summary?.thisMonthAmount || 0), helper: loading ? undefined : `${summary?.thisMonthCount || 0} bills` },
+            { label: 'This year', value: loading ? '…' : formatMoney(summary?.thisYearAmount || 0), helper: loading ? undefined : `${summary?.thisYearCount || 0} entries` },
+            { label: 'Top category', value: loading ? '…' : topCategory ? formatMoney(topCategory.amount) : '—', helper: topCategory ? (CATEGORY_METADATA[topCategory.category]?.label || topCategory.category) : 'No data' },
+            { label: 'Recorded', value: loading ? '…' : formatMoney(summary?.totalAmount || 0), helper: loading ? undefined : `Avg ${formatMoney(summary?.averageAmount || 0)}` },
+          ]}
           actions={
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '12px', flexWrap: 'wrap'}}>
               <Button
@@ -508,47 +514,6 @@ export default function OfficeExpensesPage() {
             </JXBox>
           }
         />
-
-        {/* Top KPI Metric Cards — skeleton placeholders while loading, never
-            wrong $0.00s (Round 3 F8). */}
-        {loading ? (
-          <DashboardGrid className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 mb-6">
-            {[0, 1, 2, 3].map((i) => (
-              <SkeletonStatsCard key={i} />
-            ))}
-          </DashboardGrid>
-        ) : (
-        <DashboardGrid className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 mb-6">
-          <StatsCard
-            title="This Month Expenses"
-            value={formatMoney(summary?.thisMonthAmount || 0)}
-            icon={<Calendar className="w-5 h-5 text-indigo-400" />}
-            subtitle={`${summary?.thisMonthCount || 0} bills this month`}
-            variant="default"
-          />
-          <StatsCard
-            title="This Year Expenses"
-            value={formatMoney(summary?.thisYearAmount || 0)}
-            icon={<TrendingUp className="w-5 h-5 text-emerald-400" />}
-            subtitle={`${summary?.thisYearCount || 0} entries in ${new Date().getFullYear()}`}
-            variant="default"
-          />
-          <StatsCard
-            title="Top Spending Category"
-            value={topCategory ? formatMoney(topCategory.amount) : '$0.00'}
-            icon={<PieIcon className="w-5 h-5 text-amber-400" />}
-            subtitle={topCategory ? CATEGORY_METADATA[topCategory.category]?.label || topCategory.category : 'No data'}
-            variant="default"
-          />
-          <StatsCard
-            title="Total Recorded"
-            value={formatMoney(summary?.totalAmount || 0)}
-            icon={<DollarSign className="w-5 h-5 text-cyan-400" />}
-            subtitle={`Avg ${formatMoney(summary?.averageAmount || 0)} per entry`}
-            variant="default"
-          />
-        </DashboardGrid>
-        )}
 
         {/* View Tabs */}
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, borderBottom: 1, borderColor: 'var(--border)', marginBottom: '24px'}}>
@@ -612,7 +577,7 @@ export default function OfficeExpensesPage() {
         {activeTab === 'list' && (
           <DashboardPanel>
             {/* Filter Toolbar */}
-            <JXBox padding="none" border={false} style={{display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px', padding: '16px', borderRadius: '16px', backgroundColor: 'rgba(var(--panel-rgb), 0.5)', border: '1px solid rgba(var(--panel-rgb), 0.8)'}}>
+            <div className="mb-4 flex flex-wrap items-end gap-3">
               {/* Search Bar */}
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, flex: '1 1 260px', minWidth: '220px'}}>
                 <div className="min-w-0 flex-1"><BareInput placeholder="Search title, vendor, check #, notes..." value={searchQuery} onChange={(e) => {
@@ -667,7 +632,7 @@ export default function OfficeExpensesPage() {
               >
                 Reset
               </Button>
-            </JXBox>
+            </div>
 
             {/* Expenses Table */}
             {loading ? (

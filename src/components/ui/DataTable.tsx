@@ -95,6 +95,7 @@ interface DataTableProps<T> {
   totalPages?: number;
   getRowClassName?: (row: T, rowIndex: number) => string | undefined;
   className?: string;
+  showToolbar?: boolean;
 }
 
 type SortDirection = 'asc' | 'desc' | null;
@@ -123,6 +124,7 @@ export function DataTable<T extends object>({
   totalPages,
   getRowClassName,
   className,
+  showToolbar = true,
 }: DataTableProps<T>) {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [sortColumn, setSortColumn] = useState<string | null>(null);
@@ -307,6 +309,7 @@ export function DataTable<T extends object>({
   return (
     <div className={cn(density === 'compact' ? 'space-y-2' : 'space-y-4', className)}>
       {/* Table Controls Toolbar */}
+      {showToolbar && (
       <div className="flex flex-wrap items-center justify-between gap-2">
         {/* Left: Mobile View Switcher (Cards vs Table) & Desktop Density Mode Switcher */}
         <div className="flex items-center gap-2">
@@ -421,6 +424,7 @@ export function DataTable<T extends object>({
           </div>
         )}
       </div>
+      )}
 
       {/* Floating Bulk Actions Dock */}
       {selectable && selectedIds.size > 0 && (
