@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
+import type { ShipmentTransit } from '../../src/components/shipments/shipment-detail-types';
 
 type WorkflowPhase = 'on-hand' | 'dispatching' | 'released' | 'transit';
 type SessionRole = 'admin' | 'customer';
@@ -93,14 +94,7 @@ function buildShipment(state: WorkflowState) {
         completed: boolean;
       }>;
     },
-    transit: null as null | {
-      id: string;
-      referenceNumber: string;
-      origin: string;
-      destination: string;
-      status: string;
-      company: { id: string; name: string };
-    },
+    transit: null as ShipmentTransit | null,
     internalNotes: 'Lifecycle UI test shipment',
     paymentStatus: 'PENDING',
     paymentMode: 'BANK_TRANSFER',
@@ -198,7 +192,16 @@ function buildShipment(state: WorkflowState) {
       origin: 'Dubai',
       destination: 'Kabul',
       status: 'IN_TRANSIT',
-      company: { id: 'transit-co', name: 'Transit Co' },
+      estimatedDelivery: null,
+      actualDelivery: null,
+      currentCompany: { id: 'transit-co', name: 'Transit Co' },
+      currentEvent: {
+        id: 'transit-event-1',
+        companyId: 'transit-co',
+        origin: 'Dubai',
+        destination: 'Kabul',
+        status: 'IN_TRANSIT',
+      },
     };
   }
 
@@ -223,6 +226,23 @@ async function mockAuthenticatedSession(page: Page, role: SessionRole = 'admin')
   });
 }
 
+async function mockOpenTransits(page: Page) {
+  await page.route('**/api/transits', async (route) => {
+    await json(route, {
+      transits: [
+        {
+          id: transitId,
+          referenceNumber: transitReference,
+          origin: 'Dubai',
+          destination: 'Kabul',
+          status: 'PENDING',
+          currentCompany: { name: 'Transit Co' },
+        },
+      ],
+    });
+  });
+}
+
 test('walks the main shipment lifecycle UI from dispatch assignment to transit assignment', async ({ page }) => {
   const state: WorkflowState = {
     phase: 'on-hand',
@@ -231,6 +251,7 @@ test('walks the main shipment lifecycle UI from dispatch assignment to transit a
   };
 
   await mockAuthenticatedSession(page);
+  await mockOpenTransits(page);
 
   await page.route(`**/api/shipments/${shipmentId}`, async (route) => {
     if (route.request().method() !== 'GET') {
@@ -241,7 +262,7 @@ test('walks the main shipment lifecycle UI from dispatch assignment to transit a
     await json(route, { shipment: buildShipment(state) });
   });
 
-  await page.route('**/api/dispatches', async (route) => {
+  await page.route('**/api/dispatches?all=true', async (route) => {
     await json(route, {
       dispatches: [
         {
@@ -296,42 +317,43 @@ test('walks the main shipment lifecycle UI from dispatch assignment to transit a
 
   await page.goto(`/dashboard/shipments/${shipmentId}`);
 
-  await expect(page.getByRole('heading', { name: 'VIN-WORKFLOW-1' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '2020 Toyota Corolla', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '2020 Toyota Corolla', exact: true }).locator('..').getByText('VIN-WORKFLOW-1', { exact: true })).toBeVisible();
   await expect(page.getByText('Assign to Dispatch')).toBeVisible();
   await expect(page.getByText('No transit assigned. Transit can be assigned only after shipment release.')).toBeVisible();
 
   await page.getByRole('button', { name: 'Assign to Dispatch' }).click();
   const dispatchDialog = page.getByRole('dialog', { name: 'Assign Shipment to Dispatch' });
   await expect(dispatchDialog).toBeVisible();
-  await dispatchDialog.getByLabel('Dispatch').click();
-  await page.getByRole('option', { name: /DSP-2026-AAA11/ }).click();
+  await dispatchDialog.getByRole('combobox', { name: 'Dispatch', exact: true }).selectOption(dispatchId);
   await dispatchDialog.getByRole('button', { name: 'Assign' }).click();
 
   await expect(page.getByText('Ref:')).toBeVisible();
-  await expect(page.getByText(dispatchReference)).toBeVisible();
+  await expect(page.getByRole('tabpanel').getByText(dispatchReference, { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Assign to Dispatch' })).toHaveCount(0);
   await expect(page.getByText('Remove from dispatch')).toBeVisible();
 
   state.phase = 'released';
   await page.reload();
 
-  await expect(page.getByText(containerNumber)).toBeVisible();
+  await expect(page.getByRole('tabpanel').getByText(containerNumber, { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Generate Token' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Assign to Transit' })).toBeEnabled();
 
   await page.getByRole('button', { name: 'Generate Token' }).click();
-  await expect(page.getByRole('button', { name: 'Release Token PDF' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Token PDF', exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'Assign to Transit' }).click();
   const transitDialog = page.getByRole('dialog', { name: 'Assign Shipment to Transit' });
   await expect(transitDialog).toBeVisible();
-  await transitDialog.getByLabel('Transit ID').fill(transitId);
-  await transitDialog.getByLabel('Release Token').fill(state.releaseToken ?? '');
+  await transitDialog.getByRole('combobox', { name: 'Transit', exact: true }).selectOption(transitId);
+  await transitDialog.getByLabel('Release Token', { exact: true }).fill(state.releaseToken ?? '');
   await transitDialog.getByRole('button', { name: 'Assign' }).click();
 
-  await expect(page.getByText(transitReference)).toBeVisible();
+  await expect(page.getByRole('tabpanel').getByText(transitReference, { exact: true })).toBeVisible();
   await expect(page.getByText('Remove from transit')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Transit Expense' })).toBeEnabled();
+  await page.getByRole('tab', { name: /^Financials/ }).click();
+  await expect(page.getByRole('button', { name: 'Transit Leg', exact: true })).toBeEnabled();
 });
 
 test('shows failure UX for invalid release-token submission and denied assignment actions', async ({ browser }) => {
@@ -345,6 +367,7 @@ test('shows failure UX for invalid release-token submission and denied assignmen
   };
 
   await mockAuthenticatedSession(adminPage, 'admin');
+  await mockOpenTransits(adminPage);
 
   await adminPage.route(`**/api/shipments/${shipmentId}`, async (route) => {
     if (route.request().method() !== 'GET') {
@@ -370,13 +393,15 @@ test('shows failure UX for invalid release-token submission and denied assignmen
   await adminPage.getByRole('button', { name: 'Assign to Transit' }).click();
   const transitDialog = adminPage.getByRole('dialog', { name: 'Assign Shipment to Transit' });
   await expect(transitDialog).toBeVisible();
-  await transitDialog.getByLabel('Transit ID').fill(transitId);
-  await transitDialog.getByLabel('Release Token').fill('REL-WRONG-TOKEN');
+  await transitDialog.getByRole('combobox', { name: 'Transit', exact: true }).selectOption(transitId);
+  await transitDialog.getByLabel('Release Token', { exact: true }).fill('REL-WRONG-TOKEN');
   await transitDialog.getByRole('button', { name: 'Assign' }).click();
 
-  await expect(adminPage.getByText('Invalid release token for this shipment')).toBeVisible();
+  const tokenError = adminPage.getByText('Invalid release token for this shipment', { exact: true });
+  await expect(tokenError).toHaveCount(1);
+  await expect(tokenError).toBeVisible();
   await expect(transitDialog).toBeVisible();
-  await expect(adminPage.getByText(transitReference)).toHaveCount(0);
+  await expect(adminPage.getByRole('tabpanel').getByText(transitReference, { exact: true })).toHaveCount(0);
 
   const customerState: WorkflowState = {
     phase: 'on-hand',
@@ -397,7 +422,8 @@ test('shows failure UX for invalid release-token submission and denied assignmen
 
   await customerPage.goto(`/dashboard/shipments/${shipmentId}`);
 
-  await expect(customerPage.getByRole('heading', { name: 'VIN-WORKFLOW-1' })).toBeVisible();
+  await expect(customerPage.getByRole('heading', { name: '2020 Toyota Corolla', exact: true })).toBeVisible();
+  await expect(customerPage.getByRole('heading', { name: '2020 Toyota Corolla', exact: true }).locator('..').getByText('VIN-WORKFLOW-1', { exact: true })).toBeVisible();
   await expect(customerPage.getByRole('button', { name: 'Assign to Dispatch' })).toHaveCount(0);
   await expect(customerPage.getByRole('button', { name: 'Assign to Transit' })).toHaveCount(0);
   await expect(customerPage.getByRole('button', { name: 'Generate Token' })).toHaveCount(0);

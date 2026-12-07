@@ -91,7 +91,7 @@ export function BatchActionsHUD({
   };
 
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-2xl animate-slide-up">
+    <div className="mb-3 w-full">
       <JXBox
         surface="elevated"
         padding="none"

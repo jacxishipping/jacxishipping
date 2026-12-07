@@ -6,7 +6,6 @@ import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import Sidebar from '@/components/dashboard/Sidebar';
 import Header from '@/components/dashboard/Header';
 import { BottomNavigation } from '@/components/mobile/BottomNavigation';
-import { KeyboardShortcutHelp } from '@/components/design-system';
 import { SessionProvider } from '@/components/providers/SessionProvider';
 
 
@@ -21,13 +20,14 @@ import AdminCopilotDrawer from '@/components/dashboard/AdminCopilotDrawer';
 function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
+  const [previousPathname, setPreviousPathname] = useState(pathname);
   const mainContentRef = useRef<HTMLElement>(null);
   const { registerWrapper, unregisterWrapper } = useLenisWrapper();
 
-  // Auto-close mobile drawer when route changes
-  useEffect(() => {
+  if (previousPathname !== pathname) {
+    setPreviousPathname(pathname);
     setMobileOpen(false);
-  }, [pathname]);
+  }
 
   // Support mobile menu drawer events (e.g. from mobile bottom navigation)
   useEffect(() => {
@@ -60,7 +60,10 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
       style={{ fontFamily: 'var(--font-inter)' }}
     >
       {/* Header */}
-      <Header onMenuClick={() => setMobileOpen(!mobileOpen)} />
+      <Header
+        onMenuClick={() => setMobileOpen((previous) => !previous)}
+        mobileMenuOpen={mobileOpen}
+      />
 
       {/* Content Area with Sidebar */}
       <div
@@ -80,7 +83,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Mobile Bottom Navigation */}
-      <BottomNavigation />
+      <BottomNavigation mobileMenuOpen={mobileOpen} />
 
       {/* Multitasking Workspace Tray */}
       <WorkspaceTray />

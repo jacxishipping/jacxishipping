@@ -7,8 +7,6 @@ import {
     DashboardHeader
 } from '@/components/dashboard/DashboardSurface';
 import DashboardTodayWork from '@/components/dashboard/DashboardTodayWork';
-import QuickCalculatorButton from '@/components/dashboard/QuickCalculatorButton';
-import OnboardingTour from '@/components/onboarding/OnboardingTour';
 import CustomerDashboardSummary from '@/components/dashboard/CustomerDashboardSummary';
 import { Button } from '@/components/design-system';
 
@@ -595,7 +593,6 @@ export default async function DashboardPage() {
                     <DashboardHeader
                         title="My Dashboard"
                         description="Shipments in motion and invoices that still need payment."
-                        actions={<OnboardingTour role={role} />}
                     />
                 </div>
                 <CustomerDashboardSummary role={role} />
@@ -619,38 +616,44 @@ export default async function DashboardPage() {
         const data = await workDataPromise;
         const kpiData = await kpiDataPromise;
 
+        const attentionCount = data.agingMetrics.totalExceptions;
+
         return (
-            <DashboardTodayWork
-                variant="queue"
-                role={role}
-                workItems={data.todayWork.workItems}
-                overdueInvoicesCount={kpiData.overdueInvoicesCount}
-                pendingInvoicesCount={kpiData.pendingInvoicesCount}
-                failedAiJobsCount={kpiData.failedAiJobsCount}
-                recentActivity={data.todayWork.recentActivity}
-            />
+            <>
+                <div id="dashboard-header">
+                    <DashboardHeader
+                        title="Dashboard"
+                        description="Work that is stuck, late, or at risk. Volume charts live on Analytics."
+                        meta={[
+                            {
+                                label: 'Needs attention',
+                                value: attentionCount,
+                                intent: attentionCount > 0 ? 'critical' : 'default',
+                            },
+                        ]}
+                        actions={
+                            <Button href="/dashboard/analytics" variant="outline" size="sm">
+                                Analytics
+                            </Button>
+                        }
+                    />
+                </div>
+                <DashboardTodayWork
+                    variant="queue"
+                    role={role}
+                    workItems={data.todayWork.workItems}
+                    overdueInvoicesCount={kpiData.overdueInvoicesCount}
+                    pendingInvoicesCount={kpiData.pendingInvoicesCount}
+                    failedAiJobsCount={kpiData.failedAiJobsCount}
+                    recentActivity={data.todayWork.recentActivity}
+                />
+            </>
         );
     }
 
     return (
         <DashboardSurface className="gap-4 pt-3 pb-6">
             {/* Header — renders immediately, no data dependency */}
-            <div id="dashboard-header">
-                <DashboardHeader
-                    title="Dashboard"
-                    description="Work that is stuck, late, or at risk. Volume charts live on Analytics."
-                    actions={
-                      <>
-                        <Button href="/dashboard/analytics" variant="outline" size="sm">
-                          Analytics
-                        </Button>
-                        <QuickCalculatorButton />
-                        <OnboardingTour />
-                      </>
-                    }
-                />
-            </div>
-
             <Suspense
                 fallback={
                     <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">

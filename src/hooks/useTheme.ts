@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useSyncExternalStore } from 'react';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 export type ResolvedTheme = 'light' | 'dark';
@@ -11,11 +11,30 @@ export function getSystemTheme(): ResolvedTheme {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
+function subscribeToHydration() {
+  return () => {};
+}
+
+function readStoredTheme(): ThemeMode {
+  if (typeof window === 'undefined') return 'light';
+  const stored = window.localStorage.getItem('theme');
+  return stored === 'dark' || stored === 'system' || stored === 'light' ? stored : 'light';
+}
+
+function readStoredDensity(): DensityMode {
+  if (typeof window === 'undefined') return 'comfortable';
+  return window.localStorage.getItem('density') === 'compact' ? 'compact' : 'comfortable';
+}
+
 export function useTheme() {
-  const [theme, setThemeState] = useState<ThemeMode>('light');
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('light');
-  const [density, setDensityState] = useState<DensityMode>('comfortable');
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(subscribeToHydration, () => true, () => false);
+  const [theme, setThemeState] = useState<ThemeMode>(readStoredTheme);
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>(() => {
+    if (!mounted) return 'light';
+    const storedTheme = readStoredTheme();
+    return storedTheme === 'system' ? getSystemTheme() : storedTheme;
+  });
+  const [density, setDensityState] = useState<DensityMode>(readStoredDensity);
 
   const applyTheme = useCallback((mode: ThemeMode) => {
     const resolved = mode === 'system' ? getSystemTheme() : mode;
@@ -43,13 +62,13 @@ export function useTheme() {
   }, []);
 
   useEffect(() => {
-    setMounted(true);
-    const storedTheme = (localStorage.getItem('theme') as ThemeMode) || 'light';
-    const storedDensity = (localStorage.getItem('density') as DensityMode) || 'comfortable';
-    
-    setThemeState(storedTheme);
-    applyTheme(storedTheme);
-    applyDensity(storedDensity);
+    const initialTheme = readStoredTheme();
+    const initialDensity = readStoredDensity();
+    const initialResolvedTheme = initialTheme === 'system' ? getSystemTheme() : initialTheme;
+    document.documentElement.setAttribute('data-theme', initialResolvedTheme);
+    document.documentElement.classList.toggle('dark', initialResolvedTheme === 'dark');
+    document.documentElement.setAttribute('data-density', initialDensity);
+    document.documentElement.classList.toggle('density-compact', initialDensity === 'compact');
 
     // Listen to system preference changes
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');

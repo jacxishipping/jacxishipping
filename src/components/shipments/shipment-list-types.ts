@@ -1,3 +1,37 @@
+export function formatShipmentVehicle(shipment: {
+	vehicleYear?: number | null;
+	vehicleMake?: string | null;
+	vehicleModel?: string | null;
+	vehicleType?: string | null;
+}) {
+	const name = [shipment.vehicleYear, shipment.vehicleMake, shipment.vehicleModel].filter(Boolean).join(' ');
+	return name || shipment.vehicleType || 'Shipment';
+}
+
+export function formatShipmentWorkflow(shipment: {
+	transit?: { referenceNumber?: string | null } | null;
+	container?: { containerNumber?: string | null } | null;
+	dispatch?: { referenceNumber?: string | null } | null;
+}) {
+	if (shipment.transit?.referenceNumber) return `Transit ${shipment.transit.referenceNumber}`;
+	if (shipment.container?.containerNumber) return `Container ${shipment.container.containerNumber}`;
+	if (shipment.dispatch?.referenceNumber) return `Dispatch ${shipment.dispatch.referenceNumber}`;
+	return 'Warehouse';
+}
+
+export function shipmentBalance(price?: number | null, paid?: number | null) {
+	if (price == null) return null;
+	const total = Math.max(0, price);
+	const paidAmount = Math.max(0, paid || 0);
+	const remaining = Math.max(0, total - paidAmount);
+	return {
+		total,
+		paid: paidAmount,
+		remaining,
+		paidOff: total > 0 && remaining <= 0,
+	};
+}
+
 export interface Shipment {
 	id: string;
 	trackingNumber?: string;

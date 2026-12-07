@@ -10,6 +10,7 @@ import {
   LogOut,
   User,
   Menu as MenuIcon,
+  X,
   Plus as AddIcon,
   Keyboard as KeyboardIcon,
   Search as SearchIcon,
@@ -26,9 +27,12 @@ import GlobalSearch from "@/components/dashboard/GlobalSearch";
 import { hasPermission, type Permission } from "@/lib/rbac";
 import { useTheme } from "@/hooks/useTheme";
 import { openUniversalShipmentExport } from "@/components/shipments/UniversalShipmentExportModal";
+import QuickCalculatorButton from "@/components/dashboard/QuickCalculatorButton";
+import OnboardingTour from "@/components/onboarding/OnboardingTour";
 
 interface HeaderProps {
   onMenuClick?: () => void;
+  mobileMenuOpen?: boolean;
   pageTitle?: string;
 }
 
@@ -148,7 +152,7 @@ function HeaderMenuItem({
   );
 }
 
-export default function Header({ onMenuClick, pageTitle }: HeaderProps) {
+export default function Header({ onMenuClick, mobileMenuOpen = false, pageTitle }: HeaderProps) {
   const { density } = useTheme();
   const isCompact = density === "compact";
   const { data: session } = useSession();
@@ -216,12 +220,14 @@ export default function Header({ onMenuClick, pageTitle }: HeaderProps) {
           type="button"
           variant="outline"
           tone="primary"
-          aria-label="Open mobile menu"
+          aria-label={mobileMenuOpen ? "Close mobile menu" : "Open mobile menu"}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="dashboard-mobile-navigation"
           onClick={onMenuClick}
           style={{ fontFamily: "inherit" }}
           className="mr-2 flex md:hidden !h-11 !w-11 !min-h-11 !min-w-11 items-center justify-center !rounded-lg !border-0 !bg-transparent !p-1.5 !text-[var(--text-primary)] transition-colors duration-200 hover:!bg-[rgba(var(--accent-gold-rgb),0.1)] focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] !shadow-none"
         >
-          <MenuIcon className="h-[22px] w-[22px]" />
+          {mobileMenuOpen ? <X className="h-[22px] w-[22px]" /> : <MenuIcon className="h-[22px] w-[22px]" />}
         </JacxiButton>
 
         {/* Logo/Title */}
@@ -352,6 +358,20 @@ export default function Header({ onMenuClick, pageTitle }: HeaderProps) {
               >
                 <Download style={{ width: 20, height: 20 }} />
               </JacxiButton>
+            </span>
+          </Tooltip>
+
+          {session?.user?.role && session.user.role !== "user" && (
+            <Tooltip title="Rate calculator">
+              <span className="hidden md:inline-flex">
+                <QuickCalculatorButton compact />
+              </span>
+            </Tooltip>
+          )}
+
+          <Tooltip title="Start interactive tour">
+            <span className="hidden md:inline-flex">
+              <OnboardingTour role={session?.user?.role} compact />
             </span>
           </Tooltip>
 

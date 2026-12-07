@@ -16,7 +16,8 @@ export default function OnboardingTour({
   storageKey = 'jacxi_tour_completed',
   autoStart = false,
   role,
-}: OnboardingTourProps) {
+  compact = false,
+}: OnboardingTourProps & { compact?: boolean }) {
   const driverObj = useRef<Driver | null>(null);
   const isCustomer = role === 'user';
 
@@ -142,6 +143,19 @@ export default function OnboardingTour({
   const startTour = () => {
     driverObj.current?.drive();
   };
+
+  if (compact) {
+    return (
+      <button
+        type="button"
+        onClick={startTour}
+        aria-label="Start interactive tour"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[rgba(var(--border-rgb),0.4)] hover:text-[var(--text-primary)]"
+      >
+        <HelpCircle className="h-5 w-5" />
+      </button>
+    );
+  }
 
   return (
     <Button

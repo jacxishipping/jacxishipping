@@ -1,8 +1,6 @@
 "use client";
 
 import {
-  cloneElement,
-  isValidElement,
   useEffect,
   useRef,
   useState,
@@ -97,11 +95,13 @@ export default function Tooltip({
 
   const show = () => {
     if (hideTimer.current) clearTimeout(hideTimer.current);
+    if (showTimer.current) clearTimeout(showTimer.current);
     showTimer.current = setTimeout(() => setVisible(true), delay);
   };
 
   const hide = () => {
     if (showTimer.current) clearTimeout(showTimer.current);
+    if (hideTimer.current) clearTimeout(hideTimer.current);
     hideTimer.current = setTimeout(() => setVisible(false), 80);
   };
 
@@ -110,43 +110,18 @@ export default function Tooltip({
     setVisible(false);
   };
 
-  const child = isValidElement(children)
-    ? cloneElement(children, {
-        onMouseEnter: (e: React.MouseEvent) => {
-          (children.props as { onMouseEnter?: (e: React.MouseEvent) => void })
-            .onMouseEnter?.(e);
-          show();
-        },
-        onMouseLeave: (e: React.MouseEvent) => {
-          (children.props as { onMouseLeave?: (e: React.MouseEvent) => void })
-            .onMouseLeave?.(e);
-          hide();
-        },
-        onFocus: (e: React.FocusEvent) => {
-          (children.props as { onFocus?: (e: React.FocusEvent) => void })
-            .onFocus?.(e);
-          show();
-        },
-        onBlur: (e: React.FocusEvent) => {
-          (children.props as { onBlur?: (e: React.FocusEvent) => void })
-            .onBlur?.(e);
-          hide();
-        },
-        onKeyDown: (e: React.KeyboardEvent) => {
-          (children.props as { onKeyDown?: (e: React.KeyboardEvent) => void })
-            .onKeyDown?.(e);
-          if (e.key === 'Escape') hideNow();
-        },
-      } as Partial<unknown>)
-    : children;
-
   return (
     <span
       className={['relative inline-flex', wrapperClassName].filter(Boolean).join(' ')}
       onMouseEnter={show}
       onMouseLeave={hide}
+      onFocus={show}
+      onBlur={hide}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') hideNow();
+      }}
     >
-      {child}
+      {children}
       {visible && (
         <span
           role="tooltip"

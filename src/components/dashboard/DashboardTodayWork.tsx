@@ -266,6 +266,7 @@ export default function DashboardTodayWork({
         </div>
         {displayedWorkItems.length === 0 ? (
           <EmptyState
+            icon={<AlertTriangle />}
             title="Nothing waiting"
             description="Stuck shipments, containers, and dispatches show up here."
           />

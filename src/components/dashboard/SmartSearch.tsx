@@ -1,12 +1,12 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef, useSyncExternalStore } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   SHIPMENT_WORKFLOW_STAGE_OPTIONS,
   type ShipmentWorkflowStage,
 } from '@/lib/shipment-workflow-stage';
-import { Calendar, Camera, ChevronDown, ChevronUp, DollarSign, Funnel, History, Package, Search, Truck, User, X } from 'lucide-react';
+import { Calendar, Camera, DollarSign, Funnel, History, Package, Search, Truck, User, X } from 'lucide-react';
 import { BarcodeScannerModal } from '@/components/ui/BarcodeScannerModal';
 import { triggerHaptic } from '@/lib/haptics';
 import { Button, FormField, Select } from '@/components/design-system';
@@ -55,6 +55,22 @@ const ITEM_STATUSES = [
   { value: 'IN_TRANSIT', label: 'In Transit' },
 ];
 
+function subscribeToHydration() {
+  return () => {};
+}
+
+function readRecentSearches(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem('jacxi_recent_searches') || '[]');
+    return Array.isArray(stored)
+      ? stored.filter((term): term is string => typeof term === 'string').slice(0, 5)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 export default function SmartSearch({
   onSearch,
   onScan,
@@ -70,42 +86,36 @@ export default function SmartSearch({
   defaultType = 'all',
   showScanner = true,
 }: SmartSearchProps) {
+  const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
   const [query, setQuery] = useState('');
   const [showFilters, setShowFilters] = useState(false);
   const [scannerOpen, setScannerOpen] = useState(false);
-  const [recentSearches, setRecentSearches] = useState<string[]>([]);
-  const [isFocused, setIsFocused] = useState(false);
+  const [recentSearches, setRecentSearches] = useState<string[]>(readRecentSearches);
+  const recentSearchesRef = useRef(recentSearches);
   const [filters, setFilters] = useState<SearchFilters>({
     query: '',
     type: defaultType,
   });
   const [isSearching, setIsSearching] = useState(false);
 
-  // Load recent searches from localStorage
-  useEffect(() => {
+  const saveRecentSearch = useCallback((term: string) => {
+    const trimmed = term.trim();
+    if (!trimmed || trimmed.length < 2) return;
+    const updated = [
+      trimmed,
+      ...recentSearchesRef.current.filter((search) => search.toLowerCase() !== trimmed.toLowerCase()),
+    ].slice(0, 5);
+    recentSearchesRef.current = updated;
+    setRecentSearches(updated);
     try {
-      const stored = localStorage.getItem('jacxi_recent_searches');
-      if (stored) {
-        setRecentSearches(JSON.parse(stored));
-      }
+      localStorage.setItem('jacxi_recent_searches', JSON.stringify(updated));
     } catch {
-      // ignore
+      // Recent searches remain available in memory when storage is unavailable.
     }
   }, []);
 
-  const saveRecentSearch = (term: string) => {
-    const trimmed = term.trim();
-    if (!trimmed || trimmed.length < 2) return;
-    try {
-      const updated = [trimmed, ...recentSearches.filter(s => s.toLowerCase() !== trimmed.toLowerCase())].slice(0, 5);
-      setRecentSearches(updated);
-      localStorage.setItem('jacxi_recent_searches', JSON.stringify(updated));
-    } catch {
-      // ignore
-    }
-  };
-
   const clearRecentSearches = () => {
+    recentSearchesRef.current = [];
     setRecentSearches([]);
     try {
       localStorage.removeItem('jacxi_recent_searches');
@@ -135,7 +145,7 @@ export default function SmartSearch({
     }
     onSearch(newFilters);
     setTimeout(() => setIsSearching(false), 300);
-  }, [onSearch, recentSearches]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [onSearch, saveRecentSearch]);
 
   // Debounced search
   useEffect(() => {
@@ -200,7 +210,7 @@ export default function SmartSearch({
         </div>
 
         {/* Recent Searches Suggestions */}
-        {recentSearches.length > 0 && !query && (
+        {hydrated && recentSearches.length > 0 && !query && (
           <div style={{display: 'flex', alignItems: 'center', gap: '8px', marginTop: '8px', overflowX: 'auto', paddingBottom: '4px'}}>
             <div style={{display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0}}>
               <History style={{fontSize: 14, color: 'var(--text-secondary)'}} />

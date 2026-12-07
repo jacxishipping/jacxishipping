@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useSyncExternalStore } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { 
   History, 
@@ -10,9 +10,7 @@ import {
   Car, 
   Package, 
   FileText, 
-  Users, 
-  Clock, 
-  ExternalLink,
+  Users,
   Download
 } from 'lucide-react';
 import { JXBox } from "@/components/design-system/JxCompat";
@@ -33,7 +31,37 @@ const MAX_ITEMS = 8;
 // Dismissed state persists across reloads. A brand-new recent item
 // re-opens the tray (collapsed) so the feature stays discoverable.
 const TRAY_DISMISSED_KEY = 'jacxi_workspace_tray_dismissed';
+const TRAY_DISMISSED_ITEM_KEY = 'jacxi_workspace_tray_dismissed_item';
 const TRAY_EXPANDED_KEY = 'jacxi_workspace_tray_expanded';
+
+function subscribeToHydration() {
+  return () => {};
+}
+
+function readWorkspaceItems(): WorkspaceItem[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    return Array.isArray(stored) ? stored as WorkspaceItem[] : [];
+  } catch {
+    return [];
+  }
+}
+
+function readTrayPreference(key: string) {
+  return typeof window !== 'undefined' && localStorage.getItem(key) === '1';
+}
+
+function newestWorkspaceKey(items: WorkspaceItem[]) {
+  const newest = items[0];
+  return newest ? `${newest.type}-${newest.id}-${newest.timestamp}` : '';
+}
+
+function isTrayDismissed(items: WorkspaceItem[]) {
+  if (typeof window === 'undefined' || localStorage.getItem(TRAY_DISMISSED_KEY) !== '1') return false;
+  if (items.length === 0) return true;
+  return localStorage.getItem(TRAY_DISMISSED_ITEM_KEY) === newestWorkspaceKey(items);
+}
 
 export function addWorkspaceItem(item: Omit<WorkspaceItem, 'timestamp'>) {
   if (typeof window === 'undefined') return;
@@ -49,39 +77,31 @@ export function addWorkspaceItem(item: Omit<WorkspaceItem, 'timestamp'>) {
 export function WorkspaceTray() {
   const router = useRouter();
   const pathname = usePathname();
-  const [items, setItems] = useState<WorkspaceItem[]>([]);
-  // Collapsed by default: the tray must never open covering page controls.
-  const [expanded, setExpanded] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
+  const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
+  const [items, setItems] = useState<WorkspaceItem[]>(readWorkspaceItems);
+  // Match the server's hidden tray until hydration can apply browser preferences.
+  const [expanded, setExpanded] = useState(() => readTrayPreference(TRAY_EXPANDED_KEY));
+  const [dismissed, setDismissed] = useState(() => isTrayDismissed(readWorkspaceItems()));
   const panelRef = useRef<HTMLDivElement>(null);
-  const newestKeyRef = useRef<string | null>(null);
 
   const loadItems = useCallback(() => {
     try {
-      const stored: WorkspaceItem[] = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      const stored = readWorkspaceItems();
       setItems(stored);
-      // A brand-new recent item re-opens a dismissed tray (collapsed),
-      // so dismissing never silently loses the feature.
-      const newestKey = stored.length > 0 ? `${stored[0].type}-${stored[0].id}-${stored[0].timestamp}` : null;
-      if (newestKey && newestKeyRef.current !== null && newestKey !== newestKeyRef.current) {
+      // A newer recent item re-opens a tray dismissed against the previous item.
+      if (!isTrayDismissed(stored)) {
         setDismissed(false);
         try {
           localStorage.removeItem(TRAY_DISMISSED_KEY);
+          localStorage.removeItem(TRAY_DISMISSED_ITEM_KEY);
         } catch {}
       }
-      newestKeyRef.current = newestKey;
     } catch {
       setItems([]);
     }
   }, []);
 
   useEffect(() => {
-    // Read persisted UI state on mount (not in initialisers, to avoid
-    // a server/client hydration mismatch).
-    try {
-      setDismissed(localStorage.getItem(TRAY_DISMISSED_KEY) === '1');
-      setExpanded(localStorage.getItem(TRAY_EXPANDED_KEY) === '1');
-    } catch {}
     loadItems();
     window.addEventListener('workspace-items-updated', loadItems);
     window.addEventListener('storage', loadItems);
@@ -114,6 +134,7 @@ export function WorkspaceTray() {
     setExpanded(false);
     try {
       localStorage.setItem(TRAY_DISMISSED_KEY, '1');
+      localStorage.setItem(TRAY_DISMISSED_ITEM_KEY, newestWorkspaceKey(items));
       localStorage.setItem(TRAY_EXPANDED_KEY, '0');
     } catch {}
   };
@@ -150,7 +171,7 @@ export function WorkspaceTray() {
     localStorage.removeItem(STORAGE_KEY);
   };
 
-  if (items.length === 0 || dismissed) return null;
+  if (!hydrated || items.length === 0 || dismissed) return null;
 
   const getItemIcon = (type: WorkspaceItem['type']) => {
     switch (type) {
@@ -176,7 +197,7 @@ export function WorkspaceTray() {
   return (
     <div
       ref={panelRef}
-      className="hidden sm:block fixed bottom-[calc(76px+env(safe-area-inset-bottom,0px))] lg:bottom-4 right-3 sm:right-4 z-40"
+      className="hidden sm:block fixed bottom-[calc(76px+env(safe-area-inset-bottom,0px))] lg:bottom-4 right-3 sm:right-4 lg:right-[220px] z-40"
     >
       {!expanded ? (
         <div className="flex items-center rounded-lg border border-[var(--border)] bg-[var(--panel)] shadow-sm">

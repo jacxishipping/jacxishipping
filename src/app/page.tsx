@@ -18,7 +18,10 @@ const landingLightTokens: CSSProperties = {
   ['--background' as string]: '#F9FAFB',
   ['--panel' as string]: '#FFFFFF',
   ['--border' as string]: '#E5E7EB',
-  ['--text-primary' as string]: '#1C1C1E',
+  ['--text-primary' as string]: '#15243B',
+  ['--text-primary-rgb' as string]: '21, 36, 59',
+  ['--jx-text-primary' as string]: '#15243B',
+  ['--accent-gold-foreground' as string]: '#15243B',
   ['--text-secondary' as string]: '#5F6368',
   ['--accent-gold-text' as string]: '#6B5C17',
 };
@@ -68,7 +71,7 @@ export default function Home() {
   return (
     <div
       style={landingLightTokens}
-      className="min-h-screen bg-white text-[#1C1C1E] font-sans selection:bg-[#D4AF37] selection:text-[#1C1C1E]"
+      className="min-h-screen bg-white text-[#15243B] font-sans selection:bg-[#D4AF37] selection:text-[#15243B]"
     >
       <script
         type="application/ld+json"

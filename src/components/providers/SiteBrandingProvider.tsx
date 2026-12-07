@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useSyncExternalStore } from 'react';
 import { DEFAULT_SITE_BRANDING, type SiteBrandingConfig } from '@/lib/site-branding';
 
 interface SiteBrandingContextValue {
@@ -17,7 +17,12 @@ const SiteBrandingContext = createContext<SiteBrandingContextValue | undefined>(
 const BRANDING_STORAGE_KEY = 'jacxi_site_branding_cache';
 const BRANDING_UPDATE_EVENT = 'site-branding-updated';
 
+function subscribeToHydration() {
+  return () => {};
+}
+
 export function SiteBrandingProvider({ children }: { children: React.ReactNode }) {
+  const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
   const [branding, setBranding] = useState<SiteBrandingConfig>(() => {
     if (typeof window !== 'undefined') {
       try {
@@ -33,7 +38,7 @@ export function SiteBrandingProvider({ children }: { children: React.ReactNode }
     return DEFAULT_SITE_BRANDING;
   });
 
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isLoading, setIsLoading] = useState<boolean>(hydrated);
 
   const fetchBranding = useCallback(async () => {
     try {
@@ -57,8 +62,6 @@ export function SiteBrandingProvider({ children }: { children: React.ReactNode }
   }, []);
 
   useEffect(() => {
-    void fetchBranding();
-
     const handleBrandingUpdated = (e: Event) => {
       const customEvent = e as CustomEvent<SiteBrandingConfig>;
       if (customEvent.detail) {
@@ -87,6 +90,12 @@ export function SiteBrandingProvider({ children }: { children: React.ReactNode }
       window.removeEventListener('storage', handleStorageChange);
     };
   }, [fetchBranding]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    const timer = window.setTimeout(() => void fetchBranding(), 0);
+    return () => window.clearTimeout(timer);
+  }, [fetchBranding, hydrated]);
 
   const updateBranding = useCallback(async (updates: Partial<SiteBrandingConfig>): Promise<SiteBrandingConfig> => {
     const res = await fetch('/api/settings/branding', {

@@ -2,21 +2,18 @@
 
 import { JacxiButton } from '@/components/design-system/JacxiButton';
 import { useEffect, useState, useCallback } from 'react';
+import type { LucideIcon } from 'lucide-react';
 import { 
   Keyboard, 
   X, 
   Search, 
   Layers, 
-  QrCode, 
-  SlidersHorizontal, 
-  PanelRight, 
+  QrCode,
+  PanelRight,
   ArrowUpDown,
   SunMoon,
-  Maximize2,
-  Minimize2,
-  FileText
+  Maximize2
 } from 'lucide-react';
-import { useTheme } from '@/hooks/useTheme';
 
 
 interface ShortcutCategory {
@@ -24,13 +21,12 @@ interface ShortcutCategory {
   shortcuts: {
     keys: string[];
     description: string;
-    icon?: any;
+    icon?: LucideIcon;
   }[];
 }
 
 export function KeyboardShortcutsModal() {
   const [open, setOpen] = useState(false);
-  const { toggleTheme, toggleDensity } = useTheme();
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     // Ignore if typing inside inputs, textareas, or contentEditable

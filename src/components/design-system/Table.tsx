@@ -22,7 +22,7 @@ interface TableProps<T> {
   density?: 'comfortable' | 'compact';
 }
 
-export function Table<T extends Record<string, any>>({ 
+export function Table<T extends object>({
   data, 
   columns, 
   keyField, 
@@ -60,7 +60,7 @@ export function Table<T extends Record<string, any>>({
     <JXBox
       surface="elevated"
       padding="none"
-      className="overflow-x-auto !rounded-[12px] !border-[var(--border)] !bg-[var(--panel)] shadow-none"
+      className="overflow-x-auto !rounded-[10px] !border-[var(--border)] !bg-[var(--panel)] shadow-none"
       style={{ fontFamily: 'inherit' }}
     >
       <table style={{ width: '100%', borderCollapse: 'separate', borderSpacing: 0 }}>

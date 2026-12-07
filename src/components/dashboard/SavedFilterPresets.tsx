@@ -18,6 +18,7 @@ interface SavedFilterPresetsProps<T extends Record<string, any>> {
   currentFilters: T;
   onApplyPreset: (filters: T) => void;
   defaultPresets?: FilterPreset<T>[];
+  presentation?: 'inline' | 'menu';
 }
 
 const EMPTY_DEFAULT_PRESETS: FilterPreset<any>[] = [];
@@ -27,10 +28,12 @@ export function SavedFilterPresets<T extends Record<string, any>>({
   currentFilters,
   onApplyPreset,
   defaultPresets = EMPTY_DEFAULT_PRESETS,
+  presentation = 'inline',
 }: SavedFilterPresetsProps<T>) {
   const [presets, setPresets] = useState<FilterPreset<T>[]>([]);
   const [activePresetId, setActivePresetId] = useState<string | null>(null);
   const [isAdding, setIsAdding] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [newPresetName, setNewPresetName] = useState('');
 
   // Load presets from localStorage
@@ -87,11 +90,11 @@ export function SavedFilterPresets<T extends Record<string, any>>({
     }
   };
 
-  return (
+  const presetList = (
     <JXBox
       padding="none"
       border={false}
-      className="hidden sm:flex items-center gap-2 flex-wrap py-1 !rounded-none !bg-transparent"
+      className={`${presentation === 'menu' ? 'flex' : 'hidden sm:flex'} items-center gap-2 flex-wrap py-1 !rounded-none !bg-transparent`}
       style={{ fontFamily: 'inherit' }}
     >
       <div className="flex items-center gap-1 mr-1">
@@ -177,4 +180,31 @@ export function SavedFilterPresets<T extends Record<string, any>>({
       )}
     </JXBox>
   );
+
+  if (presentation === 'menu') {
+    return (
+      <div className="relative">
+        <Button
+          variant="outline"
+          size="sm"
+          aria-expanded={menuOpen}
+          aria-haspopup="menu"
+          icon={<Bookmark size={14} />}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          Saved
+        </Button>
+        {menuOpen && (
+          <div
+            role="menu"
+            className="absolute right-0 z-20 mt-1 w-[min(320px,80vw)] rounded-lg border border-[var(--border)] bg-[var(--panel)] p-2 shadow-lg"
+          >
+            {presetList}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return presetList;
 }

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { Building2, CheckCircle2, Clock3, ExternalLink, Search, Undo2 } from 'lucide-react';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
-import { DashboardSurface, DashboardPanel } from '@/components/dashboard/DashboardSurface';
+import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
 import { PageHeader, Button, EmptyState, FormField, toast } from '@/components/design-system';
 
 type GetpassShipment = {
@@ -152,10 +152,10 @@ export default function CompanyGetpassesPage() {
           title="Company Getpasses"
           description="Track active and completed shipment getpasses by company"
         />
-        <div className="flex flex-col gap-4">
-          <DashboardPanel title="Search & Filter" description="Filter getpasses by vehicle, container, company, or status">
+        <section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+          <div className="border-b border-[var(--border)] px-3 py-3">
             <form
-              className="mb-4 flex flex-col gap-3 md:flex-row"
+              className="flex flex-col gap-3 md:flex-row md:items-center"
               onSubmit={(event) => {
                 event.preventDefault();
                 setSearch(searchInput.trim());
@@ -182,7 +182,12 @@ export default function CompanyGetpassesPage() {
                 <option value="all">All getpasses</option>
               </select>
               <Button type="submit" variant="outline" size="sm">Search</Button>
+              <span className="inline-flex min-w-8 items-center justify-center self-start rounded-full border border-[rgba(var(--accent-gold-rgb),0.25)] bg-[rgba(var(--accent-gold-rgb),0.12)] px-2 py-1 text-xs font-semibold tabular-nums text-[var(--accent-gold-text)]" aria-label={`${shipments.length} getpasses`}>
+                {loading ? '…' : shipments.length}
+              </span>
             </form>
+          </div>
+          <div className="min-w-0 p-3">
             {loading ? (
               <div className="py-10 text-center text-sm text-[var(--text-secondary)]">Loading Company Getpasses...</div>
             ) : shipments.length === 0 ? (
@@ -281,8 +286,8 @@ export default function CompanyGetpassesPage() {
                 </table>
               </div>
             )}
-          </DashboardPanel>
-        </div>
+          </div>
+        </section>
       </DashboardSurface>
     </ProtectedRoute>
   );

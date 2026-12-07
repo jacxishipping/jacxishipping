@@ -5,6 +5,7 @@ import {
   type InputHTMLAttributes,
   type ReactNode,
   type TextareaHTMLAttributes,
+  useId,
 } from 'react';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -69,8 +70,10 @@ const FormField = forwardRef<HTMLInputElement | HTMLTextAreaElement, BaseProps>(
     ref,
   ) {
     const { density } = useTheme();
+    const generatedId = useId();
+    const controlId = id ?? generatedId;
     const isCompact = density === 'compact';
-    const helperTextId = id ? `${id}-helper-text` : undefined;
+    const helperTextId = `${controlId}-helper-text`;
     const fieldSize = size || (isCompact ? 'small' : 'medium');
 
     const controlClass = [
@@ -88,7 +91,7 @@ const FormField = forwardRef<HTMLInputElement | HTMLTextAreaElement, BaseProps>(
       .join(' ');
 
     const shared = {
-      id,
+      id: controlId,
       required,
       disabled,
       'aria-describedby': [
@@ -104,7 +107,7 @@ const FormField = forwardRef<HTMLInputElement | HTMLTextAreaElement, BaseProps>(
       <div className="ds-form-field">
         {label ? (
           <label
-            htmlFor={id}
+            htmlFor={controlId}
             className="mb-1 block font-medium text-[var(--text-primary)]"
             style={{ fontSize: isCompact ? '0.775rem' : '0.875rem', marginBottom: isCompact ? '0.175rem' : '0.5rem' }}
           >

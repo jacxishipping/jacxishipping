@@ -13,6 +13,7 @@ export default defineConfig({
   retries: 0,
   use: {
     baseURL,
+    channel: process.env.PLAYWRIGHT_CHANNEL || undefined,
     trace: 'on-first-retry',
     launchOptions: {
       args: ['--no-proxy-server'],

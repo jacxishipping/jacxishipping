@@ -4,7 +4,6 @@ import "./globals.css";
 import "./print.css";
 import ConditionalLayout from "@/components/layout/ConditionalLayout";
 import { Providers } from "@/components/providers/Providers";
-import { Toaster } from "@/components/design-system";
 import PWARegister from "@/components/pwa/PWARegister";
 import OfflineStatusBanner from "@/components/pwa/OfflineStatusBanner";
 import SmoothScrolling from "@/components/ui/SmoothScrolling";
@@ -100,7 +99,6 @@ export default function RootLayout({
                 {children}
               </ConditionalLayout>
             </div>
-              <Toaster />
             </SmoothScrolling>
           </LenisWrapperProvider>
         </Providers>

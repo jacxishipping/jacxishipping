@@ -1,5 +1,6 @@
 'use client';
 
+import { ReactNode } from 'react';
 import Link from 'next/link';
 import SmartSearch, { SearchFilters } from '@/components/dashboard/SmartSearch';
 import { DashboardPanel } from '@/components/dashboard/DashboardSurface';
@@ -14,6 +15,8 @@ type ShipmentsSearchPanelProps = {
 	showBreadcrumbs?: boolean;
 	showDeliveryFilter?: boolean;
 	hideHeader?: boolean;
+	toolbar?: ReactNode;
+	embedded?: boolean;
 };
 
 export default function ShipmentsSearchPanel({
@@ -24,7 +27,30 @@ export default function ShipmentsSearchPanel({
 	showBreadcrumbs = false,
 	showDeliveryFilter = false,
 	hideHeader = false,
+	toolbar,
+	embedded = false,
 }: ShipmentsSearchPanelProps) {
+	const search = (
+		<SmartSearch
+			onSearch={onSearch}
+			onScan={onScan}
+			placeholder="Search shipments, VIN, tracking #"
+			showTypeFilter={false}
+			showStatusFilter={false}
+			showWorkflowStageFilter={false}
+			showYardFilter
+			showDateFilter
+			showPriceFilter
+			showUserFilter={isAdmin}
+			showDeliveryFilter={showDeliveryFilter}
+			defaultType="shipments"
+		/>
+	);
+
+	if (embedded) {
+		return search;
+	}
+
 	return (
 		<>
 			{showBreadcrumbs && !hideHeader && (
@@ -58,21 +84,9 @@ export default function ShipmentsSearchPanel({
 					) : null
 				}
 			>
-				<div style={{paddingLeft: '12px', paddingRight: '12px', paddingTop: '12px', paddingBottom: '12px'}}>
-					<SmartSearch
-						onSearch={onSearch}
-						onScan={onScan}
-						placeholder="Search shipments, VIN, tracking #"
-						showTypeFilter={false}
-						showStatusFilter={false}
-						showWorkflowStageFilter={false}
-						showYardFilter
-						showDateFilter
-						showPriceFilter
-						showUserFilter={isAdmin}
-						showDeliveryFilter={showDeliveryFilter}
-						defaultType="shipments"
-					/>
+				<div className="flex flex-col gap-3 px-3 py-3">
+					{search}
+					{toolbar}
 				</div>
 			</DashboardPanel>
 		</>
