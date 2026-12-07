@@ -247,7 +247,7 @@ export default async function FinancePage() {
             <PageHeader 
                 showBreadcrumbs
                 title="Accounting & Finance"
-                description="Manage client ledgers, payment records, and financial accounting reports"
+                description="Where money sits, and what still needs a payment or a transfer."
                 actions={
                     isAdmin && (
                         <Link href="/dashboard/finance/record-payment" style={{ textDecoration: 'none' }}>

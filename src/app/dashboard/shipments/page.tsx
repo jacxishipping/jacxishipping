@@ -250,7 +250,8 @@ export default function ShipmentsListPage() {
 		{ key: 'vehicle', header: 'Vehicle', sortable: true },
 		...(canViewFinance ? [{
 			key: 'purchasePrice' as const,
-			header: 'Purchase Price',
+			header: 'Balance',
+			align: 'right' as const,
 			sortable: true,
 			render: (_: unknown, row: ShipmentTableRow) => {
 				if (row.purchasePrice == null) {
@@ -263,7 +264,7 @@ export default function ShipmentsListPage() {
 				const isPaidOff = total > 0 && remaining <= 0;
 
 				return (
-					<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '1.6px'}}>
+					<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '1.6px'}}>
 						<span style={{ fontWeight: 700, color: 'var(--accent-gold)' }}>
 							${total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
 						</span>
@@ -429,7 +430,7 @@ export default function ShipmentsListPage() {
 			<PageHeader
 				showBreadcrumbs
 				title="Shipments"
-				description="Search, filter, and manage your shipments"
+				description="Find a shipment, open it, or clear a saved filter."
 				actions={
 					<div className="flex min-w-0 flex-wrap items-center gap-2">
 						<Button

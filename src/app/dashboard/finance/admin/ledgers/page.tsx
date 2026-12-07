@@ -337,6 +337,10 @@ export default function AdminLedgersPage() {
 				<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingLeft: '16px', paddingRight: '16px', paddingTop: '16px'}}>
 					<Breadcrumbs />
 				</JXBox>
+        <div className="px-4">
+          <h1 className="text-lg font-semibold text-[var(--text-primary)]">User ledgers</h1>
+          <p className="text-sm text-[var(--text-secondary)]">Staff and customer open balances. Open a person to see their entries.</p>
+        </div>
         {/* Summary Cards */}
         <DashboardGrid className="grid-cols-1 md:grid-cols-4">
           <StatsCard

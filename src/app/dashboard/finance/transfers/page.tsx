@@ -349,7 +349,7 @@ export default function LedgerTransfersPage() {
         <PageHeader
           showBreadcrumbs
           title="Inter-Ledger Transfers"
-          description="Move balances and record atomic double-entry transactions across Customer and Company ledgers"
+          description="Move a balance from one ledger to another."
           actions={
             <div className="flex items-center gap-2">
               <Button
@@ -368,7 +368,7 @@ export default function LedgerTransfersPage() {
                   icon={<ArrowLeftRight className="w-4 h-4" />}
                   onClick={handleOpenNewTransfer}
                 >
-                  New Transfer
+                  Transfer
                 </Button>
               )}
             </div>

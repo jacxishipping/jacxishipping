@@ -275,7 +275,7 @@ export default function AnalyticsPage() {
         <PageHeader
           showBreadcrumbs
           title="Analytics"
-          description="Financial and operational intelligence updated in real time"
+          description="Volume and revenue. Stuck work stays on the dashboard queue."
           meta={headerMeta}
           actions={
             <Button

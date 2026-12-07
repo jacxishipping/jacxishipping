@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="466" viewBox="0 0 1440 466" fill="none">
+  <title>Create Customer /dashboard/customers/new</title>
+  <rect width="1440" height="466" fill="#F9FAFB"/>
+  <rect x="0" y="0" width="220" height="466" fill="#FFFFFF"/><line x1="219.5" y1="0" x2="219.5" y2="466" stroke="#E5E7EB"/><text x="16" y="26" fill="#6B5C17" font-family="Inter, sans-serif" font-size="18" font-weight="600" dominant-baseline="central" text-anchor="start">Jacxi</text><text x="16" y="44" fill="#5F6368" font-family="Inter, sans-serif" font-size="11" font-weight="500" dominant-baseline="central" text-anchor="start">Shipping operations</text><rect x="12" y="60" width="196" height="28" fill="#F9FAFB" rx="6" stroke="#E5E7EB" stroke-width="1"/><text x="22" y="74" fill="#5F6368" font-family="Inter, sans-serif" font-size="12" font-weight="400" dominant-baseline="central" text-anchor="start">Search to open a page</text><text x="18" y="114" fill="#5F6368" font-family="Inter, sans-serif" font-size="13" font-weight="500" dominant-baseline="central" text-anchor="start">Dashboard</text><text x="18" y="144" fill="#5F6368" font-family="Inter, sans-serif" font-size="13" font-weight="500" dominant-baseline="central" text-anchor="start">Shipments</text><text x="18" y="174" fill="#5F6368" font-family="Inter, sans-serif" font-size="13" font-weight="500" dominant-baseline="central" text-anchor="start">Containers</text><text x="18" y="204" fill="#5F6368" font-family="Inter, sans-serif" font-size="13" font-weight="500" dominant-baseline="central" text-anchor="start">Dispatches</text><text x="18" y="234" fill="#5F6368" font-family="Inter, sans-serif" font-size="13" font-weight="500" dominant-baseline="central" text-anchor="start">Invoices</text><rect x="8" y="250" width="204" height="28" fill="#FBF7E8" rx="6"/><text x="18" y="264" fill="#6B5C17" font-family="Inter, sans-serif" font-size="13" font-weight="600" dominant-baseline="central" text-anchor="start">Customers</text><text x="16" y="302" fill="#15243B" font-family="Inter, sans-serif" font-size="12" font-weight="600" dominant-baseline="central" text-anchor="start">Finance</text><text x="202" y="302" fill="#5F6368" font-family="Inter, sans-serif" font-size="14" font-weight="600" dominant-baseline="central" text-anchor="middle">+</text><text x="16" y="338" fill="#15243B" font-family="Inter, sans-serif" font-size="12" font-weight="600" dominant-baseline="central" text-anchor="start">Documents</text><text x="202" y="338" fill="#5F6368" font-family="Inter, sans-serif" font-size="14" font-weight="600" dominant-baseline="central" text-anchor="middle">+</text><text x="16" y="374" fill="#15243B" font-family="Inter, sans-serif" font-size="12" font-weight="600" dominant-baseline="central" text-anchor="start">More</text><text x="202" y="374" fill="#5F6368" font-family="Inter, sans-serif" font-size="14" font-weight="600" dominant-baseline="central" text-anchor="middle">+</text><text x="16" y="444" fill="#5F6368" font-family="Inter, sans-serif" font-size="12" font-weight="500" dominant-baseline="central" text-anchor="start">Sign out</text>
+  <rect x="220" y="0" width="1220" height="56" fill="#FFFFFF"/>
+<line x1="220" y1="56.5" x2="1440" y2="56.5" stroke="#E5E7EB"/>
+<rect x="240" y="12" width="760" height="32" fill="#F9FAFB" rx="8" stroke="#E5E7EB" stroke-width="1"/>
+<text x="254" y="28" fill="#5F6368" font-family="Inter, sans-serif" font-size="13" font-weight="400" dominant-baseline="central" text-anchor="start">Search shipments, invoices, VINs</text>
+<rect x="1284" y="12" width="32" height="32" fill="#FBF7E8" rx="16"/>
+<text x="1300" y="28" fill="#6B5C17" font-family="Inter, sans-serif" font-size="13" font-weight="600" dominant-baseline="central" text-anchor="middle">A</text>
+<text x="1324" y="22" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="600" dominant-baseline="central" text-anchor="start">Admin</text>
+<text x="1324" y="38" fill="#5F6368" font-family="Inter, sans-serif" font-size="11" font-weight="500" dominant-baseline="central" text-anchor="start">Operations</text>
+<text x="240" y="80" fill="#5F6368" font-family="Inter, sans-serif" font-size="11" font-weight="500" dominant-baseline="central" text-anchor="start">Dashboard / Customers / New</text>
+<text x="240" y="106" fill="#15243B" font-family="Inter, sans-serif" font-size="22" font-weight="600" dominant-baseline="central" text-anchor="start">Create Customer</text>
+<rect x="240" y="132" width="1180" height="306" fill="#FFFFFF" rx="8" stroke="#E5E7EB" stroke-width="1"/>
+<text x="256" y="156" fill="#15243B" font-family="Inter, sans-serif" font-size="16" font-weight="600" dominant-baseline="central" text-anchor="start">Customer account</text>
+<text x="256" y="184" fill="#5F6368" font-family="Inter, sans-serif" font-size="12" font-weight="500" dominant-baseline="central" text-anchor="start">Name</text>
+<rect x="256" y="196" width="568" height="32" fill="#F9FAFB" rx="8" stroke="#E5E7EB" stroke-width="1"/>
+<text x="268" y="212" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="400" dominant-baseline="central" text-anchor="start">Northline Auto</text>
+<text x="836" y="184" fill="#5F6368" font-family="Inter, sans-serif" font-size="12" font-weight="500" dominant-baseline="central" text-anchor="start">Email</text>
+<rect x="836" y="196" width="568" height="32" fill="#F9FAFB" rx="8" stroke="#E5E7EB" stroke-width="1"/>
+<text x="848" y="212" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="400" dominant-baseline="central" text-anchor="start">ap@northline.example</text>
+<text x="256" y="246" fill="#5F6368" font-family="Inter, sans-serif" font-size="12" font-weight="500" dominant-baseline="central" text-anchor="start">Phone</text>
+<rect x="256" y="258" width="568" height="32" fill="#F9FAFB" rx="8" stroke="#E5E7EB" stroke-width="1"/>
+<text x="268" y="274" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="400" dominant-baseline="central" text-anchor="start">+1 912 555 0142</text>
+<text x="836" y="246" fill="#5F6368" font-family="Inter, sans-serif" font-size="12" font-weight="500" dominant-baseline="central" text-anchor="start">Company</text>
+<rect x="836" y="258" width="568" height="32" fill="#F9FAFB" rx="8" stroke="#E5E7EB" stroke-width="1"/>
+<text x="848" y="274" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="400" dominant-baseline="central" text-anchor="start">Northline Auto</text>
+<text x="256" y="308" fill="#5F6368" font-family="Inter, sans-serif" font-size="12" font-weight="500" dominant-baseline="central" text-anchor="start">Role</text>
+<rect x="256" y="320" width="568" height="32" fill="#F9FAFB" rx="8" stroke="#E5E7EB" stroke-width="1"/>
+<text x="268" y="336" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="400" dominant-baseline="central" text-anchor="start">Customer</text>
+<text x="836" y="308" fill="#5F6368" font-family="Inter, sans-serif" font-size="12" font-weight="500" dominant-baseline="central" text-anchor="start">Notify</text>
+<rect x="836" y="320" width="568" height="32" fill="#F9FAFB" rx="8" stroke="#E5E7EB" stroke-width="1"/>
+<text x="848" y="336" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="400" dominant-baseline="central" text-anchor="start">Email and WhatsApp</text>
+<rect x="1274" y="390" width="130" height="32" fill="#D4AF37" rx="8"/>
+<text x="1339" y="406" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="500" dominant-baseline="central" text-anchor="middle">Create customer</text>
+<rect x="1195" y="390" width="67" height="32" fill="#FFFFFF" rx="8" stroke="#E5E7EB" stroke-width="1"/>
+<text x="1228.5" y="406" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="500" dominant-baseline="central" text-anchor="middle">Cancel</text>
+</svg>

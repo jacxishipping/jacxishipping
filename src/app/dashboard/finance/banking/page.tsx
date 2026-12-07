@@ -394,8 +394,8 @@ export default function BankingFinancePage() {
       <DashboardSurface>
         <PageHeader
           showBreadcrumbs
-          title="Banking & Statement Reconciliation"
-          description="Import your bank CSV into your ledger or sync connected accounts"
+          title="Banking"
+          description="Match the bank statement to the ledger. Import a statement or sync a connected account."
           actions={
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
               <Link href="/dashboard/finance/ledger" style={{ textDecoration: 'none' }}>
@@ -422,7 +422,7 @@ export default function BankingFinancePage() {
                 {syncingBankItems ? 'Syncing...' : 'Sync Now'}
               </Button>
               <Button variant="primary" size="sm" icon={<Upload className="w-4 h-4" />} onClick={() => setOpenImportDialog(true)}>
-                Import Bank CSV
+                Import statement
               </Button>
             </JXBox>
           }
