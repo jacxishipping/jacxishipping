@@ -5,11 +5,11 @@ import { JXBox } from '@/components/design-system/JxCompat';
 import { useRouter } from 'next/navigation';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
-import { User, UserPlus, Eye, EyeOff, Copy, Check, Pencil, Trash2, Shield, Users as UsersIcon } from 'lucide-react';
-import { Button, DashboardPageSkeleton, IconButton, PageHeader, SkeletonCard, StatsCard, StatusBadge, Tooltip, toast } from '@/components/design-system';
+import { User, UserPlus, Eye, EyeOff, Copy, Check, Pencil, Trash2 } from 'lucide-react';
+import { Button, DashboardPageSkeleton, IconButton, PageHeader, SkeletonCard, StatusBadge, Tooltip, toast } from '@/components/design-system';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import SmartSearch, { SearchFilters } from '@/components/dashboard/SmartSearch';
-import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
+import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
 import UserCard from '@/components/dashboard/UserCard';
 import { hasPermission } from '@/lib/rbac';
 import { useConfirmAction } from '@/components/ui/ConfirmActionProvider';
@@ -347,6 +347,12 @@ export default function UsersPage() {
 				showBreadcrumbs
 				title="Internal Users"
 				description="Manage staff accounts, administrative roles, and system permissions"
+				meta={[
+					{ label: 'Total', value: totalUsers },
+					{ label: 'Admins', value: adminsCount },
+					{ label: 'Staff', value: regularUsersCount },
+					{ label: 'On page', value: users.length },
+				]}
 				actions={
 					<Link href="/dashboard/users/new?accountType=user" style={{ textDecoration: 'none' }}>
 						<Button variant="primary" icon={<UserPlus className="w-4 h-4" />}>
@@ -356,53 +362,25 @@ export default function UsersPage() {
 				}
 			/>
 
-			{/* Stats Grid */}
-			<DashboardGrid className="grid-cols-2 md:grid-cols-4">
-				<StatsCard
-					icon={<UsersIcon className="w-5 h-5" />}
-					title="Total Internal Users"
-					value={totalUsers}
-					variant="default"
-				/>
-				<StatsCard
-					icon={<Shield className="w-5 h-5" />}
-					title="Admin Accounts"
-					value={adminsCount}
-					variant="info"
-				/>
-				<StatsCard
-					icon={<User className="w-5 h-5" />}
-					title="Staff Accounts"
-					value={regularUsersCount}
-					variant="success"
-				/>
-				<StatsCard
-					icon={<UsersIcon className="w-5 h-5" />}
-					title="Active Page Count"
-					value={users.length}
-					variant="warning"
-				/>
-			</DashboardGrid>
-
-			{/* Search Panel */}
-			<DashboardPanel
-				title="Directory Search"
-				description="Find internal users by name or email address"
-			>
-				<SmartSearch
-					onSearch={handleSearch}
-					placeholder="Search internal users by name or email..."
-					showTypeFilter={false}
-					showStatusFilter={false}
-					showDateFilter
-					showPriceFilter={false}
-					showUserFilter={false}
-					defaultType="users"
-				/>
-			</DashboardPanel>
-
-			{/* Results Panel */}
-			<DashboardPanel title={`All Internal Users (${totalUsers})`} fullHeight>
+			<section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+				<div className="flex flex-col gap-3 border-b border-[var(--border)] px-3 py-3 sm:flex-row sm:items-center">
+					<div className="min-w-0 flex-1">
+						<SmartSearch
+							onSearch={handleSearch}
+							placeholder="Search internal users by name or email..."
+							showTypeFilter={false}
+							showStatusFilter={false}
+							showDateFilter
+							showPriceFilter={false}
+							showUserFilter={false}
+							defaultType="users"
+						/>
+					</div>
+					<span className="inline-flex min-w-8 items-center justify-center self-start rounded-full border border-[rgba(var(--accent-gold-rgb),0.25)] bg-[rgba(var(--accent-gold-rgb),0.12)] px-2 py-1 text-xs font-semibold tabular-nums text-[var(--accent-gold-text)]" aria-label={`${totalUsers} internal users`}>
+						{totalUsers}
+					</span>
+				</div>
+				<div className="min-w-0 p-3">
 				{loading ? (
 					<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}} className="grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
 						{[...Array(6)].map((_, i) => (
@@ -456,7 +434,8 @@ export default function UsersPage() {
 						</JXBox>
 					</>
 				)}
-			</DashboardPanel>
+				</div>
+			</section>
 		</DashboardSurface>
 	);
 }

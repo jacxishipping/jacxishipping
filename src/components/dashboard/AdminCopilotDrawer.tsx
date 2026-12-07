@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useId, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import {
   Sparkles,
@@ -14,7 +14,6 @@ import {
   FileText,
   DollarSign,
   Truck,
-  AlertTriangle,
   Loader2,
   Maximize2,
   Minimize2,
@@ -23,10 +22,10 @@ import {
   Building2,
   KeyRound,
   MessageSquare,
-  ExternalLink,
   ShieldAlert,
 } from 'lucide-react';
 import { toast } from '@/components/design-system';
+import { useDialogFocus } from '@/components/design-system/useDialogFocus';
 import type { ActionCard } from '@/lib/ai/admin-copilot';
 
 interface ChatMessage {
@@ -36,6 +35,20 @@ interface ChatMessage {
   toolExecuted?: string;
   actionCards?: ActionCard[];
   timestamp: string;
+}
+
+function createChatMessage(
+  role: ChatMessage['role'],
+  content: string,
+  details: Partial<Pick<ChatMessage, 'id' | 'toolExecuted' | 'actionCards'>> = {},
+): ChatMessage {
+  return {
+    ...details,
+    id: details.id ?? `${role}-${crypto.randomUUID()}`,
+    role,
+    content,
+    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+  };
 }
 
 const CATEGORIES = [
@@ -177,17 +190,18 @@ export function AdminCopilotDrawer() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
 
-  // Initialize with welcome message
-  useEffect(() => {
-    const welcomeMsg: ChatMessage = {
-      id: 'welcome',
-      role: 'assistant',
-      content:
-        '👋 Welcome to the **JACXI Admin Copilot**! I can search and update shipments, check container manifests, query customer ledgers, draft WhatsApp milestone alerts, manage dispatches, and check damage reports across the entire platform.\n\nType a command or pick a quick action below:',
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-    setMessages([welcomeMsg]);
+  useDialogFocus(panelRef, isOpen, () => setIsOpen(false));
+
+  const initializeMessages = useCallback(() => {
+    const welcomeMsg = createChatMessage(
+      'assistant',
+      '👋 Welcome to the **JACXI Admin Copilot**! I can search and update shipments, check container manifests, query customer ledgers, draft WhatsApp milestone alerts, manage dispatches, and check damage reports across the entire platform.\n\nType a command or pick a quick action below:',
+      { id: 'welcome' },
+    );
+    setMessages((previous) => previous.length > 0 ? previous : [welcomeMsg]);
   }, []);
 
   // Global listeners (Keyboard shortcut Ctrl+J & CustomEvents)
@@ -195,14 +209,19 @@ export function AdminCopilotDrawer() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'j') {
         e.preventDefault();
+        initializeMessages();
         setIsOpen((prev) => !prev);
-      } else if (e.key === 'Escape' && isOpen) {
-        setIsOpen(false);
       }
     };
 
-    const handleToggle = () => setIsOpen((prev) => !prev);
-    const handleOpen = () => setIsOpen(true);
+    const handleToggle = () => {
+      initializeMessages();
+      setIsOpen((prev) => !prev);
+    };
+    const handleOpen = () => {
+      initializeMessages();
+      setIsOpen(true);
+    };
     const handleClose = () => setIsOpen(false);
 
     window.addEventListener('keydown', handleKeyDown);
@@ -216,12 +235,12 @@ export function AdminCopilotDrawer() {
       window.removeEventListener('open-admin-copilot', handleOpen);
       window.removeEventListener('close-admin-copilot', handleClose);
     };
-  }, [isOpen]);
+  }, [initializeMessages]);
 
   // Focus input when opened
   useEffect(() => {
     if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 150);
+      inputRef.current?.focus();
     }
   }, [isOpen]);
 
@@ -236,12 +255,7 @@ export function AdminCopilotDrawer() {
     const query = (textToSend || input).trim();
     if (!query || isLoading) return;
 
-    const userMessage: ChatMessage = {
-      id: `user-${Date.now()}`,
-      role: 'user',
-      content: query,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
+    const userMessage = createChatMessage('user', query);
 
     setMessages((prev) => [...prev, userMessage]);
     setInput('');
@@ -270,25 +284,17 @@ export function AdminCopilotDrawer() {
         throw new Error(data.error || 'Failed to process request');
       }
 
-      const assistantMsg: ChatMessage = {
-        id: `assistant-${Date.now()}`,
-        role: 'assistant',
-        content: data.reply || 'Task executed.',
+      const assistantMsg = createChatMessage('assistant', data.reply || 'Task executed.', {
         toolExecuted: data.toolExecuted,
         actionCards: data.actionCards,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      };
+      });
 
       setMessages((prev) => [...prev, assistantMsg]);
-    } catch (err: any) {
+    } catch (err) {
       console.error('Admin Copilot error:', err);
-      toast.error(err.message || 'Error executing admin copilot action');
-      const errorMsg: ChatMessage = {
-        id: `assistant-${Date.now()}`,
-        role: 'assistant',
-        content: `⚠️ ${err.message || 'An error occurred while executing the task.'}`,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      };
+      const message = err instanceof Error ? err.message : '';
+      toast.error(message || 'Error executing admin copilot action');
+      const errorMsg = createChatMessage('assistant', `⚠️ ${message || 'An error occurred while executing the task.'}`);
       setMessages((prev) => [...prev, errorMsg]);
     } finally {
       setIsLoading(false);
@@ -342,17 +348,13 @@ export function AdminCopilotDrawer() {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Action failed');
 
-        const assistantMsg: ChatMessage = {
-          id: `assistant-${Date.now()}`,
-          role: 'assistant',
-          content: data.reply,
+        const assistantMsg = createChatMessage('assistant', data.reply, {
           toolExecuted: data.toolExecuted,
           actionCards: data.actionCards,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        };
+        });
         setMessages((prev) => [...prev, assistantMsg]);
-      } catch (err: any) {
-        toast.error(err.message || 'Action failed');
+      } catch (err) {
+        toast.error(err instanceof Error && err.message ? err.message : 'Action failed');
       } finally {
         setIsLoading(false);
       }
@@ -372,12 +374,7 @@ export function AdminCopilotDrawer() {
 
   const handleResetChat = () => {
     setMessages([
-      {
-        id: 'welcome',
-        role: 'assistant',
-        content: '🔄 Chat session cleared. How can I assist you with platform operations?',
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      },
+      createChatMessage('assistant', '🔄 Chat session cleared. How can I assist you with platform operations?', { id: 'welcome' }),
     ]);
   };
 
@@ -385,41 +382,43 @@ export function AdminCopilotDrawer() {
 
   return (
     <>
-      {/* Floating Trigger Button (Bottom-Right) */}
-      {!isOpen && (
-        <div className="fixed bottom-6 right-6 z-40 hidden sm:block">
-          <button
-            type="button"
-            onClick={() => setIsOpen(true)}
-            aria-label="Open Admin AI Copilot"
-            className="group relative flex items-center gap-2.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 px-4 py-2.5 text-white shadow-lg shadow-amber-500/25 transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-amber-500/35 active:scale-95"
-          >
-            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20">
-              <Sparkles className="h-4 w-4 animate-pulse text-white" />
-            </div>
-            <div className="text-left">
-              <p className="text-xs font-extrabold tracking-wide uppercase text-white">Admin Copilot</p>
-              <p className="text-[10px] font-semibold text-white/90">Press Ctrl+J</p>
-            </div>
-            <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex h-3.5 w-3.5 rounded-full bg-emerald-500 border border-white"></span>
-            </span>
-          </button>
-        </div>
-      )}
+      {/* Keep the opener mounted so closing can restore keyboard focus. */}
+      <div className="fixed bottom-[calc(76px+env(safe-area-inset-bottom,0px))] right-4 z-40 hidden sm:block lg:bottom-6">
+        <button
+          type="button"
+          onClick={() => {
+            initializeMessages();
+            setIsOpen(true);
+          }}
+          aria-label="Open Admin AI Copilot"
+          aria-expanded={isOpen}
+          aria-controls="admin-copilot-dialog"
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--panel)] text-[var(--accent-gold-text)] shadow-sm hover:bg-[rgba(var(--accent-gold-rgb),0.12)]"
+        >
+          <Sparkles className="h-5 w-5" />
+        </button>
+      </div>
 
       {/* Drawer Overlay Backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs transition-opacity duration-300"
+          aria-hidden="true"
+          className="fixed inset-0 z-modal bg-black/50 backdrop-blur-xs transition-opacity duration-300"
           onClick={() => setIsOpen(false)}
         />
       )}
 
       {/* Slide-Over Drawer Container */}
       <div
-        className={`fixed inset-y-0 right-0 z-50 flex flex-col bg-[var(--background)] border-l border-[var(--border)] shadow-2xl transition-transform duration-300 ease-in-out ${
+        ref={panelRef}
+        id="admin-copilot-dialog"
+        role="dialog"
+        aria-modal={isOpen ? true : undefined}
+        aria-labelledby={titleId}
+        aria-hidden={!isOpen}
+        inert={!isOpen}
+        tabIndex={-1}
+        className={`fixed inset-y-0 right-0 z-modal flex flex-col bg-[var(--background)] border-l border-[var(--border)] shadow-2xl transition-transform duration-300 ease-in-out ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         } ${isExpanded ? 'w-full md:w-[720px]' : 'w-full sm:w-[480px]'}`}
       >
@@ -431,7 +430,7 @@ export function AdminCopilotDrawer() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-[var(--text-primary)]">Admin Copilot</h3>
+                <h3 id={titleId} className="text-sm font-bold text-[var(--text-primary)]">Admin Copilot</h3>
                 <span className="flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-emerald-400 border border-emerald-500/30">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   Live Platform
@@ -446,6 +445,7 @@ export function AdminCopilotDrawer() {
               type="button"
               onClick={handleResetChat}
               title="Reset Chat"
+              aria-label="Reset chat"
               className="rounded-lg p-1.5 hover:bg-[var(--background)] hover:text-[var(--text-primary)] transition-colors"
             >
               <RotateCcw className="h-4 w-4" />
@@ -454,6 +454,7 @@ export function AdminCopilotDrawer() {
               type="button"
               onClick={() => setIsExpanded(!isExpanded)}
               title={isExpanded ? 'Collapse' : 'Expand width'}
+              aria-label={isExpanded ? 'Collapse Copilot width' : 'Expand Copilot width'}
               className="hidden md:inline-flex rounded-lg p-1.5 hover:bg-[var(--background)] hover:text-[var(--text-primary)] transition-colors"
             >
               {isExpanded ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
@@ -462,6 +463,7 @@ export function AdminCopilotDrawer() {
               type="button"
               onClick={() => setIsOpen(false)}
               title="Close Copilot (Esc)"
+              aria-label="Close Copilot"
               className="rounded-lg p-1.5 hover:bg-[var(--background)] hover:text-[var(--text-primary)] transition-colors"
             >
               <X className="h-5 w-5" />
@@ -530,6 +532,7 @@ export function AdminCopilotDrawer() {
                       type="button"
                       onClick={() => handleCopyMessage(m.id, m.content)}
                       title="Copy response"
+                      aria-label="Copy response"
                       className="ml-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     >
                       {copiedId === m.id ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
@@ -660,6 +663,7 @@ export function AdminCopilotDrawer() {
             <input
               ref={inputRef}
               type="text"
+              aria-label="Message Admin Copilot"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask anything or execute tasks (e.g. search VIN, draft WhatsApp, active containers, carriers...)"
@@ -667,6 +671,7 @@ export function AdminCopilotDrawer() {
             />
             <button
               type="submit"
+              aria-label="Send message"
               disabled={isLoading || !input.trim()}
               className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 text-white hover:brightness-110 disabled:opacity-40 transition-all shadow-md shadow-amber-500/20 shrink-0"
             >

@@ -484,7 +484,7 @@ export default function CompanyFinancePage() {
         <PageHeader
           showBreadcrumbs
           title="Company Finance Ledgers"
-          description="Create and manage ledgers for partner companies"
+          description="Customer balances. Open a company to see what they still owe."
           actions={
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
               <Button

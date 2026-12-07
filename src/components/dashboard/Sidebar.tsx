@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import type { Session } from 'next-auth';
@@ -42,6 +42,7 @@ import Tooltip from '@/components/design-system/Tooltip';
 import { hasPermission, type Permission } from '@/lib/rbac';
 import { useTheme } from '@/hooks/useTheme';
 import SiteLogo from '@/components/brand/SiteLogo';
+import { useDialogFocus } from '@/components/design-system/useDialogFocus';
 
 type NavigationItem = {
 	name: string;
@@ -215,6 +216,13 @@ const settingsNavigation: NavigationItem[] = [
 	},
 ];
 
+const customerNavigation: NavigationItem[] = [
+	{ name: 'My shipments', href: '/dashboard/shipments', icon: Package },
+	{ name: 'My invoices', href: '/dashboard/invoices', icon: Receipt },
+	{ name: 'Tracking', href: '/dashboard/tracking', icon: Search },
+	{ name: 'Profile', href: '/dashboard/profile', icon: Settings },
+];
+
 const adminNavigation: NavigationItem[] = [
 	{
 		name: 'Analytics',
@@ -230,49 +238,78 @@ const adminNavigation: NavigationItem[] = [
 	},
 ];
 
+const dailyNavigation: NavigationItem[] = [
+	mainNavigation[0],
+	shipmentNavigation[0],
+	shipmentNavigation.find((item) => item.href === '/dashboard/containers')!,
+	shipmentNavigation.find((item) => item.href === '/dashboard/dispatches')!,
+	financeNavigation.find((item) => item.href === '/dashboard/invoices')!,
+	companyNavigation[0],
+];
+
+const dailyHrefs = new Set(dailyNavigation.map((item) => item.href));
+
+const financeGroupNavigation: NavigationItem[] = [
+	...financeNavigation.filter((item) => !dailyHrefs.has(item.href)),
+	{
+		name: 'General Ledger',
+		href: '/dashboard/finance/ledger',
+		icon: FileText,
+		requiredPermission: 'finance:view',
+	},
+	{
+		name: 'User Ledgers',
+		href: '/dashboard/finance/admin/ledgers',
+		icon: Users,
+		requiredPermission: 'finance:manage',
+	},
+];
+
+const moreNavigation: NavigationItem[] = [
+	...shipmentNavigation.filter((item) => !dailyHrefs.has(item.href)),
+	...companyNavigation.filter((item) => !dailyHrefs.has(item.href)),
+	...settingsNavigation,
+	...adminNavigation,
+];
+
 interface SidebarProps {
 	mobileOpen?: boolean;
 	onMobileClose?: () => void;
 }
 
+function subscribeToHydration() {
+	return () => {};
+}
+
+function readSidebarPreference(key: string) {
+	if (typeof window === 'undefined') return false;
+	try {
+		return window.localStorage.getItem(key) === 'true';
+	} catch (error) {
+		console.warn('Unable to read sidebar preference:', key, error);
+		return false;
+	}
+}
+
 export default function Sidebar({ mobileOpen = false, onMobileClose }: SidebarProps) {
+	const mobilePanelRef = useRef<HTMLElement | null>(null);
+	useDialogFocus(mobilePanelRef, mobileOpen, onMobileClose ?? (() => {}));
 	const pathname = usePathname();
 	const { data: session } = useSession();
-	type AppUser = Session['user'] & { role?: string };
-	const appUser = session?.user as AppUser | undefined;
-	const userRole = appUser?.role;
-	const visibleAdminItems = filterNavigationItems(adminNavigation, userRole);
-	const hasActiveAdminItem = visibleAdminItems.some((item) => isNavigationItemActive(pathname, item.href));
-	const [adminCollapsedPreference, setAdminCollapsedPreference] = useState(false);
-	const [isDesktopCollapsed, setIsDesktopCollapsed] = useState(false);
+	const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
+	const [desktopCollapsedPreference, setDesktopCollapsedPreference] = useState(() => readSidebarPreference('jacxi.sidebar_collapsed'));
 
-	const adminCollapsed = hasActiveAdminItem ? false : adminCollapsedPreference;
+	// Match the server's expanded layout until hydration can apply browser preferences.
+	const isDesktopCollapsed = hydrated && desktopCollapsedPreference;
 	const desktopDrawerWidth = isDesktopCollapsed ? 72 : 248;
 
-	useEffect(() => {
-		setAdminCollapsedPreference(window.localStorage.getItem(ADMIN_SECTION_STORAGE_KEY) === 'true');
-		try {
-			setIsDesktopCollapsed(window.localStorage.getItem('jacxi.sidebar_collapsed') === 'true');
-		} catch {
-			// ignore storage errors
-		}
-	}, []);
-
-	const toggleAdminCollapsed = () => {
-		setAdminCollapsedPreference((prev) => {
-			const next = !prev;
-			window.localStorage.setItem(ADMIN_SECTION_STORAGE_KEY, String(next));
-			return next;
-		});
-	};
-
 	const toggleDesktopCollapsed = () => {
-		setIsDesktopCollapsed((prev) => {
+		setDesktopCollapsedPreference((prev) => {
 			const next = !prev;
 			try {
 				window.localStorage.setItem('jacxi.sidebar_collapsed', String(next));
-			} catch {
-				// ignore storage errors
+			} catch (error) {
+				console.warn('Unable to save sidebar preference:', error);
 			}
 			return next;
 		});
@@ -293,9 +330,12 @@ export default function Sidebar({ mobileOpen = false, onMobileClose }: SidebarPr
 							onClick={onMobileClose}
 						/>
 						<motion.aside
+							id="dashboard-mobile-navigation"
+							ref={mobilePanelRef}
 							role="dialog"
 							aria-modal="true"
 							aria-label="Navigation menu"
+							tabIndex={-1}
 							initial={{ x: '-100%' }}
 							animate={{ x: 0 }}
 							exit={{ x: '-100%' }}
@@ -308,8 +348,6 @@ export default function Sidebar({ mobileOpen = false, onMobileClose }: SidebarPr
 							<SidebarContent
 								pathname={pathname}
 								session={session}
-								adminCollapsed={adminCollapsed}
-								onToggleAdminCollapsed={toggleAdminCollapsed}
 								onNavClick={onMobileClose}
 								isMobile
 							/>
@@ -331,8 +369,6 @@ export default function Sidebar({ mobileOpen = false, onMobileClose }: SidebarPr
 				<SidebarContent
 					pathname={pathname}
 					session={session}
-					adminCollapsed={adminCollapsed}
-					onToggleAdminCollapsed={toggleAdminCollapsed}
 					collapsed={isDesktopCollapsed}
 					onToggleCollapse={toggleDesktopCollapsed}
 				/>
@@ -386,7 +422,7 @@ function NavItem({ item, isActive, badge, badgeColor, onNavClick, collapsed }: N
 			onFocus={handlePrefetch}
 			aria-current={active ? 'page' : undefined}
 			className={[
-				'group relative flex w-full items-center rounded-lg transition-all duration-150',
+				'group relative flex w-full items-center rounded-lg transition-all duration-150 max-md:min-h-11',
 				collapsed
 					? isCompact
 						? 'mx-1 my-0.5 justify-center px-1.5 py-1'
@@ -467,15 +503,46 @@ type NavSectionProps = {
 	collapsed?: boolean;
 };
 
-const ADMIN_SECTION_STORAGE_KEY = 'sidebar_admin_collapsed';
+function readCollapsedGroup(key: string) {
+	if (typeof window === 'undefined') return true;
+	try {
+		const value = window.localStorage.getItem(key);
+		if (value === null) return true;
+		return value === 'true';
+	} catch (error) {
+		console.warn('Unable to read sidebar preference:', key, error);
+		return true;
+	}
+}
+
+function useCollapsedGroup(storageKey: string) {
+	const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
+	const [preference, setPreference] = useState(() => readCollapsedGroup(storageKey));
+
+	const toggle = () => {
+		setPreference((prev) => {
+			const next = !prev;
+			try {
+				window.localStorage.setItem(storageKey, String(next));
+			} catch (error) {
+				console.warn('Unable to save navigation preference:', error);
+			}
+			return next;
+		});
+	};
+
+	return { hydrated, preference, toggle };
+}
 
 const sectionIcons: Partial<Record<string, LucideIcon>> = {
 	Operations: Package,
 	Finance: Landmark,
 	'Companies & Customers': Building2,
 	'AI & Documents': Bot,
+	Documents: FileText,
 	Settings,
 	Admin: ShieldCheck,
+	More: Settings,
 };
 
 function isNavigationItemActive(pathname: string, href: string) {
@@ -535,7 +602,8 @@ function NavSection({ title, items, role, isActive, badgeMap, onNavClick, collap
 	);
 }
 
-function CollapsibleAdminSection({
+function CollapsibleNavGroup({
+	title,
 	items,
 	role,
 	isActive,
@@ -545,12 +613,14 @@ function CollapsibleAdminSection({
 	onToggleCollapsed,
 	isSidebarCollapsed,
 }: NavSectionProps & {
+	title: string;
 	collapsed: boolean;
 	onToggleCollapsed: () => void;
 	isSidebarCollapsed?: boolean;
 }) {
 	const visibleItems = filterNavigationItems(items, role);
-	const SectionIcon = sectionIcons.Admin;
+	const SectionIcon = sectionIcons[title];
+	if (visibleItems.length === 0) return null;
 
 	if (isSidebarCollapsed) {
 		return (
@@ -582,7 +652,7 @@ function CollapsibleAdminSection({
 			>
 				<span className="inline-flex items-center gap-1 text-[0.6875rem] font-semibold uppercase tracking-[0.5px] text-[var(--text-secondary)]">
 					{SectionIcon && <SectionIcon className="h-3 w-3" />}
-					Admin
+					{title}
 				</span>
 				<JacxiButton
 					type="button"
@@ -593,8 +663,8 @@ function CollapsibleAdminSection({
 						onToggleCollapsed();
 					}}
 					style={{ fontFamily: 'inherit' }}
-					className="!h-6 !w-6 !min-h-0 !min-w-0 !rounded-md !border-0 !bg-transparent !p-0.5 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--accent-gold-rgb),0.1)] hover:!text-[var(--text-primary)] !shadow-none"
-					aria-label={collapsed ? 'Expand admin navigation' : 'Collapse admin navigation'}
+					className="!h-6 !w-6 !min-h-0 !min-w-0 max-md:!h-11 max-md:!w-11 max-md:!min-h-11 max-md:!min-w-11 !rounded-md !border-0 !bg-transparent !p-0.5 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--accent-gold-rgb),0.1)] hover:!text-[var(--text-primary)] !shadow-none"
+					aria-label={collapsed ? `Expand ${title}` : `Collapse ${title}`}
 				>
 					{collapsed ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
 				</JacxiButton>
@@ -631,8 +701,6 @@ function CollapsibleAdminSection({
 function SidebarContent({
 	pathname,
 	session,
-	adminCollapsed,
-	onToggleAdminCollapsed,
 	onNavClick,
 	collapsed = false,
 	onToggleCollapse,
@@ -640,8 +708,6 @@ function SidebarContent({
 }: {
 	pathname: string;
 	session: Session | null;
-	adminCollapsed: boolean;
-	onToggleAdminCollapsed: () => void;
 	onNavClick?: () => void;
 	collapsed?: boolean;
 	onToggleCollapse?: () => void;
@@ -653,6 +719,10 @@ function SidebarContent({
 	const userName = appUser?.name || 'User';
 	const userImage = appUser?.image || undefined;
 	const [navBadges, setNavBadges] = useState<NavBadges | null>(null);
+	const [pageQuery, setPageQuery] = useState('');
+	const financeGroup = useCollapsedGroup('jacxi.nav.finance');
+	const documentsGroup = useCollapsedGroup('jacxi.nav.documents');
+	const moreGroup = useCollapsedGroup('jacxi.nav.more');
 
 	useEffect(() => {
 		let isMounted = true;
@@ -693,6 +763,18 @@ function SidebarContent({
 		return isNavigationItemActive(pathname, href);
 	};
 
+	const isCustomer = userRole === 'user';
+	const normalizedQuery = pageQuery.trim().toLowerCase();
+	const searchableItems = isCustomer
+		? customerNavigation
+		: [...dailyNavigation, ...financeGroupNavigation, ...aiDocumentNavigation, ...moreNavigation];
+	const searchResults = normalizedQuery
+		? searchableItems.filter((item) => item.name.toLowerCase().includes(normalizedQuery))
+		: [];
+	const financeCollapsed = !financeGroupNavigation.some((item) => isActive(item.href)) && financeGroup.hydrated && financeGroup.preference;
+	const documentsCollapsed = !aiDocumentNavigation.some((item) => isActive(item.href)) && documentsGroup.hydrated && documentsGroup.preference;
+	const moreCollapsed = !moreNavigation.some((item) => isActive(item.href)) && moreGroup.hydrated && moreGroup.preference;
+
 	return (
 		<div className="flex h-full flex-col overflow-hidden">
 			{/* Mobile Drawer Header */}
@@ -715,7 +797,7 @@ function SidebarContent({
 						onClick={onNavClick}
 						aria-label="Close menu"
 						style={{ fontFamily: 'inherit' }}
-						className="!h-8 !w-8 !min-h-0 !min-w-0 !rounded-lg !border-0 !bg-transparent !p-1.5 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--border-rgb),0.3)] hover:!text-[var(--text-primary)] !shadow-none"
+						className="!h-11 !w-11 !min-h-11 !min-w-11 !rounded-lg !border-0 !bg-transparent !p-1.5 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--border-rgb),0.3)] hover:!text-[var(--text-primary)] !shadow-none"
 					>
 						<X className="h-5 w-5" />
 					</JacxiButton>
@@ -731,27 +813,37 @@ function SidebarContent({
 			    to hsl(45 63% 52%)), so it read as a thick gold stripe.
 			    `overflow-x-hidden` removes that scrollbar entirely. */}
 			<div className="flex flex-1 flex-col overflow-y-auto overflow-x-hidden px-1 py-3">
-				{/* Main */}
-				<NavSection items={mainNavigation} role={userRole} isActive={isActive} onNavClick={onNavClick} collapsed={collapsed} />
+				{!collapsed && (
+					<label className="mb-2 block px-3">
+						<span className="sr-only">Search to open a page</span>
+						<span className="flex items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5">
+							<Search className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]" />
+							<input
+								value={pageQuery}
+								onChange={(event) => setPageQuery(event.target.value)}
+								placeholder="Search to open a page"
+								className="w-full bg-transparent text-xs text-[var(--text-primary)] outline-none placeholder:text-[var(--text-secondary)]"
+							/>
+						</span>
+					</label>
+				)}
 
-				{/* Operations */}
-				<NavSection title="Operations" items={shipmentNavigation} role={userRole} isActive={isActive} badgeMap={badgeMap} onNavClick={onNavClick} collapsed={collapsed} />
-
-				{/* Finance */}
-				<NavSection title="Finance" items={financeNavigation} role={userRole} isActive={isActive} badgeMap={badgeMap} onNavClick={onNavClick} collapsed={collapsed} />
-
-				{/* Companies & Customers */}
-				<NavSection title="Companies & Customers" items={companyNavigation} role={userRole} isActive={isActive} onNavClick={onNavClick} collapsed={collapsed} />
-
-				{/* AI & Documents */}
-				<NavSection title="AI & Documents" items={aiDocumentNavigation} role={userRole} isActive={isActive} onNavClick={onNavClick} collapsed={collapsed} />
-
-				{/* Settings */}
-				<NavSection title="Settings" items={settingsNavigation} role={userRole} isActive={isActive} onNavClick={onNavClick} collapsed={collapsed} />
-
-				{/* Admin / Internal Section */}
-				<CollapsibleAdminSection items={adminNavigation} role={userRole} isActive={isActive} badgeMap={badgeMap} onNavClick={onNavClick} collapsed={adminCollapsed} onToggleCollapsed={onToggleAdminCollapsed} isSidebarCollapsed={collapsed} />
-
+				{normalizedQuery ? (
+					searchResults.length > 0 ? (
+						<NavSection items={searchResults} role={isCustomer ? undefined : userRole} isActive={isActive} badgeMap={badgeMap} onNavClick={onNavClick} collapsed={collapsed} />
+					) : (
+						<p className="px-4 py-2 text-xs text-[var(--text-secondary)]">No matching page</p>
+					)
+				) : isCustomer ? (
+					<NavSection items={customerNavigation} isActive={isActive} onNavClick={onNavClick} collapsed={collapsed} />
+				) : (
+					<>
+						<NavSection items={dailyNavigation} role={userRole} isActive={isActive} badgeMap={badgeMap} onNavClick={onNavClick} collapsed={collapsed} />
+						<CollapsibleNavGroup title="Finance" items={financeGroupNavigation} role={userRole} isActive={isActive} badgeMap={badgeMap} onNavClick={onNavClick} collapsed={financeCollapsed} onToggleCollapsed={financeGroup.toggle} isSidebarCollapsed={collapsed} />
+						<CollapsibleNavGroup title="Documents" items={aiDocumentNavigation} role={userRole} isActive={isActive} onNavClick={onNavClick} collapsed={documentsCollapsed} onToggleCollapsed={documentsGroup.toggle} isSidebarCollapsed={collapsed} />
+						<CollapsibleNavGroup title="More" items={moreNavigation} role={userRole} isActive={isActive} badgeMap={badgeMap} onNavClick={onNavClick} collapsed={moreCollapsed} onToggleCollapsed={moreGroup.toggle} isSidebarCollapsed={collapsed} />
+					</>
+				)}
 			</div>
 			{collapsed ? (
 				<JXBox

@@ -9,7 +9,7 @@ import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
 import { toast, StatusBadge, ConfirmDialog, StatusFilterPills, PageHeader, Button } from '@/components/design-system';
 import ShipmentsResultsPanel from '@/components/shipments/ShipmentsResultsPanel';
 import ShipmentsSearchPanel from '@/components/shipments/ShipmentsSearchPanel';
-import type { Shipment, ShipmentTableRow } from '@/components/shipments/shipment-list-types';
+import { formatShipmentVehicle, formatShipmentWorkflow, shipmentBalance, type Shipment, type ShipmentTableRow } from '@/components/shipments/shipment-list-types';
 import { Column } from '@/components/ui/DataTable';
 import { exportToCSVWithHeaders } from '@/lib/export';
 import { hasPermission } from '@/lib/rbac';
@@ -19,7 +19,6 @@ import Link from 'next/link';
 import { QRCodeModal, type QRCodeData } from '@/components/dashboard/QRCodeModal';
 import { SavedFilterPresets } from '@/components/dashboard/SavedFilterPresets';
 import { QrCode, Eye, Trash2, PanelRightOpen, Plus, Download } from 'lucide-react';
-import { BarcodeScannerModal } from '@/components/ui/BarcodeScannerModal';
 import { sanitizeTrackNumber } from '@/lib/tracking-sanitize';
 import { openUniversalShipmentExport } from '@/components/shipments/UniversalShipmentExportModal';
 
@@ -77,8 +76,6 @@ export default function ShipmentsListPage() {
 		fetchShipments();
 	}, [fetchShipments]);
 
-	const [scannerOpen, setScannerOpen] = useState(false);
-
 	const handleSearch = (filters: SearchFilters) => {
 		setSearchFilters(filters);
 		setCurrentPage(1); // Reset to first page on new search
@@ -86,7 +83,6 @@ export default function ShipmentsListPage() {
 
 	const handleScanTrack = async (rawScanned: string) => {
 		try {
-			setScannerOpen(false);
 			const clean = sanitizeTrackNumber(rawScanned);
 			if (!clean) {
 				toast.error('Invalid QR code', {
@@ -160,27 +156,16 @@ export default function ShipmentsListPage() {
 	const formatDate = (value: string) => new Date(value).toLocaleDateString();
 
 	const shipmentTableRows: ShipmentTableRow[] = shipments.map((shipment) => {
-		const vehicleInfo =
-			[shipment.vehicleMake, shipment.vehicleModel, shipment.vehicleYear]
-				.filter(Boolean)
-				.join(' ') || shipment.vehicleType;
-
 		return {
 			id: shipment.id,
-			vehicle: vehicleInfo,
+			vehicle: formatShipmentVehicle(shipment),
 			vin: shipment.vehicleVIN ?? '-',
 			purchasePrice: shipment.purchasePrice ?? null,
 			purchasePricePaid: shipment.purchasePricePaid ?? null,
 			status: shipment.status,
 			yardReceived: Boolean(shipment.yardReceived),
 			paymentStatus: shipment.paymentStatus ?? '-',
-			container: shipment.transit?.referenceNumber
-				? `Transit ${shipment.transit.referenceNumber}`
-				: shipment.container?.containerNumber
-					? `Container ${shipment.container.containerNumber}`
-					: shipment.dispatch?.referenceNumber
-						? `Dispatch ${shipment.dispatch.referenceNumber}`
-						: 'Warehouse',
+			container: formatShipmentWorkflow(shipment),
 			transitEvent: shipment.transit?.events?.[0]
 				? {
 						status: shipment.transit.events[0].status,
@@ -247,43 +232,8 @@ export default function ShipmentsListPage() {
 	};
 
 	const shipmentColumns: Column<ShipmentTableRow>[] = [
-		{ key: 'vehicle', header: 'Vehicle', sortable: true },
-		...(canViewFinance ? [{
-			key: 'purchasePrice' as const,
-			header: 'Purchase Price',
-			sortable: true,
-			render: (_: unknown, row: ShipmentTableRow) => {
-				if (row.purchasePrice == null) {
-					return <span style={{ color: 'var(--text-secondary)' }}>-</span>;
-				}
-
-				const total = Math.max(0, row.purchasePrice);
-				const paid = Math.max(0, row.purchasePricePaid || 0);
-				const remaining = Math.max(0, total - paid);
-				const isPaidOff = total > 0 && remaining <= 0;
-
-				return (
-					<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '1.6px'}}>
-						<span style={{ fontWeight: 700, color: 'var(--accent-gold)' }}>
-							${total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-						</span>
-						{paid > 0 ? (
-							<>
-								<span style={{ fontSize: '0.74rem', fontWeight: 700, color: isPaidOff ? 'rgb(34, 197, 94)' : 'rgb(251, 191, 36)' }}>
-									Paid ${Math.min(paid, total).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-								</span>
-								<span style={{ fontSize: '0.72rem', fontWeight: 600, color: isPaidOff ? 'rgb(34, 197, 94)' : 'var(--text-secondary)' }}>
-									{isPaidOff ? '✓ Paid Off' : `Remaining $${remaining.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-								</span>
-							</>
-						) : (
-							<span style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>Unpaid</span>
-						)}
-					</JXBox>
-				);
-			},
-		}] : []),
-		{ key: 'vin', header: 'VIN', sortable: true },
+		{ key: 'vehicle', header: 'Vehicle', sortable: true, width: '22%', className: 'min-w-[10rem] font-medium' },
+		{ key: 'vin', header: 'VIN', sortable: true, width: '11rem', className: 'font-mono text-xs' },
 		{
 			key: 'status',
 			header: 'Status',
@@ -309,19 +259,39 @@ export default function ShipmentsListPage() {
 				</JXBox>
 			),
 		},
-		{
-			key: 'paymentStatus',
-			header: 'Payment',
-			render: (value) => <StatusBadge status={String(value)} size="sm" />,
-		},
 		{ key: 'container', header: 'Workflow', sortable: true },
+		...(isAdmin ? [{ key: 'customer' as const, header: 'Customer', sortable: true }] : []),
+		...(canViewFinance ? [{
+			key: 'purchasePrice' as const,
+			header: 'Balance',
+			align: 'right' as const,
+			sortable: true,
+			width: '8rem',
+			render: (_: unknown, row: ShipmentTableRow) => {
+				const balance = shipmentBalance(row.purchasePrice, row.purchasePricePaid);
+				if (!balance) return <span className="text-[var(--text-secondary)]">-</span>;
+				const money = (value: number) => `$${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+				return (
+					<div className="flex flex-col items-end">
+						<span className="font-semibold tabular-nums text-[var(--text-primary)]">{money(balance.remaining)}</span>
+						<span className="text-[0.72rem] text-[var(--text-secondary)]">
+							{balance.paidOff ? 'Paid off' : balance.paid > 0 ? `of ${money(balance.total)}` : 'Unpaid'}
+						</span>
+					</div>
+				);
+			},
+		}] : []),
 		{
 			key: 'createdAt',
 			header: 'Created',
 			sortable: true,
 			render: (value) => formatDate(String(value)),
 		},
-		...(isAdmin ? [{ key: 'customer', header: 'Customer', sortable: true }] : []),
+		{
+			key: 'paymentStatus',
+			header: 'Payment',
+			render: (value) => <StatusBadge status={String(value)} size="sm" />,
+		},
 		{
 			key: 'actions' as const,
 			header: 'Actions',
@@ -429,7 +399,7 @@ export default function ShipmentsListPage() {
 			<PageHeader
 				showBreadcrumbs
 				title="Shipments"
-				description="Search, filter, and manage your shipments"
+				description="Find a shipment, open it, or clear a saved filter."
 				actions={
 					<div className="flex min-w-0 flex-wrap items-center gap-2">
 						<Button
@@ -443,14 +413,6 @@ export default function ShipmentsListPage() {
 							})}
 						>
 							Export
-						</Button>
-						<Button
-							variant="outline"
-							size="sm"
-							icon={<QrCode className="w-4 h-4 text-[var(--accent-gold)]" />}
-							onClick={() => setScannerOpen(true)}
-						>
-							Scan & Track
 						</Button>
 						{canManageShipments ? (
 							<Button
@@ -467,44 +429,45 @@ export default function ShipmentsListPage() {
 				}
 			/>
 
-			<ShipmentsSearchPanel
-				hideHeader
-				onSearch={handleSearch}
-				onScan={handleScanTrack}
-				canManageShipments={canManageShipments}
-				isAdmin={isAdmin}
-				showDeliveryFilter
-			/>
-
-			<div className="pt-1 pb-1">
-				<StatusFilterPills
-					options={[
-						{ value: '', label: 'All Statuses' },
-						{ value: 'ON_HAND', label: 'On Hand', color: 'var(--accent-gold)' },
-						{ value: 'DISPATCHING', label: 'Dispatching', color: 'var(--warning)' },
-						{ value: 'IN_TRANSIT', label: 'In Transit', color: 'var(--info)' },
-						{ value: 'ARRIVED_AT_PORT', label: 'Port Arrival', color: '#8B5CF6' },
-						{ value: 'DELIVERED', label: 'Delivered', color: 'var(--success)' },
-					]}
-					selectedValue={searchFilters.status || ''}
-					onSelect={(status) => {
-						setSearchFilters((prev) => ({ ...prev, status }));
-						setCurrentPage(1);
-					}}
-				/>
-				<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '8px', paddingLeft: '4px', paddingRight: '4px'}} className="hidden sm:block">
-					<SavedFilterPresets
-						storageKey="shipments"
-						currentFilters={searchFilters}
-						onApplyPreset={(filters) => {
-							setSearchFilters(filters);
-							setCurrentPage(1);
-						}}
-					/>
-				</JXBox>
-			</div>
-
 			<ShipmentsResultsPanel
+				search={
+					<ShipmentsSearchPanel
+						embedded
+						onSearch={handleSearch}
+						onScan={handleScanTrack}
+						isAdmin={isAdmin}
+						showDeliveryFilter
+					/>
+				}
+				filters={
+					<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+						<StatusFilterPills
+							className="min-w-0 flex-1"
+							options={[
+								{ value: '', label: 'All Statuses' },
+								{ value: 'ON_HAND', label: 'On Hand', color: 'var(--accent-gold)' },
+								{ value: 'DISPATCHING', label: 'Dispatching', color: 'var(--warning)' },
+								{ value: 'IN_TRANSIT', label: 'In Transit', color: 'var(--info)' },
+								{ value: 'ARRIVED_AT_PORT', label: 'Port Arrival', color: '#8B5CF6' },
+								{ value: 'DELIVERED', label: 'Delivered', color: 'var(--success)' },
+							]}
+							selectedValue={searchFilters.status || ''}
+							onSelect={(status) => {
+								setSearchFilters((prev) => ({ ...prev, status }));
+								setCurrentPage(1);
+							}}
+						/>
+						<SavedFilterPresets
+							presentation="menu"
+							storageKey="shipments"
+							currentFilters={searchFilters}
+							onApplyPreset={(filters) => {
+								setSearchFilters(filters);
+								setCurrentPage(1);
+							}}
+						/>
+					</div>
+				}
 				loading={loading}
 				shipments={shipments}
 				searchQuery={searchFilters.query}
@@ -548,14 +511,6 @@ export default function ShipmentsListPage() {
 				data={qrModalData}
 			/>
 
-			{/* Scan to Track Shipment Modal */}
-			<BarcodeScannerModal
-				open={scannerOpen}
-				onClose={() => setScannerOpen(false)}
-				onScan={handleScanTrack}
-				title="Scan to Track Shipment"
-				description="Align vehicle VIN barcode, yard QR sticker, or container code within the camera frame"
-			/>
 		</DashboardSurface>
 	);
 }

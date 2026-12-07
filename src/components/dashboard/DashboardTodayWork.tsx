@@ -59,12 +59,32 @@ type RecentActivityItem = {
 
 type DashboardTodayWorkProps = {
   role?: string;
+  variant?: 'full' | 'queue';
   workItems: TodayWorkItem[];
   overdueInvoicesCount: number;
   pendingInvoicesCount: number;
   failedAiJobsCount: number;
   recentActivity: RecentActivityItem[];
 };
+
+function queueOpenLabel(item: TodayWorkItem) {
+  if (item.type === 'dispatch') return 'Open dispatch';
+  if (item.type === 'container') return 'Open container';
+  if (item.type === 'transit') return 'Open transit';
+  if (item.href.includes('invoice')) return 'Open invoice';
+  return 'Open shipment';
+}
+
+function queuePillClass(item: TodayWorkItem) {
+  const label = item.severityLabel.toLowerCase();
+  if (item.ageDays > 7 || label.includes('overdue') || label.includes('demurrage') || label.includes('risk')) {
+    return 'bg-[var(--error-light)] text-[var(--error-dark)]';
+  }
+  if (item.type === 'released' || label.includes('released')) {
+    return 'bg-[var(--info-light)] text-[var(--info-dark)]';
+  }
+  return 'bg-[var(--warning-light)] text-[var(--warning-dark)]';
+}
 
 function formatActivityTime(value: string) {
   const date = new Date(value);
@@ -77,6 +97,7 @@ function formatActivityTime(value: string) {
 
 export default function DashboardTodayWork({
   role,
+  variant = 'full',
   workItems,
   overdueInvoicesCount,
   pendingInvoicesCount,
@@ -233,6 +254,52 @@ export default function DashboardTodayWork({
   };
 
   const activePerspectiveMeta = DASHBOARD_PERSPECTIVES.find((p) => p.id === perspective) || DASHBOARD_PERSPECTIVES[0];
+
+  if (variant === 'queue') {
+    return (
+      <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+        <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-3">
+          <div className="min-w-0">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">Needs attention</h2>
+            <p className="text-xs text-[var(--text-secondary)]">Open the record, resolve it, then come back.</p>
+          </div>
+        </div>
+        {displayedWorkItems.length === 0 ? (
+          <EmptyState
+            icon={<AlertTriangle />}
+            title="Nothing waiting"
+            description="Stuck shipments, containers, and dispatches show up here."
+          />
+        ) : (
+          <ul>
+            {displayedWorkItems.map((item) => (
+              <li key={item.id} className="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3 last:border-b-0">
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-sm font-medium text-[var(--text-primary)]">{item.title}</div>
+                  <div className="truncate text-xs text-[var(--text-secondary)]">{item.subtitle}</div>
+                </div>
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${queuePillClass(item)}`}>
+                  {item.severityLabel}
+                </span>
+                <span className="w-10 shrink-0 text-right text-xs tabular-nums text-[var(--text-secondary)]">{item.ageDays}d</span>
+                <Button href={item.href} variant="ghost" size="sm">{queueOpenLabel(item)}</Button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <ShipmentQuickPeek
+          shipmentId={peekShipmentId}
+          open={Boolean(peekShipmentId)}
+          onClose={() => setPeekShipmentId(null)}
+        />
+        <ContainerQuickPeek
+          containerId={peekContainerId}
+          open={Boolean(peekContainerId)}
+          onClose={() => setPeekContainerId(null)}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-3">

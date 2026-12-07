@@ -32,12 +32,13 @@ export default function LoadingState({ message = 'Loading...', fullScreen = fals
 			padding="none"
 			border={false}
 			className="!bg-transparent flex min-h-[200px] w-full flex-col items-center justify-center"
+			role="status"
 			style={{ fontFamily: 'inherit' }}
 		>
 			<div className="w-full max-w-[400px]">
 				<CompactSkeleton />
 			</div>
-			{message && message !== 'Loading...' && (
+			{message && (
 				<p className="mt-4 text-xs text-[var(--text-secondary)]">
 					{message}
 				</p>

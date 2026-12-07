@@ -570,7 +570,7 @@ export default function LedgerPage() {
         <DashboardSurface>
           <PageHeader
             title="General Ledger"
-            description="Detailed double-entry records and transaction reconciliation"
+            description="Journal of every debit and credit posted to this ledger."
             showBreadcrumbs
           />
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingLeft: '16px', paddingRight: '16px'}}>
@@ -586,7 +586,7 @@ export default function LedgerPage() {
       <DashboardSurface>
         <PageHeader
           title="General Ledger"
-          description="Detailed double-entry records and transaction reconciliation"
+          description="Journal of every debit and credit posted to this ledger."
           showBreadcrumbs
           actions={
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
@@ -597,7 +597,7 @@ export default function LedgerPage() {
                   onClick={() => setShowAddModal(true)}
                   icon={<Plus size={16} />}
                 >
-                  Add Transaction
+                  Post entry
                 </Button>
               )}
               <Button

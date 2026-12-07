@@ -39,17 +39,15 @@ import {
   Share2,
   Send,
   Zap,
-  BarChart3,
   DollarSign,
   Maximize2,
   Car,
   Camera,
   Network,
-  Workflow,
 } from 'lucide-react';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
-import { PageHeader, StatsCard, Button, toast, CopyButton, Modal, FormField, Select, CompactSkeleton } from '@/components/design-system';
+import { PageHeader, Button, toast, CopyButton, Modal, FormField, Select, CompactSkeleton } from '@/components/design-system';
 import { DISPATCH_STATUS_LABELS } from '@/lib/dispatch-workflow';
 import VehicleDamageInspectionModal from '@/components/inspections/VehicleDamageInspectionModal';
 import { BarcodeScannerModal } from '@/components/ui/BarcodeScannerModal';
@@ -139,6 +137,14 @@ interface CompanyItem {
 type BoardMode = 'flow' | 'dispatch' | 'container' | 'pipeline' | 'analytics';
 type FilterTag = 'all' | 'title_ok' | 'title_pending' | 'has_keys' | 'aging_alert';
 
+const FILTER_LABELS: Record<FilterTag, string> = {
+  all: 'All ready',
+  title_ok: 'Title ready',
+  title_pending: 'Title pending',
+  has_keys: 'Keys present',
+  aging_alert: 'Yard aging > 14 days',
+};
+
 const PIPELINE_COLUMNS = [
   { key: 'ON_HAND', label: 'Yard / Warehouse', color: '#F59E0B', desc: 'Vehicles received and ready for dispatch' },
   { key: 'DISPATCHING', label: 'Inland Dispatch', color: '#3B82F6', desc: 'Assigned to carrier or in transit to port' },
@@ -151,7 +157,7 @@ export default function OperationsBoardPage() {
   const router = useRouter();
   const { data: session } = useSession();
 
-  const [mode, setMode] = useState<BoardMode>('flow');
+  const [mode, setMode] = useState<BoardMode>('dispatch');
   const [shipments, setShipments] = useState<ShipmentItem[]>([]);
   const [dispatches, setDispatches] = useState<DispatchItem[]>([]);
   const [containers, setContainers] = useState<ContainerItem[]>([]);
@@ -163,6 +169,8 @@ export default function OperationsBoardPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [scannerOpen, setScannerOpen] = useState(false);
   const [activeFilterTag, setActiveFilterTag] = useState<FilterTag>('all');
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [boardToolsOpen, setBoardToolsOpen] = useState(false);
   const [portFilter, setPortFilter] = useState<string>('all');
   const [selectedShipmentIds, setSelectedShipmentIds] = useState<string[]>([]);
   
@@ -622,10 +630,68 @@ export default function OperationsBoardPage() {
       <DashboardSurface>
         {/* Page Header */}
         <PageHeader
-          title="Logistics Operations & Command Board"
-          description="Drag-and-drop command center for inland carrier dispatches, ocean container stowing, and fleet pipeline"
+          showBreadcrumbs
+          title="Operations"
+          description="Move vehicles from the yard to a dispatch or a container. Volume charts live on Analytics."
+          meta={[
+            { label: 'Ready', value: readyShipmentsPool.length },
+            {
+              label: 'Active dispatches',
+              value: dispatches.filter((d) => d.status !== 'COMPLETED' && d.status !== 'CANCELLED').length,
+            },
+            { label: 'Containers', value: containers.length },
+            {
+              label: 'Yard aging',
+              value: shipments.filter((s) => !s.containerId && getDwellDays(s.createdAt) >= 14).length,
+              helper: 'Over 14 days',
+              pressed: activeFilterTag === 'aging_alert',
+              onClick: () => {
+                setActiveFilterTag((current) => (current === 'aging_alert' ? 'all' : 'aging_alert'));
+              },
+            },
+          ]}
           actions={
             <div className="flex flex-wrap items-center justify-end gap-2">
+              <div className="relative">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  aria-expanded={boardToolsOpen}
+                  aria-haspopup="menu"
+                  onClick={() => setBoardToolsOpen((open) => !open)}
+                >
+                  {mode === 'flow' ? 'Flow' : mode === 'analytics' ? 'Radar' : 'Board tools'}
+                </Button>
+                {boardToolsOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 z-20 mt-1 min-w-[140px] rounded-lg border border-[var(--border)] bg-[var(--panel)] p-1 shadow-lg"
+                  >
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="block w-full rounded-md px-3 py-2 text-left text-sm text-[var(--text-primary)] hover:bg-[var(--background)]"
+                      onClick={() => {
+                        setMode('flow');
+                        setBoardToolsOpen(false);
+                      }}
+                    >
+                      Flow
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="block w-full rounded-md px-3 py-2 text-left text-sm text-[var(--text-primary)] hover:bg-[var(--background)]"
+                      onClick={() => {
+                        setMode('analytics');
+                        setBoardToolsOpen(false);
+                      }}
+                    >
+                      Radar
+                    </button>
+                  </div>
+                )}
+              </div>
               <Button
                 variant="outline"
                 size="sm"
@@ -633,70 +699,42 @@ export default function OperationsBoardPage() {
                 onClick={fetchBoardData}
                 disabled={refreshing}
               >
-                Sync Board
+                Sync
               </Button>
-              {mode === 'container' && (
+              {mode === 'dispatch' && (
                 <Button
-                  variant="outline"
+                  variant="primary"
                   size="sm"
-                  icon={<Zap className="w-4 h-4 text-[var(--accent-gold)]" />}
-                  onClick={handleAutoStowByPort}
-                  disabled={refreshing}
+                  icon={<Plus className="w-4 h-4" />}
+                  onClick={() => setShowCreateDispatchModal(true)}
                 >
-                  Auto-Stow by Port
+                  New Dispatch
                 </Button>
               )}
-              <Button
-                variant="outline"
-                size="sm"
-                icon={<Plus className="w-4 h-4" />}
-                onClick={() => setShowCreateDispatchModal(true)}
-              >
-                New Dispatch
-              </Button>
-              <Button
-                variant="primary"
-                size="sm"
-                icon={<Ship className="w-4 h-4" />}
-                onClick={() => setShowCreateContainerModal(true)}
-              >
-                New Container
-              </Button>
+              {mode === 'container' && (
+                <>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    icon={<Zap className="w-4 h-4 text-[var(--accent-gold)]" />}
+                    onClick={handleAutoStowByPort}
+                    disabled={refreshing}
+                  >
+                    Auto-Stow by Port
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    icon={<Ship className="w-4 h-4" />}
+                    onClick={() => setShowCreateContainerModal(true)}
+                  >
+                    New Container
+                  </Button>
+                </>
+              )}
             </div>
           }
         />
-
-        {/* Top Key Operational Metrics */}
-        <DashboardGrid className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-          <StatsCard
-            icon={<Package className="w-5 h-5 text-[var(--accent-gold)]" />}
-            title="Ready Vehicles (Pool)"
-            value={readyShipmentsPool.length}
-            variant="warning"
-            size="sm"
-          />
-          <StatsCard
-            icon={<Truck className="w-5 h-5 text-blue-500" />}
-            title="Active Dispatches"
-            value={dispatches.filter((d) => d.status !== 'COMPLETED' && d.status !== 'CANCELLED').length}
-            variant="info"
-            size="sm"
-          />
-          <StatsCard
-            icon={<Ship className="w-5 h-5 text-indigo-500" />}
-            title="Ocean Containers"
-            value={containers.length}
-            variant="default"
-            size="sm"
-          />
-          <StatsCard
-            icon={<AlertTriangle className="w-5 h-5 text-amber-500" />}
-            title="Yard Aging Alert (>14d)"
-            value={shipments.filter((s) => !s.containerId && getDwellDays(s.createdAt) >= 14).length}
-            variant="warning"
-            size="sm"
-          />
-        </DashboardGrid>
 
         {/* Mode Selector, Filters & Search Toolbar */}
         <div className="flex flex-col gap-3 p-4 rounded-2xl bg-[var(--panel)] border border-[var(--border)] shadow-sm">
@@ -705,63 +743,39 @@ export default function OperationsBoardPage() {
             <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[var(--background)] border border-[var(--border)]">
               <button
                 type="button"
-                onClick={() => setMode('flow')}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  mode === 'flow'
-                    ? 'bg-[var(--accent-gold)] text-white shadow-md'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <Workflow className="w-4 h-4" />
-                <span>Flow Studio (Wire & Drag)</span>
-              </button>
-              <button
-                type="button"
                 onClick={() => setMode('dispatch')}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                   mode === 'dispatch'
-                    ? 'bg-[var(--accent-gold)] text-white shadow-md'
+                    ? 'bg-[rgba(var(--accent-gold-rgb),0.15)] text-[var(--accent-gold-text)] shadow-[inset_0_0_0_1px_rgba(var(--accent-gold-rgb),0.2)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 <Truck className="w-4 h-4" />
-                <span>Inland Dispatch</span>
+                <span>Dispatch</span>
               </button>
               <button
                 type="button"
                 onClick={() => setMode('container')}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                   mode === 'container'
-                    ? 'bg-[var(--accent-gold)] text-white shadow-md'
+                    ? 'bg-[rgba(var(--accent-gold-rgb),0.15)] text-[var(--accent-gold-text)] shadow-[inset_0_0_0_1px_rgba(var(--accent-gold-rgb),0.2)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 <Ship className="w-4 h-4" />
-                <span>Container Stowing</span>
+                <span>Containers</span>
               </button>
               <button
                 type="button"
                 onClick={() => setMode('pipeline')}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
                   mode === 'pipeline'
-                    ? 'bg-[var(--accent-gold)] text-white shadow-md'
+                    ? 'bg-[rgba(var(--accent-gold-rgb),0.15)] text-[var(--accent-gold-text)] shadow-[inset_0_0_0_1px_rgba(var(--accent-gold-rgb),0.2)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 <Layers className="w-4 h-4" />
-                <span>Pipeline Kanban</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setMode('analytics')}
-                className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  mode === 'analytics'
-                    ? 'bg-[var(--accent-gold)] text-white shadow-md'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
-              >
-                <BarChart3 className="w-4 h-4" />
-                <span>Yard Radar</span>
+                <span>Pipeline</span>
               </button>
             </div>
 
@@ -787,9 +801,44 @@ export default function OperationsBoardPage() {
                 </button>
               </div>
             </div>
+            <Button
+              variant={filtersOpen ? 'primary' : 'outline'}
+              size="sm"
+              icon={<SlidersHorizontal className="w-4 h-4" />}
+              aria-expanded={filtersOpen}
+              onClick={() => setFiltersOpen((open) => !open)}
+            >
+              Filter
+            </Button>
           </div>
+          {!filtersOpen && (activeFilterTag !== 'all' || portFilter !== 'all') && (
+            <div className="flex flex-wrap items-center gap-2">
+              {activeFilterTag !== 'all' && (
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)]"
+                  onClick={() => setActiveFilterTag('all')}
+                >
+                  {FILTER_LABELS[activeFilterTag]}
+                  <X className="h-3 w-3" />
+                  <span className="sr-only">Clear filter</span>
+                </button>
+              )}
+              {portFilter !== 'all' && (
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)]"
+                  onClick={() => setPortFilter('all')}
+                >
+                  {portFilter}
+                  <X className="h-3 w-3" />
+                  <span className="sr-only">Clear port</span>
+                </button>
+              )}
+            </div>
+          )}
 
-          {/* Operational Quick Filter Pills */}
+          {filtersOpen && (
           <div className="flex items-center justify-between gap-2 flex-wrap pt-2 border-t border-[var(--border)] text-xs">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mr-1">
@@ -875,6 +924,7 @@ export default function OperationsBoardPage() {
               </div>
             )}
           </div>
+          )}
         </div>
 
         {/* WORKSPACE CONTENT */}

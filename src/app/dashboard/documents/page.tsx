@@ -489,20 +489,25 @@ export default function DocumentsPage() {
 
 			{/* TAB 1: ALL COMPANY & UPLOADED DOCUMENTS */}
 			{activeTab === 'documents' && (
-				<>
-					{/* Search */}
-					<DashboardPanel title="Search Documents" description="Find documents by name">
-						<FormField
-							label=""
-							placeholder="Search documents..."
-							value={search}
-							onChange={(e) => {
-                                setSearch(e.target.value);
-                                setPage(1);
-                            }}
-							leftIcon={<SearchIcon style={{ fontSize: 20, color: 'var(--text-secondary)' }} />}
-						/>
-					</DashboardPanel>
+				<section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+					<div className="flex flex-col gap-3 border-b border-[var(--border)] px-3 py-3 sm:flex-row sm:items-center">
+						<div className="min-w-0 flex-1">
+							<FormField
+								label=""
+								placeholder="Search documents..."
+								value={search}
+								onChange={(e) => {
+									setSearch(e.target.value);
+									setPage(1);
+								}}
+								leftIcon={<SearchIcon style={{ fontSize: 20, color: 'var(--text-secondary)' }} />}
+							/>
+						</div>
+						<span className="inline-flex min-w-8 items-center justify-center self-start rounded-full border border-[rgba(var(--accent-gold-rgb),0.25)] bg-[rgba(var(--accent-gold-rgb),0.12)] px-2 py-1 text-xs font-semibold tabular-nums text-[var(--accent-gold-text)]" aria-label={`${documents.length} documents`}>
+							{documents.length}
+						</span>
+					</div>
+					<div className="flex min-w-0 flex-col gap-4 p-3">
 
 					{/* Categories */}
 					{documents.length === 0 && !loading ? (
@@ -616,7 +621,8 @@ export default function DocumentsPage() {
 							</Button>
 						</JXBox>
 					)}
-				</>
+					</div>
+				</section>
 			)}
 
 			{/* TAB 2: OFFICIAL SYSTEM INVOICES & STATEMENTS */}

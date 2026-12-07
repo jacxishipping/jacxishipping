@@ -1,15 +1,15 @@
 'use client';
 
-import type { ComponentPropsWithoutRef, ElementType, MouseEventHandler, ReactNode } from 'react';
+import type { ComponentPropsWithoutRef, ElementType, HTMLAttributes, MouseEventHandler, ReactNode } from 'react';
 
-export type JXBoxProps = {
+export type JXBoxProps = HTMLAttributes<HTMLElement> & {
   component?: ElementType;
   padding?: 'none' | 'sm' | 'md' | 'lg';
   border?: boolean;
   surface?: 'canvas' | 'subtle' | 'elevated';
   children?: ReactNode;
   onClick?: MouseEventHandler<HTMLElement>;
-  [key: string]: any;
+  [key: string]: unknown;
 };
 
 export function JXBox({ component: Component = 'div', padding, border, surface, children, style, className = '', ...props }: JXBoxProps) {
@@ -22,7 +22,7 @@ export function JXBox({ component: Component = 'div', padding, border, surface, 
 
   return (
     <Component
-      {...(props as Record<string, unknown>)}
+      {...props}
       className={`${surfaceClass} ${paddingClass} ${className}`.trim()}
       style={style}
     >

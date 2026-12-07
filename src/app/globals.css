@@ -166,7 +166,9 @@ html {
 	/* Primary Colors */
 	--accent-gold: #D4AF37;
 	--accent-gold-rgb: 212, 175, 55;
-	/* Darker than #8D7A1F so body/link text clears 4.5:1 on #FFFFFF / #F9FAFB */
+	--accent-gold-foreground: #15243B;
+	--accent-gold-foreground-rgb: 21, 36, 59;
+	/* Light-theme gold text clears 4.5:1 on #FFFFFF and #F9FAFB. */
 	--accent-gold-text: #6B5C17;
 	--accent-gold-text-on-tint: #5C4F14;
 	--link-on-panel: var(--text-primary);
@@ -186,17 +188,14 @@ html {
 	--jx-accent-900: #5F4C12;
 	--jx-accent-950: #3D300A;
 
-	/* JXUI surface/text/radius tokens mapped to Jacxi values. JXUI 3.0.0
-	   components do not read these at runtime (they hardcode slate), but
-	   Jacxi wrappers and future JXUI versions can; the live gold accent
-	   vars (--jx-accent / --jx-accent-halo / --jx-accent-soft) are
-	   re-applied by JxThemeSync after the provider mounts. */
+	/* Compatibility surface/text/radius aliases use the Jacxi token values.
+	   The local JxCompat components do not run an external theme engine. */
 	--jx-surface-canvas: #F9FAFB;
 	--jx-surface-card: #FFFFFF;
 	--jx-surface-subtle: #F9FAFB;
 	--jx-surface-glass: #FFFFFF;
 	--jx-border-hairline: #E5E7EB;
-	--jx-text-primary: #1C1C1E;
+	--jx-text-primary: #15243B;
 	--jx-text-secondary: #5F6368;
 	--jx-radius-control: 8px;
 	--jx-radius-card: 12px;
@@ -213,8 +212,8 @@ html {
 	--border-rgb: 229, 231, 235;
 	
 	/* Text */
-	--text-primary: #1C1C1E;
-	--text-primary-rgb: 28, 28, 30;
+	--text-primary: #15243B;
+	--text-primary-rgb: 21, 36, 59;
 	--text-secondary: #5F6368;
 	--text-secondary-rgb: 95, 99, 104;
 	
@@ -279,7 +278,7 @@ html {
 	/* Primary Accent */
 	--accent-gold: #D4AF37;
 	--accent-gold-rgb: 212, 175, 55;
-	/* Dark-mode gold text: the light #8D7A1F is too dark on dark surfaces. */
+	/* Dark-mode gold text is light enough to read on dark surfaces. */
 	--accent-gold-text: #E2C265;
 
 	/* JXUI surface/text mappings (dark). See :root note. */
@@ -1180,13 +1179,11 @@ input[type='number'] {
 }
 
 /* Accessibility - High Contrast Compliance */
-/* All text/background combinations meet WCAG AA/AAA standards */
+/* Reference checks for core tokens; verify each component and state separately. */
 
-/* Royal Navy (var(--text-primary)) on Platinum White (var(--background)) - Ratio: 14.5:1 (AAA) */
-/* Platinum White (var(--background)) on Royal Navy (var(--text-primary)) - Ratio: 14.5:1 (AAA) */
-/* Charcoal (var(--text-primary)) on Platinum White (var(--background)) - Ratio: 15.8:1 (AAA) */
-/* Royal Navy (var(--text-primary)) on Subtle Gold (var(--accent-gold)) - Ratio: 6.8:1 (AAA) */
-/* Subtle Gold (var(--accent-gold)) on Royal Navy (var(--text-primary)) - Ratio: 6.8:1 (AAA) */
+/* Navy (#15243B) on light canvas (#F9FAFB): 14.9:1 (AAA). */
+/* Navy (#15243B) on white (#FFFFFF): 15.6:1 (AAA). */
+/* Navy (#15243B) on Jacxi gold (#D4AF37): 7.4:1 (AAA). */
 
 /* Enhanced Interactive Element Styles */
 button:focus-visible,
@@ -1719,50 +1716,43 @@ html {
 	color: var(--text-secondary) !important;
 }
 
-/* =========================================================================
-   GOLDEN BUTTONS - WHITE TEXT REQUIREMENT
-   All buttons with gold background must have white text color in light theme.
-   ========================================================================= */
-button.ds-button.primary,
-.ds-button[class*="!bg-[var(--accent-gold)]"],
-button[class*="bg-[var(--accent-gold)]"],
+/* Solid gold actions use navy text for accessible contrast in both themes. */
+.ds-button:not(:disabled)[class*="!bg-[var(--accent-gold)]"],
+button:not(:disabled)[class*="bg-[var(--accent-gold)]"],
 a[class*="bg-[var(--accent-gold)]"],
-button[class*="bg-[#D4AF37]"],
+button:not(:disabled)[class*="bg-[#D4AF37]"],
 a[class*="bg-[#D4AF37]"],
-button[class*="from-amber-"],
-a[class*="from-amber-"],
-button[style*="var(--accent-gold)"],
-button[style*="#D4AF37"],
-a[style*="var(--accent-gold)"],
-a[style*="#D4AF37"],
-.btn-gold,
-.btn-primary {
-	color: #FFFFFF !important;
+button:not(:disabled)[style*="background-color: var(--accent-gold)"],
+a[style*="background-color: var(--accent-gold)"],
+button:not(:disabled)[style*="background-color: #D4AF37"],
+a[style*="background-color: #D4AF37"],
+.btn-gold:not(:disabled) {
+	color: var(--accent-gold-foreground) !important;
 }
 
-button.ds-button.primary *,
-.ds-button[class*="!bg-[var(--accent-gold)]"] *,
-button[class*="bg-[var(--accent-gold)]"] *,
+.ds-button:not(:disabled)[class*="!bg-[var(--accent-gold)]"] *,
+button:not(:disabled)[class*="bg-[var(--accent-gold)]"] *,
 a[class*="bg-[var(--accent-gold)]"] *,
-button[class*="bg-[#D4AF37]"] *,
+button:not(:disabled)[class*="bg-[#D4AF37]"] *,
 a[class*="bg-[#D4AF37]"] *,
-button[class*="from-amber-"] *,
-a[class*="from-amber-"] * {
-	color: inherit;
+button:not(:disabled)[style*="background-color: var(--accent-gold)"] *,
+a[style*="background-color: var(--accent-gold)"] *,
+button:not(:disabled)[style*="background-color: #D4AF37"] *,
+a[style*="background-color: #D4AF37"] *,
+.btn-gold * {
+	color: inherit !important;
 }
 
-button.ds-button.primary svg,
-.ds-button[class*="!bg-[var(--accent-gold)]"] svg,
-button[class*="bg-[var(--accent-gold)]"] svg,
+.ds-button:not(:disabled)[class*="!bg-[var(--accent-gold)]"] svg,
+button:not(:disabled)[class*="bg-[var(--accent-gold)]"] svg,
 a[class*="bg-[var(--accent-gold)]"] svg,
-button[class*="bg-[#D4AF37]"] svg,
+button:not(:disabled)[class*="bg-[#D4AF37]"] svg,
 a[class*="bg-[#D4AF37]"] svg,
-button[class*="from-amber-"] svg,
-a[class*="from-amber-"] svg,
-button[style*="var(--accent-gold)"] svg,
-button[style*="#D4AF37"] svg,
-a[style*="var(--accent-gold)"] svg,
-a[style*="#D4AF37"] svg {
-	color: #FFFFFF !important;
+button:not(:disabled)[style*="background-color: var(--accent-gold)"] svg,
+a[style*="background-color: var(--accent-gold)"] svg,
+button:not(:disabled)[style*="background-color: #D4AF37"] svg,
+a[style*="background-color: #D4AF37"] svg,
+.btn-gold svg {
+	color: inherit !important;
 }
 

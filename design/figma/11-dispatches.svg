@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="444" viewBox="0 0 1440 444" fill="none">
+  <title>Dispatches /dashboard/dispatches</title>
+  <rect width="1440" height="444" fill="#F9FAFB"/>
+  <rect x="0" y="0" width="220" height="444" fill="#FFFFFF"/><line x1="219.5" y1="0" x2="219.5" y2="444" stroke="#E5E7EB"/><text x="16" y="26" fill="#6B5C17" font-family="Inter, sans-serif" font-size="18" font-weight="600" dominant-baseline="central" text-anchor="start">Jacxi</text><text x="16" y="44" fill="#5F6368" font-family="Inter, sans-serif" font-size="11" font-weight="500" dominant-baseline="central" text-anchor="start">Shipping operations</text><rect x="12" y="60" width="196" height="28" fill="#F9FAFB" rx="6" stroke="#E5E7EB" stroke-width="1"/><text x="22" y="74" fill="#5F6368" font-family="Inter, sans-serif" font-size="12" font-weight="400" dominant-baseline="central" text-anchor="start">Search to open a page</text><text x="18" y="114" fill="#5F6368" font-family="Inter, sans-serif" font-size="13" font-weight="500" dominant-baseline="central" text-anchor="start">Dashboard</text><text x="18" y="144" fill="#5F6368" font-family="Inter, sans-serif" font-size="13" font-weight="500" dominant-baseline="central" text-anchor="start">Shipments</text><text x="18" y="174" fill="#5F6368" font-family="Inter, sans-serif" font-size="13" font-weight="500" dominant-baseline="central" text-anchor="start">Containers</text><rect x="8" y="190" width="204" height="28" fill="#FBF7E8" rx="6"/><text x="18" y="204" fill="#6B5C17" font-family="Inter, sans-serif" font-size="13" font-weight="600" dominant-baseline="central" text-anchor="start">Dispatches</text><text x="18" y="234" fill="#5F6368" font-family="Inter, sans-serif" font-size="13" font-weight="500" dominant-baseline="central" text-anchor="start">Invoices</text><text x="18" y="264" fill="#5F6368" font-family="Inter, sans-serif" font-size="13" font-weight="500" dominant-baseline="central" text-anchor="start">Customers</text><text x="16" y="302" fill="#15243B" font-family="Inter, sans-serif" font-size="12" font-weight="600" dominant-baseline="central" text-anchor="start">Finance</text><text x="202" y="302" fill="#5F6368" font-family="Inter, sans-serif" font-size="14" font-weight="600" dominant-baseline="central" text-anchor="middle">+</text><text x="16" y="338" fill="#15243B" font-family="Inter, sans-serif" font-size="12" font-weight="600" dominant-baseline="central" text-anchor="start">Documents</text><text x="202" y="338" fill="#5F6368" font-family="Inter, sans-serif" font-size="14" font-weight="600" dominant-baseline="central" text-anchor="middle">+</text><text x="16" y="374" fill="#15243B" font-family="Inter, sans-serif" font-size="12" font-weight="600" dominant-baseline="central" text-anchor="start">More</text><text x="202" y="374" fill="#5F6368" font-family="Inter, sans-serif" font-size="14" font-weight="600" dominant-baseline="central" text-anchor="middle">+</text><text x="16" y="422" fill="#5F6368" font-family="Inter, sans-serif" font-size="12" font-weight="500" dominant-baseline="central" text-anchor="start">Sign out</text>
+  <rect x="220" y="0" width="1220" height="56" fill="#FFFFFF"/>
+<line x1="220" y1="56.5" x2="1440" y2="56.5" stroke="#E5E7EB"/>
+<rect x="240" y="12" width="760" height="32" fill="#F9FAFB" rx="8" stroke="#E5E7EB" stroke-width="1"/>
+<text x="254" y="28" fill="#5F6368" font-family="Inter, sans-serif" font-size="13" font-weight="400" dominant-baseline="central" text-anchor="start">Search shipments, invoices, VINs</text>
+<rect x="1284" y="12" width="32" height="32" fill="#FBF7E8" rx="16"/>
+<text x="1300" y="28" fill="#6B5C17" font-family="Inter, sans-serif" font-size="13" font-weight="600" dominant-baseline="central" text-anchor="middle">A</text>
+<text x="1324" y="22" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="600" dominant-baseline="central" text-anchor="start">Admin</text>
+<text x="1324" y="38" fill="#5F6368" font-family="Inter, sans-serif" font-size="11" font-weight="500" dominant-baseline="central" text-anchor="start">Operations</text>
+<text x="240" y="80" fill="#5F6368" font-family="Inter, sans-serif" font-size="11" font-weight="500" dominant-baseline="central" text-anchor="start">Dashboard / Dispatches</text>
+<text x="240" y="106" fill="#15243B" font-family="Inter, sans-serif" font-size="22" font-weight="600" dominant-baseline="central" text-anchor="start">Dispatches</text>
+<rect x="1311" y="88" width="109" height="32" fill="#D4AF37" rx="8"/>
+<text x="1365.5" y="104" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="500" dominant-baseline="central" text-anchor="middle">New dispatch</text>
+<rect x="240" y="132" width="286" height="64" fill="#FFFFFF" rx="8" stroke="#E5E7EB" stroke-width="1"/>
+<text x="254" y="152" fill="#5F6368" font-family="Inter, sans-serif" font-size="12" font-weight="500" dominant-baseline="central" text-anchor="start">Total</text>
+<text x="254" y="174" fill="#15243B" font-family="Inter, sans-serif" font-size="20" font-weight="600" dominant-baseline="central" text-anchor="start">41</text>
+<rect x="538" y="132" width="286" height="64" fill="#FFFFFF" rx="8" stroke="#E5E7EB" stroke-width="1"/>
+<text x="552" y="152" fill="#5F6368" font-family="Inter, sans-serif" font-size="12" font-weight="500" dominant-baseline="central" text-anchor="start">Active</text>
+<text x="552" y="174" fill="#15243B" font-family="Inter, sans-serif" font-size="20" font-weight="600" dominant-baseline="central" text-anchor="start">9</text>
+<rect x="836" y="132" width="286" height="64" fill="#FFFFFF" rx="8" stroke="#E5E7EB" stroke-width="1"/>
+<text x="850" y="152" fill="#5F6368" font-family="Inter, sans-serif" font-size="12" font-weight="500" dominant-baseline="central" text-anchor="start">Completed</text>
+<text x="850" y="174" fill="#15243B" font-family="Inter, sans-serif" font-size="20" font-weight="600" dominant-baseline="central" text-anchor="start">28</text>
+<rect x="1134" y="132" width="286" height="64" fill="#FFFFFF" rx="8" stroke="#E5E7EB" stroke-width="1"/>
+<text x="1148" y="152" fill="#5F6368" font-family="Inter, sans-serif" font-size="12" font-weight="500" dominant-baseline="central" text-anchor="start">Assigned units</text>
+<text x="1148" y="174" fill="#15243B" font-family="Inter, sans-serif" font-size="20" font-weight="600" dominant-baseline="central" text-anchor="start">63</text>
+<rect x="240" y="208" width="1180" height="140" fill="#FFFFFF" rx="8" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="241" y="209" width="1178" height="31" fill="#F9FAFB" rx="7"/>
+<text x="254" y="224" fill="#5F6368" font-family="Inter, sans-serif" font-size="11" font-weight="600" dominant-baseline="central" text-anchor="start">Reference</text>
+<text x="542" y="224" fill="#5F6368" font-family="Inter, sans-serif" font-size="11" font-weight="600" dominant-baseline="central" text-anchor="start">Driver</text>
+<text x="830" y="224" fill="#5F6368" font-family="Inter, sans-serif" font-size="11" font-weight="600" dominant-baseline="central" text-anchor="start">Units</text>
+<text x="1118" y="224" fill="#5F6368" font-family="Inter, sans-serif" font-size="11" font-weight="600" dominant-baseline="central" text-anchor="start">Status</text>
+<text x="254" y="258" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="400" dominant-baseline="central" text-anchor="start">DSP-1042</text>
+<text x="542" y="258" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="400" dominant-baseline="central" text-anchor="start">Yard truck 4</text>
+<text x="830" y="258" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="400" dominant-baseline="central" text-anchor="start">3</text>
+<rect x="1118" y="248" width="58" height="20" fill="#FEF3C7" rx="10"/>
+<text x="1147" y="258" fill="#B45309" font-family="Inter, sans-serif" font-size="11" font-weight="500" dominant-baseline="central" text-anchor="middle">At port</text>
+<line x1="240" y1="276" x2="1420" y2="276" stroke="#E5E7EB"/>
+<text x="254" y="294" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="400" dominant-baseline="central" text-anchor="start">DSP-1038</text>
+<text x="542" y="294" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="400" dominant-baseline="central" text-anchor="start">Yard truck 1</text>
+<text x="830" y="294" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="400" dominant-baseline="central" text-anchor="start">2</text>
+<rect x="1118" y="284" width="76" height="20" fill="#DBEAFE" rx="10"/>
+<text x="1156" y="294" fill="#1D4ED8" font-family="Inter, sans-serif" font-size="11" font-weight="500" dominant-baseline="central" text-anchor="middle">Dispatched</text>
+<line x1="240" y1="312" x2="1420" y2="312" stroke="#E5E7EB"/>
+<text x="254" y="330" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="400" dominant-baseline="central" text-anchor="start">DSP-0991</text>
+<text x="542" y="330" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="400" dominant-baseline="central" text-anchor="start">Carrier pickup</text>
+<text x="830" y="330" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="400" dominant-baseline="central" text-anchor="start">4</text>
+<rect x="1118" y="320" width="70" height="20" fill="#D1FAE5" rx="10"/>
+<text x="1153" y="330" fill="#047857" font-family="Inter, sans-serif" font-size="11" font-weight="500" dominant-baseline="central" text-anchor="middle">Completed</text>
+</svg>

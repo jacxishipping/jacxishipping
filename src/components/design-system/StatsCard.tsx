@@ -125,7 +125,7 @@ export default function StatsCard({
 				padding="none"
 				className="stats-card relative z-[1] hover:z-[2] flex h-full w-full min-w-0 flex-wrap items-center overflow-hidden !bg-[var(--panel)] !border-[var(--border)] hover:!border-[rgba(var(--accent-gold-rgb),0.35)] jx-elevation-1"
 				style={{
-					borderRadius: isCompact ? '10px' : '12px',
+					borderRadius: isCompact ? '8px' : '10px',
 					padding: `${sizes.padding * 8}px`,
 					gap: isCompact ? '8px' : '12px',
 					transition: 'transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease',
@@ -152,7 +152,7 @@ export default function StatsCard({
 						className="block w-full overflow-hidden text-ellipsis whitespace-nowrap font-semibold tabular-nums leading-[1.25] tracking-[-0.02em] text-[var(--text-primary)]"
 						style={{ fontSize: sizes.fontSize }}
 					>
-						{compactValue || value}
+						{compactValue ?? value}
 					</span>
 					{subtitle && (
 						<p className="mt-0.5 line-clamp-3 text-[0.7rem] leading-snug text-[var(--text-secondary)] sm:text-[0.75rem] md:text-[0.8rem]">

@@ -9,8 +9,8 @@ import { useSession } from 'next-auth/react';
 import { hasPermission } from '@/lib/rbac';
 import { useConfirmAction } from '@/components/ui/ConfirmActionProvider';
 import Link from 'next/link';
-import { Calendar, ChevronDown, DollarSign, Download, ExternalLink, Eye, FileText, MoreHorizontal, Package, PanelRightOpen, Search, User } from 'lucide-react';
-import { DashboardSurface, DashboardPanel } from '@/components/dashboard/DashboardSurface';
+import { ChevronDown, Download, ExternalLink, Eye, FileText, MoreHorizontal, Package, PanelRightOpen, Search, User } from 'lucide-react';
+import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
 import InvoiceQuickPeek from '@/components/dashboard/InvoiceQuickPeek';
 import InvoicePreviewModal from '@/components/invoices/InvoicePreviewModal';
 import { 
@@ -20,7 +20,6 @@ import {
 	toast, 
 	LoadingState, 
 	EmptyState, 
-	StatsCard,
 	DashboardPageSkeleton,
 	StatusBadge,
 	CopyButton,
@@ -694,6 +693,12 @@ const confirmAction = useConfirmAction();
 				showBreadcrumbs
 				title={isAdmin ? 'All Invoices' : 'My Invoices'}
 				description={isAdmin ? 'Manage customer invoices' : 'View and download your invoices'}
+				meta={[
+					{ label: 'Total', value: stats.total },
+					{ label: 'Paid', value: stats.paid, helper: formatCurrency(stats.paidAmount) },
+					{ label: 'Pending', value: stats.pending },
+					{ label: 'Overdue', value: stats.overdue, helper: formatCurrency(Math.max(stats.totalAmount - stats.paidAmount, 0)) },
+				]}
 				actions={
 					isAdmin ? (
 						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
@@ -705,74 +710,41 @@ const confirmAction = useConfirmAction();
 				}
 			/>
 
-			{/* Stats Cards */}
-			<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '24px', marginBottom: '24px'}} className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-				<StatsCard
-					title="Total Invoices"
-					value={stats.total}
-					icon={<FileText className="w-5 h-5" />}
-					trend={{ value: 0, isPositive: true }}
-				/>
-				<StatsCard
-					title="Paid"
-					value={stats.paid}
-					subtitle={formatCurrency(stats.paidAmount)}
-					icon={<DollarSign className="w-5 h-5" />}
-					trend={{ value: 0, isPositive: true }}
-					variant="success"
-				/>
-				<StatsCard
-					title="Pending"
-					value={stats.pending}
-					icon={<Calendar className="w-5 h-5" />}
-					trend={{ value: 0, isPositive: true }}
-					variant="warning"
-				/>
-				<StatsCard
-					title="Overdue"
-					value={stats.overdue}
-					icon={<FileText className="w-5 h-5" />}
-					trend={{ value: 0, isPositive: false }}
-					variant="error"
-				/>
-			</JXBox>
-
-			<DashboardPanel title="Invoice Health" description="Jump straight to the invoice queue that needs attention.">
-				<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}} className="grid-cols-1 grid lg:grid-cols-[1.25fr_1fr]">
-					<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '8px', minWidth: '0px', overflow: 'hidden'}}>
-						<StatusFilterPills
-							options={[
-								{ value: 'all', label: `All (${pagination.totalAll})` },
-								{ value: 'overdue', label: `Overdue (${stats.overdue})`, color: '#EF4444' },
-								{ value: 'pending', label: `Pending (${stats.pending})`, color: '#F59E0B' },
-								{ value: 'paid', label: `Paid (${stats.paid})`, color: '#10B981' },
-								{ value: 'draft', label: `Draft (${invoices.filter((i) => i.status === 'DRAFT').length})`, color: '#6B7280' },
-								{ value: 'cancelled', label: `Reversed (${invoices.filter((i) => i.status === 'CANCELLED').length})`, color: '#9CA3AF' },
-							]}
-							selectedValue={statusFilter}
-							onSelect={(val) => setStatusFilter(val)}
-						/>
-					</JXBox>
-					<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '8px'}} className="grid-cols-1 sm:grid-cols-3">
-						{[
-							{ label: 'Open Amount', value: formatCurrency(Math.max(stats.totalAmount - stats.paidAmount, 0)) },
-							{ label: 'Paid Amount', value: formatCurrency(stats.paidAmount) },
-							{ label: 'Visible Total', value: formatCurrency(stats.totalAmount) },
-						].map((item) => (
-							<JXBox padding="none" border={false} key={item.label} style={{padding: '10px', borderRadius: '12px', border: '1px solid var(--border)', background: 'var(--background)'}}>
-								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.68rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 800}}>{item.label}</JXBox>
-								<JXBox padding="none" border={false} className="tabular-nums" style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '2px', fontWeight: 800, color: 'var(--text-primary)'}}>{item.value}</JXBox>
-							</JXBox>
-						))}
-					</JXBox>
-				</JXBox>
-			</DashboardPanel>
-
-			{/* Main Invoices Panel */}
-			<DashboardPanel 
-				title="Invoices"
-				description={customerFilterUserId ? `${pagination.total} invoice(s) for ${customerFilterLabel}` : `${pagination.total} invoice(s)`}
-			>
+			<section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+				<div className="flex flex-col gap-3 border-b border-[var(--border)] px-3 py-3">
+					<div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+						<div className="min-w-0 flex-1">
+							<BareInput aria-label="Search invoices by invoice number, customer, VIN, vehicle, or container" placeholder="Search by invoice #, customer, VIN, vehicle, or container..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} leftIcon={<Search className="w-4 h-4" />} size="small" />
+						</div>
+						<div className="flex items-center gap-2">
+							<SavedFilterPresets
+								presentation="menu"
+								storageKey="invoices"
+								currentFilters={{ status: statusFilter, search: searchTerm }}
+								onApplyPreset={(filters) => {
+									if (filters.status) setStatusFilter(filters.status);
+									if (typeof filters.search === 'string') setSearchTerm(filters.search);
+								}}
+							/>
+							<span className="inline-flex min-w-8 items-center justify-center rounded-full border border-[rgba(var(--accent-gold-rgb),0.25)] bg-[rgba(var(--accent-gold-rgb),0.12)] px-2 py-1 text-xs font-semibold tabular-nums text-[var(--accent-gold-text)]" aria-label={`${pagination.total} invoices`}>
+								{pagination.total}
+							</span>
+						</div>
+					</div>
+					<StatusFilterPills
+						options={[
+							{ value: 'all', label: `All (${pagination.totalAll})` },
+							{ value: 'overdue', label: `Overdue (${stats.overdue})`, color: '#EF4444' },
+							{ value: 'pending', label: `Pending (${stats.pending})`, color: '#F59E0B' },
+							{ value: 'paid', label: `Paid (${stats.paid})`, color: '#10B981' },
+							{ value: 'draft', label: `Draft (${invoices.filter((i) => i.status === 'DRAFT').length})`, color: '#6B7280' },
+							{ value: 'cancelled', label: `Reversed (${invoices.filter((i) => i.status === 'CANCELLED').length})`, color: '#9CA3AF' },
+						]}
+						selectedValue={statusFilter}
+						onSelect={(val) => setStatusFilter(val)}
+					/>
+				</div>
+				<div className="min-w-0 p-3">
 				{customerFilterUserId ? (
 					<JXBox padding="none" border={false} style={{display: 'flex', gap: '16px', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', marginBottom: '24px', padding: '16px', border: '1px solid var(--border)', borderRadius: '16px', background: 'var(--panel)'}}>
 						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '12px'}}>
@@ -787,19 +759,6 @@ const confirmAction = useConfirmAction();
 						</Button>
 					</JXBox>
 				) : null}
-
-				{/* Filters */}
-				<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '24px'}}>
-					<div className="min-w-0 flex-1"><BareInput aria-label="Search invoices by invoice number, customer, VIN, vehicle, or container" placeholder="Search by invoice #, customer, VIN, vehicle, or container..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} leftIcon={<Search className="w-4 h-4" />} size="small" /></div>
-					<SavedFilterPresets
-						storageKey="invoices"
-						currentFilters={{ status: statusFilter, search: searchTerm }}
-						onApplyPreset={(filters) => {
-							if (filters.status) setStatusFilter(filters.status);
-							if (typeof filters.search === 'string') setSearchTerm(filters.search);
-						}}
-					/>
-				</JXBox>
 
 				{/* Invoices Table */}
 				{filteredInvoices.length === 0 ? (
@@ -843,7 +802,6 @@ const confirmAction = useConfirmAction();
 						/>
 					</div>
 				)}
-			</DashboardPanel>
 
 				{/* Pagination Controls */}
 				<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '32px', paddingTop: '24px', borderTop: '1px solid var(--border-color)'}}>
@@ -915,6 +873,8 @@ const confirmAction = useConfirmAction();
 						</JXBox>
 					</JXBox>
 				</JXBox>
+				</div>
+			</section>
 
 				{/* Slide-over Quick Peek Drawer */}
 				<InvoiceQuickPeek

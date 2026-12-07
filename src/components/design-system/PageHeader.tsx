@@ -14,6 +14,8 @@ interface PageHeaderProps {
 		label: string;
 		value: string | number;
 		helper?: string;
+		onClick?: () => void;
+		pressed?: boolean;
 	}>;
 }
 
@@ -49,7 +51,7 @@ export default function PageHeader({ title, description, actions, showBreadcrumb
 					fontFamily: 'inherit',
 				}}
 			>
-				<div className="flex min-w-0 shrink-0 flex-col gap-1">
+				<div className="flex min-w-0 flex-1 flex-col gap-1">
 					<h1
 						className="text-[1.15rem] sm:text-[1.25rem] md:text-[1.4rem] font-semibold leading-[1.2] text-[var(--text-primary)]"
 						style={{ overflowWrap: 'break-word' }}
@@ -62,35 +64,51 @@ export default function PageHeader({ title, description, actions, showBreadcrumb
 						</p>
 					)}
 				</div>
-				<div className="flex min-w-0 flex-wrap items-center justify-start md:justify-end gap-3">
+				<div className="flex w-full min-w-0 flex-wrap items-center justify-start gap-3 md:w-auto md:justify-end">
 					{meta && meta.length > 0 && (
 						<div className="flex flex-wrap gap-2">
-							{meta.map((item) => (
-								<JXBox
-									key={item.label}
-									surface="subtle"
-									padding="none"
-									className={`!bg-[var(--background)] !border-[var(--border)] !rounded-[10px] shadow-none ${
-										isCompact ? 'min-w-[90px] px-2 py-1' : 'min-w-[110px] px-3 py-2'
-									}`}
-								>
-									<p className="text-[0.65rem] uppercase tracking-[0.15em] text-[var(--text-secondary)]">
-										{item.label}
-									</p>
-									<p
-										className={`font-semibold text-[var(--text-primary)] tabular-nums ${
-											isCompact ? 'text-[0.875rem]' : 'text-[1rem]'
-										}`}
-									>
-										{item.value}
-									</p>
-									{item.helper && (
-										<p className="text-[0.7rem] text-[var(--text-secondary)]">
-											{item.helper}
+							{meta.map((item) => {
+								const content = (
+									<>
+										<p className="text-[0.65rem] uppercase tracking-[0.15em] text-[var(--text-secondary)]">
+											{item.label}
 										</p>
-									)}
-								</JXBox>
-							))}
+										<p
+											className={`font-semibold text-[var(--text-primary)] tabular-nums ${
+												isCompact ? 'text-[0.875rem]' : 'text-[1rem]'
+											}`}
+										>
+											{item.value}
+										</p>
+										{item.helper && (
+											<p className="text-[0.7rem] text-[var(--text-secondary)]">
+												{item.helper}
+											</p>
+										)}
+									</>
+								);
+								const className = `!bg-[var(--background)] !border-[var(--border)] !rounded-[10px] shadow-none text-left ${
+									isCompact ? 'min-w-[90px] px-2 py-1' : 'min-w-[110px] px-3 py-2'
+								} ${item.pressed ? '!border-[var(--accent-gold)]' : ''}`;
+								if (item.onClick) {
+									return (
+										<button
+											key={item.label}
+											type="button"
+											onClick={item.onClick}
+											aria-pressed={item.pressed}
+											className={className}
+										>
+											{content}
+										</button>
+									);
+								}
+								return (
+									<JXBox key={item.label} surface="subtle" padding="none" className={className}>
+										{content}
+									</JXBox>
+								);
+							})}
 						</div>
 					)}
 					{actions && <div className="flex min-w-0 flex-wrap gap-2">{actions}</div>}

@@ -5,13 +5,13 @@ import { JXBox } from '@/components/design-system/JxCompat';
 import { useRouter } from 'next/navigation';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
-import { User, UserPlus, Eye, EyeOff, Copy, Check, Download, Users, Package, Mail, Key } from 'lucide-react';
+import { User, UserPlus, Eye, EyeOff, Copy, Check, Download, Package, Key } from 'lucide-react';
 import ResetPasswordModal from '@/components/users/ResetPasswordModal';
-import { Button, CompactSkeleton, CopyButton, IconButton, PageHeader, SkeletonCard, StatsCard, Tooltip, toast } from '@/components/design-system';
+import { Button, CompactSkeleton, CopyButton, IconButton, PageHeader, SkeletonCard, Tooltip, toast } from '@/components/design-system';
 import { exportToCSVWithHeaders } from '@/lib/export';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import SmartSearch, { SearchFilters } from '@/components/dashboard/SmartSearch';
-import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
+import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
 import UserCard from '@/components/dashboard/UserCard';
 import { hasPermission } from '@/lib/rbac';
 import { useConfirmAction } from '@/components/ui/ConfirmActionProvider';
@@ -291,6 +291,11 @@ export default function CustomersPage() {
         showBreadcrumbs
         title="Customers"
         description="All registered client accounts and shipping portfolios"
+        meta={[
+          { label: 'Customers', value: totalCustomers },
+          { label: 'On page', value: customers.length },
+          { label: 'Page', value: `${currentPage} / ${totalPages || 1}` },
+        ]}
         actions={
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap'}}>
             <Button 
@@ -312,49 +317,20 @@ export default function CustomersPage() {
         }
       />
 
-      {/* Summary Stats */}
-      <DashboardGrid className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-        <StatsCard
-          icon={<Users className="w-5 h-5" />}
-          title="Total Customers"
-          value={totalCustomers}
-          variant="default"
-          size="md"
-        />
-        <StatsCard
-          icon={<Package className="w-5 h-5" />}
-          title="Active Results"
-          value={customers.length}
-          subtitle={`Page ${currentPage} of ${totalPages || 1}`}
-          variant="info"
-          size="md"
-        />
-        <StatsCard
-          icon={<Mail className="w-5 h-5" />}
-          title="Communication"
-          value="Enabled"
-          subtitle="Direct customer statement notifications"
-          variant="success"
-          size="md"
-        />
-      </DashboardGrid>
-
-      {/* Search Bar */}
-      <DashboardPanel title="Search & Filter" description="Find customer accounts instantly">
-        <SmartSearch
-          onSearch={handleSearch}
-          placeholder="Search customers by name or email..."
-          showTypeFilter={false}
-          showStatusFilter={false}
-          showDateFilter
-          showPriceFilter={false}
-          showUserFilter={false}
-          defaultType="users"
-        />
-      </DashboardPanel>
-
-      {/* Customers Data Panel */}
-      <DashboardPanel title={`Customer Directory (${totalCustomers})`} fullHeight>
+      <section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+        <div className="border-b border-[var(--border)] px-3 py-3">
+          <SmartSearch
+            onSearch={handleSearch}
+            placeholder="Search customers by name or email..."
+            showTypeFilter={false}
+            showStatusFilter={false}
+            showDateFilter
+            showPriceFilter={false}
+            showUserFilter={false}
+            defaultType="users"
+          />
+        </div>
+        <div className="min-w-0 p-3">
         {loading ? (
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}} className="grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
             {[...Array(6)].map((_, i) => <SkeletonCard key={i} />)}
@@ -423,7 +399,8 @@ export default function CustomersPage() {
             )}
           </>
         )}
-      </DashboardPanel>
+        </div>
+      </section>
 
       {resetPasswordTarget && (
         <ResetPasswordModal

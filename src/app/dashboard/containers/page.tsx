@@ -5,10 +5,10 @@ import { JXBox } from '@/components/design-system/JxCompat';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
-import { Package, Ship, MapPin, TrendingUp, Calendar, FileText, DollarSign, Receipt, MoreVertical, Eye, Copy, Trash2, Download, PanelRightOpen, QrCode, Layers, Compass, Clock, AlertTriangle, ShieldCheck, RefreshCw, Search } from 'lucide-react';
+import { Package, Ship, MapPin, Calendar, FileText, DollarSign, Receipt, MoreVertical, Eye, Copy, Trash2, Download, PanelRightOpen, QrCode, Layers, Compass, Clock, AlertTriangle, ShieldCheck, RefreshCw, Search } from 'lucide-react';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
-import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
-import { Button, CompactSkeleton, CopyButton, DashboardPageSkeleton, EmptyState, FormField, IconButton, PageHeader, Select, SkeletonCard, StatsCard, StatusBadge, StatusFilterPills, Tooltip, toast } from '@/components/design-system';
+import { DashboardSurface, DashboardGrid } from '@/components/dashboard/DashboardSurface';
+import { Button, CompactSkeleton, CopyButton, DashboardPageSkeleton, EmptyState, FormField, IconButton, PageHeader, Select, SkeletonCard, StatusBadge, StatusFilterPills, Tooltip, toast } from '@/components/design-system';
 import ContainerQuickPeek from '@/components/dashboard/ContainerQuickPeek';
 import { QRCodeModal, type QRCodeData } from '@/components/dashboard/QRCodeModal';
 import { SavedFilterPresets } from '@/components/dashboard/SavedFilterPresets';
@@ -630,6 +630,13 @@ export default function ContainersPage() {
           showBreadcrumbs
           title="Containers"
           description="Manage shipping containers and tracking"
+          meta={[
+            { label: 'Total', value: stats.total },
+            { label: 'In transit', value: stats.inTransit },
+            { label: 'Arrived', value: stats.arrived },
+            { label: 'Demurrage', value: stats.demurrageRisk },
+            { label: 'Capacity', value: `${stats.avgCapacity}%` },
+          ]}
           actions={
             // Header actions wrap onto further rows whenever they do not fit,
             // so every action stays fully visible and reachable without a
@@ -729,97 +736,61 @@ export default function ContainersPage() {
           );
         })()}
 
-        {/* Stats */}
-        <DashboardGrid className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-5">
-          <StatsCard
-            icon={<Package style={{ fontSize: 18 }} />}
-            title="Total Containers"
-            value={stats.total}
-            variant="default"
-            size="md"
-          />
-          <StatsCard
-            icon={<Ship style={{ fontSize: 18 }} />}
-            title="In Transit"
-            value={stats.inTransit}
-            variant="info"
-            size="md"
-          />
-          <StatsCard
-            icon={<MapPin style={{ fontSize: 18 }} />}
-            title="Arrived"
-            value={stats.arrived}
-            variant="success"
-            size="md"
-          />
-          <StatsCard
-            icon={<AlertTriangle style={{ fontSize: 18 }} />}
-            title="Demurrage Risk"
-            value={stats.demurrageRisk}
-            variant={stats.demurrageRisk > 0 ? "error" : "default"}
-            size="md"
-          />
-          <StatsCard
-            icon={<TrendingUp style={{ fontSize: 18 }} />}
-            title="Avg Capacity"
-            value={`${stats.avgCapacity}%`}
-            variant="warning"
-            size="md"
-          />
-        </DashboardGrid>
-
-        {/* Filters */}
-        <DashboardPanel title="Search & Filter" description="Find containers quickly">
-          <form onSubmit={handleSearch} className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <div className="min-w-0 flex-1">
-              <FormField
-                label=""
-                placeholder="Container #, tracking #, vessel…"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                leftIcon={<Package style={{ fontSize: 20, color: 'var(--text-secondary)' }} />}
-              />
+        <section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+          <div className="flex flex-col gap-3 border-b border-[var(--border)] px-3 py-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <form onSubmit={handleSearch} className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+                <div className="min-w-0 flex-1">
+                  <FormField
+                    label=""
+                    placeholder="Container #, tracking #, vessel…"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    leftIcon={<Package style={{ fontSize: 20, color: 'var(--text-secondary)' }} />}
+                  />
+                </div>
+                <Button type="submit" variant="outline" size="sm" icon={<Search className="w-4 h-4" />} className="w-full shrink-0 sm:w-auto">
+                  Search
+                </Button>
+              </form>
+              <span className="inline-flex min-w-8 items-center justify-center self-start rounded-full border border-[rgba(var(--accent-gold-rgb),0.25)] bg-[rgba(var(--accent-gold-rgb),0.12)] px-2 py-1 text-xs font-semibold tabular-nums text-[var(--accent-gold-text)]" aria-label={`${displayedContainers.length} containers`}>
+                {loading ? '…' : displayedContainers.length}
+              </span>
             </div>
-            <Button type="submit" variant="outline" size="sm" icon={<Search className="w-4 h-4" />} className="w-full shrink-0 sm:w-auto">
-              Search
-            </Button>
-          </form>
-          <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '12px'}} className="hidden sm:block">
-            <SavedFilterPresets
-              storageKey="containers"
-              currentFilters={{ status: statusFilter, search: searchQuery }}
-              onApplyPreset={(filters) => {
-                if (filters.status) setStatusFilter(filters.status);
-                if (typeof filters.search === 'string') setSearchQuery(filters.search);
-              }}
-            />
-          </JXBox>
-        </DashboardPanel>
-
-        {/* Status Filter Carousel */}
-        <div className="pt-1 pb-1">
-          <StatusFilterPills
-            options={[
-              { value: 'all', label: 'All Statuses' },
-              { value: 'demurrage_risk', label: stats.demurrageRisk > 0 ? `Demurrage Risk (${stats.demurrageRisk})` : 'Demurrage Risk', color: '#EF4444' },
-              { value: 'CREATED', label: 'Created', color: '#6B7280' },
-              { value: 'WAITING_FOR_LOADING', label: 'Waiting for Loading', color: '#F59E0B' },
-              { value: 'LOADED', label: 'Loaded', color: '#3B82F6' },
-              { value: 'IN_TRANSIT', label: 'In Transit', color: '#6366F1' },
-              { value: 'ARRIVED_PORT', label: 'Arrived Port', color: '#10B981' },
-              { value: 'CUSTOMS_CLEARANCE', label: 'Customs', color: '#F97316' },
-              { value: 'RELEASED', label: 'Released', color: '#14B8A6' },
-              { value: 'CLOSED', label: 'Closed', color: '#4B5563' },
-            ]}
-            selectedValue={statusFilter}
-            onSelect={(val) => {
-              setStatusFilter(val);
-            }}
-          />
-        </div>
-
-        {/* Container Grid */}
-        <DashboardPanel title={loading ? 'All Containers (…)' : `All Containers (${displayedContainers.length})`} fullHeight>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <StatusFilterPills
+                className="min-w-0 flex-1"
+                options={[
+                  { value: 'all', label: 'All Statuses' },
+                  { value: 'demurrage_risk', label: stats.demurrageRisk > 0 ? `Demurrage Risk (${stats.demurrageRisk})` : 'Demurrage Risk', color: '#EF4444' },
+                  { value: 'CREATED', label: 'Created', color: '#6B7280' },
+                  { value: 'WAITING_FOR_LOADING', label: 'Waiting for Loading', color: '#F59E0B' },
+                  { value: 'LOADED', label: 'Loaded', color: '#3B82F6' },
+                  { value: 'IN_TRANSIT', label: 'In Transit', color: '#6366F1' },
+                  { value: 'ARRIVED_PORT', label: 'Arrived Port', color: '#10B981' },
+                  { value: 'CUSTOMS_CLEARANCE', label: 'Customs', color: '#F97316' },
+                  { value: 'RELEASED', label: 'Released', color: '#14B8A6' },
+                  { value: 'CLOSED', label: 'Closed', color: '#4B5563' },
+                ]}
+                selectedValue={statusFilter}
+                onSelect={(val) => {
+                  setStatusFilter(val);
+                }}
+              />
+              <div className="hidden sm:block">
+                <SavedFilterPresets
+                  presentation="menu"
+                  storageKey="containers"
+                  currentFilters={{ status: statusFilter, search: searchQuery }}
+                  onApplyPreset={(filters) => {
+                    if (filters.status) setStatusFilter(filters.status);
+                    if (typeof filters.search === 'string') setSearchQuery(filters.search);
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+          <div className="min-w-0 p-3">
           {loading ? (
             <CompactSkeleton />
           ) : containers.length === 0 ? (
@@ -1014,7 +985,8 @@ export default function ContainersPage() {
               </DashboardGrid>
             </>
           )}
-        </DashboardPanel>
+          </div>
+        </section>
 
         {/* Quick Actions Menu */}
         <AnchoredMenu anchorEl={anchorEl} onClose={handleMenuClose}>

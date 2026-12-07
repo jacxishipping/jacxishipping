@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useMemo, useRef, useEffect } from 'react';
-import { ArrowUpDown, ArrowUp, ArrowDown, Trash2, Download, Edit, Columns, Eye, Search, AlignJustify, ListFilter, X, LayoutGrid, Table as TableIcon } from 'lucide-react';
+import { useState, useMemo, useRef, useEffect, type ReactNode } from 'react';
+import { ArrowUpDown, ArrowUp, ArrowDown, Trash2, Download, Edit, Columns, Search, AlignJustify, ListFilter, X, LayoutGrid, Table as TableIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { EmptyState } from '@/components/design-system';
 import { useTheme } from '@/hooks/useTheme';
@@ -49,10 +49,23 @@ export interface Column<T> {
   key: string;
   header: string;
   sortable?: boolean;
-  render?: (value: any, row: T) => React.ReactNode;
+  render?: (value: unknown, row: T) => ReactNode;
   width?: string;
   align?: 'left' | 'center' | 'right';
   className?: string;
+}
+
+function isRowKey<T extends object>(row: T, key: PropertyKey): key is keyof T {
+  return key in row;
+}
+
+function getCellValue<T extends object>(row: T, key: string) {
+  return isRowKey(row, key) ? row[key] : undefined;
+}
+
+function renderCell<T extends object>(column: Column<T>, row: T): ReactNode {
+  const value = getCellValue(row, column.key);
+  return column.render ? column.render(value, row) : (value || '-') as ReactNode;
 }
 
 interface DataTableProps<T> {
@@ -88,7 +101,7 @@ type SortDirection = 'asc' | 'desc' | null;
 
 type AriaSort = 'ascending' | 'descending' | 'none';
 
-export function DataTable<T extends Record<string, any>>({
+export function DataTable<T extends object>({
   data,
   columns,
   keyField,
@@ -168,12 +181,13 @@ export function DataTable<T extends Record<string, any>>({
     if (!sortColumn || !sortDirection) return data;
 
     return [...data].sort((a, b) => {
-      const aValue = a[sortColumn];
-      const bValue = b[sortColumn];
+      const aValue = getCellValue(a, sortColumn);
+      const bValue = getCellValue(b, sortColumn);
 
       if (aValue === bValue) return 0;
 
-      const comparison = aValue < bValue ? -1 : 1;
+      // Preserve relational sorting: null coerces to zero and undefined never compares lower.
+      const comparison = aValue !== undefined && bValue !== undefined && (aValue ?? 0) < (bValue ?? 0) ? -1 : 1;
       return sortDirection === 'asc' ? comparison : -comparison;
     });
   }, [data, sortColumn, sortDirection]);
@@ -301,8 +315,9 @@ export function DataTable<T extends Record<string, any>>({
             <button
               type="button"
               onClick={() => setMobileLayout('cards')}
+              aria-pressed={mobileLayout === 'cards'}
               className={cn(
-                'flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-all',
+                'flex min-h-11 min-w-11 items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-all',
                 mobileLayout === 'cards'
                   ? 'bg-[var(--accent-gold)] text-white font-semibold shadow-xs'
                   : 'hover:text-[var(--text-primary)] hover:bg-[var(--background)]'
@@ -315,8 +330,9 @@ export function DataTable<T extends Record<string, any>>({
             <button
               type="button"
               onClick={() => setMobileLayout('table')}
+              aria-pressed={mobileLayout === 'table'}
               className={cn(
-                'flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-all',
+                'flex min-h-11 min-w-11 items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-all',
                 mobileLayout === 'table'
                   ? 'bg-[var(--accent-gold)] text-white font-semibold shadow-xs'
                   : 'hover:text-[var(--text-primary)] hover:bg-[var(--background)]'
@@ -368,6 +384,7 @@ export function DataTable<T extends Record<string, any>>({
               ref={columnButtonRef}
               onClick={() => setIsColumnMenuOpen((prev) => !prev)}
               className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] bg-[var(--panel)] hover:bg-[var(--background)] transition-colors shadow-xs"
+              style={{ minHeight: 44 }}
               type="button"
               aria-haspopup="menu"
               aria-expanded={isColumnMenuOpen}
@@ -387,7 +404,7 @@ export function DataTable<T extends Record<string, any>>({
                   return (
                     <label
                       key={column.key}
-                      className="flex items-center gap-2 rounded-md px-2 py-1.5 text-xs text-[var(--text-primary)] hover:bg-[var(--background)] cursor-pointer"
+                      className="flex min-h-11 items-center gap-2 rounded-md px-2 py-1.5 text-xs text-[var(--text-primary)] hover:bg-[var(--background)] cursor-pointer"
                     >
                       <GoldCheckbox
                         checked={isVisible}
@@ -408,8 +425,8 @@ export function DataTable<T extends Record<string, any>>({
       {/* Floating Bulk Actions Dock */}
       {selectable && selectedIds.size > 0 && (
         <div className={cn(
-          "fixed bottom-[calc(76px+env(safe-area-inset-bottom,0px))] sm:bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center border border-[var(--border)] bg-[var(--panel)]/95 shadow-2xl backdrop-blur-md animate-in slide-in-from-bottom-5 duration-200 max-w-[calc(100vw-24px)] overflow-x-auto",
-          density === 'compact' ? 'gap-2 rounded-xl px-3 py-1.5' : 'gap-3 rounded-2xl px-4 py-2.5'
+          "mb-3 flex items-center border border-[var(--border)] bg-[var(--panel)] max-w-full overflow-x-auto",
+          density === 'compact' ? 'gap-2 rounded-xl px-3 py-1.5' : 'gap-3 rounded-xl px-4 py-2.5'
         )}>
           <div className="flex items-center gap-2 pr-3 border-r border-[var(--border)]">
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--accent-gold)] text-[11px] font-bold text-white">
@@ -550,21 +567,17 @@ export function DataTable<T extends Record<string, any>>({
                           {primaryCol ? primaryCol.header : 'Item'}
                         </span>
                         <div className="font-semibold text-sm text-[var(--text-primary)] truncate">
-                          {primaryCol
-                            ? primaryCol.render
-                              ? primaryCol.render(row[primaryCol.key], row)
-                              : row[primaryCol.key] || '-'
-                            : rowId}
+                          {primaryCol ? renderCell(primaryCol, row) : rowId}
                         </div>
                       </div>
                     </div>
                     {statusCol && (
                       <div className="flex-shrink-0" onClick={(e) => e.stopPropagation()}>
                         {statusCol.render ? (
-                          statusCol.render(row[statusCol.key], row)
+                          statusCol.render(getCellValue(row, statusCol.key), row)
                         ) : (
                           <span className="text-xs px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)]">
-                            {String(row[statusCol.key] || '')}
+                            {String(getCellValue(row, statusCol.key) || '')}
                           </span>
                         )}
                       </div>
@@ -581,9 +594,9 @@ export function DataTable<T extends Record<string, any>>({
                           </span>
                           <span className="text-[12px] font-medium text-[var(--text-primary)] truncate">
                             {col.render
-                              ? col.render(row[col.key], row)
-                              : row[col.key] !== null && row[col.key] !== undefined
-                              ? String(row[col.key])
+                              ? col.render(getCellValue(row, col.key), row)
+                              : getCellValue(row, col.key) !== null && getCellValue(row, col.key) !== undefined
+                              ? String(getCellValue(row, col.key))
                               : '-'}
                           </span>
                         </div>
@@ -766,9 +779,7 @@ export function DataTable<T extends Record<string, any>>({
                             }
                           }}
                         >
-                          {column.render
-                            ? column.render(row[column.key], row)
-                            : row[column.key] || '-'}
+                          {renderCell(column, row)}
                         </td>
                       );
                     })}

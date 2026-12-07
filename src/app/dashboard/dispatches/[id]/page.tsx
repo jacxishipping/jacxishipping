@@ -504,7 +504,7 @@ export default function DispatchDetailPage() {
         return getDispatchEventStatusLabel(String(value));
       },
     },
-    { key: 'location', header: 'Location', render: (value) => value || '-' },
+    { key: 'location', header: 'Location', render: (_, row) => row.location || '-' },
     {
       key: 'description',
       header: 'Description',
@@ -513,7 +513,7 @@ export default function DispatchDetailPage() {
         const yardReceiptSummary = row.status === 'RECEIVED_TO_YARD' ? parseYardReceiptEventDescription(String(value || '')) : null;
         if (!handoffSummary) {
           if (!yardReceiptSummary) {
-            return value || '-';
+            return row.description || '-';
           }
 
           return (
@@ -540,7 +540,7 @@ export default function DispatchDetailPage() {
       },
     },
     { key: 'eventDate', header: 'Event Date', render: (value) => new Date(String(value)).toLocaleString() },
-    { key: 'createdByLabel', header: 'Recorded By', render: (value, row) => value || row.createdBy },
+    { key: 'createdByLabel', header: 'Recorded By', render: (_, row) => row.createdByLabel || row.createdBy },
     { key: 'createdAt', header: 'Logged At', render: (value) => new Date(String(value)).toLocaleString() },
   ], []);
 

@@ -327,12 +327,12 @@ export default function StatusBadge({
           height: config.height,
           paddingLeft: config.padding,
           paddingRight: config.padding,
-          borderRadius: isCompact ? '6px' : '12px',
+          borderRadius: isCompact ? '6px' : '8px',
           backgroundColor: colors.bg,
           border: `1px solid ${colors.border}`,
           fontSize: config.fontSize,
           color: colors.text,
-          boxShadow: 'var(--shadow-rest)',
+          boxShadow: 'none',
           fontFamily: 'inherit',
         }}
       >

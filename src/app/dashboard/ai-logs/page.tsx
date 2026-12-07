@@ -4,9 +4,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { JXBox } from '@/components/design-system/JxCompat';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import { AlertTriangle, Bot, Clock, Filter, RefreshCcw, Search as SearchIcon, ShieldCheck, XCircle } from 'lucide-react';
-import { Button, DashboardPageSkeleton, EmptyState, FormField, Modal, PageHeader, Select, StatsCard, StatusBadge, toast } from '@/components/design-system';
-import { DashboardGrid, DashboardPanel, DashboardSurface } from '@/components/dashboard/DashboardSurface';
+import { AlertTriangle, Clock, Filter, RefreshCcw, Search as SearchIcon, XCircle } from 'lucide-react';
+import { Button, DashboardPageSkeleton, FormField, Modal, PageHeader, Select, StatusBadge, toast } from '@/components/design-system';
+import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { hasPermission } from '@/lib/rbac';
 
@@ -271,6 +271,12 @@ export default function AiLogsPage() {
         showBreadcrumbs
         title="AI Interaction Logs"
         description="Browse prompt and response traces for dashboard briefs, shipment drafts, and extraction workflows."
+        meta={[
+          { label: 'Logs', value: stats.total },
+          { label: 'TokenRouter', value: stats.tokenRouterCount },
+          { label: 'Fallbacks', value: stats.fallbackCount },
+          { label: 'Non-success', value: stats.failedCount },
+        ]}
         actions={
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
             <Button variant="outline" size="sm" onClick={clearFilters} icon={<XCircle className="w-4 h-4" />}>
@@ -283,11 +289,9 @@ export default function AiLogsPage() {
         }
       />
 
-      <DashboardPanel
-        title="Filter AI Activity"
-        description="Filter by feature domain, entity type, or review reason"
-      >
-        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px'}}>
+      <section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+        <div className="flex flex-col gap-3 border-b border-[var(--border)] px-3 py-3">
+        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
           {quickFilters.map((filter) => (
             <Button
               key={filter.id}
@@ -301,54 +305,25 @@ export default function AiLogsPage() {
           ))}
         </JXBox>
 
-        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px', marginBottom: '24px'}} className="grid-cols-1 md:grid-cols-3">
+        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}} className="grid-cols-1 md:grid-cols-3">
           <Select label="Feature" options={[{ value: "", label: 'All' }, ...featureOptions.map((option) => ({ value: option, label: formatFeatureLabel(option) }))]} value={feature} size="small" onChange={(val) => setFeature(val as string)} />
           <Select label="Entity Type" options={[{ value: "", label: 'All' }, { value: "SHIPMENT", label: 'Shipment' }, { value: "CONTAINER", label: 'Container' }, { value: "DOCUMENT", label: 'Document' }]} value={entityType} size="small" onChange={(val) => setEntityType(val as string)} />
           <FormField label="Entity ID" value={entityId} onChange={(event) => setEntityId(event.target.value)} placeholder="Filter by exact entity id" leftIcon={<SearchIcon className="mr-2 h-4 w-4 text-[var(--text-secondary)]" />} size="small" />
         </JXBox>
-
-        <DashboardGrid className="grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
-          <StatsCard title="Total Logs" value={stats.total} icon={<Bot className="w-5 h-5" />} variant="default" />
-          <StatsCard title="TokenRouter AI" value={stats.tokenRouterCount} icon={<ShieldCheck className="w-5 h-5" />} variant="success" />
-          <StatsCard title="Fallback Runs" value={stats.fallbackCount} icon={<Bot className="w-5 h-5" />} variant="warning" />
-          <StatsCard title="Non-Success Status" value={stats.failedCount} icon={<AlertTriangle className="w-5 h-5" />} variant="error" />
-        </DashboardGrid>
-
-        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '24px', display: 'grid', gap: '16px'}} className="grid-cols-1 grid lg:grid-cols-[1.25fr_0.75fr]">
-          <JXBox padding="none" border={false} style={{padding: '16px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--background)'}}>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '6px'}}>
-              Current View
-            </p>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)'}}>
-              Showing {visibleLogs.length} of {logs.length} logs
-            </p>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
-              {stats.featureCount} feature areas in the latest activity. Use quick filters for live provider runs, fallbacks, or logs needing review.
-            </p>
-          </JXBox>
-
-          <JXBox padding="none" border={false} style={{padding: '16px', borderRadius: '16px', border: stats.latestFailure ? '1px solid rgba(245, 158, 11, 0.35)' : '1px solid var(--border)', backgroundColor: stats.latestFailure ? 'rgba(245, 158, 11, 0.08)' : 'var(--background)'}}>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '6px'}}>
-              Latest Attention Item
-            </p>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)'}}>
-              {stats.latestFailure ? formatFeatureLabel(stats.latestFailure.feature) : 'No issues in the latest logs'}
-            </p>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
-              {stats.latestFailure ? truncateText(getLogFailureReason(stats.latestFailure), 150) : 'TokenRouter and fallback activity will appear here when review is needed.'}
-            </p>
-          </JXBox>
-        </JXBox>
-      </DashboardPanel>
-
-      <DashboardPanel title="Recent AI Activity" description="Latest persisted interactions matching your filters">
+        </div>
+        <div className="min-w-0 p-3">
+        <p className="mb-3 text-sm text-[var(--text-secondary)]">
+          Showing {visibleLogs.length} of {logs.length} logs
+          {stats.latestFailure ? ` · ${formatFeatureLabel(stats.latestFailure.feature)} needs attention` : ''}
+        </p>
         <DataTable
           data={visibleLogs}
           columns={aiLogColumns}
           keyField="id"
           onRowClick={(log) => setSelectedLog(log)}
         />
-      </DashboardPanel>
+        </div>
+      </section>
 
       {/* Modal Inspector */}
       <Modal
