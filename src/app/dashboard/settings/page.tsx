@@ -40,6 +40,7 @@ import {
   Layers,
   Car,
   Clock,
+  Copy,
 } from 'lucide-react';
 import { useTheme, type ThemeMode, type DensityMode } from '@/hooks/useTheme';
 
@@ -284,6 +285,12 @@ type CommunicationSettingsData = {
   whatsappConfigured: boolean;
 };
 
+type WhatsAppWebhookInfo = {
+  url: string;
+  verifyTokenConfigured: boolean;
+  appSecretConfigured: boolean;
+};
+
 type CallAgentSettingsData = {
   twilioAccountSid: string;
   twilioAuthToken: string;
@@ -452,6 +459,8 @@ function SettingsPageContent() {
   const [aiConnectivity, setAiConnectivity] = useState<AiConnectivityStatus | null>(null);
   const [aiProviderSettings, setAiProviderSettings] = useState<AiProviderSettingsData>(DEFAULT_AI_PROVIDER_SETTINGS);
   const [communicationSettings, setCommunicationSettings] = useState<CommunicationSettingsData>(DEFAULT_COMMUNICATION_SETTINGS);
+  const [whatsappWebhook, setWhatsappWebhook] = useState<WhatsAppWebhookInfo | null>(null);
+  const [subscribingWhatsApp, setSubscribingWhatsApp] = useState(false);
   const [communicationTestTarget, setCommunicationTestTarget] = useState({ email: '', sms: '', whatsapp: '+93704117413' });
   const [callAgentConfig, setCallAgentConfig] = useState<CallAgentConfig | null>(null);
   const [callAgentSettings, setCallAgentSettings] = useState<CallAgentSettingsData>(DEFAULT_CALL_AGENT_SETTINGS);
@@ -599,6 +608,7 @@ function SettingsPageContent() {
         if (communicationRes?.ok) {
           const data = await communicationRes.json();
           setCommunicationSettings({ ...DEFAULT_COMMUNICATION_SETTINGS, ...data.settings });
+          if (data.whatsappWebhook?.url) setWhatsappWebhook(data.whatsappWebhook);
         }
 
         if (callAgentRes?.ok) {
@@ -994,6 +1004,31 @@ function SettingsPageContent() {
       toast.error(error instanceof Error ? error.message : 'Communication test failed');
     } finally {
       setTestingCommunicationChannel(null);
+    }
+  };
+
+  const handleCopyWhatsAppWebhook = async () => {
+    const url = whatsappWebhook?.url;
+    if (!url) return;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success('WhatsApp webhook URL copied');
+    } catch {
+      toast.error('Could not copy the webhook URL');
+    }
+  };
+
+  const handleSubscribeWhatsAppWebhook = async () => {
+    try {
+      setSubscribingWhatsApp(true);
+      const response = await fetch('/api/whatsapp/setup', { method: 'POST' });
+      const data = await parseJsonResponse(response);
+      if (!response.ok) throw new Error(data?.message || 'Could not subscribe the WhatsApp webhook');
+      toast.success(data?.message || 'WhatsApp app subscribed to inbound webhooks');
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Could not subscribe the WhatsApp webhook');
+    } finally {
+      setSubscribingWhatsApp(false);
     }
   };
 
@@ -2102,6 +2137,41 @@ function SettingsPageContent() {
 
                 <FormField label="Test WhatsApp Recipient Phone" value={communicationTestTarget.whatsapp} onChange={(event) => setCommunicationTestTarget((prev) => ({ ...prev, whatsapp: event.target.value }))} placeholder="+93704117413" size="small" />
               </JXBox>
+
+              {communicationSettings.whatsappProvider === 'wa_me' ? (
+                <p className="mt-4 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  Direct wa.me links open the WhatsApp app. Switch to Meta Cloud API or Twilio to receive customer replies on a webhook.
+                </p>
+              ) : (
+                <div className="mt-4 rounded-xl border border-[var(--border)] bg-[var(--panel)] p-3">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-bold text-[var(--text-primary)]">Inbound webhook</p>
+                    <div className="flex flex-wrap gap-2">
+                      <Button type="button" size="sm" variant="outline" icon={<Copy className="h-3.5 w-3.5" />} onClick={() => void handleCopyWhatsAppWebhook()}>
+                        Copy URL
+                      </Button>
+                      {communicationSettings.whatsappProvider === 'meta_cloud' && (
+                        <Button type="button" size="sm" variant="outline" loading={subscribingWhatsApp} onClick={() => void handleSubscribeWhatsAppWebhook()}>
+                          Subscribe app
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                  <code className="block break-all text-xs text-[var(--text-primary)]">
+                    {whatsappWebhook?.url || 'https://www.jacxishipping.com/api/whatsapp/webhook'}
+                  </code>
+                  <p className="mt-2 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                    {communicationSettings.whatsappProvider === 'meta_cloud'
+                      ? 'Use this callback URL in the Meta app. Set WHATSAPP_VERIFY_TOKEN to the same verify token, and WHATSAPP_APP_SECRET so inbound events are signed.'
+                      : 'Set this URL as the Twilio WhatsApp “A message comes in” webhook. Requests are checked with the saved Twilio auth token.'}
+                    {' '}
+                    Verify token {whatsappWebhook?.verifyTokenConfigured ? 'is configured' : 'is missing'}.
+                    {communicationSettings.whatsappProvider === 'meta_cloud'
+                      ? ` App secret ${whatsappWebhook?.appSecretConfigured ? 'is configured' : 'is missing'}.`
+                      : ''}
+                  </p>
+                </div>
+              )}
             </JXBox>
 
             <JXBox padding="none" border={false} style={{padding: '16px', border: '1px solid var(--border)', borderRadius: '16px', backgroundColor: 'var(--background)'}}>
