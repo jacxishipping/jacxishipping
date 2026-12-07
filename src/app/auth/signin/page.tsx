@@ -1,27 +1,31 @@
 "use client";
 
-
 import { Suspense, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { signIn } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { motion } from 'framer-motion';
 import SiteLogo from '@/components/brand/SiteLogo';
-import { Alert, Button as DSButton } from '@/components/design-system';
-import { Eye as Visibility, EyeOff as VisibilityOff, Mail as Email, Lock, ArrowRight as ArrowForward, KeyRound as VpnKey } from 'lucide-react';
+import { Alert, Button } from '@/components/design-system';
+import { Eye, EyeOff, KeyRound, Mail } from 'lucide-react';
 
-// Shared styling for the native email/password inputs (mirrors the old MUI
-// TextField look: --background surface, gold focus ring). Worker C's
-// migration referenced INPUT_CLS but never defined it.
 const INPUT_CLS =
-  'h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--panel)] px-3 text-sm text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] hover:border-[var(--text-secondary)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.14)]';
+	'h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-sm text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] hover:border-[var(--text-secondary)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.18)]';
 
+type SignInMode = 'email' | 'code';
+
+function isEightCharCode(value: string) {
+	const clean = value.trim().replace(/[\s\-_]/g, '').toUpperCase();
+	return clean.length === 8 && /^[A-Z0-9]{8}$/.test(clean) ? clean : null;
+}
 
 function SignInPageContent() {
 	const { t } = useTranslation();
 	const router = useRouter();
 	const searchParams = useSearchParams();
+	const [mode, setMode] = useState<SignInMode>('email');
 	const [email, setEmail] = useState('');
+	const [loginCode, setLoginCode] = useState('');
 	const [password, setPassword] = useState('');
 	const [showPassword, setShowPassword] = useState(false);
 	const [isLoading, setIsLoading] = useState(false);
@@ -31,17 +35,12 @@ function SignInPageContent() {
 	const redirectTarget = callbackUrl || (portalId ? `/portal/${portalId}` : '/dashboard');
 	const simpleLoginHref = useMemo(() => {
 		const nextSearchParams = new URLSearchParams();
-		if (callbackUrl) {
-			nextSearchParams.set('callbackUrl', callbackUrl);
-		}
-		if (portalId) {
-			nextSearchParams.set('portalId', portalId);
-		}
-
+		if (callbackUrl) nextSearchParams.set('callbackUrl', callbackUrl);
+		if (portalId) nextSearchParams.set('portalId', portalId);
 		return `/auth/simple-login${nextSearchParams.size ? `?${nextSearchParams.toString()}` : ''}`;
 	}, [callbackUrl, portalId]);
+	const detectedCode = isEightCharCode(email);
 
-	// Auto-detect if running inside Telegram Mini App / WebApp
 	useEffect(() => {
 		const tg = typeof window !== 'undefined' ? (window as unknown as { Telegram?: { WebApp?: { initData?: string } } }).Telegram?.WebApp : undefined;
 		const hasTgHash = typeof window !== 'undefined' && window.location.hash.includes('tgWebAppData=');
@@ -51,13 +50,13 @@ function SignInPageContent() {
 		}
 	}, [callbackUrl, router]);
 
-	const cleanCode = useMemo(() => {
-		return email.trim().replace(/[\s\-_]/g, '').toUpperCase();
-	}, [email]);
-
-	const isAccessCode = useMemo(() => {
-		return cleanCode.length === 8 && /^[A-Z0-9]{8}$/.test(cleanCode);
-	}, [cleanCode]);
+	const switchMode = (next: SignInMode) => {
+		setError('');
+		if (next === 'code' && !loginCode && detectedCode) {
+			setLoginCode(detectedCode);
+		}
+		setMode(next);
+	};
 
 	const handleSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
@@ -65,251 +64,240 @@ function SignInPageContent() {
 		setError('');
 
 		try {
-			// If input looks like an 8-character access code
-			if (isAccessCode) {
+			if (mode === 'code') {
+				const clean = isEightCharCode(loginCode);
+				if (!clean) {
+					setError('Enter the full 8-character access code.');
+					return;
+				}
 				const codeResult = await signIn('credentials', {
-					loginCode: cleanCode,
+					loginCode: clean,
 					redirect: false,
 					callbackUrl: redirectTarget,
 				});
-
 				if (codeResult?.ok && !codeResult.error) {
-					router.replace(codeResult?.url || redirectTarget);
+					router.replace(codeResult.url || redirectTarget);
 					router.refresh();
 					return;
-				} else {
-					setError('Invalid login code. Please check your 8-character code and try again.');
-					return;
 				}
+				setError('That access code was not recognized. Check the 8 characters and try again.');
+				return;
 			}
 
 			const trimmedEmail = email.trim();
 			if (!trimmedEmail) {
-				setError('Please enter your email address or 8-character access code');
+				setError('Enter your email address.');
 				return;
 			}
-
 			if (!password) {
-				setError('Please enter your password');
+				setError('Enter your password.');
 				return;
 			}
 
-			// Normalize email to lowercase for consistent matching
-			const normalizedEmail = trimmedEmail.toLowerCase();
-			
 			const result = await signIn('credentials', {
-				email: normalizedEmail,
+				email: trimmedEmail.toLowerCase(),
 				password,
 				redirect: false,
 				callbackUrl: redirectTarget,
 			});
 
 			if (result?.error || !result?.ok) {
-				setError('Invalid email or password');
+				setError('That email and password did not match.');
 			} else {
 				router.replace(result?.url || redirectTarget);
 				router.refresh();
 			}
 		} catch {
-			setError('An error occurred. Please try again.');
+			setError('Sign-in did not complete. Try again.');
 		} finally {
 			setIsLoading(false);
 		}
 	};
 
-
 	return (
-		<main className="min-h-[100vh] bg-[var(--background)] px-4 py-8 sm:px-6 lg:grid lg:place-items-center lg:px-8">
-			<motion.div
-				initial={{ opacity: 1, y: 12 }}
-				animate={{ opacity: 1, y: 0 }}
-				transition={{ duration: 0.35 }}
-				className="mx-auto grid w-full max-w-[980px] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)] shadow-[0_16px_48px_rgba(var(--text-primary-rgb),0.10)] lg:min-h-[620px] lg:grid-cols-[0.92fr_1.08fr]"
-			>
-				<section className="hidden min-h-[620px] flex-col justify-between border-r border-[var(--border)] bg-[var(--text-primary)] p-10 text-white lg:flex">
+		<main className="min-h-dvh bg-[var(--background)] px-4 py-8 sm:px-6 lg:grid lg:place-items-center lg:px-8">
+			<div className="mx-auto grid w-full max-w-[980px] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)] shadow-[0_16px_48px_rgba(var(--text-primary-rgb),0.08)] lg:min-h-[620px] lg:grid-cols-[0.86fr_1.14fr]">
+				<aside className="hidden min-h-[620px] flex-col justify-between bg-[var(--text-primary)] p-10 text-white lg:flex">
 					<SiteLogo variant="dashboard" theme="dark" className="w-[132px]" priority />
 					<div className="max-w-[340px]">
-						<p className="mb-4 text-xs font-semibold uppercase text-[rgba(255,255,255,0.64)]">Operations portal</p>
-						<h2 className="text-[2.25rem] font-semibold leading-[1.08] tracking-normal">Shipments, documents, and accounts in one place.</h2>
+						<h2 className="text-[2.15rem] font-semibold leading-[1.12] tracking-normal text-white">
+							USA and Canada to Afghanistan.
+						</h2>
+						<p className="mt-4 text-sm leading-6 text-white/70">
+							Sign in to follow a vehicle, open its documents, or check what is still owed.
+						</p>
 					</div>
-					<p className="text-sm text-[rgba(255,255,255,0.58)]">JACXI Shipping</p>
-				</section>
+					<ul className="space-y-3 text-sm text-white/80">
+						<li>Find a shipment by VIN</li>
+						<li>See container and dispatch status</li>
+						<li>Open invoices and documents</li>
+					</ul>
+				</aside>
 
 				<section className="flex min-h-[560px] flex-col justify-center px-6 py-10 sm:px-10 lg:min-h-[620px] lg:px-12">
 					<div className="mb-8 lg:hidden">
 						<SiteLogo variant="dashboard" className="w-[132px]" priority />
+						<p className="mt-4 text-sm leading-6 text-[var(--text-secondary)]">
+							Vehicle shipping from the USA and Canada to Afghanistan.
+						</p>
 					</div>
-					<div style={{ position: 'relative', zIndex: 1 }}>
-						{/* Header */}
-						<div className="mb-7">
-							<p className="mb-2 text-xs font-semibold uppercase text-[var(--text-secondary)]">Secure account access</p>
-							<h1 className="mb-2 text-[1.75rem] font-semibold leading-tight text-[var(--text-primary)] sm:text-[2rem]">
-								{t('auth.signIn')}
-							</h1>
-							<p className="text-sm leading-6 text-[var(--text-secondary)]">
-								{t('auth.signInSubtitle')}
-							</p>
-						</div>
 
-						{/* Error Message */}
-						{error && (
-							<Alert severity="error" className="mb-4">
-								{error}
-							</Alert>
-						)}
+					<div className="mb-6">
+						<h1 className="text-[1.75rem] font-semibold leading-tight text-[var(--text-primary)] sm:text-[2rem]">
+							{t('auth.signIn')}
+						</h1>
+						<p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">
+							{t('auth.signInSubtitle')}
+						</p>
+					</div>
 
-						{/* Form */}
-						<form onSubmit={handleSubmit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-							{/* Email or Access Code Field */}
-							<div>
-								<div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-									<label
-										
-										htmlFor="email"
-										style={{ display: 'block', fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)' }}
-									>
-										{isAccessCode ? '8-Character Access Code' : `${t('auth.email')} or Access Code`}
+					<div className="mb-6 grid grid-cols-2 rounded-lg border border-[var(--border)] bg-[var(--background)] p-1" role="tablist" aria-label="Sign-in method">
+						<button
+							type="button"
+							role="tab"
+							id="signin-tab-email"
+							aria-selected={mode === 'email'}
+							aria-controls="signin-panel"
+							className={`h-9 rounded-md text-sm font-semibold ${mode === 'email' ? 'bg-[var(--panel)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(var(--text-primary-rgb),0.08)]' : 'text-[var(--text-secondary)]'}`}
+							onClick={() => switchMode('email')}
+						>
+							Email
+						</button>
+						<button
+							type="button"
+							role="tab"
+							id="signin-tab-code"
+							aria-selected={mode === 'code'}
+							aria-controls="signin-panel"
+							className={`h-9 rounded-md text-sm font-semibold ${mode === 'code' ? 'bg-[var(--panel)] text-[var(--text-primary)] shadow-[0_1px_2px_rgba(var(--text-primary-rgb),0.08)]' : 'text-[var(--text-secondary)]'}`}
+							onClick={() => switchMode('code')}
+						>
+							Access code
+						</button>
+					</div>
+
+					{error && (
+						<Alert severity="error" className="mb-4">
+							{error}
+						</Alert>
+					)}
+
+					<form id="signin-panel" role="tabpanel" aria-labelledby={mode === 'email' ? 'signin-tab-email' : 'signin-tab-code'} onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+						{mode === 'email' ? (
+							<>
+								<div>
+									<label htmlFor="email" className="mb-2 block text-sm font-medium text-[var(--text-primary)]">
+										{t('auth.email')}
 									</label>
-									{isAccessCode && (
-										<p
-											style={{ fontSize: '0.75rem', fontWeight: 600, color: '#8D7A1F', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.12)', paddingLeft: 8, paddingRight: 8, paddingTop: 2, paddingBottom: 2, borderRadius: 8 }}
+									<div className="relative">
+										<Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" aria-hidden="true" />
+										<input
+											id="email"
+											type="email"
+											value={email}
+											onChange={(e) => setEmail(e.target.value)}
+											placeholder="name@company.com"
+											autoComplete="username"
+											autoFocus
+											aria-invalid={Boolean(error)}
+											className={`${INPUT_CLS} pl-9`}
+										/>
+									</div>
+									{detectedCode && (
+										<button
+											type="button"
+											className="mt-2 text-sm font-semibold text-[var(--accent-gold-text)] hover:underline"
+											onClick={() => switchMode('code')}
 										>
-											Access code detected
-										</p>
+											Use {detectedCode} as an access code
+										</button>
 									)}
 								</div>
-							<div className="relative">
-								<span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2">
-									{isAccessCode ? (
-										<VpnKey size={20} style={{ color: 'var(--accent-gold)' }} />
-									) : (
-										<Email size={20} style={{ color: 'var(--text-secondary)' }} />
-									)}
-								</span>
-								<input
-									id="email"
-									type="text"
-									value={email}
-									onChange={(e) => setEmail(e.target.value)}
-									required
-									placeholder="Email or 8-character code"
-									autoComplete="username"
-									className={INPUT_CLS + " pl-9"}
-									style={isAccessCode ? { letterSpacing: '0.18em', fontWeight: 700 } : undefined}
-								/>
-							</div>
-							</div>
-
-							{/* Password Field - Hidden/not required when entering an 8-character access code */}
-							{!isAccessCode && (
 								<div>
-									<label
-										
-										htmlFor="password"
-										style={{ display: 'block', fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)', marginBottom: 8 }}
-									>
+									<label htmlFor="password" className="mb-2 block text-sm font-medium text-[var(--text-primary)]">
 										{t('auth.password')}
 									</label>
-							<div className="relative">
-								<span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2">
-									<Lock size={20} style={{ color: 'var(--text-secondary)' }} />
-								</span>
-								<input
-									id="password"
-									type={showPassword ? 'text' : 'password'}
-									value={password}
-									onChange={(e) => setPassword(e.target.value)}
-									placeholder="Enter your password"
-									autoComplete="current-password"
-									className={INPUT_CLS + " pl-9 pr-12"}
-								/>
-								<button
-									type="button"
-									onClick={() => setShowPassword(!showPassword)}
-									aria-label={showPassword ? 'Hide password' : 'Show password'}
-									className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-[#8D7A1F] hover:text-[#6B5C17]"
-								>
-									{showPassword ? (
-										<VisibilityOff size={20} />
-									) : (
-										<Visibility size={20} />
-									)}
-								</button>
-							</div>
+									<div className="relative">
+										<input
+											id="password"
+											type={showPassword ? 'text' : 'password'}
+											value={password}
+											onChange={(e) => setPassword(e.target.value)}
+											placeholder="Enter your password"
+											autoComplete="current-password"
+											aria-invalid={Boolean(error)}
+											className={`${INPUT_CLS} pr-12`}
+										/>
+										<button
+											type="button"
+											onClick={() => setShowPassword((current) => !current)}
+											aria-label={showPassword ? 'Hide password' : 'Show password'}
+											aria-pressed={showPassword}
+											className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+										>
+											{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+										</button>
+									</div>
 								</div>
-							)}
+							</>
+						) : (
+							<div>
+								<label htmlFor="login-code" className="mb-2 block text-sm font-medium text-[var(--text-primary)]">
+									8-character access code
+								</label>
+								<div className="relative">
+									<KeyRound className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" aria-hidden="true" />
+									<input
+										id="login-code"
+										type="text"
+										value={loginCode}
+										onChange={(e) => setLoginCode(e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 8))}
+										placeholder="ABCD1234"
+										autoComplete="one-time-code"
+										autoFocus
+										inputMode="text"
+										spellCheck={false}
+										aria-invalid={Boolean(error)}
+										aria-describedby="login-code-hint"
+										className={`${INPUT_CLS} pl-9 font-semibold tracking-[0.18em]`}
+									/>
+								</div>
+								<p id="login-code-hint" className="mt-2 text-sm text-[var(--text-secondary)]">
+									{loginCode.length}/8 characters. Letters and numbers only.
+								</p>
+							</div>
+						)}
 
-							{/* Submit Button */}
-						<button
-							type="submit"
-							disabled={isLoading}
-							className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent-gold)] text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--accent-gold-400,#ddbE57)] disabled:cursor-not-allowed disabled:opacity-60"
-						>
-							{isLoading ? (
-								<span className="flex items-center gap-2">
-									<span className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
-									<span>{t('auth.signingIn')}</span>
-								</span>
-							) : (
-								<span className="flex items-center gap-2">
-									<span>{isAccessCode ? 'Login with Access Code' : t('auth.signIn')}</span>
-									<ArrowForward className="h-5 w-5" />
-								</span>
-							)}
-						</button>
-						</form>
+						<Button type="submit" variant="primary" size="lg" fullWidth loading={isLoading} disabled={isLoading || (mode === 'code' && loginCode.length !== 8)}>
+							{isLoading ? t('auth.signingIn') : mode === 'code' ? 'Sign in with code' : t('auth.signIn')}
+						</Button>
+					</form>
 
-						{/* Access hint — there is no public self-registration;
-						    new customer accounts are created by the Jacxi team. */}
-						<div style={{ textAlign: 'center', paddingTop: 16 }}>
-							<p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
-								Need access to a customer portal?{' '}
-								<button
-									type="button"
-									onClick={() => router.push('/#contact')}
-									className="hover:text-[#6B5C17]"
-									style={{ background: 'none', border: 'none',
-										color: '#8D7A1F', fontWeight: 600, minHeight: 36, paddingLeft: 8, paddingRight: 8, paddingTop: 4, paddingBottom: 4, display: 'inline-flex', alignItems: 'center', cursor: 'pointer', transition: 'color 0.2s ease' }}
-								>
-									Contact the team
-								</button>
+					<div className="mt-6 space-y-3 text-sm text-[var(--text-secondary)]">
+						<p>
+							Need a customer account?{' '}
+							<Link href="/#contact" className="font-semibold text-[var(--accent-gold-text)] hover:underline">
+								Contact the team
+							</Link>
+						</p>
+						{mode === 'code' && (
+							<p>
+								<Link href={simpleLoginHref} className="font-semibold text-[var(--text-primary)] hover:underline">
+									Open the code-only page
+								</Link>
 							</p>
-						</div>
-
-						{/* Short Code Login Link */}
-						<div style={{ textAlign: 'center', paddingTop: 16, marginTop: 16, borderTop: '1px solid var(--border)' }}>
-							<p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: 8 }}>
-								Have a login code?
-							</p>
-							<DSButton
-								variant="outline"
-								size="sm"
-								onClick={() => router.push(simpleLoginHref)}
-								sx={{
-									borderColor: 'rgba(var(--accent-gold-rgb), 0.22)',
-									color: 'var(--text-primary)',
-									'&:hover': {
-										borderColor: 'var(--accent-gold)',
-										bgcolor: 'rgba(var(--accent-gold-rgb), 0.06)',
-									},
-								}}
-							>
-								Login with 8-character code
-							</DSButton>
-						</div>
+						)}
 					</div>
 				</section>
-			</motion.div>
+			</div>
 		</main>
 	);
 }
 
-// useSearchParams() must sit under a Suspense boundary or static
-// prerendering fails (missing-suspense-with-csr-bailout).
 export default function SignInPage() {
-  return (
-    <Suspense fallback={<div aria-busy="true" style={{ minHeight: '50vh' }} />}>
-      <SignInPageContent />
-    </Suspense>
-  );
+	return (
+		<Suspense fallback={<div aria-busy="true" className="min-h-dvh bg-[var(--background)]" />}>
+			<SignInPageContent />
+		</Suspense>
+	);
 }

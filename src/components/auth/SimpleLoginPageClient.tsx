@@ -181,7 +181,7 @@ export default function SimpleLoginPageClient({ portal }: SimpleLoginPageClientP
 								<button
 									
 									type="button"
-									onClick={() => router.push('/auth/signin')}
+									onClick={() => router.push(staffLoginHref)}
 									style={{ background: 'none', border: 'none', color: 'var(--accent-gold)', fontWeight: 500, cursor: 'pointer', fontSize: '0.875rem', textDecoration: 'underline', transition: 'color 0.2s ease' }}
 								>
 									Back to Sign In
