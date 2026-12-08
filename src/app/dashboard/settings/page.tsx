@@ -1482,7 +1482,7 @@ function SettingsPageContent() {
                   onClick={() => setSettingsForm(prev => ({ ...prev, animationsEnabled: !(settingsForm.animationsEnabled) }))}
                   className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${settingsForm.animationsEnabled ? 'bg-[var(--accent-gold)]' : 'bg-[var(--border)]'} disabled:opacity-50`}
                 >
-                  <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${settingsForm.animationsEnabled ? 'left-[22px]' : 'left-0.5'}`} />
+                  <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-[var(--panel)] shadow transition-all ${settingsForm.animationsEnabled ? 'left-[22px]' : 'left-0.5'}`} />
                 </button>
               </div>
               
@@ -1602,7 +1602,7 @@ function SettingsPageContent() {
                             [item.key]: !prev[item.key as keyof typeof settingsForm],
                           }))}
                         />
-                        <div className="w-9 h-5 rounded-full peer bg-[var(--border)] peer-checked:bg-blue-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4" />
+                        <div className="w-9 h-5 rounded-full peer bg-[var(--border)] ring-1 ring-inset ring-[rgba(var(--text-secondary-rgb),0.25)] peer-checked:bg-blue-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4" />
                       </label>
                     </div>
                   ))}
@@ -1640,7 +1640,7 @@ function SettingsPageContent() {
                             [item.key]: !prev[item.key as keyof typeof settingsForm],
                           }))}
                         />
-                        <div className="w-9 h-5 rounded-full peer bg-[var(--border)] peer-checked:bg-amber-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4" />
+                        <div className="w-9 h-5 rounded-full peer bg-[var(--border)] ring-1 ring-inset ring-[rgba(var(--text-secondary-rgb),0.25)] peer-checked:bg-amber-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4" />
                       </label>
                     </div>
                   ))}
@@ -1678,7 +1678,7 @@ function SettingsPageContent() {
                             [item.key]: !prev[item.key as keyof typeof settingsForm],
                           }))}
                         />
-                        <div className="w-9 h-5 rounded-full peer bg-[var(--border)] peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4" />
+                        <div className="w-9 h-5 rounded-full peer bg-[var(--border)] ring-1 ring-inset ring-[rgba(var(--text-secondary-rgb),0.25)] peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4" />
                       </label>
                     </div>
                   ))}
@@ -1776,7 +1776,7 @@ function SettingsPageContent() {
                     onClick={() => handleAiProviderFieldChange('enabled', !(aiProviderSettings.enabled))}
                     className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${aiProviderSettings.enabled ? 'bg-[var(--accent-gold)]' : 'bg-[var(--border)]'} disabled:opacity-50`}
                   >
-                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${aiProviderSettings.enabled ? 'left-[22px]' : 'left-0.5'}`} />
+                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-[var(--panel)] shadow transition-all ${aiProviderSettings.enabled ? 'left-[22px]' : 'left-0.5'}`} />
                   </button>
                 </JXBox>
               </JXBox>
@@ -1998,7 +1998,7 @@ function SettingsPageContent() {
                     onClick={() => handleCommunicationFieldChange('whatsappEnabled', !(communicationSettings.whatsappEnabled))}
                     className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${communicationSettings.whatsappEnabled ? 'bg-[var(--accent-gold)]' : 'bg-[var(--border)]'} disabled:opacity-50`}
                   >
-                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${communicationSettings.whatsappEnabled ? 'left-[22px]' : 'left-0.5'}`} />
+                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-[var(--panel)] shadow transition-all ${communicationSettings.whatsappEnabled ? 'left-[22px]' : 'left-0.5'}`} />
                   </button>
                 </JXBox>
               </JXBox>
@@ -2125,7 +2125,7 @@ function SettingsPageContent() {
                     onClick={() => handleCommunicationFieldChange('emailEnabled', !(communicationSettings.emailEnabled))}
                     className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${communicationSettings.emailEnabled ? 'bg-[var(--accent-gold)]' : 'bg-[var(--border)]'} disabled:opacity-50`}
                   >
-                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${communicationSettings.emailEnabled ? 'left-[22px]' : 'left-0.5'}`} />
+                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-[var(--panel)] shadow transition-all ${communicationSettings.emailEnabled ? 'left-[22px]' : 'left-0.5'}`} />
                   </button>
                 </JXBox>
               </JXBox>
@@ -2160,7 +2160,7 @@ function SettingsPageContent() {
                     onClick={() => handleCommunicationFieldChange('smsEnabled', !(communicationSettings.smsEnabled))}
                     className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${communicationSettings.smsEnabled ? 'bg-[var(--accent-gold)]' : 'bg-[var(--border)]'} disabled:opacity-50`}
                   >
-                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${communicationSettings.smsEnabled ? 'left-[22px]' : 'left-0.5'}`} />
+                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-[var(--panel)] shadow transition-all ${communicationSettings.smsEnabled ? 'left-[22px]' : 'left-0.5'}`} />
                   </button>
                 </JXBox>
               </JXBox>
@@ -2205,7 +2205,7 @@ function SettingsPageContent() {
                   onClick={() => setMilestoneConfig(prev => ({ ...prev, enabled: !(milestoneConfig.enabled) }))}
                   className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${milestoneConfig.enabled ? 'bg-[var(--accent-gold)]' : 'bg-[var(--border)]'} disabled:opacity-50`}
                 >
-                  <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${milestoneConfig.enabled ? 'left-[22px]' : 'left-0.5'}`} />
+                  <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-[var(--panel)] shadow transition-all ${milestoneConfig.enabled ? 'left-[22px]' : 'left-0.5'}`} />
                 </button>
               </JXBox>
             </JXBox>
@@ -2225,7 +2225,7 @@ function SettingsPageContent() {
                       onClick={() => setMilestoneConfig(prev => ({ ...prev, enableWhatsApp: !(milestoneConfig.enableWhatsApp) }))}
                       className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${milestoneConfig.enableWhatsApp ? 'bg-[var(--accent-gold)]' : 'bg-[var(--border)]'} disabled:opacity-50`}
                     >
-                      <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${milestoneConfig.enableWhatsApp ? 'left-[18px]' : 'left-0.5'}`} />
+                      <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-[var(--panel)] shadow transition-all ${milestoneConfig.enableWhatsApp ? 'left-[18px]' : 'left-0.5'}`} />
                     </button>
                   </JXBox>
                   <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
@@ -2245,7 +2245,7 @@ function SettingsPageContent() {
                       onClick={() => setMilestoneConfig(prev => ({ ...prev, enableSms: !(milestoneConfig.enableSms) }))}
                       className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${milestoneConfig.enableSms ? 'bg-[var(--accent-gold)]' : 'bg-[var(--border)]'} disabled:opacity-50`}
                     >
-                      <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${milestoneConfig.enableSms ? 'left-[18px]' : 'left-0.5'}`} />
+                      <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-[var(--panel)] shadow transition-all ${milestoneConfig.enableSms ? 'left-[18px]' : 'left-0.5'}`} />
                     </button>
                   </JXBox>
                   <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
@@ -2265,7 +2265,7 @@ function SettingsPageContent() {
                       onClick={() => setMilestoneConfig(prev => ({ ...prev, enableTelegram: !(milestoneConfig.enableTelegram) }))}
                       className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${milestoneConfig.enableTelegram ? 'bg-[var(--accent-gold)]' : 'bg-[var(--border)]'} disabled:opacity-50`}
                     >
-                      <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${milestoneConfig.enableTelegram ? 'left-[18px]' : 'left-0.5'}`} />
+                      <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-[var(--panel)] shadow transition-all ${milestoneConfig.enableTelegram ? 'left-[18px]' : 'left-0.5'}`} />
                     </button>
                   </JXBox>
                   <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
