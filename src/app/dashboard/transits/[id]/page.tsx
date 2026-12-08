@@ -874,7 +874,7 @@ export default function TransitDetailPage() {
           <JXBox padding="none" border={false} style={{display: 'flex', gap: '24px', flexWrap: 'wrap', marginBottom: '16px', padding: '16px', borderRadius: '16px', background: 'var(--panel)', border: '1px solid var(--border)'}}>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '4px'}}>STATUS</JXBox>
-              <span style={{ display: 'inline-flex', padding: '3px 12px', borderRadius: 9999, fontSize: '0.8rem', fontWeight: 600, background: statusColor.bg, color: statusColor.text, border: `1px solid ${statusColor.border}` }}>
+              <span style={{ display: 'inline-flex', padding: '3px 12px', borderRadius: 9999, fontSize: '0.8125rem', fontWeight: 600, background: statusColor.bg, color: statusColor.text, border: `1px solid ${statusColor.border}` }}>
                 {statusLabels[transit.status] || transit.status}
               </span>
             </JXBox>
@@ -1198,7 +1198,7 @@ export default function TransitDetailPage() {
                 })}
               </JXBox>
             )}
-            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '8px', fontSize: '0.8rem', color: 'var(--text-secondary)'}}>
+            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '8px', fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>
               {selectedShipmentIds.length > 0
                 ? `${selectedShipmentIds.length} shipment(s) selected - release tokens are verified automatically.`
                 : 'Select one or more released shipments to add. You can add another batch right after.'}

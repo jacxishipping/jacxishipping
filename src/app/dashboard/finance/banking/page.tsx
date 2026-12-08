@@ -337,7 +337,7 @@ export default function BankingFinancePage() {
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap'}}>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600}}>{row.description}</JXBox>
-              <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(59, 130, 246, 0.12)', color: '#2563eb', border: '1px solid rgba(59, 130, 246, 0.22)', textTransform: 'uppercase'}}>
+              <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.625rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(59, 130, 246, 0.12)', color: '#2563eb', border: '1px solid rgba(59, 130, 246, 0.22)', textTransform: 'uppercase'}}>
                 Bank Import
               </JXBox>
             </JXBox>
@@ -531,10 +531,10 @@ export default function BankingFinancePage() {
                 setImportPreview(null);
               }} placeholder="0.00" helperText="Optional, but recommended so the preview can reconcile against the statement total" size="small" /></div>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '8px', fontWeight: 600}}>CSV File</JXBox>
+              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8125rem', color: 'var(--text-secondary)', marginBottom: '8px', fontWeight: 600}}>CSV File</JXBox>
               <input type="file" accept=".csv,text/csv" onChange={handleImportFileChange} className="text-sm" />
               {importFile && (
-                <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '8px', fontSize: '0.8rem', color: 'var(--text-secondary)'}}>
+                <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '8px', fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>
                   Selected: <strong>{importFile.name}</strong>
                 </JXBox>
               )}
@@ -544,20 +544,20 @@ export default function BankingFinancePage() {
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}}>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '12px'}}>
                   <JXBox padding="none" border={false} style={{padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)'}}>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.72rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>Rows</JXBox>
+                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>Rows</JXBox>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px', fontWeight: 700, fontSize: '1rem'}}>{importPreview.totalCount}</JXBox>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.78rem', color: 'var(--text-secondary)'}}>{importPreview.importableCount} ready to import</JXBox>
+                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>{importPreview.importableCount} ready to import</JXBox>
                   </JXBox>
                   <JXBox padding="none" border={false} style={{padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)'}}>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.72rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>Duplicates</JXBox>
+                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>Duplicates</JXBox>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px', fontWeight: 700, fontSize: '1rem'}}>{importPreview.duplicateCount}</JXBox>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.78rem', color: 'var(--text-secondary)'}}>Already in ledger</JXBox>
+                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>Already in ledger</JXBox>
                   </JXBox>
                   <JXBox padding="none" border={false} style={{padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)'}}>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.72rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>Net Change</JXBox>
+                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>Net Change</JXBox>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px', fontWeight: 700, fontSize: '1rem'}}>{formatCurrency(importPreview.importableNetChange)}</JXBox>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px', fontWeight: 700, fontSize: '1rem'}}>{formatCurrency(importPreview.projectedEndingBalance)}</JXBox>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.78rem', color: 'var(--text-secondary)'}}>
+                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
                       {importPreview.reconciliationStatus === 'MATCH' ? 'Reconciles with statement' : 'Variance detected'}
                     </JXBox>
                   </JXBox>
@@ -568,7 +568,7 @@ export default function BankingFinancePage() {
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700, color: 'var(--text-primary)'}}>
                       Statement ending balance: {formatCurrency(importPreview.statementEndingBalance)}
                     </JXBox>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
+                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8125rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
                       {importPreview.reconciliationStatus === 'MATCH'
                         ? 'Projected ledger ending balance matches the statement total.'
                         : `Projected ledger ending balance differs by ${formatCurrency(Math.abs(importPreview.reconciliationDifference || 0))}. Review duplicates and source data before importing.`}
@@ -581,7 +581,7 @@ export default function BankingFinancePage() {
                     Preview Rows
                   </JXBox>
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, maxHeight: '320px', overflow: 'auto'}}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
                       <thead>
                         <tr style={{ background: 'var(--panel)', borderBottom: '1px solid var(--border)' }}>
                           <th style={{ textAlign: 'left', padding: '10px 12px' }}>Date</th>
@@ -607,7 +607,7 @@ export default function BankingFinancePage() {
                                   alignItems: 'center',
                                   padding: '4px 8px',
                                   borderRadius: 999,
-                                  fontSize: '0.72rem',
+                                  fontSize: '0.75rem',
                                   fontWeight: 700,
                                   background: row.isDuplicate ? 'var(--warning-light)' : 'var(--success-light)',
                                   color: row.isDuplicate ? 'var(--warning-dark)' : 'var(--success-dark)',

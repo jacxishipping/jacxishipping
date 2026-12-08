@@ -461,7 +461,7 @@ function NavItem({ item, isActive, badge, badgeColor, onNavClick, collapsed }: N
 			</span>
 			{!collapsed && (
 				<span
-					className="truncate text-[0.9rem] font-medium"
+					className="truncate text-[0.875rem] font-medium"
 					style={isCompact ? { fontSize: '0.8125rem' } : undefined}
 				>
 					{item.name}

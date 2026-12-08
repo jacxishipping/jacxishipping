@@ -347,7 +347,7 @@ export default function DashboardTodayWork({
             <span>Exceptions ({displayedWorkItems.length})</span>
             {perspective !== 'all' && (
               <span 
-                className="px-1.5 py-0.5 rounded text-[9px] font-bold tracking-normal uppercase"
+                className="px-1.5 py-0.5 rounded text-[10px] font-bold tracking-normal uppercase"
                 style={{ backgroundColor: activePerspectiveMeta.badgeBg, color: activePerspectiveMeta.color }}
               >
                 {activePerspectiveMeta.shortLabel} Spotlight

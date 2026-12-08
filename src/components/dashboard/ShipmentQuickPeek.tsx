@@ -303,12 +303,12 @@ export default function ShipmentQuickPeek({
                       </span>
                     </Link>
                     {shipment.container.destinationPort && (
-                      <p style={{whiteSpace: 'nowrap', fontSize: '0.72rem', color: 'var(--text-secondary, #6B7280)', marginTop: '2px'}} className="truncate">
+                      <p style={{whiteSpace: 'nowrap', fontSize: '0.75rem', color: 'var(--text-secondary, #6B7280)', marginTop: '2px'}} className="truncate">
                         {shipment.container.destinationPort}
                       </p>
                     )}
                     {shipment.container.estimatedArrival && (
-                      <p style={{whiteSpace: 'nowrap', fontSize: '0.68rem', color: 'var(--text-secondary, #6B7280)'}} className="truncate">
+                      <p style={{whiteSpace: 'nowrap', fontSize: '0.625rem', color: 'var(--text-secondary, #6B7280)'}} className="truncate">
                         ETA: {new Date(shipment.container.estimatedArrival).toLocaleDateString()}
                       </p>
                     )}
@@ -325,12 +325,12 @@ export default function ShipmentQuickPeek({
                       </span>
                     </Link>
                     {shipment.transit.currentEvent ? (
-                      <p style={{whiteSpace: 'nowrap', fontSize: '0.72rem', color: 'rgb(99, 102, 241)', fontWeight: 600, marginTop: '2px'}} className="truncate">
+                      <p style={{whiteSpace: 'nowrap', fontSize: '0.75rem', color: 'rgb(99, 102, 241)', fontWeight: 600, marginTop: '2px'}} className="truncate">
                         Event: {shipment.transit.currentEvent.status}
                         {shipment.transit.currentEvent.location ? ` (${shipment.transit.currentEvent.location})` : ''}
                       </p>
                     ) : (
-                      <p style={{whiteSpace: 'nowrap', fontSize: '0.72rem', color: 'var(--text-secondary, #6B7280)', marginTop: '2px'}} className="truncate">
+                      <p style={{whiteSpace: 'nowrap', fontSize: '0.75rem', color: 'var(--text-secondary, #6B7280)', marginTop: '2px'}} className="truncate">
                         Status: {shipment.transit.status}
                       </p>
                     )}

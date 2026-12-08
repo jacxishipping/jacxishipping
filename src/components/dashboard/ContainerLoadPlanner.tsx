@@ -412,7 +412,7 @@ export function ContainerLoadPlanner({
                       <button
                         key={slot}
                         onClick={() => assignVehicleToSlot(slot, veh)}
-                        className="px-2 py-0.5 text-[9px] font-bold rounded bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--accent-gold)] hover:text-white transition-colors"
+                        className="px-2 py-0.5 text-[10px] font-bold rounded bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--accent-gold)] hover:text-white transition-colors"
                       >
                         + {slot.split('_')[0].toUpperCase()} {slot.split('_')[1].toUpperCase()}
                       </button>

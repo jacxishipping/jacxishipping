@@ -320,7 +320,7 @@ export function DocumentManager({
   return (
     <div>
       <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px'}}>
-        <h6 style={{fontWeight: 600}} className="text-[0.95rem] font-semibold leading-tight">
+        <h6 style={{fontWeight: 600}} className="text-[1rem] font-semibold leading-tight">
           Documents
         </h6>
         {!readOnly && (
@@ -350,9 +350,9 @@ export function DocumentManager({
                         <p style={{fontWeight: 500}} className="text-[0.875rem] font-medium">
                             {doc.name}
                         </p>
-                        <span style={{fontSize: '0.65rem', height: 20}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{doc.category.replace('_', ' ')}</span>
+                        <span style={{fontSize: '0.625rem', height: 20}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{doc.category.replace('_', ' ')}</span>
                         {doc.isPublic === false ? (
-                          <span style={{fontSize: '0.65rem', height: 20}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[rgba(var(--warning-rgb),0.4)] bg-[rgba(var(--warning-rgb),0.12)] text-[var(--warning-dark)]">"Company Only"</span>
+                          <span style={{fontSize: '0.625rem', height: 20}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[rgba(var(--warning-rgb),0.4)] bg-[rgba(var(--warning-rgb),0.12)] text-[var(--warning-dark)]">"Company Only"</span>
                         ) : null}
                     </div>
                   }</span><span className="block text-[0.75rem] text-[var(--text-secondary)]">{
@@ -517,10 +517,10 @@ export function DocumentManager({
               </p>
               <div style={{display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '8px'}}>
                 {review.extractionMethod && (
-                  <span className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{`Extraction: ${review.extractionMethod}`}</span>
+                  <span className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{`Extraction: ${review.extractionMethod}`}</span>
                 )}
                 {review.ocrAttempted && (
-                  <span className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[rgba(var(--warning-rgb),0.4)] bg-[rgba(var(--warning-rgb),0.12)] text-[var(--warning-dark)]">"OCR attempted"</span>
+                  <span className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[rgba(var(--warning-rgb),0.4)] bg-[rgba(var(--warning-rgb),0.12)] text-[var(--warning-dark)]">"OCR attempted"</span>
                 )}
               </div>
               <p style={{color: 'var(--text-secondary)', marginBottom: '12px'}} className="text-[0.875rem]">

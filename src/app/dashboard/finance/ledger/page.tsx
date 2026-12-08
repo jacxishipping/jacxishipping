@@ -354,7 +354,7 @@ export default function LedgerPage() {
             header: 'Customer',
             width: '18%',
             render: (_: unknown, row: LedgerEntry) => (
-              <span style={{ fontSize: '0.85rem', color: 'var(--text-primary)' }}>
+              <span style={{ fontSize: '0.875rem', color: 'var(--text-primary)' }}>
                 {row.user?.name || row.user?.email || '—'}
               </span>
             ),
@@ -368,7 +368,7 @@ export default function LedgerPage() {
       width: '15%',
       className: 'whitespace-nowrap',
       render: (_, row) => (
-        <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+        <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
           {formatDate(row.transactionDate)}
         </span>
       )
@@ -386,26 +386,26 @@ export default function LedgerPage() {
         return (
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap'}}>
-              <p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', color: 'var(--text-primary)', fontWeight: 500}}>
+              <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-primary)', fontWeight: 500}}>
                 {normalizeShipmentReference(row)}
               </p>
               {isBankImport && (
-                <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(59, 130, 246, 0.12)', color: '#2563eb', border: '1px solid rgba(59, 130, 246, 0.22)', textTransform: 'uppercase'}}>
+                <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.625rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(59, 130, 246, 0.12)', color: '#2563eb', border: '1px solid rgba(59, 130, 246, 0.22)', textTransform: 'uppercase'}}>
                   Bank Import
                 </JXBox>
               )}
               {isPending && (
-                <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(234, 179, 8, 0.15)', color: '#ca8a04', border: '1px solid rgba(234, 179, 8, 0.3)', textTransform: 'uppercase'}}>
+                <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.625rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(234, 179, 8, 0.15)', color: '#ca8a04', border: '1px solid rgba(234, 179, 8, 0.3)', textTransform: 'uppercase'}}>
                   Pending Invoice
                 </JXBox>
               )}
               {isInvoicePaid && (
-                <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(34, 197, 94, 0.15)', color: '#16a34a', border: '1px solid rgba(34, 197, 94, 0.3)', textTransform: 'uppercase'}}>
+                <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.625rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(34, 197, 94, 0.15)', color: '#16a34a', border: '1px solid rgba(34, 197, 94, 0.3)', textTransform: 'uppercase'}}>
                   Invoice Paid
                 </JXBox>
               )}
             </JXBox>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: '4px', fontWeight: 600}}>
+            <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px', fontWeight: 600}}>
               {row.transactionInfoType ? transactionInfoTypeLabels[row.transactionInfoType] : 'Not specified'}
             </p>
             {row.notes && (
@@ -454,7 +454,7 @@ export default function LedgerPage() {
       align: 'right' as const,
       width: '15%',
       render: (_, row) => (
-        <span style={{ fontSize: '0.9rem', fontWeight: 600, color: row.type === 'DEBIT' ? '#ef4444' : '#22c55e' }}>
+        <span style={{ fontSize: '0.875rem', fontWeight: 600, color: row.type === 'DEBIT' ? '#ef4444' : '#22c55e' }}>
           {/* Money direction (Round 3 F4): DEBIT is money out (−, red),
               CREDIT is money in (+, green). */}
           {row.type === 'DEBIT' ? '−' : '+'}{formatCurrency(row.amount)}
@@ -468,7 +468,7 @@ export default function LedgerPage() {
       align: 'right' as const,
       width: '15%',
       render: (_, row) => (
-        <span style={{ fontSize: '0.9rem', fontWeight: 600, color: getBalanceColor(row.balance) }}>
+        <span style={{ fontSize: '0.875rem', fontWeight: 600, color: getBalanceColor(row.balance) }}>
           {formatCurrency(row.balance)}
         </span>
       )

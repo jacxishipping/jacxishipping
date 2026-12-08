@@ -294,7 +294,7 @@ export default function DispatchesPage() {
       key: 'origin',
       header: 'Route',
       render: (_, row) => (
-        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8rem'}}>
+        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8125rem'}}>
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>{row.origin}</JXBox>
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>→ {row.destination}</JXBox>
         </JXBox>

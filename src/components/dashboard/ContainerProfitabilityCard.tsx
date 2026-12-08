@@ -52,7 +52,7 @@ export function ContainerProfitabilityCard({
       <div className="flex justify-between items-center mb-5">
         <div className="flex items-center gap-2">
           <DollarSign size={18} style={{ color: 'var(--accent-gold)' }} />
-          <span className="font-bold text-[0.95rem] text-[var(--text-primary)]">
+          <span className="font-bold text-[1rem] text-[var(--text-primary)]">
             Container Unit Economics &amp; Profitability
           </span>
         </div>
@@ -102,7 +102,7 @@ export function ContainerProfitabilityCard({
           <div className="text-[1.25rem] font-extrabold text-[#16a34a]">
             {formatCurrency(totalRevenue)}
           </div>
-          <span className="block text-[0.7rem] text-[var(--text-secondary)] mt-0.5">
+          <span className="block text-[0.6875rem] text-[var(--text-secondary)] mt-0.5">
             {itemRevenues.length > 0 ? `${itemRevenues.length} freight invoices` : 'Estimated manifest total'}
           </span>
         </JXBox>
@@ -117,7 +117,7 @@ export function ContainerProfitabilityCard({
           <div className="text-[1.25rem] font-extrabold text-[var(--error)]">
             {formatCurrency(totalExpenses)}
           </div>
-          <span className="block text-[0.7rem] text-[var(--text-secondary)] mt-0.5">
+          <span className="block text-[0.6875rem] text-[var(--text-secondary)] mt-0.5">
             Ocean + Drayage + Port fees
           </span>
         </JXBox>
@@ -151,7 +151,7 @@ export function ContainerProfitabilityCard({
           </div>
           <span
             className={[
-              'block text-[0.7rem] font-bold mt-0.5',
+              'block text-[0.6875rem] font-bold mt-0.5',
               isProfitable ? 'text-[#16a34a]' : 'text-[var(--error)]',
             ].join(' ')}
           >
@@ -167,20 +167,20 @@ export function ContainerProfitabilityCard({
         </span>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <div>
-            <span className="block text-[0.72rem] text-[var(--text-secondary)]">Ocean Freight</span>
-            <div className="text-[0.85rem] font-bold">{formatCurrency(oceanFreightCost)}</div>
+            <span className="block text-[0.75rem] text-[var(--text-secondary)]">Ocean Freight</span>
+            <div className="text-[0.875rem] font-bold">{formatCurrency(oceanFreightCost)}</div>
           </div>
           <div>
-            <span className="block text-[0.72rem] text-[var(--text-secondary)]">Drayage / Hauling</span>
-            <div className="text-[0.85rem] font-bold">{formatCurrency(drayageCost)}</div>
+            <span className="block text-[0.75rem] text-[var(--text-secondary)]">Drayage / Hauling</span>
+            <div className="text-[0.875rem] font-bold">{formatCurrency(drayageCost)}</div>
           </div>
           <div>
-            <span className="block text-[0.72rem] text-[var(--text-secondary)]">Terminal Handling</span>
-            <div className="text-[0.85rem] font-bold">{formatCurrency(terminalHandlingCost)}</div>
+            <span className="block text-[0.75rem] text-[var(--text-secondary)]">Terminal Handling</span>
+            <div className="text-[0.875rem] font-bold">{formatCurrency(terminalHandlingCost)}</div>
           </div>
           <div>
-            <span className="block text-[0.72rem] text-[var(--text-secondary)]">Customs &amp; Port Fees</span>
-            <div className="text-[0.85rem] font-bold">{formatCurrency(customsCost)}</div>
+            <span className="block text-[0.75rem] text-[var(--text-secondary)]">Customs &amp; Port Fees</span>
+            <div className="text-[0.875rem] font-bold">{formatCurrency(customsCost)}</div>
           </div>
         </div>
       </JXBox>

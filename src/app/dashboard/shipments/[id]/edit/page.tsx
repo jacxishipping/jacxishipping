@@ -973,34 +973,34 @@ export default function EditShipmentPage() {
 
                 {isDispatchManaged && dispatchWorkflowContext && (
                   <JXBox padding="none" border={false} style={{borderRadius: '16px', border: '1px solid rgba(234, 179, 8, 0.3)', backgroundColor: 'rgba(234, 179, 8, 0.08)', padding: '16px'}}>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px'}}>
+                    <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px'}}>
                       Workflow Controlled By Dispatch
                     </p>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '12px'}}>
+                    <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)', marginBottom: '12px'}}>
                       This shipment is currently assigned to dispatch, so status and container assignment are read-only here until the port handoff is completed.
                     </p>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}} className="grid-cols-1 sm:grid-cols-3">
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.72rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
+                        <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
                           Shipment Status
                         </p>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+                        <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
                           {formatWorkflowStatus(dispatchWorkflowContext.shipmentStatus)}
                         </p>
                       </JXBox>
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.72rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
+                        <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
                           Dispatch Reference
                         </p>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+                        <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
                           {dispatchWorkflowContext.dispatchReference || dispatchWorkflowContext.dispatchId}
                         </p>
                       </JXBox>
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.72rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
+                        <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
                           Dispatch Status
                         </p>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+                        <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
                           {formatWorkflowStatus(dispatchWorkflowContext.dispatchStatus)}
                         </p>
                       </JXBox>
@@ -1010,34 +1010,34 @@ export default function EditShipmentPage() {
 
                 {isTransitManaged && transitWorkflowContext && (
                   <JXBox padding="none" border={false} style={{borderRadius: '16px', border: '1px solid rgba(99, 102, 241, 0.28)', backgroundColor: 'rgba(99, 102, 241, 0.08)', padding: '16px'}}>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px'}}>
+                    <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px'}}>
                       Workflow Controlled By Transit
                     </p>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '12px'}}>
+                    <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)', marginBottom: '12px'}}>
                       This shipment is already assigned to a transit, so status and container assignment are read-only here.
                     </p>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}} className="grid-cols-1 sm:grid-cols-3">
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.72rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
+                        <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
                           Shipment Status
                         </p>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+                        <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
                           {formatWorkflowStatus(transitWorkflowContext.shipmentStatus)}
                         </p>
                       </JXBox>
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.72rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
+                        <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
                           Transit Reference
                         </p>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+                        <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
                           {transitWorkflowContext.transitReference || transitWorkflowContext.transitId}
                         </p>
                       </JXBox>
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.72rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
+                        <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
                           Transit Status
                         </p>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+                        <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
                           {formatWorkflowStatus(transitWorkflowContext.transitStatus)}
                         </p>
                       </JXBox>
@@ -1168,7 +1168,7 @@ export default function EditShipmentPage() {
                                             <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
                                                 Click to upload vehicle photos
                                             </p>
-                                            <span className="text-xs text-[var(--text-secondary)] text-[var(--text-secondary)]" style={{fontSize: '0.7rem'}}>
+                                            <span className="text-xs text-[var(--text-secondary)] text-[var(--text-secondary)]" style={{fontSize: '0.6875rem'}}>
                                                 PNG, JPG, WebP up to 10MB (Multiple files supported, auto-compressed)
                                             </span>
                                         </>
@@ -1253,7 +1253,7 @@ export default function EditShipmentPage() {
                                             <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
                                                 Click to upload arrival photos
                                             </p>
-                                            <span className="text-xs text-[var(--text-secondary)] text-[var(--text-secondary)]" style={{fontSize: '0.7rem'}}>
+                                            <span className="text-xs text-[var(--text-secondary)] text-[var(--text-secondary)]" style={{fontSize: '0.6875rem'}}>
                                                 PNG, JPG, WebP up to 10MB (Multiple files supported, auto-compressed)
                                             </span>
                                         </>

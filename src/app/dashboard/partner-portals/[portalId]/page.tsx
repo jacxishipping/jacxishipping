@@ -736,7 +736,7 @@ export default function PartnerPortalDetailPage() {
                             <p className="text-sm leading-relaxed" style={{fontWeight: 600}}>
                               {[shipment.vehicleYear, shipment.vehicleMake, shipment.vehicleModel].filter(Boolean).join(' ') || shipment.vehicleType}
                             </p>
-                            <p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', color: 'var(--text-secondary)'}}>
+                            <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
                               {shipment.vehicleVIN || 'No VIN'} • {shipment.status} • {shipment.user?.name || shipment.user?.email || 'No owner'}
                             </p>
                           </JXBox>
@@ -792,7 +792,7 @@ export default function PartnerPortalDetailPage() {
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '24px', display: 'grid', gap: '16px'}} className="grid-cols-1 lg:grid-cols-2">
                   <JXBox padding="none" border={false} style={{border: '1px solid var(--border)', borderRadius: '20px', padding: '18px', display: 'grid', gap: '10px', backgroundColor: 'rgba(255,255,255,0.7)'}}>
                     <p className="text-sm leading-relaxed" style={{fontSize: '1rem', fontWeight: 700}}>Add Existing User</p>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.88rem', color: 'var(--text-secondary)'}}>
+                    <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
                       Link an existing account to this portal and assign the correct workspace role.
                     </p>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'flex-start'}}>
@@ -812,7 +812,7 @@ export default function PartnerPortalDetailPage() {
 
                   <JXBox padding="none" border={false} style={{border: '1px solid rgba(var(--accent-gold-rgb), 0.24)', borderRadius: '20px', padding: '18px', display: 'grid', gap: '10px', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.08)'}}>
                     <p className="text-sm leading-relaxed" style={{fontSize: '1rem', fontWeight: 700}}>Create New Portal User</p>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.88rem', color: 'var(--text-secondary)'}}>
+                    <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
                       Create a new portal-ready user, then issue an access code and sign-in link immediately.
                     </p>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'flex-start'}}>
@@ -885,7 +885,7 @@ export default function PartnerPortalDetailPage() {
                     <p className="text-sm leading-relaxed" style={{fontWeight: 700, color: 'var(--error, #ef4444)'}}>
                       Delete this portal permanently
                     </p>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.88rem', color: 'var(--text-secondary)'}}>
+                    <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
                       Deleting <strong>{portal?.name || 'this portal'}</strong> permanently removes the workspace along with
                       {' '}{memberships.length} member{memberships.length === 1 ? '' : 's'},
                       {' '}{customers.length} customer{customers.length === 1 ? '' : 's'}, and
@@ -941,7 +941,7 @@ export default function PartnerPortalDetailPage() {
               </>}
             >
 
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', color: 'var(--text-secondary)'}}>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
                   Search for an existing application user, then assign their portal role before saving access.
                 </p>
                                 <Autocomplete
@@ -985,7 +985,7 @@ export default function PartnerPortalDetailPage() {
               </>}
             >
 
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', color: 'var(--text-secondary)'}}>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
                   Create a portal-ready user profile and generate the initial access code in one step.
                 </p>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}} className="grid-cols-1 md:grid-cols-2">
@@ -1032,7 +1032,7 @@ export default function PartnerPortalDetailPage() {
               </>}
             >
 
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', color: 'var(--text-secondary)'}}>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
                   This will permanently delete <strong>{portal?.name}</strong> and all of its members, customers, shipment links, and finance records. The shipments themselves remain in the main system. This action cannot be undone.
                 </p>
                 <div className="min-w-0 flex-1"><FormField label={`Type "${portal?.name || ''}" to confirm`} value={deleteConfirmText} onChange={(event) => setDeleteConfirmText(event.target.value)} disabled={deletingPortal} /></div>

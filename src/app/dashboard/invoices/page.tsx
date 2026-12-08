@@ -375,7 +375,7 @@ function InvoicesPageContent() {
 					return <span className="text-[var(--text-secondary)]">-</span>;
 				}
 				return (
-					<span style={{ fontSize: '0.8rem' }}>
+					<span style={{ fontSize: '0.8125rem' }}>
 						{formatDate(String(row.reversedAt))}
 						{row.reversedByLabel ? (
 							<JXBox padding="none" border={false} component="span" style={{backgroundColor: 'transparent', borderRadius: 0, display: 'block', color: 'var(--text-secondary)'}}>
@@ -626,7 +626,7 @@ const confirmAction = useConfirmAction();
 							<User className="w-4 h-4" />
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-secondary)'}}>Customer Filter</JXBox>
-								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-primary)'}}>{customerFilterLabel}</JXBox>
+								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '1rem', fontWeight: 600, color: 'var(--text-primary)'}}>{customerFilterLabel}</JXBox>
 							</JXBox>
 						</JXBox>
 						<Button variant="outline" size="sm" onClick={() => router.push('/dashboard/invoices')}>

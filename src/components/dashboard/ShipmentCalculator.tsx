@@ -248,7 +248,7 @@ export default function ShipmentCalculator() {
                     <Calculator size={24} />
                 </div>
                 <div>
-                    <h6 style={{fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.2}} className="text-[0.95rem] font-semibold leading-tight">
+                    <h6 style={{fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.2}} className="text-[1rem] font-semibold leading-tight">
                         Quick Rate Calculator
                     </h6>
                     <p style={{color: 'var(--text-secondary)'}} className="text-[0.875rem]">
@@ -413,34 +413,34 @@ export default function ShipmentCalculator() {
                                     <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '16px', textAlign: 'left'}}>
                                         {/* Leg 1 Breakdown */}
                                         <div style={{padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--panel)'}}>
-                                            <div style={{display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.72rem', fontWeight: 800, color: 'var(--text-secondary)', textTransform: 'uppercase'}}>
+                                            <div style={{display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-secondary)', textTransform: 'uppercase'}}>
                                                 <Ship size={14} className="text-blue-600" />
                                                 Leg 1: Ocean Freight
                                             </div>
                                             <div style={{fontSize: '1.25rem', fontWeight: 850, color: 'var(--text-primary)', marginTop: '4px'}}>
                                                 {formatCurrency(calculationTrace.oceanCost)}
                                             </div>
-                                            <div style={{fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: '2px'}}>
+                                            <div style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '2px'}}>
                                                 US Auction Yard ➔ {calculationTrace.portName}
                                             </div>
-                                            <div style={{fontSize: '0.7rem', color: 'var(--text-secondary)', marginTop: '2px'}}>
+                                            <div style={{fontSize: '0.6875rem', color: 'var(--text-secondary)', marginTop: '2px'}}>
                                                 Base {formatCurrency(calculationTrace.baseRate)} × {calculationTrace.multiplier} ({calculationTrace.rowSource})
                                             </div>
                                         </div>
 
                                         {/* Leg 2 Breakdown */}
                                         <div style={{padding: '12px', borderRadius: '16px', border: '1px solid rgba(16, 185, 129, 0.4)', backgroundColor: 'rgba(16, 185, 129, 0.06)'}}>
-                                            <div style={{display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.72rem', fontWeight: 800, color: '#047857', textTransform: 'uppercase'}}>
+                                            <div style={{display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', fontWeight: 800, color: '#047857', textTransform: 'uppercase'}}>
                                                 <Truck size={14} className="text-emerald-600" />
                                                 Leg 2: Overland Transit
                                             </div>
                                             <div style={{fontSize: '1.25rem', fontWeight: 850, color: 'var(--text-primary)', marginTop: '4px'}}>
                                                 {formatCurrency(calculationTrace.transitCost)}
                                             </div>
-                                            <div style={{fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: '2px'}}>
+                                            <div style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '2px'}}>
                                                 {calculationTrace.portName} ➔ Islam Qala Border
                                             </div>
-                                            <div style={{fontSize: '0.7rem', color: '#15803d', marginTop: '2px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px'}}>
+                                            <div style={{fontSize: '0.6875rem', color: '#15803d', marginTop: '2px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px'}}>
                                                 <ShieldCheck size={12} />
                                                 Customs clearance included
                                             </div>

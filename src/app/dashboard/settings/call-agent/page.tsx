@@ -86,10 +86,10 @@ function StatusLine({ label, ready, detail }: { label: string; ready: boolean; d
   return (
     <JXBox padding="none" border={false} style={{display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '16px', padding: '16px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--background)'}}>
       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, minWidth: '0px'}}>
-        <p className="text-sm leading-relaxed" style={{fontSize: '0.92rem', fontWeight: 700, color: 'var(--text-primary)'}}>
+        <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)'}}>
           {label}
         </p>
-        <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
+        <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
           {detail}
         </p>
       </JXBox>
@@ -504,20 +504,20 @@ export default function CallAgentSettingsPage() {
                   Current Twilio phone number config
                 </p>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '12px'}} className="grid-cols-1 grid md:grid-cols-[180px_1fr]">
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)'}}>Phone number</p>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--text-primary)', wordBreak: 'break-all'}}>{config.twilioInspection.phoneNumber || 'Not available'}</p>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)'}}>Voice URL</p>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--text-primary)', wordBreak: 'break-all'}}>{config.twilioInspection.voiceUrl || 'Not set'}</p>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)'}}>Voice method</p>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--text-primary)'}}>{config.twilioInspection.voiceMethod || 'Not set'}</p>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)'}}>Fallback URL</p>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--text-primary)', wordBreak: 'break-all'}}>{config.twilioInspection.voiceFallbackUrl || 'Not set'}</p>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)'}}>TwiML App SID</p>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--text-primary)', wordBreak: 'break-all'}}>{config.twilioInspection.voiceApplicationSid || 'Not set'}</p>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)'}}>Status callback</p>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--text-primary)', wordBreak: 'break-all'}}>{config.twilioInspection.statusCallback || 'Not set'}</p>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)'}}>Trunk SID</p>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--text-primary)', wordBreak: 'break-all'}}>{config.twilioInspection.trunkSid || 'Not set'}</p>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>Phone number</p>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-primary)', wordBreak: 'break-all'}}>{config.twilioInspection.phoneNumber || 'Not available'}</p>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>Voice URL</p>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-primary)', wordBreak: 'break-all'}}>{config.twilioInspection.voiceUrl || 'Not set'}</p>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>Voice method</p>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-primary)'}}>{config.twilioInspection.voiceMethod || 'Not set'}</p>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>Fallback URL</p>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-primary)', wordBreak: 'break-all'}}>{config.twilioInspection.voiceFallbackUrl || 'Not set'}</p>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>TwiML App SID</p>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-primary)', wordBreak: 'break-all'}}>{config.twilioInspection.voiceApplicationSid || 'Not set'}</p>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>Status callback</p>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-primary)', wordBreak: 'break-all'}}>{config.twilioInspection.statusCallback || 'Not set'}</p>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>Trunk SID</p>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-primary)', wordBreak: 'break-all'}}>{config.twilioInspection.trunkSid || 'Not set'}</p>
                 </JXBox>
               </JXBox>
             ) : null}
@@ -598,10 +598,10 @@ export default function CallAgentSettingsPage() {
               <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text-secondary)', marginBottom: '8px'}}>
                 Inbound voice webhook
               </p>
-              <p className="text-sm leading-relaxed" style={{fontSize: '0.92rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px'}}>
+              <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px'}}>
                 Method: {config.urls.webhookMethod}
               </p>
-              <p className="text-sm leading-relaxed" style={{fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', fontSize: '0.8rem', color: 'var(--text-primary)', wordBreak: 'break-all'}}>
+              <p className="text-sm leading-relaxed" style={{fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', fontSize: '0.8125rem', color: 'var(--text-primary)', wordBreak: 'break-all'}}>
                 {config.urls.webhookUrl}
               </p>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'flex-end', marginTop: '16px'}}>
@@ -615,10 +615,10 @@ export default function CallAgentSettingsPage() {
               <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text-secondary)', marginBottom: '8px'}}>
                 Live media WebSocket
               </p>
-              <p className="text-sm leading-relaxed" style={{fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', fontSize: '0.8rem', color: 'var(--text-primary)', wordBreak: 'break-all'}}>
+              <p className="text-sm leading-relaxed" style={{fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', fontSize: '0.8125rem', color: 'var(--text-primary)', wordBreak: 'break-all'}}>
                 {config.urls.websocketUrl}
               </p>
-              <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '12px', lineHeight: 1.6}}>
+              <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)', marginTop: '12px', lineHeight: 1.6}}>
                 Do not paste this into the phone number webhook field. Twilio opens this stream automatically when the caller chooses the live Gemini option.
               </p>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'flex-end', marginTop: '16px'}}>
@@ -675,18 +675,18 @@ export default function CallAgentSettingsPage() {
       <DashboardPanel title="Twilio Setup Notes" description="Use this as the operator checklist when configuring the phone number.">
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '24px'}} className="grid-cols-1 grid lg:grid-cols-[1fr_1fr]">
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px'}}>
+            <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px'}}>
               Phone number configuration
             </p>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.7}}>
+            <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)', lineHeight: 1.7}}>
               Set “A Call Comes In” to Webhook, use the webhook URL shown above, and keep the method set to POST.
             </p>
           </JXBox>
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px'}}>
+            <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px'}}>
               Live audio behavior
             </p>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.7}}>
+            <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)', lineHeight: 1.7}}>
               The WebSocket endpoint is only used when option 4 is selected from the IVR menu. It is not entered manually in the Twilio number settings.
             </p>
           </JXBox>

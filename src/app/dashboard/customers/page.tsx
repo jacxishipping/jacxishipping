@@ -166,7 +166,7 @@ export default function CustomersPage() {
       sortable: true,
       render: (_, row) => (
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-          <p className="text-sm leading-relaxed" style={{fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', fontSize: '0.8rem'}}>
+          <p className="text-sm leading-relaxed" style={{fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', fontSize: '0.8125rem'}}>
             {showEmailsFor.has(row.id) ? row.email : maskEmail(row.email)}
           </p>
           <Tooltip title={showEmailsFor.has(row.id) ? 'Hide email' : 'Show email'} arrow={false}>

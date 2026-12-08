@@ -314,7 +314,7 @@ export function OceanRouteMap({
               <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
               <div>
                 <p className="font-bold leading-none text-[11px]">{originPort.split('(')[0]} → {destinationPort.split('(')[0]}</p>
-                <p className="text-[9px] text-neutral-400 mt-0.5">Speed: 19.4 Knots • Course: 088° E • Deep Ocean Passage</p>
+                <p className="text-[10px] text-neutral-400 mt-0.5">Speed: 19.4 Knots • Course: 088° E • Deep Ocean Passage</p>
               </div>
             </div>
           </div>

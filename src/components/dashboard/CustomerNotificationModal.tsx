@@ -687,7 +687,7 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
                           {tmpl.name}
                         </span>
                         <span
-                          className={`px-1.5 py-0.5 text-[9px] font-bold rounded ${
+                          className={`px-1.5 py-0.5 text-[10px] font-bold rounded ${
                             isSel
                               ? 'bg-emerald-600 text-white'
                               : 'bg-[var(--panel)] text-[var(--text-secondary)] border border-[var(--border)]'
@@ -883,7 +883,7 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
                       <p className="text-[11px] font-bold leading-none">JACXI Shipping</p>
                       <ShieldCheck className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
                     </div>
-                    <p className="text-[9px] text-emerald-100 leading-none mt-1 font-mono">
+                    <p className="text-[10px] text-emerald-100 leading-none mt-1 font-mono">
                       {normalizedE164Phone || '+93 70 411 7413'} • Official Business
                     </p>
                   </div>
@@ -903,7 +903,7 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
                   {(attachReceipt || attachGatePass) && (
                     <div className="self-end w-[90%] bg-[#DCF8C6] dark:bg-[#005C4B] p-2 rounded-xl shadow-xs border border-black/5 dark:border-white/5">
                       <div className="flex items-center gap-2 p-2 rounded-lg bg-black/5 dark:bg-black/25">
-                        <div className="w-8 h-8 rounded-lg bg-red-600 text-white flex items-center justify-center text-[9px] font-black shrink-0">
+                        <div className="w-8 h-8 rounded-lg bg-red-600 text-white flex items-center justify-center text-[10px] font-black shrink-0">
                           PDF
                         </div>
                         <div className="min-w-0 flex-1">
@@ -925,7 +925,7 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
                     {/* Rich Link Preview Header */}
                     {messageBody.includes('http') && (
                       <div className="mb-2 p-2 rounded-lg bg-black/5 dark:bg-black/20 border-l-2 border-[#DDA853]">
-                        <p className="text-[9.5px] font-bold text-[#075E54] dark:text-emerald-300 truncate">
+                        <p className="text-[10px] font-bold text-[#075E54] dark:text-emerald-300 truncate">
                           JACXI Shipping — Live Cargo & Document Portal
                         </p>
                         <p className="text-[8.5px] opacity-75 truncate">
@@ -936,23 +936,23 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
 
                     <p
                       dir={isRtl ? 'rtl' : 'ltr'}
-                      className="text-[10.5px] font-sans whitespace-pre-wrap leading-relaxed break-words"
+                      className="text-[11px] font-sans whitespace-pre-wrap leading-relaxed break-words"
                     >
                       {messageBody}
                     </p>
 
                     <div className="flex items-center justify-end gap-1 mt-1">
                       <span className="text-[8px] text-neutral-500 dark:text-neutral-300">Just now</span>
-                      <span className="text-[9px] text-sky-500 font-bold">✓✓</span>
+                      <span className="text-[10px] text-sky-500 font-bold">✓✓</span>
                     </div>
 
                     {/* Interactive WhatsApp Business Quick Action Buttons */}
                     <div className="mt-2 pt-1.5 border-t border-black/10 dark:border-white/10 flex flex-col gap-1">
-                      <div className="text-center py-1 text-[9.5px] font-bold text-[#00A884] flex items-center justify-center gap-1">
+                      <div className="text-center py-1 text-[10px] font-bold text-[#00A884] flex items-center justify-center gap-1">
                         <ExternalLink className="w-2.5 h-2.5" />
                         Track Live Shipment
                       </div>
-                      <div className="text-center py-1 text-[9.5px] font-bold text-[#00A884] border-t border-black/5 dark:border-white/5 flex items-center justify-center gap-1">
+                      <div className="text-center py-1 text-[10px] font-bold text-[#00A884] border-t border-black/5 dark:border-white/5 flex items-center justify-center gap-1">
                         <Phone className="w-2.5 h-2.5" />
                         Call JACXI Desk (+93 70 411 7413)
                       </div>

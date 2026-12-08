@@ -359,7 +359,7 @@ export default function UserLedgerManagementPage() {
         sortable: true,
         width: "15%",
         render: (_, row) => (
-          <span style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>
+          <span style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>
             {formatDate(row.transactionDate)}
           </span>
         ),
@@ -378,21 +378,21 @@ export default function UserLedgerManagementPage() {
           return (
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: "flex", alignItems: "center", gap: '8px', flexWrap: "wrap"}}>
-                <p className="text-sm leading-relaxed" style={{fontSize: "0.85rem", color: "var(--text-primary)", fontWeight: 500}}>
+                <p className="text-sm leading-relaxed" style={{fontSize: "0.875rem", color: "var(--text-primary)", fontWeight: 500}}>
                   {row.description}
                 </p>
                 {isPending && (
-                  <JXBox padding="none" border={false} component="span" style={{display: "inline-flex", alignItems: "center", paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: "0.65rem", fontWeight: 700, letterSpacing: "0.05em", backgroundColor: "rgba(var(--warning-rgb), 0.15)", color: "var(--warning-dark, #B45309)", border: "1px solid rgba(var(--warning-rgb), 0.3)", textTransform: "uppercase"}}>
+                  <JXBox padding="none" border={false} component="span" style={{display: "inline-flex", alignItems: "center", paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: "0.625rem", fontWeight: 700, letterSpacing: "0.05em", backgroundColor: "rgba(var(--warning-rgb), 0.15)", color: "var(--warning-dark, #B45309)", border: "1px solid rgba(var(--warning-rgb), 0.3)", textTransform: "uppercase"}}>
                     Pending Invoice
                   </JXBox>
                 )}
                 {isInvoicePaid && (
-                  <JXBox padding="none" border={false} component="span" style={{display: "inline-flex", alignItems: "center", paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: "0.65rem", fontWeight: 700, letterSpacing: "0.05em", backgroundColor: "rgba(var(--success-rgb), 0.15)", color: "var(--success-dark, #047857)", border: "1px solid rgba(var(--success-rgb), 0.3)", textTransform: "uppercase"}}>
+                  <JXBox padding="none" border={false} component="span" style={{display: "inline-flex", alignItems: "center", paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: "0.625rem", fontWeight: 700, letterSpacing: "0.05em", backgroundColor: "rgba(var(--success-rgb), 0.15)", color: "var(--success-dark, #047857)", border: "1px solid rgba(var(--success-rgb), 0.3)", textTransform: "uppercase"}}>
                     Invoice Paid
                   </JXBox>
                 )}
               </JXBox>
-              <p className="text-sm leading-relaxed" style={{fontSize: "0.72rem", color: "var(--accent-gold)", marginTop: '4px', fontWeight: 600}}>
+              <p className="text-sm leading-relaxed" style={{fontSize: "0.75rem", color: "var(--accent-gold)", marginTop: '4px', fontWeight: 600}}>
                 {row.transactionInfoType
                   ? transactionInfoTypeLabels[row.transactionInfoType]
                   : "Not specified"}
@@ -442,7 +442,7 @@ export default function UserLedgerManagementPage() {
         render: (_, row) => (
           <span
             style={{
-              fontSize: "0.9rem",
+              fontSize: "0.875rem",
               fontWeight: 600,
               color: row.type === "DEBIT" ? "var(--error)" : "var(--success)",
             }}
@@ -463,7 +463,7 @@ export default function UserLedgerManagementPage() {
         render: (_, row) => (
           <span
             style={{
-              fontSize: "0.9rem",
+              fontSize: "0.875rem",
               fontWeight: 600,
               color: getBalanceColor(row.balance),
             }}
@@ -557,7 +557,7 @@ export default function UserLedgerManagementPage() {
           {/* Pagination */}
           {totalPages > 1 && (
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: '24px'}}>
-              <p className="text-sm leading-relaxed" style={{fontSize: "0.85rem", color: "var(--text-secondary)"}}>
+              <p className="text-sm leading-relaxed" style={{fontSize: "0.875rem", color: "var(--text-secondary)"}}>
                 Page {page} of {totalPages}
               </p>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: "flex", gap: '8px'}}>

@@ -271,6 +271,19 @@ html {
 	--density-font-size-sm: 0.75rem;
 	--density-font-size-xs: 0.7rem;
 	--density-stat-py: 1.25rem;
+
+	/* Operational type scale. Dashboard code used 70+ one-off sizes
+	   (9px, 9.5px, 0.68rem, 0.72rem, …); these are the canonical steps.
+	   Text below 12px is metadata only - never body copy. */
+	--type-micro: 10px;      /* chips, counts, table metadata */
+	--type-caption: 11px;    /* captions, helper text */
+	--type-label: 12px;      /* field and section labels */
+	--type-body: 14px;      /* default body / table text */
+	--type-body-lg: 15px;    /* relaxed reading copy */
+	--type-title: 16px;      /* card and panel titles */
+	--type-heading: 18px;    /* section headings */
+	--type-display: 20px;    /* page-level metric numbers */
+	--type-stat: 24px;      /* hero statistics */
 }
 
 [data-theme="dark"],

@@ -414,7 +414,7 @@ export function AdminCopilotDrawer() {
             <div>
               <div className="flex items-center gap-2">
                 <h3 id={titleId} className="text-sm font-bold text-[var(--text-primary)]">Admin Copilot</h3>
-                <span className="flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-emerald-400 border border-emerald-500/30">
+                <span className="flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-emerald-400 border border-emerald-500/30">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   Live Platform
                 </span>
@@ -505,7 +505,7 @@ export function AdminCopilotDrawer() {
                     <Sparkles className="h-3 w-3 text-amber-400" />
                     <span>JACXI Copilot</span>
                     {m.toolExecuted && (
-                      <span className="rounded bg-amber-500/10 px-1 py-0.2 text-[9px] font-mono text-amber-400 border border-amber-500/20">
+                      <span className="rounded bg-amber-500/10 px-1 py-0.2 text-[10px] font-mono text-amber-400 border border-amber-500/20">
                         {m.toolExecuted}
                       </span>
                     )}
@@ -565,7 +565,7 @@ export function AdminCopilotDrawer() {
 
                           {card.badge && (
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                                 card.badge.tone === 'success'
                                   ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                                   : card.badge.tone === 'warning'
@@ -584,7 +584,7 @@ export function AdminCopilotDrawer() {
                           <div className="grid grid-cols-2 gap-1.5 pt-1 text-[10px]">
                             {card.metrics.map((met, mIdx) => (
                               <div key={mIdx} className="rounded bg-[var(--panel)] px-2 py-1 border border-[var(--border)]/40">
-                                <span className="text-[var(--text-secondary)] block text-[9px]">{met.label}</span>
+                                <span className="text-[var(--text-secondary)] block text-[10px]">{met.label}</span>
                                 <span className="font-semibold text-[var(--text-primary)]">{met.value}</span>
                               </div>
                             ))}

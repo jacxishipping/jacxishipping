@@ -169,7 +169,7 @@ function RateCell({
         {formatCurrency(value)}
       </JXBox>
       {delta !== null && delta !== 0 && referenceRate !== undefined && referenceRate !== null && (
-        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '2px', fontSize: '0.7rem', color: delta < 0 ? 'rgb(22, 163, 74)' : 'rgb(220, 38, 38)'}}>
+        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '2px', fontSize: '0.6875rem', color: delta < 0 ? 'rgb(22, 163, 74)' : 'rgb(220, 38, 38)'}}>
           {formatSignedCurrency(delta)}
         </JXBox>
       )}
@@ -649,22 +649,22 @@ export default function CompanyPriceComparisonPage() {
   };
 
   const renderLegendBar = () => (
-    <JXBox padding="none" border={false} style={{marginBottom: '12px', paddingLeft: '10px', paddingRight: '10px', paddingTop: '8px', paddingBottom: '8px', borderRadius: '12px', border: '1px solid var(--border)', background: 'var(--background)', fontSize: '0.82rem', color: 'var(--text-secondary)', display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center'}}>
+    <JXBox padding="none" border={false} style={{marginBottom: '12px', paddingLeft: '10px', paddingRight: '10px', paddingTop: '8px', paddingBottom: '8px', borderRadius: '12px', border: '1px solid var(--border)', background: 'var(--background)', fontSize: '0.8125rem', color: 'var(--text-secondary)', display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center'}}>
       <JXBox padding="none" border={false} component="span" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
         {viewMode === 'side-by-side'
           ? `Duel view · ${sideBySideCandidates.length} available compan${sideBySideCandidates.length === 1 ? 'y' : 'ies'}`
           : `${comparisonRows.length} ${viewMode === 'state' ? 'state' : 'lane'} row${comparisonRows.length === 1 ? '' : 's'} · ${visibleCompanies.length} compan${visibleCompanies.length === 1 ? 'y' : 'ies'}`}
       </JXBox>
       {vehicleMultiplier !== 1 && (
-        <JXBox padding="none" border={false} component="span" style={{paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '7992px', fontSize: '0.72rem', fontWeight: 600, backgroundColor: 'rgba(var(--accent-gold-rgb), 0.1)', color: 'var(--accent-gold)', border: '1px solid rgba(var(--accent-gold-rgb), 0.25)'}}>
+        <JXBox padding="none" border={false} component="span" style={{paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '7992px', fontSize: '0.75rem', fontWeight: 600, backgroundColor: 'rgba(var(--accent-gold-rgb), 0.1)', color: 'var(--accent-gold)', border: '1px solid rgba(var(--accent-gold-rgb), 0.25)'}}>
           {vehicleMultiplier}x vehicle adjustment
         </JXBox>
       )}
       <JXBox padding="none" border={false} component="span" style={{backgroundColor: 'transparent', borderRadius: 0, marginLeft: 'auto', display: 'inline-flex', gap: '6px', alignItems: 'center'}}>
-        <JXBox padding="none" border={false} component="span" style={{paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '7992px', fontSize: '0.72rem', fontWeight: 600, color: 'rgb(22, 163, 74)', backgroundColor: 'rgba(22, 163, 74, 0.08)', border: '1px solid rgba(22, 163, 74, 0.2)'}}>
+        <JXBox padding="none" border={false} component="span" style={{paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '7992px', fontSize: '0.75rem', fontWeight: 600, color: 'rgb(22, 163, 74)', backgroundColor: 'rgba(22, 163, 74, 0.08)', border: '1px solid rgba(22, 163, 74, 0.2)'}}>
           Lowest
         </JXBox>
-        <JXBox padding="none" border={false} component="span" style={{paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '7992px', fontSize: '0.72rem', fontWeight: 600, color: 'rgb(220, 38, 38)', backgroundColor: 'rgba(220, 38, 38, 0.06)', border: '1px solid rgba(220, 38, 38, 0.15)'}}>
+        <JXBox padding="none" border={false} component="span" style={{paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '7992px', fontSize: '0.75rem', fontWeight: 600, color: 'rgb(220, 38, 38)', backgroundColor: 'rgba(220, 38, 38, 0.06)', border: '1px solid rgba(220, 38, 38, 0.15)'}}>
           Highest
         </JXBox>
       </JXBox>
@@ -694,22 +694,22 @@ export default function CompanyPriceComparisonPage() {
     return (
       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', border: '1px solid var(--border)', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.06)'}}>
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, maxHeight: '620px', overflow: 'auto'}}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
             <thead>
               <tr style={{ background: 'var(--panel)', borderBottom: '1px solid var(--border)' }}>
-                <th style={{ textAlign: 'left', padding: '12px 14px', minWidth: 220, position: 'sticky', top: 0, left: 0, background: 'var(--panel)', zIndex: 3, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-secondary)' }}>
+                <th style={{ textAlign: 'left', padding: '12px 14px', minWidth: 220, position: 'sticky', top: 0, left: 0, background: 'var(--panel)', zIndex: 3, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-secondary)' }}>
                   {matrixViewMode === 'state' ? 'State' : 'Lane'}
                 </th>
                 {visibleCompanies.map((company) => (
                   <th key={company.id} style={{ textAlign: 'right', padding: '12px 14px', minWidth: 150, position: 'sticky', top: 0, background: 'var(--panel)', zIndex: 2 }}>
                     <Link href={`/dashboard/finance/companies/${company.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700}}>{company.name}</JXBox>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.72rem', color: 'var(--text-secondary)', fontWeight: 500}}>{company.destinationLabel}</JXBox>
+                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 500}}>{company.destinationLabel}</JXBox>
                     </Link>
                   </th>
                 ))}
-                <th style={{ textAlign: 'right', padding: '12px 14px', minWidth: 100, position: 'sticky', top: 0, background: 'var(--panel)', zIndex: 2, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-secondary)' }}>Spread</th>
-                <th style={{ textAlign: 'center', padding: '12px 14px', minWidth: 90, position: 'sticky', top: 0, background: 'var(--panel)', zIndex: 2, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-secondary)' }}>Coverage</th>
+                <th style={{ textAlign: 'right', padding: '12px 14px', minWidth: 100, position: 'sticky', top: 0, background: 'var(--panel)', zIndex: 2, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-secondary)' }}>Spread</th>
+                <th style={{ textAlign: 'center', padding: '12px 14px', minWidth: 90, position: 'sticky', top: 0, background: 'var(--panel)', zIndex: 2, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-secondary)' }}>Coverage</th>
               </tr>
             </thead>
             <tbody>
@@ -729,7 +729,7 @@ export default function CompanyPriceComparisonPage() {
                     <td style={{ padding: '10px 14px', position: 'sticky', left: 0, background: 'inherit', zIndex: 1 }}>
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700}}>{row.label}</JXBox>
                       {matrixViewMode === 'lane' && (
-                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.72rem', color: 'var(--text-secondary)'}}>{row.stateCode}</JXBox>
+                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>{row.stateCode}</JXBox>
                       )}
                     </td>
                     {visibleCompanies.map((company) => (
@@ -748,7 +748,7 @@ export default function CompanyPriceComparisonPage() {
                       <SpreadBar spread={row.spread} maxSpread={tableMaxSpread} />
                     </td>
                     <td style={{ padding: '10px 14px', textAlign: 'center' }}>
-                      <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '7992px', fontSize: '0.78rem', fontWeight: row.coverageCount < visibleCompanies.length ? 700 : 500, color: row.coverageCount < visibleCompanies.length ? 'rgb(180, 130, 0)' : 'var(--text-secondary)', backgroundColor: row.coverageCount < visibleCompanies.length ? 'rgba(234, 179, 8, 0.12)' : 'transparent', border: row.coverageCount < visibleCompanies.length ? '1px solid rgba(234, 179, 8, 0.25)' : '1px solid transparent'}}>
+                      <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '7992px', fontSize: '0.75rem', fontWeight: row.coverageCount < visibleCompanies.length ? 700 : 500, color: row.coverageCount < visibleCompanies.length ? 'rgb(180, 130, 0)' : 'var(--text-secondary)', backgroundColor: row.coverageCount < visibleCompanies.length ? 'rgba(234, 179, 8, 0.12)' : 'transparent', border: row.coverageCount < visibleCompanies.length ? '1px solid rgba(234, 179, 8, 0.25)' : '1px solid transparent'}}>
                         {row.coverageCount}/{visibleCompanies.length}
                       </JXBox>
                     </td>

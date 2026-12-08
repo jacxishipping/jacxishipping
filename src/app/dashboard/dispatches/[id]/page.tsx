@@ -934,7 +934,7 @@ export default function DispatchDetailPage() {
                     By {entry.performedByLabel || entry.performedBy}
                   </p>
                   {entry.changes ? (
-                    <JXBox padding="none" border={false} component="pre" style={{margin: '0px', padding: '8px', borderRadius: '12px', backgroundColor: 'var(--background)', color: 'var(--text-secondary)', fontSize: '0.7rem', overflowX: 'auto', whiteSpace: 'pre-wrap', wordBreak: 'break-word'}}>
+                    <JXBox padding="none" border={false} component="pre" style={{margin: '0px', padding: '8px', borderRadius: '12px', backgroundColor: 'var(--background)', color: 'var(--text-secondary)', fontSize: '0.6875rem', overflowX: 'auto', whiteSpace: 'pre-wrap', wordBreak: 'break-word'}}>
                       {JSON.stringify(entry.changes, null, 2)}
                     </JXBox>
                   ) : null}
@@ -979,7 +979,7 @@ export default function DispatchDetailPage() {
           </>}
         >
 
-            <p className="text-sm leading-relaxed" style={{color: 'var(--text-secondary)', fontSize: '0.95rem'}}>
+            <p className="text-sm leading-relaxed" style={{color: 'var(--text-secondary)', fontSize: '1rem'}}>
               Select the shipment batch for this handoff. Each handoff is logged separately on the dispatch, the destination container, and the affected shipments.
             </p>
                         <Autocomplete

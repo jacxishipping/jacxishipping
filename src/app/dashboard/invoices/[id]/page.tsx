@@ -713,10 +713,10 @@ export default function InvoiceDetailPage() {
 								<Pencil className="w-5 h-5" />
 							</JXBox>
 							<div>
-								<p className="text-sm leading-relaxed" style={{fontWeight: 700, fontSize: '1.15rem', color: 'var(--text-primary)', lineHeight: 1.2}}>
+								<p className="text-sm leading-relaxed" style={{fontWeight: 700, fontSize: '1.125rem', color: 'var(--text-primary)', lineHeight: 1.2}}>
 									Edit Invoice & Charges
 								</p>
-								<p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)'}}>
+								<p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>
 									Invoice #{invoice.invoiceNumber} &bull; {invoice.user.name || invoice.user.email}
 								</p>
 							</div>
@@ -765,25 +765,25 @@ export default function InvoiceDetailPage() {
 
 					{/* Live Totals Bar */}
 					<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap'}}>
-						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem'}}>
+						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.875rem'}}>
 							<span className="text-[var(--text-secondary)]">Subtotal:</span>
 							<span className="font-semibold text-[var(--text-primary)]">{formatCurrency(liveLineItemsSubtotal)}</span>
 						</JXBox>
 						{liveDiscount > 0 && (
-							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.85rem'}}>
+							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.875rem'}}>
 								<span className="text-[var(--text-secondary)]">Discount:</span>
 								<span className="font-semibold text-emerald-500">-{formatCurrency(liveDiscount)}</span>
 							</JXBox>
 						)}
 						{liveTax > 0 && (
-							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.85rem'}}>
+							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.875rem'}}>
 								<span className="text-[var(--text-secondary)]">Tax:</span>
 								<span className="font-semibold text-[var(--text-primary)]">+{formatCurrency(liveTax)}</span>
 							</JXBox>
 						)}
 						<JXBox padding="none" border={false} style={{display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.12)', border: '1px solid rgba(var(--accent-gold-rgb), 0.3)', borderRadius: '12px', paddingLeft: '14px', paddingRight: '14px', paddingTop: '4px', paddingBottom: '4px'}}>
-							<span className="text-[0.7rem] font-bold uppercase tracking-wider text-[var(--accent-gold-text)]">Grand Total:</span>
-							<span className="text-[0.95rem] font-bold text-[var(--accent-gold-text)]">{formatCurrency(liveGrandTotal)}</span>
+							<span className="text-[0.6875rem] font-bold uppercase tracking-wider text-[var(--accent-gold-text)]">Grand Total:</span>
+							<span className="text-[1rem] font-bold text-[var(--accent-gold-text)]">{formatCurrency(liveGrandTotal)}</span>
 						</JXBox>
 					</JXBox>
 
@@ -913,10 +913,10 @@ export default function InvoiceDetailPage() {
 													</JXBox>
 													<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '12px'}}>
 														<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, textAlign: 'right', marginRight: '4px'}}>
-															<p className="text-sm leading-relaxed" style={{fontSize: '0.65rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em'}}>
+															<p className="text-sm leading-relaxed" style={{fontSize: '0.625rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em'}}>
 																Line Total
 															</p>
-															<p className="text-sm leading-relaxed" style={{fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)'}}>
+															<p className="text-sm leading-relaxed" style={{fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)'}}>
 																{formatCurrency(lineTotal)}
 															</p>
 														</JXBox>
@@ -1228,7 +1228,7 @@ export default function InvoiceDetailPage() {
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
 									<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '4px'}}>Name</JXBox>
-									<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+									<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '1rem', fontWeight: 600, color: 'var(--text-primary)'}}>
 										{invoice.user.name || 'N/A'}
 									</JXBox>
 								</JXBox>
@@ -1499,10 +1499,10 @@ export default function InvoiceDetailPage() {
 										</tr>
 									)}
 									<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-										<th colSpan={4} style={{fontWeight: 700, fontSize: '1.1rem', borderTop: '2px solid var(--border)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
+										<th colSpan={4} style={{fontWeight: 700, fontSize: '1.125rem', borderTop: '2px solid var(--border)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
 											TOTAL
 										</th>
-										<th style={{fontWeight: 700, fontSize: '1.1rem', color: 'var(--accent-gold)', borderTop: '2px solid var(--border)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
+										<th style={{fontWeight: 700, fontSize: '1.125rem', color: 'var(--accent-gold)', borderTop: '2px solid var(--border)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
 											{formatCurrency(invoice.total)}
 										</th>
 									</tr>
@@ -1517,10 +1517,10 @@ export default function InvoiceDetailPage() {
 												</th>
 											</tr>
 											<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-												<th colSpan={4} style={{fontWeight: 700, fontSize: '1.1rem', borderTop: '2px solid var(--border)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
+												<th colSpan={4} style={{fontWeight: 700, fontSize: '1.125rem', borderTop: '2px solid var(--border)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
 													BALANCE DUE
 												</th>
-												<th style={{fontWeight: 700, fontSize: '1.1rem', color: balanceDue > 0 ? 'var(--error, #d32f2f)' : 'var(--success)', borderTop: '2px solid var(--border)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
+												<th style={{fontWeight: 700, fontSize: '1.125rem', color: balanceDue > 0 ? 'var(--error, #d32f2f)' : 'var(--success)', borderTop: '2px solid var(--border)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
 													{formatCurrency(balanceDue)}
 												</th>
 											</tr>
@@ -1587,10 +1587,10 @@ export default function InvoiceDetailPage() {
 										<FileText className="w-4 h-4" />
 									</JXBox>
 									<div>
-										<p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.2}}>
+										<p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.2}}>
 											Live PDF Preview
 										</p>
-										<p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', color: 'var(--text-secondary)'}}>
+										<p className="text-sm leading-relaxed" style={{fontSize: '0.6875rem', color: 'var(--text-secondary)'}}>
 											{invoice.invoiceNumber} &bull; Auto-syncs on edit
 										</p>
 									</div>
@@ -1674,10 +1674,10 @@ export default function InvoiceDetailPage() {
 								<CreditCard className="w-5 h-5" />
 							</JXBox>
 							<div>
-								<p className="text-sm leading-relaxed" style={{fontWeight: 700, fontSize: '1.15rem', color: 'var(--text-primary)', lineHeight: 1.2}}>
+								<p className="text-sm leading-relaxed" style={{fontWeight: 700, fontSize: '1.125rem', color: 'var(--text-primary)', lineHeight: 1.2}}>
 									Pay Invoice
 								</p>
-								<p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)'}}>
+								<p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>
 									{invoice.invoiceNumber} &bull; {formatCurrency(balanceDue > 0 ? balanceDue : invoice.total)} due
 								</p>
 							</div>
@@ -1786,7 +1786,7 @@ export default function InvoiceDetailPage() {
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'flex-start', gap: '12px'}}>
 								<Shield className="h-4 w-4 text-[var(--info)] shrink-0 mt-0.5" />
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-									<p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+									<p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text-primary)'}}>
 										Secure Payment
 									</p>
 									<p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '2px'}}>

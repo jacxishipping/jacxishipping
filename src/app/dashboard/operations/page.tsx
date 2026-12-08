@@ -1045,7 +1045,7 @@ export default function OperationsBoardPage() {
                                 {s.vehicleYear || ''} {s.vehicleMake || 'Vehicle'} {s.vehicleModel || ''}
                               </h4>
                               {dwellDays >= 14 ? (
-                                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-red-500/10 text-red-500 border border-red-500/30">
+                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-500/10 text-red-500 border border-red-500/30">
                                   {dwellDays}d Dwell
                                 </span>
                               ) : (
@@ -1063,27 +1063,27 @@ export default function OperationsBoardPage() {
                             {/* Tags: Keys, Title, Destination Port */}
                             <div className="mt-1.5 flex items-center gap-1.5 flex-wrap">
                               {s.hasKey ? (
-                                <span className="text-[9px] font-semibold px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-500 flex items-center gap-0.5">
+                                <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-500 flex items-center gap-0.5">
                                   <Key className="w-2.5 h-2.5" /> Keys
                                 </span>
                               ) : (
-                                <span className="text-[9px] font-semibold px-1.5 py-0.2 rounded bg-neutral-500/10 text-neutral-400">
+                                <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-neutral-500/10 text-neutral-400">
                                   No Keys
                                 </span>
                               )}
 
                               {s.hasTitle ? (
-                                <span className="text-[9px] font-semibold px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-500 flex items-center gap-0.5">
+                                <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-500 flex items-center gap-0.5">
                                   <FileCheck className="w-2.5 h-2.5" /> Title OK
                                 </span>
                               ) : (
-                                <span className="text-[9px] font-semibold px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-500 font-bold flex items-center gap-0.5">
+                                <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-amber-500/15 text-amber-500 font-bold flex items-center gap-0.5">
                                   <AlertCircle className="w-2.5 h-2.5" /> Title Pending
                                 </span>
                               )}
 
                               {s.destinationPort && (
-                                <span className="text-[9px] font-mono font-bold px-1.5 py-0.2 rounded bg-blue-500/10 text-blue-400">
+                                <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-blue-500/10 text-blue-400">
                                   {s.destinationPort.split('(')[0]}
                                 </span>
                               )}
@@ -1381,14 +1381,14 @@ export default function OperationsBoardPage() {
 
                           <div className="mt-1 flex items-center gap-1.5 flex-wrap">
                             {s.destinationPort && (
-                              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-[var(--accent-gold)]/10 text-[var(--accent-gold)]">
+                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--accent-gold)]/10 text-[var(--accent-gold)]">
                                 Port: {s.destinationPort}
                               </span>
                             )}
                             {s.hasTitle ? (
-                              <span className="text-[9px] font-semibold text-emerald-500">✓ Title OK</span>
+                              <span className="text-[10px] font-semibold text-emerald-500">✓ Title OK</span>
                             ) : (
-                              <span className="text-[9px] font-semibold text-amber-500">⚠️ Title Pending</span>
+                              <span className="text-[10px] font-semibold text-amber-500">⚠️ Title Pending</span>
                             )}
                           </div>
 
@@ -1538,7 +1538,7 @@ export default function OperationsBoardPage() {
                                   {vehicleInSlot ? (
                                     <div className="truncate">
                                       <span>🚗 #{slotIdx + 1}</span>
-                                      <p className="truncate text-[9px] text-[var(--text-secondary)]">{vehicleInSlot.vehicleMake || 'Car'}</p>
+                                      <p className="truncate text-[10px] text-[var(--text-secondary)]">{vehicleInSlot.vehicleMake || 'Car'}</p>
                                     </div>
                                   ) : (
                                     <span>Empty</span>

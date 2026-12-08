@@ -961,7 +961,7 @@ export default function ContainersPage() {
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingTop: '16px', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '4px'}}>
                         <Package style={{ fontSize: 14, color: 'var(--accent-gold)' }} />
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-primary)'}}>
+                        <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text-primary)'}}>
                           {container._count.shipments}/{container.maxCapacity}
                         </p>
                       </JXBox>

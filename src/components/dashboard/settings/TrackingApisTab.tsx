@@ -419,21 +419,21 @@ export function TrackingApisTab() {
           {/* Status Details Bar */}
           <div style={{padding: '20px', borderRadius: '10px', border: '1px solid var(--border)', backgroundColor: 'var(--background)', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px'}}>
             <div>
-              <p style={{fontSize: '0.78rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>
+              <p style={{fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>
                 Supabase URL
               </p>
-              <p style={{fontSize: '0.88rem', color: 'var(--text-primary)', marginTop: '4px', fontFamily: 'monospace'}}>
+              <p style={{fontSize: '0.875rem', color: 'var(--text-primary)', marginTop: '4px', fontFamily: 'monospace'}}>
                 {supabase?.supabaseUrl || 'Not configured'}
               </p>
             </div>
 
             <div>
-              <p style={{fontSize: '0.78rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>
+              <p style={{fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>
                 Token Expiration
               </p>
               <div style={{display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px'}}>
                 <Clock className="w-4 h-4 text-[var(--accent-gold-text)]" />
-                <p style={{fontSize: '0.88rem', color: 'var(--text-primary)', fontWeight: 600}}>
+                <p style={{fontSize: '0.875rem', color: 'var(--text-primary)', fontWeight: 600}}>
                   {supabase?.tokenExpiresAt
                     ? `${new Date(supabase.tokenExpiresAt).toLocaleString()} (${formatExpiryTime(supabase.secondsUntilExpiry)})`
                     : 'N/A'}
@@ -442,10 +442,10 @@ export function TrackingApisTab() {
             </div>
 
             <div>
-              <p style={{fontSize: '0.78rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>
+              <p style={{fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>
                 Masked Refresh Token
               </p>
-              <p style={{fontSize: '0.88rem', color: 'var(--text-primary)', marginTop: '4px', fontFamily: 'monospace'}}>
+              <p style={{fontSize: '0.875rem', color: 'var(--text-primary)', marginTop: '4px', fontFamily: 'monospace'}}>
                 {supabase?.maskedRefreshToken || 'None'}
               </p>
             </div>
@@ -456,10 +456,10 @@ export function TrackingApisTab() {
             <div style={{display: 'flex', alignItems: 'center', gap: '12px'}}>
               <Zap className="w-5 h-5 text-[var(--accent-gold-text)]" />
               <div>
-                <p style={{fontSize: '0.88rem', fontWeight: 650, color: 'var(--text-primary)'}}>
+                <p style={{fontSize: '0.875rem', fontWeight: 650, color: 'var(--text-primary)'}}>
                   Test Automatic Token Renewal
                 </p>
-                <p style={{fontSize: '0.8rem', color: 'var(--text-secondary)'}}>
+                <p style={{fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>
                   Exchanges the refresh token for a fresh Supabase JWT token and updates client headers in real time.
                 </p>
               </div>
@@ -478,7 +478,7 @@ export function TrackingApisTab() {
           {/* Credentials Edit Form */}
           {showEditCredentials && (
             <form onSubmit={handleSaveCredentials} style={{padding: '24px', borderRadius: '10px', border: '1px solid var(--border)', backgroundColor: 'var(--panel)', display: 'flex', flexDirection: 'column', gap: '16px'}}>
-              <p style={{fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px'}}>
+              <p style={{fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px'}}>
                 Update Tracking Service Credentials
               </p>
 
@@ -540,10 +540,10 @@ export function TrackingApisTab() {
 
           {/* AIS Credentials Form */}
           <div style={{padding: '24px', borderRadius: '10px', border: '1px solid var(--border)', backgroundColor: 'var(--panel)', display: 'flex', flexDirection: 'column', gap: '16px'}}>
-            <p style={{fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px'}}>
+            <p style={{fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '8px'}}>
               AIS Provider API Keys
             </p>
-            <p style={{fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '8px'}}>
+            <p style={{fontSize: '0.8125rem', color: 'var(--text-secondary)', marginBottom: '8px'}}>
               Enter your API keys for real-time vessel tracking. The map will fall back through providers in order: MarineTraffic → VesselFinder → AISHub → Simulated.
             </p>
 
@@ -615,26 +615,26 @@ export function TrackingApisTab() {
 
           {/* Quick-Pick Sample Container Chips */}
           <div style={{display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap'}}>
-            <p style={{fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 600}}>
+            <p style={{fontSize: '0.8125rem', color: 'var(--text-secondary)', fontWeight: 600}}>
               Sample Numbers:
             </p>
             <button type="button" onClick={() => {
                 setTrackingNumber('TRKU3019842');
                 setTestTarget('pipeline');
-              }} style={{fontSize: '0.75rem', fontFamily: 'monospace'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">"TRKU3019842 (Turkon)"</button>
+              }} style={{fontSize: '0.75rem', fontFamily: 'monospace'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">"TRKU3019842 (Turkon)"</button>
             <button type="button" onClick={() => {
                 setTrackingNumber('UETU6059142');
                 setTestTarget('pipeline');
-              }} style={{fontSize: '0.75rem', fontFamily: 'monospace'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">"UETU6059142 (PGL/Maersk)"</button>
+              }} style={{fontSize: '0.75rem', fontFamily: 'monospace'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">"UETU6059142 (PGL/Maersk)"</button>
             <button type="button" onClick={() => {
                 setTrackingNumber('MSKU9876543');
                 setTestTarget('pipeline');
-              }} style={{fontSize: '0.75rem', fontFamily: 'monospace'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">"MSKU9876543 (Maersk)"</button>
+              }} style={{fontSize: '0.75rem', fontFamily: 'monospace'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">"MSKU9876543 (Maersk)"</button>
             {data?.recentContainers?.slice(0, 4).map((c) => (
               <button type="button" key={c.id} onClick={() => {
                   setTrackingNumber(c.containerNumber);
                   setTestTarget('pipeline');
-                }} style={{fontSize: '0.75rem', fontFamily: 'monospace'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{`${c.containerNumber} (${c.shippingLine || 'DB'})`}</button>
+                }} style={{fontSize: '0.75rem', fontFamily: 'monospace'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{`${c.containerNumber} (${c.shippingLine || 'DB'})`}</button>
             ))}
           </div>
 
@@ -673,7 +673,7 @@ export function TrackingApisTab() {
                   ) : (
                     <AlertTriangle className="w-5 h-5 text-amber-500" />
                   )}
-                  <p style={{fontWeight: 700, fontSize: '0.95rem', color: 'var(--text-primary)'}}>
+                  <p style={{fontWeight: 700, fontSize: '1rem', color: 'var(--text-primary)'}}>
                     {testResult.success ? 'Query Succeeded' : 'Query Completed with Warning'}
                   </p>
                   <StatusBadge
@@ -681,9 +681,9 @@ export function TrackingApisTab() {
                     label={`HTTP ${testResult.httpStatus || 200}`}
                     size="sm"
                   />
-                  <span style={{fontSize: '0.75rem', fontWeight: 650}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{`${testResult.latencyMs || 0} ms`}</span>
+                  <span style={{fontSize: '0.75rem', fontWeight: 650}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{`${testResult.latencyMs || 0} ms`}</span>
                   {testResult.detectedSource && (
-                    <span style={{fontSize: '0.75rem', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.1)', color: 'var(--accent-gold)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{`Source: ${testResult.detectedSource}`}</span>
+                    <span style={{fontSize: '0.75rem', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.1)', color: 'var(--accent-gold)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{`Source: ${testResult.detectedSource}`}</span>
                   )}
                 </div>
 
@@ -709,7 +709,7 @@ export function TrackingApisTab() {
 
               {/* Message notice */}
               {testResult.message && (
-                <p style={{fontSize: '0.84rem', color: 'var(--text-secondary)'}}>
+                <p style={{fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
                   {testResult.message}
                 </p>
               )}
@@ -721,7 +721,7 @@ export function TrackingApisTab() {
                     <p style={{fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 700, textTransform: 'uppercase'}}>
                       Container #
                     </p>
-                    <p style={{fontSize: '0.9rem', color: 'var(--text-primary)', fontWeight: 650, fontFamily: 'monospace'}}>
+                    <p style={{fontSize: '0.875rem', color: 'var(--text-primary)', fontWeight: 650, fontFamily: 'monospace'}}>
                       {testResult.snapshot?.containerNumber || testResult.unified?.containerNumber || trackingNumber}
                     </p>
                   </div>
@@ -730,7 +730,7 @@ export function TrackingApisTab() {
                     <p style={{fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 700, textTransform: 'uppercase'}}>
                       Status
                     </p>
-                    <p style={{fontSize: '0.9rem', color: 'var(--accent-gold)', fontWeight: 650}}>
+                    <p style={{fontSize: '0.875rem', color: 'var(--accent-gold)', fontWeight: 650}}>
                       {testResult.snapshot?.status || testResult.unified?.shipmentStatus || 'In Transit'}
                     </p>
                   </div>
@@ -739,7 +739,7 @@ export function TrackingApisTab() {
                     <p style={{fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 700, textTransform: 'uppercase'}}>
                       Vessel / Voyage
                     </p>
-                    <p style={{fontSize: '0.9rem', color: 'var(--text-primary)'}}>
+                    <p style={{fontSize: '0.875rem', color: 'var(--text-primary)'}}>
                       {testResult.snapshot?.vesselName || testResult.unified?.company?.name || 'N/A'} {testResult.snapshot?.voyageNumber ? `(${testResult.snapshot.voyageNumber})` : ''}
                     </p>
                   </div>
@@ -748,7 +748,7 @@ export function TrackingApisTab() {
                     <p style={{fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 700, textTransform: 'uppercase'}}>
                       Route (POL ➔ POD)
                     </p>
-                    <p style={{fontSize: '0.85rem', color: 'var(--text-primary)'}}>
+                    <p style={{fontSize: '0.875rem', color: 'var(--text-primary)'}}>
                       {[testResult.snapshot?.loadingPort || testResult.unified?.pol, testResult.snapshot?.destinationPort || testResult.unified?.pod].filter(Boolean).join(' ➔ ') || 'N/A'}
                     </p>
                   </div>
@@ -757,7 +757,7 @@ export function TrackingApisTab() {
 
               {/* Raw JSON Code Block */}
               {jsonExpanded && (
-                <pre style={{padding: '16px', borderRadius: '8px', backgroundColor: '#0a0a0c', color: '#e4e4e7', fontSize: '0.8rem', fontFamily: 'monospace', overflowX: 'auto', maxHeight: '400px', border: '1px solid rgba(255,255,255,0.1)'}}>
+                <pre style={{padding: '16px', borderRadius: '8px', backgroundColor: '#0a0a0c', color: '#e4e4e7', fontSize: '0.8125rem', fontFamily: 'monospace', overflowX: 'auto', maxHeight: '400px', border: '1px solid rgba(255,255,255,0.1)'}}>
                   {JSON.stringify(testResult, null, 2)}
                 </pre>
               )}

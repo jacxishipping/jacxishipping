@@ -63,10 +63,10 @@ export function DashboardHeader({ title, description, meta, actions, className }
 			}}
 		>
 			<div className="flex flex-col gap-1">
-				<h1 className="text-[1.05rem] font-semibold leading-tight text-[var(--text-primary)] md:text-[1.25rem]">
+				<h1 className="text-[1rem] font-semibold leading-tight text-[var(--text-primary)] md:text-[1.25rem]">
 					{title}
 				</h1>
-				{description && <p className="text-[0.9rem] text-[var(--text-secondary)]">{description}</p>}
+				{description && <p className="text-[0.875rem] text-[var(--text-secondary)]">{description}</p>}
 			</div>
 			<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
 				{meta && meta.length > 0 && (
@@ -86,9 +86,9 @@ export function DashboardHeader({ title, description, meta, actions, className }
 									fontFamily: 'inherit',
 								}}
 							>
-								<p className="text-[0.65rem] uppercase tracking-[0.2em] text-[var(--text-secondary)]">{item.label}</p>
+								<p className="text-[0.625rem] uppercase tracking-[0.2em] text-[var(--text-secondary)]">{item.label}</p>
 								<p className="text-[1rem] font-semibold tabular-nums">{item.value}</p>
-								{item.helper && <p className="text-[0.7rem] text-[var(--text-secondary)]">{item.helper}</p>}
+								{item.helper && <p className="text-[0.6875rem] text-[var(--text-secondary)]">{item.helper}</p>}
 							</JXBox>
 						))}
 					</div>
@@ -152,11 +152,11 @@ export function DashboardPanel({
 				>
 					<div className="flex flex-col gap-0.5 min-w-0 overflow-hidden">
 						{title && (
-							<div className="text-[0.95rem] font-semibold tracking-tight text-[var(--text-primary)] overflow-hidden text-ellipsis">{title}</div>
+							<div className="text-[1rem] font-semibold tracking-tight text-[var(--text-primary)] overflow-hidden text-ellipsis">{title}</div>
 						)}
-						{description && <div className="text-[0.8rem] text-[var(--text-secondary)] overflow-hidden text-ellipsis">{description}</div>}
+						{description && <div className="text-[0.8125rem] text-[var(--text-secondary)] overflow-hidden text-ellipsis">{description}</div>}
 					</div>
-					{actions && <div className="flex flex-shrink-0 items-center gap-2 text-[0.8rem]">{actions}</div>}
+					{actions && <div className="flex flex-shrink-0 items-center gap-2 text-[0.8125rem]">{actions}</div>}
 				</header>
 			)}
 			<div

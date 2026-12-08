@@ -290,7 +290,7 @@ export default function CompanyFinancePage() {
           const activeList = row.priceLists?.[0];
           if (!activeList) {
             return (
-              <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                 Not uploaded
               </span>
             );

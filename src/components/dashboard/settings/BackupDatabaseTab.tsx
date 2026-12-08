@@ -459,7 +459,7 @@ export function BackupDatabaseTab() {
             <Clock className="w-4 h-4 text-[var(--accent-gold-text)]" />
             <span className="text-[0.75rem]" style={{fontWeight: "600"}}>LAST BACKUP</span>
           </div>
-          <h6 className="text-[var(--text-primary)] text-[0.95rem] font-semibold leading-tight" style={{fontWeight: "700"}}>
+          <h6 className="text-[var(--text-primary)] text-[1rem] font-semibold leading-tight" style={{fontWeight: "700"}}>
             {lastBackupAt ? new Date(lastBackupAt).toLocaleDateString() : 'Never'}
           </h6>
           <span className="text-[0.75rem]" style={{color: 'var(--text-secondary)'}}>
@@ -472,7 +472,7 @@ export function BackupDatabaseTab() {
             <Car className="w-4 h-4 text-amber-500" />
             <span className="text-[0.75rem]" style={{fontWeight: "600"}}>LIVE SHIPMENTS</span>
           </div>
-          <h6 className="text-[var(--text-primary)] text-[0.95rem] font-semibold leading-tight" style={{fontWeight: "700"}}>
+          <h6 className="text-[var(--text-primary)] text-[1rem] font-semibold leading-tight" style={{fontWeight: "700"}}>
             {dbStats.shipments ?? 0}
           </h6>
           <span className="text-[0.75rem]" style={{color: 'var(--text-secondary)'}}>
@@ -485,7 +485,7 @@ export function BackupDatabaseTab() {
             <Package className="w-4 h-4 text-emerald-500" />
             <span className="text-[0.75rem]" style={{fontWeight: "600"}}>LIVE CONTAINERS</span>
           </div>
-          <h6 className="text-[var(--text-primary)] text-[0.95rem] font-semibold leading-tight" style={{fontWeight: "700"}}>
+          <h6 className="text-[var(--text-primary)] text-[1rem] font-semibold leading-tight" style={{fontWeight: "700"}}>
             {dbStats.containers ?? 0}
           </h6>
           <span className="text-[0.75rem]" style={{color: 'var(--text-secondary)'}}>
@@ -498,7 +498,7 @@ export function BackupDatabaseTab() {
             <DollarSign className="w-4 h-4 text-purple-500" />
             <span className="text-[0.75rem]" style={{fontWeight: "600"}}>LIVE INVOICES</span>
           </div>
-          <h6 className="text-[var(--text-primary)] text-[0.95rem] font-semibold leading-tight" style={{fontWeight: "700"}}>
+          <h6 className="text-[var(--text-primary)] text-[1rem] font-semibold leading-tight" style={{fontWeight: "700"}}>
             {dbStats.invoices ?? 0}
           </h6>
           <span className="text-[0.75rem]" style={{color: 'var(--text-secondary)'}}>
@@ -715,7 +715,7 @@ export function BackupDatabaseTab() {
                       {new Date(b.timestamp).toLocaleString()}
                     </td>
                     <td className="py-3 px-3">
-                      <span style={{height: 20, fontSize: '10px', backgroundColor: b.scope === 'full' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(245, 158, 11, 0.1)', color: b.scope === 'full' ? '#10B981' : '#F59E0B', fontWeight: 600}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{b.scope === 'full' ? 'Full Backup' : 'Custom'}</span>
+                      <span style={{height: 20, fontSize: '10px', backgroundColor: b.scope === 'full' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(245, 158, 11, 0.1)', color: b.scope === 'full' ? '#10B981' : '#F59E0B', fontWeight: 600}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{b.scope === 'full' ? 'Full Backup' : 'Custom'}</span>
                     </td>
                     <td className="py-3 px-3 text-[var(--text-secondary)] font-mono">
                       {b.sizeFormatted}
@@ -761,10 +761,10 @@ export function BackupDatabaseTab() {
       <Modal open={previewModalOpen} onClose={() => !restoringBackup && setPreviewModalOpen(false)} size="md" title={<div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <RotateCcw className="w-5 h-5 text-[var(--accent-gold-text)]" />
-              <h6 className="text-[0.95rem] font-semibold leading-tight" style={{fontWeight: "700"}}>Restore Database from Backup</h6>
+              <h6 className="text-[1rem] font-semibold leading-tight" style={{fontWeight: "700"}}>Restore Database from Backup</h6>
             </div>
             {previewData?.version && (
-              <span className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{`v${previewData.version}`}</span>
+              <span className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{`v${previewData.version}`}</span>
             )}
           </div>} actions={<><Button
             variant="outline"

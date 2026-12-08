@@ -173,7 +173,7 @@ export function SavedFilterPresets<T extends Record<string, any>>({
           size="sm"
           onClick={() => setIsAdding(true)}
           icon={<Plus size={12} />}
-          className="!text-[0.72rem] !py-1 !px-2.5 !h-auto !rounded-lg !border-dashed"
+          className="!text-[0.75rem] !py-1 !px-2.5 !h-auto !rounded-lg !border-dashed"
         >
           Save Current Filter
         </Button>

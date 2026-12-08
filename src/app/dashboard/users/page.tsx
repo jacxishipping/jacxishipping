@@ -213,7 +213,7 @@ export default function UsersPage() {
 			sortable: true,
 			render: (_, row) => (
 				<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '12px'}}>
-					<JXBox padding="none" border={false} style={{width: '32px', height: '32px', borderRadius: '50%', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.15)', color: 'var(--accent-gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600, fontSize: '0.8rem'}}>
+					<JXBox padding="none" border={false} style={{width: '32px', height: '32px', borderRadius: '50%', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.15)', color: 'var(--accent-gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600, fontSize: '0.8125rem'}}>
 						{(row.name || row.email || 'U')[0].toUpperCase()}
 					</JXBox>
 					<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
@@ -248,7 +248,7 @@ export default function UsersPage() {
 			sortable: true,
 			render: (_, row) => (
 				<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-					<p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', color: 'var(--text-primary)'}}>
+					<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-primary)'}}>
 						{showEmailsFor.has(row.id) ? row.email : maskEmail(row.email)}
 					</p>
 					<Tooltip title={showEmailsFor.has(row.id) ? 'Hide email' : 'Show email'} arrow={false}>
@@ -285,7 +285,7 @@ export default function UsersPage() {
 			header: 'Joined',
 			sortable: true,
 			render: (_, row) => (
-				<p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)'}}>
+				<p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>
 					{row.createdAt ? new Date(row.createdAt).toLocaleDateString() : '—'}
 				</p>
 			),

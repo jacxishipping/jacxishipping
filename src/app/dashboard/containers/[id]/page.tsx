@@ -1434,7 +1434,7 @@ function ContainerDetailPageContent() {
 									{isContainerWorkflowLocked && (
 										<JXBox padding="none" border={false} style={{marginBottom: '12px', padding: '10px', borderRadius: '12px', border: '1px solid rgba(234, 179, 8, 0.35)', background: 'rgba(234, 179, 8, 0.08)', display: 'flex', gap: '8px', alignItems: 'flex-start'}}>
 											<AlertTriangle className="w-4 h-4" style={{ color: 'rgb(180, 83, 9)', marginTop: 2 }} />
-											<p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', color: 'rgb(146, 64, 14)'}}>
+											<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'rgb(146, 64, 14)'}}>
 												This container is closed. Status changes require workflow override permission.
 											</p>
 										</JXBox>
@@ -1442,7 +1442,7 @@ function ContainerDetailPageContent() {
 									{statusUpdateError && (
 										<JXBox padding="none" border={false} style={{marginBottom: '12px', padding: '10px', borderRadius: '12px', border: '1px solid rgba(220, 38, 38, 0.25)', background: 'rgba(220, 38, 38, 0.06)', display: 'flex', gap: '8px', alignItems: 'flex-start'}}>
 											<AlertTriangle className="w-4 h-4" style={{ color: 'rgb(185, 28, 28)', marginTop: 2 }} />
-											<p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', color: 'rgb(153, 27, 27)'}}>
+											<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'rgb(153, 27, 27)'}}>
 												{statusUpdateError}
 											</p>
 										</JXBox>
@@ -1515,9 +1515,9 @@ function ContainerDetailPageContent() {
 													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
 														<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '4px'}}>
 															{(shipment as any).paymentMode && (
-																<span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{fontSize: '0.7rem', width: 'fit-content', backgroundColor: (shipment as any).paymentMode === 'CASH' ? 'rgba(var(--success-rgb), 0.1)' : 'rgba(var(--warning-rgb), 0.1)', color: (shipment as any).paymentMode === 'CASH' ? 'var(--success)' : 'var(--warning)'}}>{(shipment as any).paymentMode}</span>
+																<span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{fontSize: '0.6875rem', width: 'fit-content', backgroundColor: (shipment as any).paymentMode === 'CASH' ? 'rgba(var(--success-rgb), 0.1)' : 'rgba(var(--warning-rgb), 0.1)', color: (shipment as any).paymentMode === 'CASH' ? 'var(--success)' : 'var(--warning)'}}>{(shipment as any).paymentMode}</span>
 															)}
-															<span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{fontSize: '0.7rem', width: 'fit-content', backgroundColor: (shipment as any).paymentStatus === 'COMPLETED' ? 'rgba(var(--success-rgb), 0.1)' : 'rgba(var(--text-secondary-rgb), 0.1)', color: (shipment as any).paymentStatus === 'COMPLETED' ? 'var(--success)' : 'var(--text-secondary)'}}>{(shipment as any).paymentStatus || 'PENDING'}</span>
+															<span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{fontSize: '0.6875rem', width: 'fit-content', backgroundColor: (shipment as any).paymentStatus === 'COMPLETED' ? 'rgba(var(--success-rgb), 0.1)' : 'rgba(var(--text-secondary-rgb), 0.1)', color: (shipment as any).paymentStatus === 'COMPLETED' ? 'var(--success)' : 'var(--text-secondary)'}}>{(shipment as any).paymentStatus || 'PENDING'}</span>
 														</JXBox>
 													</th>
 													<th style={{fontWeight: 600, color: 'var(--text-primary)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
@@ -1812,7 +1812,7 @@ function ContainerDetailPageContent() {
 											{container.damages.map((damage) => (
 												<tr key={damage.id} className="hover:bg-[rgba(var(--border-rgb),0.25)]">
 													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8rem'}}>
+														<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8125rem'}}>
 															{damage.shipment
 																? [damage.shipment.vehicleMake, damage.shipment.vehicleModel].filter(Boolean).join(' ') || 'Vehicle'
 																: damage.shipmentId}
@@ -2315,16 +2315,16 @@ function ContainerDetailPageContent() {
 							/>
 						</JXBox>
 						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, textAlign: 'center'}}>
-							<p className="text-sm leading-relaxed" style={{fontWeight: 700, fontSize: '1.1rem', color: 'black'}}>
+							<p className="text-sm leading-relaxed" style={{fontWeight: 700, fontSize: '1.125rem', color: 'black'}}>
 								{container.containerNumber}
 							</p>
 							{container.trackingNumber && (
-								<p className="text-sm leading-relaxed" style={{color: 'gray', fontSize: '0.9rem'}}>
+								<p className="text-sm leading-relaxed" style={{color: 'gray', fontSize: '0.875rem'}}>
 									Tracking: {container.trackingNumber}
 								</p>
 							)}
 						</JXBox>
-						<p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'gray', textAlign: 'center', maxWidth: '80%'}}>
+						<p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'gray', textAlign: 'center', maxWidth: '80%'}}>
 							Scan to view container status and tracking details on mobile.
 						</p>
 						<Button
@@ -2380,7 +2380,7 @@ function ContainerDetailPageContent() {
 				>
 
 						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
-							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)', fontSize: '0.95rem', lineHeight: 1.6}}>
+							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)', fontSize: '1rem', lineHeight: 1.6}}>
 								Create a copy of container <strong>{container.containerNumber}</strong> with all settings.
 							</JXBox>
 							
@@ -2422,7 +2422,7 @@ function ContainerDetailPageContent() {
 										border: '1px solid var(--border)',
 										backgroundColor: 'var(--background)',
 										color: 'var(--text-primary)',
-										fontSize: '0.95rem',
+										fontSize: '1rem',
 									}}
 									autoFocus
 								/>
@@ -2459,7 +2459,7 @@ function ContainerDetailPageContent() {
 				>
 
 						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '24px'}}>
-							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)', fontSize: '0.95rem', lineHeight: 1.6}}>
+							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)', fontSize: '1rem', lineHeight: 1.6}}>
 								This is a container-wide batch shortcut for container <strong>{container.containerNumber}</strong>. Shipment Billing tabs remain the primary place to review and generate invoices one shipment at a time.
 							</JXBox>
 
@@ -2564,7 +2564,7 @@ function ContainerDetailPageContent() {
 				>
 
 						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
-							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)', fontSize: '0.95rem', lineHeight: 1.6}}>
+							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)', fontSize: '1rem', lineHeight: 1.6}}>
 								Are you sure you want to delete container <strong>{container.containerNumber}</strong>?
 							</JXBox>
 							
@@ -2576,7 +2576,7 @@ function ContainerDetailPageContent() {
 											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--error)', fontSize: '0.875rem', marginBottom: '4px'}}>
 												Warning: Container has {container.shipments.length} assigned shipment{container.shipments.length !== 1 ? 's' : ''}
 											</JXBox>
-											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8rem', color: 'var(--text-secondary)'}}>
+											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>
 												You must remove all shipments from this container before deleting it.
 											</JXBox>
 										</JXBox>
@@ -2645,7 +2645,7 @@ function ContainerDetailPageContent() {
 				>
 
 						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
-							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)', fontSize: '0.95rem', lineHeight: 1.6}}>
+							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)', fontSize: '1rem', lineHeight: 1.6}}>
 								Select shipments to assign to container <strong>{container.containerNumber}</strong>.
 							</JXBox>
 
@@ -2717,10 +2717,10 @@ function ContainerDetailPageContent() {
 																}
 															}} checked={filteredAvailableShipments.length > 0 && selectedShipmentIds.length === filteredAvailableShipments.length} style={{color: 'var(--text-secondary)'}} className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-50" />
 													</th>
-													<th style={{fontWeight: 600, fontSize: '0.8rem', color: 'var(--text-secondary)', backgroundColor: 'var(--background)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Vehicle</th>
-													<th style={{fontWeight: 600, fontSize: '0.8rem', color: 'var(--text-secondary)', backgroundColor: 'var(--background)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">VIN</th>
-													<th style={{fontWeight: 600, fontSize: '0.8rem', color: 'var(--text-secondary)', backgroundColor: 'var(--background)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Customer</th>
-													<th style={{fontWeight: 600, fontSize: '0.8rem', color: 'var(--text-secondary)', backgroundColor: 'var(--background)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Status</th>
+													<th style={{fontWeight: 600, fontSize: '0.8125rem', color: 'var(--text-secondary)', backgroundColor: 'var(--background)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Vehicle</th>
+													<th style={{fontWeight: 600, fontSize: '0.8125rem', color: 'var(--text-secondary)', backgroundColor: 'var(--background)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">VIN</th>
+													<th style={{fontWeight: 600, fontSize: '0.8125rem', color: 'var(--text-secondary)', backgroundColor: 'var(--background)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Customer</th>
+													<th style={{fontWeight: 600, fontSize: '0.8125rem', color: 'var(--text-secondary)', backgroundColor: 'var(--background)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Status</th>
 												</tr>
 											</thead>
 											<tbody>

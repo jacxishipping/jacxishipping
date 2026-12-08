@@ -542,10 +542,10 @@ export default function DocumentsPage() {
 											<JXBox padding="none" border={false} key={document.id} className="hover:-translate-y-0.5 hover:!shadow-[0_16px_32px_rgba(var(--text-primary-rgb),0.1)]" style={{borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)', boxShadow: '0 8px 20px rgba(var(--text-primary-rgb), 0.06)', padding: '20px', cursor: 'pointer', transition: 'all 0.2s ease', display: 'flex', flexDirection: 'column', justifyContent: 'space-between'}} onClick={() => setPreviewDocument(document)}>
 												<div>
 													<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '12px'}}>
-														<p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)', flex: 1, wordBreak: 'break-all'}}>
+														<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', flex: 1, wordBreak: 'break-all'}}>
 															{document.name}
 														</p>
-														<JXBox padding="none" border={false} style={{paddingLeft: '8px', paddingRight: '8px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', backgroundColor: 'var(--background)', border: '1px solid var(--border)', color: 'var(--text-secondary)', marginLeft: '8px', flexShrink: 0}}>
+														<JXBox padding="none" border={false} style={{paddingLeft: '8px', paddingRight: '8px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '8px', fontSize: '0.625rem', fontWeight: 700, textTransform: 'uppercase', backgroundColor: 'var(--background)', border: '1px solid var(--border)', color: 'var(--text-secondary)', marginLeft: '8px', flexShrink: 0}}>
 															{document.fileType.split('/')[1] || 'FILE'}
 														</JXBox>
 													</JXBox>
@@ -665,7 +665,7 @@ export default function DocumentsPage() {
 											<StatusBadge status={inv.status} size="sm" />
 										</div>
 
-										<p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px'}}>
+										<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px'}}>
 											{inv.user?.name || inv.user?.email || 'Customer'}
 										</p>
 
@@ -752,11 +752,11 @@ export default function DocumentsPage() {
                             <JXBox padding="none" border={false} key={item.title} style={{padding: '12px', border: '1px solid var(--border)', borderRadius: '16px', backgroundColor: 'var(--background)'}}>
                                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--accent-gold)', marginBottom: '6px'}}>
                                     {item.icon}
-                                    <p className="text-sm leading-relaxed" style={{fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-primary)'}}>
+                                    <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-primary)'}}>
                                         {item.title}
                                     </p>
                                 </JXBox>
-                                <p className="text-sm leading-relaxed" style={{fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: 1.55}}>
+                                <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.55}}>
                                     {item.text}
                                 </p>
                             </JXBox>
