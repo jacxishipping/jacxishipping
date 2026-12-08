@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useRef, useEffect, type ReactNode } from 'react';
+import { Fragment, useState, useMemo, useRef, useEffect, type ReactNode } from 'react';
 import { ArrowUpDown, ArrowUp, ArrowDown, Trash2, Download, Edit, Columns, Search, AlignJustify, ListFilter, X, LayoutGrid, Table as TableIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { EmptyState } from '@/components/design-system';
@@ -53,6 +53,13 @@ export interface Column<T> {
   width?: string;
   align?: 'left' | 'center' | 'right';
   className?: string;
+  /** Render a full-width band before this column's row (section headers in
+   *  grouped tables). */
+  rowPrefix?: (row: T, rowIndex: number) => ReactNode;
+  /** Render a full-width band after this column's row. */
+  rowSuffix?: (row: T, rowIndex: number) => ReactNode;
+  /** `th` instead of `td` for the body cell (row headers). */
+  isRowHeader?: boolean;
 }
 
 function isRowKey<T extends object>(row: T, key: PropertyKey): key is keyof T {
@@ -96,6 +103,24 @@ interface DataTableProps<T> {
   getRowClassName?: (row: T, rowIndex: number) => string | undefined;
   className?: string;
   showToolbar?: boolean;
+  /** Footer rendered under the table, inside the same bordered surface
+   *  (totals rows, summary lines). */
+  footer?: ReactNode;
+  /** Replaces the default "No results found" empty state. */
+  emptyState?: ReactNode;
+  /** Hide the "Showing N results" footer line. */
+  showFooter?: boolean;
+  /** Omit the outer border/rounded wrapper, e.g. inside a panel that
+   *  already provides one. */
+  borderless?: boolean;
+  /** Extra class for the <table> element (cell padding variants, etc.). */
+  tableClassName?: string;
+  /** Force the table layout on phones instead of the card view. Use for
+   *  print manifests and dense financial grids where cards lose columns. */
+  forceTableView?: boolean;
+  /** Keep the first column pinned while the table scrolls horizontally
+   *  (wide comparison matrices). */
+  stickyFirstColumn?: boolean;
 }
 
 type SortDirection = 'asc' | 'desc' | null;
@@ -125,6 +150,13 @@ export function DataTable<T extends object>({
   getRowClassName,
   className,
   showToolbar = true,
+  footer,
+  emptyState,
+  showFooter = true,
+  borderless = false,
+  tableClassName,
+  forceTableView = false,
+  stickyFirstColumn = false,
 }: DataTableProps<T>) {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [sortColumn, setSortColumn] = useState<string | null>(null);
@@ -495,7 +527,7 @@ export function DataTable<T extends object>({
       )}
 
       {/* Mobile Card View (shown on mobile when mobileLayout === 'cards') */}
-      {mobileLayout === 'cards' && (
+      {mobileLayout === 'cards' && !forceTableView && (
         <div className="sm:hidden space-y-2.5">
           {selectable && sortedData.length > 0 && (
             <div className="flex items-center justify-between px-3 py-1.5 bg-[var(--panel)] border border-[var(--border)] rounded-lg text-xs">
@@ -516,11 +548,13 @@ export function DataTable<T extends object>({
 
           {sortedData.length === 0 ? (
             <div className="border border-[var(--border)] rounded-lg p-6 bg-[var(--panel)]">
-              <EmptyState
-                icon={<Search />}
-                title="No results found"
-                description="Try adjusting your search or filters"
-              />
+              {emptyState ?? (
+                <EmptyState
+                  icon={<Search />}
+                  title="No results found"
+                  description="Try adjusting your search or filters"
+                />
+              )}
             </div>
           ) : (
             sortedData.map((row, rowIndex) => {
@@ -639,10 +673,11 @@ export function DataTable<T extends object>({
 
       {/* Table */}
       <div className={cn(
-        "overflow-x-auto border border-[var(--border)] rounded-lg",
-        mobileLayout === 'cards' ? "hidden sm:block" : "block"
+        "overflow-x-auto",
+        !borderless && "border border-[var(--border)] rounded-lg",
+        mobileLayout === 'cards' && !forceTableView ? "hidden sm:block" : "block"
       )}>
-        <table className="w-full">
+        <table className={cn("w-full", tableClassName)}>
           <thead
             className={cn(
               'bg-[var(--panel)] border-b border-[var(--border)]',
@@ -660,7 +695,7 @@ export function DataTable<T extends object>({
                   />
                 </th>
               )}
-              {visibleColumns.map((column) => (
+              {visibleColumns.map((column, columnIndex) => (
                 <th
                   key={column.key}
                   scope="col"
@@ -671,6 +706,7 @@ export function DataTable<T extends object>({
                     column.align === 'right' && 'text-right',
                     (!column.align || column.align === 'left') && 'text-left',
                     density === 'compact' ? 'px-2 py-1 text-xs' : 'px-4 py-3 text-sm',
+                    stickyFirstColumn && columnIndex === 0 && 'sticky left-0 z-[1] bg-[var(--panel)]',
                     column.className
                   )}
                   style={{ width: column.width }}
@@ -724,11 +760,13 @@ export function DataTable<T extends object>({
                   colSpan={visibleColumns.length + (selectable ? 1 : 0) + (hasActionsColumn ? 1 : 0)}
                   className="px-4 py-8"
                 >
-                  <EmptyState
-                    icon={<Search />}
-                    title="No results found"
-                    description="Try adjusting your search or filters"
-                  />
+                  {emptyState ?? (
+                    <EmptyState
+                      icon={<Search />}
+                      title="No results found"
+                      description="Try adjusting your search or filters"
+                    />
+                  )}
                 </td>
               </tr>
             ) : (
@@ -760,31 +798,112 @@ export function DataTable<T extends object>({
                         />
                       </td>
                     )}
-                    {visibleColumns.map((column) => {
+                    {visibleColumns.map((column, columnIndex) => {
                       const isActionsCol =
                         column.key === 'actions' ||
                         column.header?.toLowerCase() === 'actions' ||
                         (column.key === 'id' && column.header?.toLowerCase() === 'actions');
+                      const Cell = column.isRowHeader ? 'th' : 'td';
+                      const prefix = column.rowPrefix?.(row, rowIndex);
+                      const suffix = column.rowSuffix?.(row, rowIndex);
 
                       return (
-                        <td
-                          key={column.key}
-                          className={cn(
-                            'text-[var(--text-primary)]',
-                            column.align === 'center' && 'text-center',
-                            column.align === 'right' && 'text-right tabular-nums',
-                            (!column.align || column.align === 'left') && 'text-left',
-                            density === 'compact' ? 'px-2.5 py-1 text-xs' : 'px-4 py-3 text-sm',
-                            column.className
-                          )}
-                          onClick={(e) => {
-                            if (isActionsCol) {
-                              e.stopPropagation();
-                            }
-                          }}
-                        >
-                          {renderCell(column, row)}
-                        </td>
+                        <Fragment key={column.key}>
+                          {prefix ? (
+                            <tr>
+                              <th
+                                scope="rowgroup"
+                                colSpan={visibleColumns.length + (selectable ? 1 : 0) + (hasActionsColumn ? 1 : 0)}
+                                className="border-y border-[var(--border)] bg-[var(--background)] p-0 text-left"
+                              >
+                                {prefix}
+                              </th>
+                            </tr>
+                          ) : null}
+                          <tr
+                            className={cn(
+                              'transition-colors',
+                              zebraStripes && rowIndex % 2 === 1 && 'bg-[var(--panel)]/40',
+                              onRowClick && 'cursor-pointer hover:bg-[var(--panel)]',
+                              isSelected && 'bg-[var(--accent-gold)]/5',
+                              customRowClassName
+                            )}
+                            onClick={() => onRowClick?.(row)}
+                            onMouseEnter={() => onRowHover?.(row)}
+                          >
+                            {selectable && (
+                              <td className={cn(density === 'compact' ? 'px-2 py-0.5' : 'px-4 py-3')} onClick={(e) => e.stopPropagation()}>
+                                <GoldCheckbox
+                                  checked={isSelected}
+                                  onChange={(checked) => handleSelectRow(rowId, checked)}
+                                  label="Select row"
+                                />
+                              </td>
+                            )}
+                            {visibleColumns.map((col, colIndex) => {
+                              const cellIsActions =
+                                col.key === 'actions' ||
+                                col.header?.toLowerCase() === 'actions' ||
+                                (col.key === 'id' && col.header?.toLowerCase() === 'actions');
+                              const BodyCell = col.isRowHeader ? 'th' : 'td';
+                              return (
+                                <BodyCell
+                                  key={col.key}
+                                  scope={col.isRowHeader ? 'row' : undefined}
+                                  className={cn(
+                                    'text-[var(--text-primary)]',
+                                    col.align === 'center' && 'text-center',
+                                    col.align === 'right' && 'text-right tabular-nums',
+                                    (!col.align || col.align === 'left') && 'text-left',
+                                    density === 'compact' ? 'px-2.5 py-1 text-xs' : 'px-4 py-3 text-sm',
+                                    stickyFirstColumn && colIndex === 0 && 'sticky left-0 z-[1] bg-[var(--panel)]',
+                                    col.className
+                                  )}
+                                  onClick={(e) => {
+                                    if (cellIsActions) e.stopPropagation();
+                                  }}
+                                >
+                                  {renderCell(col, row)}
+                                </BodyCell>
+                              );
+                            })}
+                            {hasActionsColumn && (
+                              <td className={cn(density === 'compact' ? 'px-2 py-0.5' : 'px-4 py-3')} onClick={(e) => e.stopPropagation()}>
+                                {renderRowActions ? (
+                                  renderRowActions(row)
+                                ) : (
+                                  <div className="flex items-center justify-end gap-1">
+                                    {onEdit && (
+                                      <button
+                                        type="button"
+                                        onClick={() => onEdit(row)}
+                                        className={cn(
+                                          "rounded transition-colors hover:bg-[var(--panel)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] inline-flex items-center justify-center",
+                                          density === 'compact' ? 'p-1 min-h-[24px] min-w-[24px]' : 'p-1.5 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0'
+                                        )}
+                                        aria-label={`Edit row ${rowId}`}
+                                        title="Edit"
+                                      >
+                                        <Edit className={cn("text-[var(--text-secondary)]", density === 'compact' ? 'w-3.5 h-3.5' : 'w-4 h-4')} />
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
+                              </td>
+                            )}
+                          </tr>
+                          {suffix ? (
+                            <tr>
+                              <th
+                                scope="rowgroup"
+                                colSpan={visibleColumns.length + (selectable ? 1 : 0) + (hasActionsColumn ? 1 : 0)}
+                                className="border-y border-[var(--border)] bg-[var(--background)] p-0 text-left"
+                              >
+                                {suffix}
+                              </th>
+                            </tr>
+                          ) : null}
+                        </Fragment>
                       );
                     })}
                     {hasActionsColumn && (
@@ -817,10 +936,11 @@ export function DataTable<T extends object>({
             )}
           </tbody>
         </table>
+        {footer}
       </div>
 
       {/* Footer info */}
-      {data.length > 0 && (
+      {showFooter && data.length > 0 && (
         <div className="flex items-center justify-between text-sm text-[var(--text-secondary)]">
           <span>
             Showing {sortedData.length} results

@@ -1768,30 +1768,23 @@ function CompanyLedgerDetailPageContent() {
                 {/* Instant matching preview */}
                 {inlineMatchedRates.length > 0 ? (
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', border: '1px solid var(--border)', borderRadius: '12px', overflow: 'hidden'}}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8125rem' }}>
-                      <thead>
-                        <tr style={{ background: 'var(--panel)', borderBottom: '1px solid var(--border)' }}>
-                          <th style={{ textAlign: 'left', padding: '6px 10px', minWidth: 60 }}>State</th>
-                          <th style={{ textAlign: 'left', padding: '6px 10px' }}>Branch</th>
-                          <th style={{ textAlign: 'left', padding: '6px 10px' }}>City</th>
-                          <th style={{ textAlign: 'left', padding: '6px 10px' }}>Loading Point</th>
-                          <th style={{ textAlign: 'right', padding: '6px 10px' }}>Exact Rate</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {inlineMatchedRates.map((row, idx) => (
-                          <tr key={`${row.stateCode}-${row.branch}-${row.city}-${idx}`} style={{ borderBottom: '1px solid var(--border)' }}>
-                            <td style={{ padding: '6px 10px', fontWeight: 750 }}>{row.stateCode}</td>
-                            <td style={{ padding: '6px 10px' }}>{row.branch || '-'}</td>
-                            <td style={{ padding: '6px 10px', color: 'var(--text-secondary)' }}>{row.city || '-'}</td>
-                            <td style={{ padding: '6px 10px', color: 'var(--text-secondary)' }}>{row.loadingPoint || '-'}</td>
-                            <td style={{ padding: '6px 10px', textAlign: 'right', fontWeight: 750, color: 'var(--text-primary)' }}>
-                              {formatCurrency(row.total)}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                    <DataTable
+                      data={inlineMatchedRates.map((row, idx) => ({ ...row, rateIndex: idx }))}
+                      keyField="rateIndex"
+                      showToolbar={false}
+                      showFooter={false}
+                      zebraStripes={false}
+                      enableColumnVisibility={false}
+                      stickyHeader={false}
+                      borderless
+                      columns={[
+                        { key: 'stateCode', header: 'State', width: '60px', render: (_, row) => <span className="font-bold">{row.stateCode}</span> },
+                        { key: 'branch', header: 'Branch', render: (_, row) => row.branch || '-' },
+                        { key: 'city', header: 'City', render: (_, row) => <span className="text-[var(--text-secondary)]">{row.city || '-'}</span> },
+                        { key: 'loadingPoint', header: 'Loading Point', render: (_, row) => <span className="text-[var(--text-secondary)]">{row.loadingPoint || '-'}</span> },
+                        { key: 'total', header: 'Exact Rate', align: 'right', render: (_, row) => <span className="font-bold text-[var(--text-primary)]">{formatCurrency(row.total)}</span> },
+                      ]}
+                    />
                     {totalInlineMatches > 6 && (
                       <JXBox padding="none" border={false} style={{borderRadius: 0, padding: '8px', textAlign: 'center', background: 'var(--panel)', fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px'}}>
                         <span>Showing 6 of {totalInlineMatches} matching rates.</span>
@@ -2276,57 +2269,47 @@ function CompanyLedgerDetailPageContent() {
                 </JXBox>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', border: '1px solid var(--border)', borderRadius: '16px', overflow: 'hidden'}}>
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, maxHeight: '380px', overflow: 'auto'}}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
-                      <thead>
-                        <tr style={{ background: 'var(--panel)', borderBottom: '1px solid var(--border)' }}>
-                          <th style={{ textAlign: 'left', padding: '10px 12px', minWidth: 90 }}>State</th>
-                          <th style={{ textAlign: 'left', padding: '10px 12px', minWidth: 150 }}>Branch</th>
-                          <th style={{ textAlign: 'left', padding: '10px 12px', minWidth: 150 }}>City</th>
-                          <th style={{ textAlign: 'left', padding: '10px 12px', minWidth: 150 }}>Loading Point</th>
-                          <th style={{ textAlign: 'right', padding: '10px 12px', minWidth: 110 }}>Total</th>
-                          <th style={{ textAlign: 'left', padding: '10px 12px', minWidth: 130 }}>Source</th>
-                          <th style={{ textAlign: 'center', padding: '10px 12px', width: 80 }}>Action</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {priceListPreview.rows.length > 0 ? priceListPreview.rows.map((row, index) => (
-                          <tr key={`${row.stateCode}-${row.branch}-${row.city}-${index}`} style={{ borderBottom: '1px solid var(--border)' }}>
-                            <td style={{ padding: '8px 10px' }}>
-                              <FormField value={row.stateCode} onChange={(event) => handleUpdatePreviewRow(index, 'stateCode', event.target.value.toUpperCase())} inputProps={{ maxLength: 2 }} size="small" />
-                            </td>
-                            <td style={{ padding: '8px 10px' }}>
-                              <FormField value={row.branch} onChange={(event) => handleUpdatePreviewRow(index, 'branch', event.target.value)} size="small" />
-                            </td>
-                            <td style={{ padding: '8px 10px' }}>
-                              <FormField value={row.city} onChange={(event) => handleUpdatePreviewRow(index, 'city', event.target.value)} size="small" />
-                            </td>
-                            <td style={{ padding: '8px 10px' }}>
-                              <FormField value={row.loadingPoint || ''} onChange={(event) => handleUpdatePreviewRow(index, 'loadingPoint', event.target.value)} size="small" />
-                            </td>
-                            <td style={{ padding: '8px 10px' }}>
-                              <FormField type="number" value={row.total} onChange={(event) => handleUpdatePreviewRow(index, 'total', event.target.value)} inputProps={{ min: 1 }} size="small" />
-                            </td>
-                            <td style={{ padding: '8px 10px' }}>
-                              <JXBox padding="none" border={false} style={{display: 'inline-flex', alignItems: 'center', gap: '4px', paddingLeft: '8px', paddingRight: '8px', paddingTop: '2.8px', paddingBottom: '2.8px', borderRadius: '8px', border: row.source === 'ai' ? '1px solid rgba(234, 179, 8, 0.5)' : '1px solid var(--border)', background: row.source === 'ai' ? 'rgba(234, 179, 8, 0.1)' : 'var(--panel)', color: 'var(--text-secondary)', fontSize: '0.75rem', fontWeight: 700, whiteSpace: 'nowrap'}}>
+                    <DataTable
+                      data={priceListPreview.rows.map((row, index) => ({ ...row, previewIndex: index }))}
+                      keyField="previewIndex"
+                      showToolbar={false}
+                      showFooter={false}
+                      zebraStripes={false}
+                      enableColumnVisibility={false}
+                      stickyHeader={false}
+                      borderless
+                      emptyState={<div className="py-4 text-center text-[var(--text-secondary)]">No editable branch/city rows were detected. Check state-level rates above or upload a more detailed file.</div>}
+                      columns={[
+                        { key: 'stateCode', header: 'State', width: '90px', render: (_, row) => <FormField value={row.stateCode} onChange={(event) => handleUpdatePreviewRow(row.previewIndex, 'stateCode', event.target.value.toUpperCase())} inputProps={{ maxLength: 2 }} size="small" /> },
+                        { key: 'branch', header: 'Branch', width: '150px', render: (_, row) => <FormField value={row.branch} onChange={(event) => handleUpdatePreviewRow(row.previewIndex, 'branch', event.target.value)} size="small" /> },
+                        { key: 'city', header: 'City', width: '150px', render: (_, row) => <FormField value={row.city} onChange={(event) => handleUpdatePreviewRow(row.previewIndex, 'city', event.target.value)} size="small" /> },
+                        { key: 'loadingPoint', header: 'Loading Point', width: '150px', render: (_, row) => <FormField value={row.loadingPoint || ''} onChange={(event) => handleUpdatePreviewRow(row.previewIndex, 'loadingPoint', event.target.value)} size="small" /> },
+                        { key: 'total', header: 'Total', align: 'right', width: '110px', render: (_, row) => <FormField type="number" value={row.total} onChange={(event) => handleUpdatePreviewRow(row.previewIndex, 'total', event.target.value)} inputProps={{ min: 1 }} size="small" /> },
+                        {
+                          key: 'source',
+                          header: 'Source',
+                          width: '130px',
+                          render: (_, row) => (
+                            <>
+                              <span
+                                className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-2 py-0.5 text-xs font-bold text-[var(--text-secondary)]"
+                                style={{ border: row.source === 'ai' ? '1px solid rgba(234, 179, 8, 0.5)' : '1px solid var(--border)', background: row.source === 'ai' ? 'rgba(234, 179, 8, 0.1)' : 'var(--panel)' }}
+                              >
                                 {row.source || 'unknown'}{row.confidence ? ` / ${row.confidence}` : ''}
-                              </JXBox>
+                              </span>
                               {row.sourceNote && (
-                                <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '2.8px', fontSize: '0.75rem', color: 'var(--text-secondary)', maxWidth: '180px'}}>
-                                  {row.sourceNote}
-                                </JXBox>
+                                <div className="mt-0.5 max-w-[180px] text-xs text-[var(--text-secondary)]">{row.sourceNote}</div>
                               )}
-                            </td>
-                            <td style={{ padding: '8px 10px', textAlign: 'center' }}>
-                              <Button variant="outline" size="sm" onClick={() => handleDeletePreviewRow(index)}>
-                                Delete
-                              </Button>
-                            </td>
-                          </tr>
-                        )) : (
-                          <tr><td colSpan={7} style={{ padding: '16px 12px', textAlign: 'center', color: 'var(--text-secondary)' }}>No editable branch/city rows were detected. Check state-level rates above or upload a more detailed file.</td></tr>
-                        )}
-                      </tbody>
-                    </table>
+                            </>
+                          ),
+                        },
+                      ]}
+                      renderRowActions={(row) => (
+                        <Button variant="outline" size="sm" onClick={() => handleDeletePreviewRow(row.previewIndex)}>
+                          Delete
+                        </Button>
+                      )}
+                    />
                   </JXBox>
                 </JXBox>
               </JXBox>
@@ -2413,30 +2396,24 @@ function CompanyLedgerDetailPageContent() {
               {rateLookupLeg === 'ocean' && (
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', border: '1px solid var(--border)', borderRadius: '16px', overflow: 'hidden'}}>
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, maxHeight: '380px', overflow: 'auto'}}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
-                      <thead>
-                        <tr style={{ background: 'var(--panel)', borderBottom: '1px solid var(--border)' }}>
-                          <th style={{ textAlign: 'left', padding: '10px 12px' }}>State</th>
-                          <th style={{ textAlign: 'left', padding: '10px 12px' }}>Branch</th>
-                          <th style={{ textAlign: 'left', padding: '10px 12px' }}>City</th>
-                          <th style={{ textAlign: 'left', padding: '10px 12px' }}>Loading Point</th>
-                          <th style={{ textAlign: 'right', padding: '10px 12px' }}>Total</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {activePriceListRows.length > 0 ? activePriceListRows.map((row, index) => (
-                          <tr key={`${row.stateCode}-${row.branch}-${row.city}-${index}`} style={{ borderBottom: '1px solid var(--border)' }}>
-                            <td style={{ padding: '10px 12px', fontWeight: 700 }}>{row.stateCode}</td>
-                            <td style={{ padding: '10px 12px' }}>{row.branch || '-'}</td>
-                            <td style={{ padding: '10px 12px' }}>{row.city || '-'}</td>
-                            <td style={{ padding: '10px 12px' }}>{row.loadingPoint || '-'}</td>
-                            <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: 700 }}>{formatCurrency(row.total)}</td>
-                          </tr>
-                        )) : (
-                          <tr><td colSpan={5} style={{ padding: '16px 12px', textAlign: 'center', color: 'var(--text-secondary)' }}>No imported auction rows to display.</td></tr>
-                        )}
-                      </tbody>
-                    </table>
+                    <DataTable
+                      data={activePriceListRows.map((row, index) => ({ ...row, rowIndex: index }))}
+                      keyField="rowIndex"
+                      showToolbar={false}
+                      showFooter={false}
+                      zebraStripes={false}
+                      enableColumnVisibility={false}
+                      stickyHeader={false}
+                      borderless
+                      emptyState={<div className="py-4 text-center text-[var(--text-secondary)]">No imported auction rows to display.</div>}
+                      columns={[
+                        { key: 'stateCode', header: 'State', render: (_, row) => <span className="font-bold">{row.stateCode}</span> },
+                        { key: 'branch', header: 'Branch', render: (_, row) => row.branch || '-' },
+                        { key: 'city', header: 'City', render: (_, row) => row.city || '-' },
+                        { key: 'loadingPoint', header: 'Loading Point', render: (_, row) => row.loadingPoint || '-' },
+                        { key: 'total', header: 'Total', align: 'right', render: (_, row) => <span className="font-bold">{formatCurrency(row.total)}</span> },
+                      ]}
+                    />
                   </JXBox>
                 </JXBox>
               )}
@@ -2868,28 +2845,22 @@ function CompanyLedgerDetailPageContent() {
         {report && report.summary.transactionCount > 0 && (
           <DashboardPanel title="Monthly Report" description="Transaction breakdown by month">
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, overflowX: 'auto'}}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
-                <thead>
-                  <tr style={{ borderBottom: '1px solid var(--border)' }}>
-                    <th style={{ textAlign: 'left', padding: '8px 12px', color: 'var(--text-secondary)', fontWeight: 600 }}>Month</th>
-                    <th style={{ textAlign: 'right', padding: '8px 12px', color: 'var(--text-secondary)', fontWeight: 600 }}>Debit</th>
-                    <th style={{ textAlign: 'right', padding: '8px 12px', color: 'var(--text-secondary)', fontWeight: 600 }}>Credit</th>
-                    <th style={{ textAlign: 'right', padding: '8px 12px', color: 'var(--text-secondary)', fontWeight: 600 }}>Net</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {report.monthlyBreakdown?.map((row) => (
-                    <tr key={row.month} style={{ borderBottom: '1px solid var(--border)' }}>
-                      <td style={{ padding: '8px 12px', fontWeight: 500 }}>{row.month}</td>
-                      <td style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--error)' }}>{formatCurrency(row.debit)}</td>
-                      <td style={{ padding: '8px 12px', textAlign: 'right', color: 'var(--success)' }}>{formatCurrency(row.credit)}</td>
-                      <td style={{ padding: '8px 12px', textAlign: 'right', fontWeight: 600, color: row.net >= 0 ? 'var(--text-primary)' : 'var(--error)' }}>
-                        {formatCurrency(row.net)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              <DataTable
+                data={report.monthlyBreakdown ?? []}
+                keyField="month"
+                showToolbar={false}
+                showFooter={false}
+                zebraStripes={false}
+                enableColumnVisibility={false}
+                stickyHeader={false}
+                borderless
+                columns={[
+                  { key: 'month', header: 'Month', render: (_, row) => <span className="font-medium">{row.month}</span> },
+                  { key: 'debit', header: 'Debit', align: 'right', render: (_, row) => <span className="text-[var(--error)]">{formatCurrency(row.debit)}</span> },
+                  { key: 'credit', header: 'Credit', align: 'right', render: (_, row) => <span className="text-[var(--success)]">{formatCurrency(row.credit)}</span> },
+                  { key: 'net', header: 'Net', align: 'right', render: (_, row) => <span className="font-semibold" style={{ color: row.net >= 0 ? 'var(--text-primary)' : 'var(--error)' }}>{formatCurrency(row.net)}</span> },
+                ]}
+              />
             </JXBox>
           </DashboardPanel>
         )}
@@ -3016,52 +2987,60 @@ function CompanyLedgerDetailPageContent() {
                     Preview Rows
                   </JXBox>
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, maxHeight: '320px', overflow: 'auto'}}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
-                      <thead>
-                        <tr style={{ background: 'var(--panel)', borderBottom: '1px solid var(--border)' }}>
-                          <th style={{ textAlign: 'left', padding: '10px 12px' }}>Date</th>
-                          <th style={{ textAlign: 'left', padding: '10px 12px' }}>Description</th>
-                          <th style={{ textAlign: 'left', padding: '10px 12px' }}>Status</th>
-                          <th style={{ textAlign: 'right', padding: '10px 12px' }}>Amount</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {importPreview.rows.map((row, index) => (
-                          <tr key={`${row.transactionDate}-${row.description}-${index}`} style={{ borderBottom: '1px solid var(--border)' }}>
-                            <td style={{ padding: '10px 12px', verticalAlign: 'top' }}>{new Date(`${row.transactionDate}T00:00:00`).toLocaleDateString()}</td>
-                            <td style={{ padding: '10px 12px', verticalAlign: 'top' }}>
-                              <div style={{ fontWeight: 600 }}>{row.description}</div>
-                              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+                    <DataTable
+                      data={importPreview.rows.map((row, index) => ({ ...row, previewIndex: index }))}
+                      keyField="previewIndex"
+                      showToolbar={false}
+                      showFooter={false}
+                      zebraStripes={false}
+                      enableColumnVisibility={false}
+                      stickyHeader={false}
+                      borderless
+                      columns={[
+                        { key: 'transactionDate', header: 'Date', render: (_, row) => new Date(`${row.transactionDate}T00:00:00`).toLocaleDateString() },
+                        {
+                          key: 'description',
+                          header: 'Description',
+                          render: (_, row) => (
+                            <>
+                              <div className="font-semibold">{row.description}</div>
+                              <div className="mt-1 text-xs text-[var(--text-secondary)]">
                                 {row.reference ? `Ref: ${row.reference}` : 'No reference'}{row.notes ? ` • ${row.notes}` : ''}
                               </div>
-                            </td>
-                            <td style={{ padding: '10px 12px', verticalAlign: 'top' }}>
-                              <span
-                                style={{
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  padding: '4px 8px',
-                                  borderRadius: 999,
-                                  fontSize: '0.75rem',
-                                  fontWeight: 700,
-                                  background: row.isDuplicate ? 'rgba(234, 179, 8, 0.14)' : 'rgba(34, 197, 94, 0.12)',
-                                  color: row.isDuplicate ? '#b45309' : '#15803d',
-                                }}
-                              >
-                                {row.isDuplicate
-                                  ? row.duplicateReason === 'ALREADY_IMPORTED'
-                                    ? 'Already Imported'
-                                    : 'Duplicate In File'
-                                  : 'Will Import'}
-                              </span>
-                            </td>
-                            <td style={{ padding: '10px 12px', verticalAlign: 'top', textAlign: 'right', color: row.type === 'DEBIT' ? 'var(--error)' : '#16a34a', fontWeight: 700 }}>
+                            </>
+                          ),
+                        },
+                        {
+                          key: 'isDuplicate',
+                          header: 'Status',
+                          render: (_, row) => (
+                            <span
+                              className="inline-flex items-center rounded-full px-2 py-1 text-xs font-bold"
+                              style={{
+                                background: row.isDuplicate ? 'rgba(234, 179, 8, 0.14)' : 'rgba(34, 197, 94, 0.12)',
+                                color: row.isDuplicate ? '#b45309' : '#15803d',
+                              }}
+                            >
+                              {row.isDuplicate
+                                ? row.duplicateReason === 'ALREADY_IMPORTED'
+                                  ? 'Already Imported'
+                                  : 'Duplicate In File'
+                                : 'Will Import'}
+                            </span>
+                          ),
+                        },
+                        {
+                          key: 'amount',
+                          header: 'Amount',
+                          align: 'right',
+                          render: (_, row) => (
+                            <span className="font-bold" style={{ color: row.type === 'DEBIT' ? 'var(--error)' : '#16a34a' }}>
                               {row.type === 'DEBIT' ? '−' : '+'}{formatCurrency(row.amount)}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                            </span>
+                          ),
+                        },
+                      ]}
+                    />
                   </JXBox>
                 </JXBox>
               </JXBox>

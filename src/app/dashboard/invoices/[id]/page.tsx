@@ -36,6 +36,7 @@ import { DashboardSurface, DashboardPanel } from '@/components/dashboard/Dashboa
 import { ActivityLog } from '@/components/dashboard/ActivityLog';
 import InvoicePreviewModal from '@/components/invoices/InvoicePreviewModal';
 import { Breadcrumbs, Button, CopyButton, DetailPageSkeleton, EmptyState, FormField, IconButton, PageHeader, Select, StatusBadge, toast, Modal } from '@/components/design-system';
+import { DataTable } from '@/components/ui/DataTable';
 import { AdminRoute } from '@/components/auth/AdminRoute';
 
 interface LineItem {
@@ -1394,140 +1395,127 @@ export default function InvoiceDetailPage() {
 							}
 						>
 						<div style={{border: '1px solid var(--border)', borderRadius: '16px'}} className="w-full overflow-x-auto">
-							<table style={{}} className="w-full border-collapse text-sm [&_td]:py-1.5 [&_th]:py-1.5">
-								<thead>
-									<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-										<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Description</th>
-										<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Type</th>
-										<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-center">Qty</th>
-										<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-center">Unit Price</th>
-										<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-center">Amount</th>
-									</tr>
-								</thead>
-								<tbody>
-									{groupedEntries.map(([key, group]) => (
-										<React.Fragment key={key}>
-											{group.shipment && hasMultipleShipmentGroups && (
-												<tr key={`header-${key}`} className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-													<th colSpan={5} style={{backgroundColor: 'var(--background)', fontWeight: 600, fontSize: '0.875rem', paddingTop: '8px', paddingBottom: '8px'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														{group.shipment.vehicleYear} {group.shipment.vehicleMake} {group.shipment.vehicleModel}
-														{group.shipment.vehicleVIN && ` (VIN: ${group.shipment.vehicleVIN})`}
-													</th>
-												</tr>
-											)}
-											{group.items.map((item) => (
-													<tr key={item.id} className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-													<th style={{paddingLeft: '16px', paddingRight: '16px'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: '8px', flexWrap: 'wrap', textAlign: 'left'}}>
-															<span>{getExpenseShortLabel(item)}</span>
-								{canDisputeLines && !disputedLineIds.has(item.id) && (
-									<Button
-										variant="outline"
-										size="sm"
-										onClick={() =>
-											void handleDisputeLine(
-												{ id: item.id, description: item.description, amount: item.amount },
-												group.shipment?.id ?? null,
-											)}
-										style={{minWidth: 'auto', paddingLeft: '8px', paddingRight: '8px'}}
-									>
-										Dispute
-									</Button>
-								)}
-															{(item.type === 'PURCHASE_PRICE' || item.type === 'VEHICLE_PRICE') &&
-																invoice.shipment?.paymentStatus === 'COMPLETED' && (
-																<StatusBadge
-																	status="PAID"
-																	label="Purchase Paid"
-																	size="sm"
-																/>
-															)}
-															{isAdmin && item.linkedCompanyLedgerEntry && (
-																<Button
-																	variant="outline"
-																	size="sm"
-																	onClick={() => openCompanyLedgerEntry(item.linkedCompanyLedgerEntry!)}
-																	style={{minWidth: 'auto', paddingLeft: '8px', paddingRight: '8px'}}
-																>
-																	Company Ledger
-																</Button>
-															)}
-														</JXBox>
-													</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														<StatusBadge 
-															status="DEFAULT"
-															label={getLineItemTypeLabel(item)} 
+							<DataTable
+								data={groupedEntries.flatMap(([key, group]) => [
+									...(group.shipment && hasMultipleShipmentGroups
+										? [{ kind: 'group-header' as const, key: `header-${key}`, id: `header-${key}`, shipment: group.shipment }]
+										: []),
+									...group.items.map((item) => ({ kind: 'item' as const, key: item.id, id: item.id, item, shipmentId: group.shipment?.id ?? null })),
+								])}
+								keyField="id"
+								showToolbar={false}
+								showFooter={false}
+								zebraStripes={false}
+								enableColumnVisibility={false}
+								stickyHeader={false}
+								forceTableView
+								borderless
+								tableClassName="border-collapse text-sm [&_td]:py-1.5 [&_th]:py-1.5"
+								columns={[
+									{
+										key: 'description',
+										header: 'Description',
+										render: (_, row) => {
+											if (row.kind === 'group-header') {
+												return (
+													<span className="block text-sm font-semibold text-[var(--text-secondary)]">
+														{row.shipment?.vehicleYear} {row.shipment?.vehicleMake} {row.shipment?.vehicleModel}
+														{row.shipment?.vehicleVIN && ` (VIN: ${row.shipment.vehicleVIN})`}
+													</span>
+												);
+											}
+											const item = row.item;
+											return (
+												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: '8px', flexWrap: 'wrap', textAlign: 'left'}}>
+													<span>{getExpenseShortLabel(item)}</span>
+													{canDisputeLines && !disputedLineIds.has(item.id) && (
+														<Button
+															variant="outline"
+															size="sm"
+															onClick={() =>
+																void handleDisputeLine(
+																	{ id: item.id, description: item.description, amount: item.amount },
+																	row.shipmentId,
+																)}
+															style={{minWidth: 'auto', paddingLeft: '8px', paddingRight: '8px'}}
+														>
+															Dispute
+														</Button>
+													)}
+													{(item.type === 'PURCHASE_PRICE' || item.type === 'VEHICLE_PRICE') &&
+														invoice.shipment?.paymentStatus === 'COMPLETED' && (
+														<StatusBadge
+															status="PAID"
+															label="Purchase Paid"
 															size="sm"
 														/>
-													</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-center">{item.quantity}</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-center">{formatCurrency(item.unitPrice)}</th>
-													<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-center">
-														{formatCurrency(item.amount)}
-													</th>
-												</tr>
-											))}
-										</React.Fragment>
-									))}
-									<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-										<th colSpan={4} style={{fontWeight: 600, borderTop: '2px solid var(--border)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-											Subtotal
-										</th>
-										<th style={{fontWeight: 600, borderTop: '2px solid var(--border)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-											{formatCurrency(invoice.subtotal)}
-										</th>
-									</tr>
-									{invoice.discount > 0 && (
-										<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-											<th colSpan={4} style={{fontWeight: 600, color: 'var(--success)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-												Discount
-											</th>
-											<th style={{fontWeight: 600, color: 'var(--success)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-												-{formatCurrency(invoice.discount)}
-											</th>
-										</tr>
-									)}
-									{invoice.tax > 0 && (
-										<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-											<th colSpan={4} style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-												Tax
-											</th>
-											<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-												{formatCurrency(invoice.tax)}
-											</th>
-										</tr>
-									)}
-									<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-										<th colSpan={4} style={{fontWeight: 700, fontSize: '1.125rem', borderTop: '2px solid var(--border)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-											TOTAL
-										</th>
-										<th style={{fontWeight: 700, fontSize: '1.125rem', color: 'var(--accent-gold)', borderTop: '2px solid var(--border)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-											{formatCurrency(invoice.total)}
-										</th>
-									</tr>
-									{purchasePaid > 0 && (
-										<>
-											<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-												<th colSpan={4} style={{color: 'var(--success)', fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-													Purchase Price Already Paid
-												</th>
-												<th style={{color: 'var(--success)', fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-													-{formatCurrency(purchasePaid)}
-												</th>
-											</tr>
-											<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-												<th colSpan={4} style={{fontWeight: 700, fontSize: '1.125rem', borderTop: '2px solid var(--border)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-													BALANCE DUE
-												</th>
-												<th style={{fontWeight: 700, fontSize: '1.125rem', color: balanceDue > 0 ? 'var(--error, #d32f2f)' : 'var(--success)', borderTop: '2px solid var(--border)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-													{formatCurrency(balanceDue)}
-												</th>
-											</tr>
-										</>
-									)}
-								</tbody>
-							</table>
+													)}
+													{isAdmin && item.linkedCompanyLedgerEntry && (
+														<Button
+															variant="outline"
+															size="sm"
+															onClick={() => openCompanyLedgerEntry(item.linkedCompanyLedgerEntry!)}
+															style={{minWidth: 'auto', paddingLeft: '8px', paddingRight: '8px'}}
+														>
+															Company Ledger
+														</Button>
+													)}
+												</JXBox>
+											);
+										},
+									},
+									{
+										key: 'type',
+										header: 'Type',
+										render: (_, row) =>
+											row.kind === 'item' ? <StatusBadge status="DEFAULT" label={getLineItemTypeLabel(row.item)} size="sm" /> : null,
+									},
+									{ key: 'quantity', header: 'Qty', align: 'center', render: (_, row) => (row.kind === 'item' ? row.item.quantity : null) },
+									{ key: 'unitPrice', header: 'Unit Price', align: 'center', render: (_, row) => (row.kind === 'item' ? formatCurrency(row.item.unitPrice) : null) },
+									{
+										key: 'amount',
+										header: 'Amount',
+										align: 'center',
+										render: (_, row) => (row.kind === 'item' ? <span className="font-semibold">{formatCurrency(row.item.amount)}</span> : null),
+									},
+								]}
+								footer={
+									<div className="border-t border-[var(--border)] text-sm">
+										<div className="flex justify-between border-b border-[var(--border)] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+											<span>Subtotal</span>
+											<span>{formatCurrency(invoice.subtotal)}</span>
+										</div>
+										{invoice.discount > 0 && (
+											<div className="flex justify-between border-b border-[var(--border)] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--success)]">
+												<span>Discount</span>
+												<span>-{formatCurrency(invoice.discount)}</span>
+											</div>
+										)}
+										{invoice.tax > 0 && (
+											<div className="flex justify-between border-b border-[var(--border)] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+												<span>Tax</span>
+												<span>{formatCurrency(invoice.tax)}</span>
+											</div>
+										)}
+										<div className="flex justify-between border-b border-[var(--border)] px-3 py-2 text-base font-bold uppercase tracking-wide">
+											<span>Total</span>
+											<span className="text-[var(--accent-gold-text)]">{formatCurrency(invoice.total)}</span>
+										</div>
+										{purchasePaid > 0 && (
+											<>
+												<div className="flex justify-between border-b border-[var(--border)] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--success)]">
+													<span>Purchase Price Already Paid</span>
+													<span>-{formatCurrency(purchasePaid)}</span>
+												</div>
+												<div className="flex justify-between px-3 py-2 text-base font-bold uppercase tracking-wide">
+													<span>Balance Due</span>
+													<span style={{ color: balanceDue > 0 ? 'var(--error, #d32f2f)' : 'var(--success)' }}>{formatCurrency(balanceDue)}</span>
+												</div>
+											</>
+										)}
+									</div>
+								}
+							/>
 						</div>
 						</DashboardPanel>
 					</JXBox>

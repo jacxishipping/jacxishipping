@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
 import { Alert, Button, FormPageSkeleton, EmptyState, FormField, LoadingState, PageHeader, Select, toast, Modal, MilestoneStepper } from '@/components/design-system';
+import { DataTable } from '@/components/ui/DataTable';
 import AdminRoute from '@/components/auth/AdminRoute';
 
 
@@ -728,32 +729,40 @@ export default function RecordPaymentPage() {
                   </JXBox>
                   
                   <div style={{border: '1px solid var(--border)'}} className="w-full overflow-x-auto">
-                    <table className="w-full border-collapse text-sm [&_td]:py-1.5 [&_th]:py-1.5">
-                      <thead>
-                        <tr style={{backgroundColor: 'var(--panel)'}} className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-                          <th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Tracking #</th>
-                          <th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Vehicle</th>
-                          <th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Outstanding Due</th>
-                          <th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Amount Applied</th>
-                          <th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Status</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {paymentAllocations.map((allocation) => (
-                          <tr key={allocation.shipmentId} className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-                            <th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{allocation.trackingNumber}</th>
-                            <th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{allocation.vehicleInfo}</th>
-                            <th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">{formatCurrency(allocation.amountDue)}</th>
-                            <th style={{fontWeight: 600, color: 'var(--accent-gold)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-                              {formatCurrency(allocation.amountToPay)}
-                            </th>
-                            <th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-                              <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{fontSize: '0.6875rem', fontWeight: 600, backgroundColor: allocation.amountToPay >= allocation.amountDue ? 'rgba(var(--success-rgb), 0.1)' : 'rgba(var(--warning-rgb), 0.1)', color: allocation.amountToPay >= allocation.amountDue ? 'var(--success)' : 'var(--warning)'}}>{allocation.amountToPay >= allocation.amountDue ? 'PAID' : 'PARTIAL'}</span>
-                            </th>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                    <DataTable
+                      data={paymentAllocations}
+                      keyField="shipmentId"
+                      showToolbar={false}
+                      showFooter={false}
+                      zebraStripes={false}
+                      enableColumnVisibility={false}
+                      stickyHeader={false}
+                      borderless
+                      columns={[
+                        { key: 'trackingNumber', header: 'Tracking #', className: 'text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]' },
+                        { key: 'vehicleInfo', header: 'Vehicle', className: 'text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]' },
+                        { key: 'amountDue', header: 'Outstanding Due', align: 'right', render: (_, a) => <span className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{formatCurrency(a.amountDue)}</span> },
+                        {
+                          key: 'amountToPay',
+                          header: 'Amount Applied',
+                          align: 'right',
+                          render: (_, a) => <span className="text-xs font-semibold uppercase tracking-wide text-[var(--accent-gold-text)]">{formatCurrency(a.amountToPay)}</span>,
+                        },
+                        {
+                          key: 'status',
+                          header: 'Status',
+                          align: 'right',
+                          render: (_, a) => (
+                            <span
+                              className="inline-flex items-center gap-1 rounded-full px-2 py-0.5"
+                              style={{ fontSize: '0.6875rem', fontWeight: 600, backgroundColor: a.amountToPay >= a.amountDue ? 'rgba(var(--success-rgb), 0.1)' : 'rgba(var(--warning-rgb), 0.1)', color: a.amountToPay >= a.amountDue ? 'var(--success)' : 'var(--warning)' }}
+                            >
+                              {a.amountToPay >= a.amountDue ? 'PAID' : 'PARTIAL'}
+                            </span>
+                          ),
+                        },
+                      ]}
+                    />
                   </div>
 
                   {/* Summary Row */}

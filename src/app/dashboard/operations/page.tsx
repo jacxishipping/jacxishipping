@@ -48,6 +48,7 @@ import {
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
 import { PageHeader, Button, toast, CopyButton, Modal, FormField, Select, CompactSkeleton } from '@/components/design-system';
+import { DataTable } from '@/components/ui/DataTable';
 import { DISPATCH_STATUS_LABELS } from '@/lib/dispatch-workflow';
 import VehicleDamageInspectionModal from '@/components/inspections/VehicleDamageInspectionModal';
 import { BarcodeScannerModal } from '@/components/ui/BarcodeScannerModal';
@@ -1900,31 +1901,27 @@ export default function OperationsBoardPage() {
                 <span className="font-bold uppercase tracking-wider text-[10px] text-[var(--text-secondary)] block mb-1">
                   Loaded Vehicles List ({printManifestData.shipments.length})
                 </span>
-                <div className="border border-[var(--border)] rounded-xl overflow-hidden">
-                  <table className="w-full text-left border-collapse">
-                    <thead className="bg-[var(--panel)] text-[10px] uppercase font-bold text-[var(--text-secondary)] border-b">
-                      <tr>
-                        <th className="p-2">#</th>
-                        <th className="p-2">Vehicle</th>
-                        <th className="p-2 font-mono">VIN</th>
-                        <th className="p-2">Lot #</th>
-                        <th className="p-2">Keys</th>
-                        <th className="p-2">Title</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[var(--border)] text-[11px]">
-                      {printManifestData.shipments.map((s, idx) => (
-                        <tr key={s.id} className="hover:bg-[var(--background)]">
-                          <td className="p-2 font-mono">{idx + 1}</td>
-                          <td className="p-2 font-bold">{s.vehicleYear || ''} {s.vehicleMake || ''} {s.vehicleModel || ''}</td>
-                          <td className="p-2 font-mono text-[10px]">{s.vehicleVIN || 'N/A'}</td>
-                          <td className="p-2 font-mono">{s.lotNumber || '—'}</td>
-                          <td className="p-2">{s.hasKey ? '✓ Yes' : '— No'}</td>
-                          <td className="p-2">{s.hasTitle ? '✓ Yes' : '⚠️ Pending'}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                <div className="rounded-xl border border-[var(--border)]">
+                  <DataTable
+                    data={printManifestData.shipments.map((s, idx) => ({ ...s, manifestIndex: idx + 1 }))}
+                    keyField="id"
+                    showToolbar={false}
+                    showFooter={false}
+                    zebraStripes={false}
+                    enableColumnVisibility={false}
+                    stickyHeader={false}
+                    borderless
+                    forceTableView
+                    tableClassName="border-collapse text-[11px] [&_td]:p-2 [&_th]:p-2"
+                    columns={[
+                      { key: 'manifestIndex', header: '#', render: (_, s) => <span className="font-mono">{s.manifestIndex}</span> },
+                      { key: 'vehicleMake', header: 'Vehicle', render: (_, s) => <span className="font-bold">{s.vehicleYear || ''} {s.vehicleMake || ''} {s.vehicleModel || ''}</span> },
+                      { key: 'vehicleVIN', header: 'VIN', render: (_, s) => <span className="font-mono text-[10px]">{s.vehicleVIN || 'N/A'}</span> },
+                      { key: 'lotNumber', header: 'Lot #', render: (_, s) => <span className="font-mono">{s.lotNumber || '—'}</span> },
+                      { key: 'hasKey', header: 'Keys', render: (_, s) => (s.hasKey ? '✓ Yes' : '— No') },
+                      { key: 'hasTitle', header: 'Title', render: (_, s) => (s.hasTitle ? '✓ Yes' : '⚠️ Pending') },
+                    ]}
+                  />
                 </div>
               </div>
 

@@ -7,6 +7,7 @@ import { formatMoney } from '@/lib/format';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
 import { Button, IconButton, Modal, PageHeader, Select, TableSkeleton, Tooltip, toast, FormField, BareSelect } from '@/components/design-system';
+import { DataTable } from '@/components/ui/DataTable';
 import { ArrowUpRight, Building2, CheckCircle2, ChevronRight, Clock, CreditCard, Download, Edit2, ExternalLink, FileCheck, FileText, Filter, Layers, PieChart as PieIcon, Plus, Receipt, Repeat, Search, Sliders, Store, Tag, Trash2, XCircle } from 'lucide-react';
 import RecurringExpensesTab from './RecurringExpensesTab';
 import BudgetsTab from './BudgetsTab';
@@ -547,137 +548,140 @@ export default function OfficeExpensesPage() {
               </JXBox>
             ) : (
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, overflowX: 'auto'}}>
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-[var(--border)] text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider">
-                      <th className="py-3 px-4">Expense / Title</th>
-                      <th className="py-3 px-4">Category</th>
-                      <th className="py-3 px-4">Vendor / Payee</th>
-                      <th className="py-3 px-4">Date</th>
-                      <th className="py-3 px-4">Payment</th>
-                      <th className="py-3 px-4 text-right">Amount</th>
-                      <th className="py-3 px-4 text-center">Status</th>
-                      <th className="py-3 px-4 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--border)] text-sm">
-                    {expenses.map((expense) => {
-                      const meta = CATEGORY_METADATA[expense.category] || CATEGORY_METADATA.OTHER;
-                      return (
-                        <tr
-                          key={expense.id}
-                          className="hover:bg-white/[0.02] transition-colors group"
-                        >
-                          {/* Title & Details */}
-                          <td className="py-3.5 px-4 font-medium text-[var(--text-primary)]">
-                            <div className="flex items-center gap-2">
-                              <span>{expense.title}</span>
-                              {expense.receiptUrl && (
-                                <Tooltip title="Receipt Attached" arrow={false}>
-                                  <button
-                                    onClick={() =>
-                                      setReceiptPreviewUrl({
-                                        url: expense.receiptUrl!,
-                                        name: expense.receiptName || 'Receipt Attachment',
-                                      })
-                                    }
-                                    className="text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
-                                  >
-                                    <Receipt className="w-3.5 h-3.5" />
-                                  </button>
-                                </Tooltip>
-                              )}
-                            </div>
-                            {expense.referenceNumber && (
-                              <div className="text-xs text-[var(--text-secondary)] mt-0.5">
-                                Ref: <span className="font-mono">{expense.referenceNumber}</span>
-                              </div>
-                            )}
-                            {expense.notes && (
-                              <div className="text-xs text-[var(--text-secondary)] italic mt-0.5 line-clamp-1">
-                                {expense.notes}
-                              </div>
-                            )}
-                          </td>
-
-                          {/* Category Badge */}
-                          <td className="py-3.5 px-4">
-                            <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{backgroundColor: meta.bg, color: meta.color, border: `1px solid ${meta.color}33`, fontWeight: 600, fontSize: '0.75rem'}}>{<span className="flex items-center gap-1">
-                                  <span>{meta.icon}</span>
-                                  <span>{meta.label}</span>
-                                </span>}</span>
-                          </td>
-
-                          {/* Vendor */}
-                          <td className="py-3.5 px-4 text-[var(--text-secondary)]">
-                            {expense.vendor ? (
-                              <div className="flex items-center gap-1.5">
-                                <Store className="w-3.5 h-3.5 text-[var(--text-secondary)] flex-shrink-0" />
-                                <span>{expense.vendor}</span>
-                              </div>
-                            ) : (
-                              <span className="text-[var(--text-secondary)] italic">—</span>
-                            )}
-                          </td>
-
-                          {/* Date */}
-                          <td className="py-3.5 px-4 text-[var(--text-secondary)] whitespace-nowrap">
-                            {new Date(expense.expenseDate).toLocaleDateString(undefined, {
-                              year: 'numeric',
-                              month: 'short',
-                              day: 'numeric',
-                            })}
-                          </td>
-
-                          {/* Payment Method */}
-                          <td className="py-3.5 px-4 text-[var(--text-secondary)]">
-                            <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
-                              <CreditCard className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
-                              <span>{expense.paymentMethod.replace(/_/g, ' ')}</span>
-                            </div>
-                          </td>
-
-                          {/* Amount */}
-                          <td className="py-3.5 px-4 text-right font-semibold text-[var(--text-primary)] whitespace-nowrap">
-                            {formatMoney(expense.amount)}
-                          </td>
-
-                          {/* Status */}
-                          <td className="py-3.5 px-4 text-center">
-                            {expense.status === 'PAID' ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                                <CheckCircle2 className="w-3 h-3" />
-                                Paid
-                              </span>
-                            ) : expense.status === 'PENDING' ? (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                                <Clock className="w-3 h-3" />
-                                Pending
-                              </span>
-                            ) : (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
-                                <XCircle className="w-3 h-3" />
-                                Cancelled
-                              </span>
-                            )}
-                          </td>
-
-                          {/* Actions */}
-                          <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'inline-flex', gap: '4px'}}>
-                              <Tooltip title="Edit Expense" arrow={false}>
-                                <IconButton icon={<Edit2 className="w-4 h-4" />} ariaLabel="Edit expense" variant="ghost" size="sm" onClick={() => handleOpenModal(expense)} style={{color: 'var(--text-secondary)'}} />
+                <DataTable
+                  data={expenses}
+                  keyField="id"
+                  showToolbar={false}
+                  showFooter={false}
+                  zebraStripes={false}
+                  enableColumnVisibility={false}
+                  stickyHeader={false}
+                  borderless
+                  columns={[
+                    {
+                      key: 'title',
+                      header: 'Expense / Title',
+                      render: (_, expense) => (
+                        <>
+                          <div className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
+                            <span>{expense.title}</span>
+                            {expense.receiptUrl && (
+                              <Tooltip title="Receipt Attached" arrow={false}>
+                                <button
+                                  onClick={() =>
+                                    setReceiptPreviewUrl({
+                                      url: expense.receiptUrl!,
+                                      name: expense.receiptName || 'Receipt Attachment',
+                                    })
+                                  }
+                                  className="text-[var(--accent-gold-text)] hover:text-[var(--accent-gold)]"
+                                >
+                                  <Receipt className="h-3.5 w-3.5" />
+                                </button>
                               </Tooltip>
-                              <Tooltip title="Delete Expense" arrow={false}>
-                                <IconButton icon={<Trash2 className="w-4 h-4" />} ariaLabel="Delete expense" variant="ghost" size="sm" onClick={() => setDeleteConfirmId(expense.id)} style={{color: 'var(--text-secondary)'}} />
-                              </Tooltip>
-                            </JXBox>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                            )}
+                          </div>
+                          {expense.referenceNumber && (
+                            <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                              Ref: <span className="font-mono">{expense.referenceNumber}</span>
+                            </div>
+                          )}
+                          {expense.notes && (
+                            <div className="mt-0.5 line-clamp-1 text-xs italic text-[var(--text-secondary)]">
+                              {expense.notes}
+                            </div>
+                          )}
+                        </>
+                      ),
+                    },
+                    {
+                      key: 'category',
+                      header: 'Category',
+                      render: (_, expense) => {
+                        const meta = CATEGORY_METADATA[expense.category] || CATEGORY_METADATA.OTHER;
+                        return (
+                          <span
+                            className="inline-flex items-center gap-1 rounded-full px-2 py-0.5"
+                            style={{ backgroundColor: meta.bg, color: meta.color, border: `1px solid ${meta.color}33`, fontWeight: 600, fontSize: '0.75rem' }}
+                          >
+                            <span>{meta.icon}</span>
+                            <span>{meta.label}</span>
+                          </span>
+                        );
+                      },
+                    },
+                    {
+                      key: 'vendor',
+                      header: 'Vendor / Payee',
+                      render: (_, expense) =>
+                        expense.vendor ? (
+                          <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
+                            <Store className="h-3.5 w-3.5 shrink-0" />
+                            <span>{expense.vendor}</span>
+                          </span>
+                        ) : (
+                          <span className="italic text-[var(--text-secondary)]">—</span>
+                        ),
+                    },
+                    {
+                      key: 'expenseDate',
+                      header: 'Date',
+                      render: (_, expense) => (
+                        <span className="whitespace-nowrap text-[var(--text-secondary)]">
+                          {new Date(expense.expenseDate).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}
+                        </span>
+                      ),
+                    },
+                    {
+                      key: 'paymentMethod',
+                      header: 'Payment',
+                      render: (_, expense) => (
+                        <span className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+                          <CreditCard className="h-3.5 w-3.5" />
+                          <span>{expense.paymentMethod.replace(/_/g, ' ')}</span>
+                        </span>
+                      ),
+                    },
+                    {
+                      key: 'amount',
+                      header: 'Amount',
+                      align: 'right',
+                      render: (_, expense) => <span className="whitespace-nowrap font-semibold text-[var(--text-primary)]">{formatMoney(expense.amount)}</span>,
+                    },
+                    {
+                      key: 'status',
+                      header: 'Status',
+                      align: 'center',
+                      render: (_, expense) =>
+                        expense.status === 'PAID' ? (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                            <CheckCircle2 className="h-3 w-3" />
+                            Paid
+                          </span>
+                        ) : expense.status === 'PENDING' ? (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/20 bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
+                            <Clock className="h-3 w-3" />
+                            Pending
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/20 bg-rose-500/10 px-2.5 py-0.5 text-xs font-semibold text-rose-600 dark:text-rose-400">
+                            <XCircle className="h-3 w-3" />
+                            Cancelled
+                          </span>
+                        ),
+                    },
+                  ]}
+                  renderRowActions={(expense) => (
+                    <JXBox padding="none" border={false} style={{ backgroundColor: 'transparent', borderRadius: 0, display: 'inline-flex', gap: '4px' }}>
+                      <Tooltip title="Edit Expense" arrow={false}>
+                        <IconButton icon={<Edit2 className="h-4 w-4" />} ariaLabel="Edit expense" variant="ghost" size="sm" onClick={() => handleOpenModal(expense)} style={{ color: 'var(--text-secondary)' }} />
+                      </Tooltip>
+                      <Tooltip title="Delete Expense" arrow={false}>
+                        <IconButton icon={<Trash2 className="h-4 w-4" />} ariaLabel="Delete expense" variant="ghost" size="sm" onClick={() => setDeleteConfirmId(expense.id)} style={{ color: 'var(--text-secondary)' }} />
+                      </Tooltip>
+                    </JXBox>
+                  )}
+                />
 
                 {/* Pagination */}
                 {totalPages > 1 && (

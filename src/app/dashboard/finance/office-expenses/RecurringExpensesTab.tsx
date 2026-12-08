@@ -16,6 +16,7 @@ import {
   Repeat,
 } from 'lucide-react';
 import { Button, toast, Modal } from '@/components/design-system';
+import { DataTable } from '@/components/ui/DataTable';
 import { formatMoney as formatCurrency } from '@/lib/format';
 import type { OfficeExpenseCategory } from './page';
 
@@ -294,110 +295,110 @@ export default function RecurringExpensesTab({
 
       {/* Schedules Table */}
       <div className="rounded-xl border border-border bg-panel overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-sm">
-            <thead>
-              <tr className="border-b border-border bg-muted/40 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                <th className="py-3 px-4">Title & Category</th>
-                <th className="py-3 px-4">Frequency</th>
-                <th className="py-3 px-4 text-right">Amount</th>
-                <th className="py-3 px-4">Vendor</th>
-                <th className="py-3 px-4">Next Due Date</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {loading ? (
-                <tr>
-                  <td colSpan={7} className="py-8 text-center text-muted-foreground">
-                    <RefreshCw className="w-4 h-4 animate-spin inline-block mr-2" />
-                    Loading recurring schedules...
-                  </td>
-                </tr>
-              ) : items.length === 0 ? (
-                <tr>
-                  <td colSpan={7} className="py-12 text-center text-muted-foreground">
-                    <Repeat className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
-                    <p className="font-semibold text-foreground">No recurring expenses scheduled</p>
-                    <p className="text-xs">Create a recurring template for rent, payroll, or software tools.</p>
-                  </td>
-                </tr>
-              ) : (
-                items.map((item) => {
+        {loading ? (
+          <div className="py-8 text-center text-sm text-[var(--text-secondary)]">
+            <RefreshCw className="mr-2 inline-block h-4 w-4 animate-spin" />
+            Loading recurring schedules...
+          </div>
+        ) : (
+          <DataTable
+            data={items}
+            keyField="id"
+            showToolbar={false}
+            showFooter={false}
+            zebraStripes={false}
+            enableColumnVisibility={false}
+            stickyHeader={false}
+            borderless
+            emptyState={
+              <div className="py-12 text-center text-[var(--text-secondary)]">
+                <Repeat className="mx-auto mb-2 h-8 w-8 opacity-30" />
+                <p className="font-semibold text-[var(--text-primary)]">No recurring expenses scheduled</p>
+                <p className="text-xs">Create a recurring template for rent, payroll, or software tools.</p>
+              </div>
+            }
+            columns={[
+              {
+                key: 'title',
+                header: 'Title & Category',
+                render: (_, item) => (
+                  <>
+                    <div className="font-semibold text-[var(--text-primary)]">{item.title}</div>
+                    <div className="mt-0.5 text-xs text-[var(--text-secondary)]">{categoryLabels[item.category] || item.category}</div>
+                  </>
+                ),
+              },
+              {
+                key: 'frequency',
+                header: 'Frequency',
+                render: (_, item) => (
+                  <span className="rounded border border-[var(--border)] bg-[var(--background)] px-2 py-0.5 text-xs font-medium text-[var(--text-primary)]">
+                    {item.frequency} (Day {item.dayOfMonth})
+                  </span>
+                ),
+              },
+              { key: 'amount', header: 'Amount', align: 'right', render: (_, item) => <span className="font-bold text-[var(--text-primary)]">{formatCurrency(item.amount)}</span> },
+              { key: 'vendor', header: 'Vendor', render: (_, item) => <span className="text-xs text-[var(--text-secondary)]">{item.vendor || '—'}</span> },
+              {
+                key: 'nextDueDate',
+                header: 'Next Due Date',
+                render: (_, item) => {
                   const isDue = new Date(item.nextDueDate) <= new Date();
                   return (
-                    <tr key={item.id} className="hover:bg-muted/30 transition-colors">
-                      <td className="py-3 px-4">
-                        <div className="font-semibold text-foreground">{item.title}</div>
-                        <div className="text-xs text-muted-foreground mt-0.5">
-                          {categoryLabels[item.category] || item.category}
-                        </div>
-                      </td>
-                      <td className="py-3 px-4 text-xs font-medium">
-                        <span className="px-2 py-0.5 rounded bg-muted text-foreground border border-border">
-                          {item.frequency} (Day {item.dayOfMonth})
+                    <span className="flex items-center gap-1.5 text-xs">
+                      <span className={isDue && item.isActive ? 'font-bold text-amber-500' : 'text-[var(--text-primary)]'}>
+                        {new Date(item.nextDueDate).toLocaleDateString()}
+                      </span>
+                      {isDue && item.isActive && (
+                        <span className="rounded border border-amber-500/20 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-bold text-amber-500">
+                          DUE
                         </span>
-                      </td>
-                      <td className="py-3 px-4 text-right font-bold text-foreground">
-                        {formatCurrency(item.amount)}
-                      </td>
-                      <td className="py-3 px-4 text-xs text-muted-foreground">
-                        {item.vendor || '—'}
-                      </td>
-                      <td className="py-3 px-4 text-xs">
-                        <div className="flex items-center gap-1.5">
-                          <span className={isDue && item.isActive ? 'text-amber-400 font-bold' : 'text-foreground'}>
-                            {new Date(item.nextDueDate).toLocaleDateString()}
-                          </span>
-                          {isDue && item.isActive && (
-                            <span className="px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-400 text-[10px] font-bold border border-amber-500/20">
-                              DUE
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                      <td className="py-3 px-4">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleActive(item)}
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold cursor-pointer transition-colors ${
-                            item.isActive
-                              ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500/20'
-                              : 'bg-muted text-muted-foreground border border-border hover:bg-muted/80'
-                          }`}
-                        >
-                          {item.isActive ? <CheckCircle2 className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
-                          {item.isActive ? 'Active' : 'Paused'}
-                        </button>
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => handleOpenModal(item)}
-                            className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted"
-                            title="Edit schedule"
-                          >
-                            <Edit2 className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setDeleteConfirmId(item.id)}
-                            className="p-1.5 rounded-lg border border-red-500/30 text-red-400 hover:bg-red-500/10"
-                            title="Delete schedule"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
+                      )}
+                    </span>
                   );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+                },
+              },
+              {
+                key: 'isActive',
+                header: 'Status',
+                render: (_, item) => (
+                  <button
+                    type="button"
+                    onClick={() => handleToggleActive(item)}
+                    className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold transition-colors ${
+                      item.isActive
+                        ? 'border border-emerald-500/20 bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20'
+                        : 'border border-[var(--border)] bg-[var(--background)] text-[var(--text-secondary)] hover:bg-[var(--border)]/40'
+                    }`}
+                  >
+                    {item.isActive ? <CheckCircle2 className="h-3 w-3" /> : <Clock className="h-3 w-3" />}
+                    {item.isActive ? 'Active' : 'Paused'}
+                  </button>
+                ),
+              },
+            ]}
+            renderRowActions={(item) => (
+              <div className="flex items-center justify-end gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleOpenModal(item)}
+                  className="rounded-lg border border-[var(--border)] p-1.5 text-[var(--text-secondary)] hover:bg-[var(--background)] hover:text-[var(--text-primary)]"
+                  title="Edit schedule"
+                >
+                  <Edit2 className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteConfirmId(item.id)}
+                  className="rounded-lg border border-red-500/30 p-1.5 text-red-400 hover:bg-red-500/10"
+                  title="Delete schedule"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            )}
+          />
+        )}
       </div>
 
       {/* Modal: Create / Edit Recurring Schedule */}
