@@ -888,7 +888,11 @@ body {
    layered utilities in the cascade, which made every h1/h2/h3 render
    dark even with an explicit text colour utility. */
 @layer base {
+  /* Urbanist is the heading face, Inter the body face (TEAM_DESIGN_SYSTEM_RULES
+     §3). Scoped to page/section headings only - card and panel titles stay on
+     the inherited Inter stack. */
   h1 {
+    font-family: var(--font-urbanist), 'Urbanist', var(--font-inter), 'Inter', system-ui, sans-serif;
     font-size: 2.25rem;
     line-height: 1.25;
     font-weight: 700;
@@ -896,6 +900,7 @@ body {
   }
 
   h2 {
+    font-family: var(--font-urbanist), 'Urbanist', var(--font-inter), 'Inter', system-ui, sans-serif;
     font-size: 1.875rem;
     line-height: 1.3;
     font-weight: 600;
