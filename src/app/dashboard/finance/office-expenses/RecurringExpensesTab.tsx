@@ -247,7 +247,7 @@ export default function RecurringExpensesTab({
             onClick={handleProcessDueNow}
             disabled={processing}
           >
-            <Play className={`w-3.5 h-3.5 mr-1.5 ${processing ? 'animate-spin' : 'text-emerald-400'}`} />
+            <Play className={`w-3.5 h-3.5 mr-1.5 ${processing ? 'animate-spin' : 'text-emerald-600 dark:text-emerald-400'}`} />
             {processing ? 'Processing...' : 'Process Due Bills Now'}
           </Button>
           <Button variant="primary" size="sm" onClick={() => handleOpenModal()}>
@@ -271,7 +271,7 @@ export default function RecurringExpensesTab({
         <div className="p-4 rounded-xl border border-border bg-panel">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted-foreground uppercase">Monthly Committed</span>
-            <DollarSign className="w-4 h-4 text-emerald-400" />
+            <DollarSign className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           </div>
           <div className="text-2xl font-bold text-foreground mt-2">
             {formatCurrency(stats.monthlyCommittedAmount)}
@@ -348,11 +348,11 @@ export default function RecurringExpensesTab({
                   const isDue = new Date(item.nextDueDate) <= new Date();
                   return (
                     <span className="flex items-center gap-1.5 text-xs">
-                      <span className={isDue && item.isActive ? 'font-bold text-amber-500' : 'text-[var(--text-primary)]'}>
+                      <span className={isDue && item.isActive ? 'font-bold text-amber-600 dark:text-amber-400' : 'text-[var(--text-primary)]'}>
                         {new Date(item.nextDueDate).toLocaleDateString()}
                       </span>
                       {isDue && item.isActive && (
-                        <span className="rounded border border-amber-500/20 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-bold text-amber-500">
+                        <span className="rounded border border-amber-500/20 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-400">
                           DUE
                         </span>
                       )}
@@ -372,7 +372,7 @@ export default function RecurringExpensesTab({
                     aria-label={item.isActive ? 'Pause recurring schedule' : 'Activate recurring schedule'}
                     className={`!h-auto !min-w-0 gap-1 !rounded-full !border px-2 py-0.5 text-xs font-semibold ${
                       item.isActive
-                        ? '!border-emerald-500/20 !bg-emerald-500/10 !text-emerald-400 hover:!bg-emerald-500/20'
+                        ? '!border-emerald-500/20 !bg-emerald-500/10 !text-emerald-600 dark:text-emerald-400 hover:!bg-emerald-500/20'
                         : '!border-[var(--border)] !bg-[var(--background)] !text-[var(--text-secondary)] hover:!bg-[var(--border)]/40'
                     }`}
                   >
@@ -399,7 +399,7 @@ export default function RecurringExpensesTab({
                   size="sm"
                   onClick={() => setDeleteConfirmId(item.id)}
                   title="Delete schedule"
-                  className="!border-red-500/30 !text-red-400 hover:!bg-red-500/10"
+                  className="!border-red-500/30 !text-red-600 dark:text-red-400 hover:!bg-red-500/10"
                 />
               </div>
             )}
@@ -528,7 +528,7 @@ export default function RecurringExpensesTab({
               className="rounded border-border text-[var(--accent-gold-text)] focus:ring-[var(--accent-gold)]"
             />
             <label htmlFor="autoPaid" className="text-xs text-foreground font-medium cursor-pointer">
-              Auto-mark generated expenses as <span className="text-emerald-400 font-bold">PAID</span> (otherwise creates as PENDING)
+              Auto-mark generated expenses as <span className="text-emerald-600 dark:text-emerald-400 font-bold">PAID</span> (otherwise creates as PENDING)
             </label>
           </div>
 

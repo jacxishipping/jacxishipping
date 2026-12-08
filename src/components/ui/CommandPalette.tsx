@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Command } from 'cmdk';
+import { DialogTitle, DialogDescription } from '@radix-ui/react-dialog';
 import { 
   Search, 
   FileText, 
@@ -65,6 +66,22 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const [shipmentHits, setShipmentHits] = useState<ShipmentSearchHit[]>([]);
   const [containerHits, setContainerHits] = useState<ContainerSearchHit[]>([]);
   const [searching, setSearching] = useState(false);
+  const previouslyFocused = useRef<HTMLElement | null>(null);
+
+  // Remember what had focus before the palette opened (it has no Radix
+  // trigger), and put focus back there when it closes.
+  useEffect(() => {
+    if (open) {
+      previouslyFocused.current =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      return;
+    }
+    const target = previouslyFocused.current;
+    if (!target) return;
+    previouslyFocused.current = null;
+    const timer = setTimeout(() => target.focus(), 0);
+    return () => clearTimeout(timer);
+  }, [open]);
 
   // Live multi-entity lookup (Shipments & Containers)
   useEffect(() => {
@@ -176,6 +193,10 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
           'overflow-hidden text-[var(--text-primary)]'
         )}
       >
+        <DialogTitle className="sr-only">Global command menu</DialogTitle>
+        <DialogDescription className="sr-only">
+          Search shipments and containers, or run navigation and theme actions.
+        </DialogDescription>
         <div className="flex items-center border-b border-[var(--border)] px-4 bg-[var(--background)]">
           <Search className="w-5 h-5 text-[var(--accent-gold-text)] mr-3" />
           <Command.Input

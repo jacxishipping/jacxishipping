@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import {
+  AlertCircle,
   Bot,
   Check,
   Code2,
@@ -152,6 +153,7 @@ export default function McpDashboardPage() {
   const [data, setData] = useState<McpAdminPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<ActiveTab>('playground');
   const [selectedPlatform, setSelectedPlatform] = useState<AgentPlatform>('chatgpt');
 
@@ -183,9 +185,12 @@ export default function McpDashboardPage() {
     hasPermission(session?.user?.role, 'shipments:read_all');
 
   const fetchMcpDashboard = useCallback(async (silent = false) => {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
     try {
       if (!silent) setLoading(true);
-      const res = await fetch('/api/mcp/admin', { cache: 'no-store' });
+      setLoadError(null);
+      const res = await fetch('/api/mcp/admin', { cache: 'no-store', signal: controller.signal });
       const json = await res.json();
       if (!res.ok) {
         throw new Error(json.error || 'Failed to load MCP server state');
@@ -197,8 +202,14 @@ export default function McpDashboardPage() {
         setAllowedDomainsInput(json.settings.allowedGoogleDomains || '*');
       }
     } catch (err) {
-      toast.error((err instanceof Error && err.message) || 'Failed to load MCP dashboard');
+      const message =
+        err instanceof Error && err.name === 'AbortError'
+          ? 'The MCP server took too long to respond. Check that it is running, then try again.'
+          : (err instanceof Error && err.message) || 'Failed to load MCP dashboard';
+      setLoadError(message);
+      if (silent) toast.error(message);
     } finally {
+      clearTimeout(timeout);
       setLoading(false);
       setRefreshing(false);
     }
@@ -329,8 +340,39 @@ export default function McpDashboardPage() {
     }
   };
 
-  if (status === 'loading' || loading || !data) {
+  if (status === 'loading' || loading) {
     return <DashboardPageSkeleton />;
+  }
+
+  if (!data) {
+    if (!loadError) return <DashboardPageSkeleton />;
+    return (
+      <DashboardSurface>
+        <PageHeader
+          showBreadcrumbs
+          title="MCP Server & AI Gateway"
+          description="Manage your Model Context Protocol (MCP) server, API authentication keys, interactive tool playground, and 1-click integrations."
+        />
+        <DashboardPanel>
+          <div className="flex flex-col items-center gap-4 py-12 text-center">
+            <AlertCircle className="h-10 w-10 text-[var(--error)]" aria-hidden="true" />
+            <div>
+              <h2 className="text-lg font-semibold text-[var(--text-primary)]">
+                MCP dashboard unavailable
+              </h2>
+              <p className="mt-1 max-w-md text-sm text-[var(--text-secondary)]">{loadError}</p>
+            </div>
+            <Button
+              variant="outline"
+              icon={<RefreshCcw className="h-4 w-4" />}
+              onClick={() => void fetchMcpDashboard()}
+            >
+              Try again
+            </Button>
+          </div>
+        </DashboardPanel>
+      </DashboardSurface>
+    );
   }
 
   const selectedTool =

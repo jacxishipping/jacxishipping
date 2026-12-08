@@ -77,7 +77,7 @@ export default function ContactSection({ isAuthenticated: isAuthenticatedProp }:
                 <a
                   key={number.href}
                   href={number.href}
-                  className="block text-sm font-medium text-[#1C1C1E] transition-colors hover:text-[#6B5C17]"
+                  className="block py-1 text-sm font-medium text-[#1C1C1E] transition-colors hover:text-[#6B5C17]"
                 >
                   {number.label}
                 </a>
@@ -92,7 +92,7 @@ export default function ContactSection({ isAuthenticated: isAuthenticatedProp }:
             </div>
             <a
               href="mailto:info@jacxi.com"
-              className="mt-3 block text-sm font-medium text-[#1C1C1E] transition-colors hover:text-[#6B5C17]"
+              className="mt-2 block py-1 text-sm font-medium text-[#1C1C1E] transition-colors hover:text-[#6B5C17]"
             >
               info@jacxi.com
             </a>

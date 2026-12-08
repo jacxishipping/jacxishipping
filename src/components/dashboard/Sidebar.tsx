@@ -403,12 +403,12 @@ function NavItem({ item, isActive, badge, badgeColor, onNavClick, collapsed }: N
 	const badgeStyles: Record<BadgeColor, { background: string; color: string; border: string }> = {
 		warning: {
 			background: 'rgba(var(--warning-rgb), 0.15)',
-			color: 'var(--warning)',
+			color: 'var(--text-primary)',
 			border: '1px solid rgba(var(--warning-rgb), 0.3)',
 		},
 		error: {
 			background: 'rgba(var(--error-rgb), 0.15)',
-			color: 'var(--error)',
+			color: 'var(--text-primary)',
 			border: '1px solid rgba(var(--error-rgb), 0.3)',
 		},
 	};

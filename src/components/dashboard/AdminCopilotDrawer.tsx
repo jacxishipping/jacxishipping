@@ -428,7 +428,7 @@ export function AdminCopilotDrawer() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 id={titleId} className="text-sm font-bold text-[var(--text-primary)]">Admin Copilot</h3>
+                <h2 id={titleId} className="text-sm font-bold text-[var(--text-primary)]">Admin Copilot</h2>
                 <span className="flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-emerald-400 border border-emerald-500/30">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   Live Platform

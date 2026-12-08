@@ -1419,7 +1419,7 @@ function CompanyLedgerDetailPageContent() {
                 {row.vehicleVIN || 'No VIN'}
               </span>
               {row.lotNumber && (
-                <span className="px-1.5 py-0.2 rounded text-[10px] font-medium bg-amber-500/10 text-amber-500 border border-amber-500/20">
+                <span className="px-1.5 py-0.2 rounded text-[10px] font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
                   Lot: {row.lotNumber}
                 </span>
               )}
@@ -1764,7 +1764,7 @@ function CompanyLedgerDetailPageContent() {
                       <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs" style={{fontWeight: 750, backgroundColor: 'rgba(34, 197, 94, 0.12)', color: '#15803d', border: '1px solid rgba(34, 197, 94, 0.3)'}}>{<Truck className="w-3 h-3 text-emerald-600" />} {`Transit: ${activeTransitData ? `${(activeTransitData.origin || '').split(',')[0]} ➔ Islam Qala ($${activeTransitData.rates?.sedan}/$${activeTransitData.rates?.suv})` : 'Overland Transit Active'}`}</span>
                     )}
                     {!activeOceanPriceList && !activeTransitPriceList && (
-                      <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs" style={{fontWeight: 750, backgroundColor: 'rgba(234, 179, 8, 0.1)', color: 'var(--warning)', border: '1px solid rgba(234, 179, 8, 0.3)'}}>{<AlertTriangle className="w-3 h-3 text-amber-500" />} {"No Active Price Lists"}</span>
+                      <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs" style={{fontWeight: 750, backgroundColor: 'rgba(234, 179, 8, 0.1)', color: 'var(--warning)', border: '1px solid rgba(234, 179, 8, 0.3)'}}>{<AlertTriangle className="w-3 h-3 text-amber-600 dark:text-amber-400" />} {"No Active Price Lists"}</span>
                     )}
                   </JXBox>
                   <JXBox className="text-[0.8125rem]" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginTop: '2px'}}>

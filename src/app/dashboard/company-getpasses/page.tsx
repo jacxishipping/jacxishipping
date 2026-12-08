@@ -174,6 +174,7 @@ export default function CompanyGetpassesPage() {
                 <FormField
                   value={searchInput}
                   onChange={(event) => setSearchInput(event.target.value)}
+                  aria-label="Search gate passes"
                   placeholder="Search VIN, vehicle, container, or company"
                   leftIcon={<Search className="h-4 w-4 text-[var(--text-secondary)]" />}
                 />

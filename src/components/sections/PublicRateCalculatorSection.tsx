@@ -211,6 +211,7 @@ export default function PublicRateCalculatorSection() {
               {rateStatus === 'loading' ? (
                 <span
                   className="inline-block h-11 w-40 animate-pulse rounded-lg bg-[#E5E7EB]"
+                  role="progressbar"
                   aria-label="Checking current origin pricing"
                 />
               ) : basePrice === null ? (

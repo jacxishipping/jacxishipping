@@ -199,7 +199,7 @@ function SignInPageContent() {
 									{detectedCode && (
 										<button
 											type="button"
-											className="mt-2 text-sm font-semibold text-[var(--accent-gold-text)] hover:underline"
+											className="mt-2 inline-block py-1 text-sm font-semibold text-[var(--accent-gold-text)] hover:underline"
 											onClick={() => switchMode('code')}
 										>
 											Use {detectedCode} as an access code
@@ -269,7 +269,7 @@ function SignInPageContent() {
 					<div className="mt-6 space-y-3 text-sm text-[var(--text-secondary)]">
 						<p>
 							Need a customer account?{' '}
-							<Link href="/#contact" className="font-semibold text-[var(--accent-gold-text)] hover:underline">
+							<Link href="/#contact" className="inline-flex min-h-6 items-center py-1 font-semibold text-[var(--accent-gold-text)] hover:underline">
 								Contact the team
 							</Link>
 						</p>

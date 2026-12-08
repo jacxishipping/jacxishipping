@@ -483,6 +483,7 @@ export default function TransitsPage() {
               <div className="min-w-0 flex-1">
                 <FormField
                   label=""
+                  aria-label="Search transits"
                   placeholder="Reference #, destination, notes"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}

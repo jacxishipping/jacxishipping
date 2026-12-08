@@ -1,0 +1,1323 @@
+[
+  {
+    "route": "/",
+    "name": "home",
+    "scope": "public",
+    "viewport": "desktop",
+    "finalUrl": "/",
+    "navError": null,
+    "metrics": {
+      "title": "JACXI Shipping - Vehicle Shipping from USA & Canada to Afghanistan",
+      "h1": [
+        "Vehicle shipping, handled with clarity."
+      ],
+      "headingSkips": [],
+      "headings": [
+        {
+          "level": 1,
+          "text": "Vehicle shipping, handled with clarity."
+        },
+        {
+          "level": 2,
+          "text": "Two direct routes into Afghanistan."
+        },
+        {
+          "level": 3,
+          "text": "Mersin, Turkey Route"
+        },
+        {
+          "level": 3,
+          "text": "UAE Route"
+        },
+        {
+          "level": 2,
+          "text": "End-to-end vehicle logistics."
+        },
+        {
+          "level": 3,
+          "text": "Vehicle sourcing & pickup"
+        },
+        {
+          "level": 3,
+          "text": "Ocean freight & RORO"
+        },
+        {
+          "level": 3,
+          "text": "Customs clearance"
+        },
+        {
+          "level": 3,
+          "text": "Secure port staging"
+        },
+        {
+          "level": 2,
+          "text": "Five steps from pickup to handover."
+        },
+        {
+          "level": 3,
+          "text": "Lane quote"
+        },
+        {
+          "level": 3,
+          "text": "Pickup & title check"
+        },
+        {
+          "level": 3,
+          "text": "Container loading"
+        },
+        {
+          "level": 3,
+          "text": "Corridor transit"
+        },
+        {
+          "level": 3,
+          "text": "Customs & delivery"
+        },
+        {
+          "level": 2,
+          "text": "Instant lane pricing."
+        },
+        {
+          "level": 2,
+          "text": "Trusted by families and fleet importers."
+        },
+        {
+          "level": 2,
+          "text": "Over a decade moving vehicles into Afghanistan."
+        },
+        {
+          "level": 3,
+          "text": "Live shipment tracking"
+        },
+        {
+          "level": 3,
+          "text": "Invoices & documents"
+        },
+        {
+          "level": 3,
+          "text": "Milestone notifications"
+        },
+        {
+          "level": 2,
+          "text": "Common questions."
+        },
+        {
+          "level": 2,
+          "text": "Get a firm lane quote."
+        },
+        {
+          "level": 2,
+          "text": "Speak with a shipping coordinator."
+        },
+        {
+          "level": 3,
+          "text": "SOLUTIONS"
+        },
+        {
+          "level": 3,
+          "text": "SUPPORT"
+        },
+        {
+          "level": 3,
+          "text": "COMPANY"
+        },
+        {
+          "level": 3,
+          "text": "LEGAL"
+        }
+      ],
+      "mainTextLength": 5672,
+      "mainTextExcerpt": "NORTH AMERICA TO AFGHANISTAN Vehicle shipping, handled with clarity. Direct vehicle logistics from the USA and Canada to Afghanistan via Mersin or UAE—with origin pickup, export loading, customs clearance, and delivery to all 34 provinces. Get a free quote Estimate shipping rate Already shipping with JACXI? Track your container. Track Afghanistan delivery network Via Mersin Via UAE Herat Customs Hub Mazar-i-Sharif Kunduz Kabul Jalalabad Kandahar Avg. transit time 30–45 days Corridor options Mers",
+      "errorStateText": null,
+      "overflow": 0,
+      "overflowOffenders": [],
+      "unlabeledInputs": [],
+      "unnamedControls": [],
+      "smallTargetsUnder24Count": 0,
+      "smallTargetsUnder24": [],
+      "tables": 0,
+      "tableRows": 0
+    },
+    "axe": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "localFailures": [
+      "GET http://localhost:3000/api/auth/session :: net::ERR_ABORTED",
+      "GET http://localhost:3000/api/public/shipping-rate-estimate?originState=NJ :: net::ERR_ABORTED"
+    ]
+  },
+  {
+    "route": "/",
+    "name": "home",
+    "scope": "public",
+    "viewport": "mobile",
+    "finalUrl": "/",
+    "navError": null,
+    "metrics": {
+      "title": "JACXI Shipping - Vehicle Shipping from USA & Canada to Afghanistan",
+      "h1": [
+        "Vehicle shipping, handled with clarity."
+      ],
+      "headingSkips": [],
+      "headings": [
+        {
+          "level": 1,
+          "text": "Vehicle shipping, handled with clarity."
+        },
+        {
+          "level": 2,
+          "text": "Two direct routes into Afghanistan."
+        },
+        {
+          "level": 3,
+          "text": "Mersin, Turkey Route"
+        },
+        {
+          "level": 3,
+          "text": "UAE Route"
+        },
+        {
+          "level": 2,
+          "text": "End-to-end vehicle logistics."
+        },
+        {
+          "level": 3,
+          "text": "Vehicle sourcing & pickup"
+        },
+        {
+          "level": 3,
+          "text": "Ocean freight & RORO"
+        },
+        {
+          "level": 3,
+          "text": "Customs clearance"
+        },
+        {
+          "level": 3,
+          "text": "Secure port staging"
+        },
+        {
+          "level": 2,
+          "text": "Five steps from pickup to handover."
+        },
+        {
+          "level": 3,
+          "text": "Lane quote"
+        },
+        {
+          "level": 3,
+          "text": "Pickup & title check"
+        },
+        {
+          "level": 3,
+          "text": "Container loading"
+        },
+        {
+          "level": 3,
+          "text": "Corridor transit"
+        },
+        {
+          "level": 3,
+          "text": "Customs & delivery"
+        },
+        {
+          "level": 2,
+          "text": "Instant lane pricing."
+        },
+        {
+          "level": 2,
+          "text": "Trusted by families and fleet importers."
+        },
+        {
+          "level": 2,
+          "text": "Over a decade moving vehicles into Afghanistan."
+        },
+        {
+          "level": 3,
+          "text": "Live shipment tracking"
+        },
+        {
+          "level": 3,
+          "text": "Invoices & documents"
+        },
+        {
+          "level": 3,
+          "text": "Milestone notifications"
+        },
+        {
+          "level": 2,
+          "text": "Common questions."
+        },
+        {
+          "level": 2,
+          "text": "Get a firm lane quote."
+        },
+        {
+          "level": 2,
+          "text": "Speak with a shipping coordinator."
+        },
+        {
+          "level": 3,
+          "text": "SOLUTIONS"
+        },
+        {
+          "level": 3,
+          "text": "SUPPORT"
+        },
+        {
+          "level": 3,
+          "text": "COMPANY"
+        },
+        {
+          "level": 3,
+          "text": "LEGAL"
+        }
+      ],
+      "mainTextLength": 5672,
+      "mainTextExcerpt": "NORTH AMERICA TO AFGHANISTAN Vehicle shipping, handled with clarity. Direct vehicle logistics from the USA and Canada to Afghanistan via Mersin or UAE—with origin pickup, export loading, customs clearance, and delivery to all 34 provinces. Get a free quote Estimate shipping rate Already shipping with JACXI? Track your container. Track Afghanistan delivery network Via Mersin Via UAE Herat Customs Hub Mazar-i-Sharif Kunduz Kabul Jalalabad Kandahar Avg. transit time 30–45 days Corridor options Mers",
+      "errorStateText": null,
+      "overflow": 0,
+      "overflowOffenders": [],
+      "unlabeledInputs": [],
+      "unnamedControls": [],
+      "smallTargetsUnder24Count": 0,
+      "smallTargetsUnder24": [],
+      "tables": 0,
+      "tableRows": 0
+    },
+    "axe": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "localFailures": [
+      "GET http://localhost:3000/api/auth/session :: net::ERR_ABORTED",
+      "GET http://localhost:3000/api/public/shipping-rate-estimate?originState=NJ :: net::ERR_ABORTED"
+    ]
+  },
+  {
+    "route": "/services",
+    "name": "services",
+    "scope": "public",
+    "viewport": "desktop",
+    "finalUrl": "/services",
+    "navError": null,
+    "metrics": {
+      "title": "JACXI Shipping - Vehicle Shipping from USA & Canada to Afghanistan",
+      "h1": [
+        "Completelogistics. One trusted team."
+      ],
+      "headingSkips": [],
+      "headings": [
+        {
+          "level": 1,
+          "text": "Completelogistics. One trusted team."
+        },
+        {
+          "level": 2,
+          "text": "Ocean freight"
+        },
+        {
+          "level": 2,
+          "text": "Two routes"
+        },
+        {
+          "level": 2,
+          "text": "Full customs"
+        },
+        {
+          "level": 2,
+          "text": "End-to-end logistics. Simplified."
+        },
+        {
+          "level": 3,
+          "text": "Ocean Freight"
+        },
+        {
+          "level": 3,
+          "text": "Inland Transport"
+        },
+        {
+          "level": 3,
+          "text": "Customs Clearance"
+        },
+        {
+          "level": 3,
+          "text": "Vehicle Shipping Consulting"
+        },
+        {
+          "level": 3,
+          "text": "Air Cargo"
+        },
+        {
+          "level": 3,
+          "text": "Live Tracking"
+        },
+        {
+          "level": 2,
+          "text": "Five milestones. Zero friction."
+        },
+        {
+          "level": 3,
+          "text": "Request a Quote"
+        },
+        {
+          "level": 3,
+          "text": "Vehicle Pickup"
+        },
+        {
+          "level": 3,
+          "text": "Container Loading"
+        },
+        {
+          "level": 3,
+          "text": "Mersin or UAE Route"
+        },
+        {
+          "level": 3,
+          "text": "Customs & Delivery"
+        },
+        {
+          "level": 2,
+          "text": "Serving all major hubs"
+        },
+        {
+          "level": 2,
+          "text": "Built around the route, not generic shipping."
+        },
+        {
+          "level": 3,
+          "text": "Route Planning"
+        },
+        {
+          "level": 3,
+          "text": "Documentation Control"
+        },
+        {
+          "level": 3,
+          "text": "Status Visibility"
+        },
+        {
+          "level": 3,
+          "text": "SOLUTIONS"
+        },
+        {
+          "level": 3,
+          "text": "SUPPORT"
+        },
+        {
+          "level": 3,
+          "text": "COMPANY"
+        },
+        {
+          "level": 3,
+          "text": "LEGAL"
+        }
+      ],
+      "mainTextLength": 3652,
+      "mainTextExcerpt": "OUR SERVICES Completelogistics. One trusted team. Every capability needed to move your vehicle from USA and Canada to Afghanistan — through Mersin or UAE — handled under one roof. Get a free quote Track a shipment Ocean freight Container & RORO Two routes Mersin or UAE Full customs End-to-end clearance STATUS 6 services active 100% COVERAGE TO ALL 34 PROVINCES CAPABILITIES End-to-end logistics. Simplified. MOST POPULAR Ocean Freight Cost-effective container shipping from USA and Canada export la",
+      "errorStateText": null,
+      "overflow": 0,
+      "overflowOffenders": [],
+      "unlabeledInputs": [],
+      "unnamedControls": [],
+      "smallTargetsUnder24Count": 0,
+      "smallTargetsUnder24": [],
+      "tables": 0,
+      "tableRows": 0
+    },
+    "axe": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": 3,
+        "targets": [
+          {
+            "target": ".w-\\[350px\\].sm\\:w-\\[420px\\].border-black\\/\\[0\\.03\\]:nth-child(1) > .top-10.right-10.text-\\[6rem\\]",
+            "summary": "Fix any of the following: |   Element has insufficient color contrast of 1.1 (foreground color: #f3f3f4, background color: #ffffff, font size: 72.0pt (96px), font weight: bold). Expected contrast ratio of 3:1"
+          },
+          {
+            "target": ".w-\\[350px\\].sm\\:w-\\[420px\\].border-black\\/\\[0\\.03\\]:nth-child(2) > .top-10.right-10.text-\\[6rem\\]",
+            "summary": "Fix any of the following: |   Element has insufficient color contrast of 1.1 (foreground color: #f3f3f4, background color: #ffffff, font size: 72.0pt (96px), font weight: bold). Expected contrast ratio of 3:1"
+          },
+          {
+            "target": ".w-\\[350px\\].sm\\:w-\\[420px\\].border-black\\/\\[0\\.03\\]:nth-child(3) > .top-10.right-10.text-\\[6rem\\]",
+            "summary": "Fix any of the following: |   Element has insufficient color contrast of 1.1 (foreground color: #f3f3f4, background color: #ffffff, font size: 72.0pt (96px), font weight: bold). Expected contrast ratio of 3:1"
+          }
+        ]
+      }
+    ],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "localFailures": []
+  },
+  {
+    "route": "/tracking",
+    "name": "tracking",
+    "scope": "public",
+    "viewport": "desktop",
+    "finalUrl": "/tracking",
+    "navError": null,
+    "metrics": {
+      "title": "JACXI Shipping - Vehicle Shipping from USA & Canada to Afghanistan",
+      "h1": [
+        "Track Your Shipment"
+      ],
+      "headingSkips": [],
+      "headings": [
+        {
+          "level": 1,
+          "text": "Track Your Shipment"
+        },
+        {
+          "level": 2,
+          "text": "Need your tracking number?"
+        },
+        {
+          "level": 3,
+          "text": "SOLUTIONS"
+        },
+        {
+          "level": 3,
+          "text": "SUPPORT"
+        },
+        {
+          "level": 3,
+          "text": "COMPANY"
+        },
+        {
+          "level": 3,
+          "text": "LEGAL"
+        }
+      ],
+      "mainTextLength": 1180,
+      "mainTextExcerpt": "Skip to main content JACXI Services Routes Process Estimator Tracking Contact Language EN پښتو دری Sign In Get Free Quote LIVE TRACKING Track Your Shipment Enter your container or tracking number for real-time updates on your vehicle shipment. Container or tracking number Track Now CONTAINER TRACKING + REAL-TIME UPDATES + LIVE ROUTE VISIBILITY + USA → AFGHANISTAN + HERAT • KABUL • KANDAHAR + CONTAINER TRACKING + REAL-TIME UPDATES + LIVE ROUTE VISIBILITY + USA → AFGHANISTAN + HERAT • KABUL • KAND",
+      "errorStateText": null,
+      "overflow": 0,
+      "overflowOffenders": [],
+      "unlabeledInputs": [],
+      "unnamedControls": [],
+      "smallTargetsUnder24Count": 0,
+      "smallTargetsUnder24": [],
+      "tables": 0,
+      "tableRows": 0
+    },
+    "axe": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": 1,
+        "targets": [
+          {
+            "target": ".mb-8 > .font-mono.text-\\[\\#8D7A1F\\].text-xs",
+            "summary": "Fix any of the following: |   Element has insufficient color contrast of 4.07 (foreground color: #8d7a1f, background color: #f9fafb, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "localFailures": []
+  },
+  {
+    "route": "/tracking",
+    "name": "tracking",
+    "scope": "public",
+    "viewport": "mobile",
+    "finalUrl": "/tracking",
+    "navError": null,
+    "metrics": {
+      "title": "JACXI Shipping - Vehicle Shipping from USA & Canada to Afghanistan",
+      "h1": [
+        "Track Your Shipment"
+      ],
+      "headingSkips": [],
+      "headings": [
+        {
+          "level": 1,
+          "text": "Track Your Shipment"
+        },
+        {
+          "level": 2,
+          "text": "Need your tracking number?"
+        },
+        {
+          "level": 3,
+          "text": "SOLUTIONS"
+        },
+        {
+          "level": 3,
+          "text": "SUPPORT"
+        },
+        {
+          "level": 3,
+          "text": "COMPANY"
+        },
+        {
+          "level": 3,
+          "text": "LEGAL"
+        }
+      ],
+      "mainTextLength": 1094,
+      "mainTextExcerpt": "Skip to main content JACXI Language LIVE TRACKING Track Your Shipment Enter your container or tracking number for real-time updates on your vehicle shipment. Container or tracking number Track Now CONTAINER TRACKING + REAL-TIME UPDATES + LIVE ROUTE VISIBILITY + USA → AFGHANISTAN + HERAT • KABUL • KANDAHAR + CONTAINER TRACKING + REAL-TIME UPDATES + LIVE ROUTE VISIBILITY + USA → AFGHANISTAN + HERAT • KABUL • KANDAHAR + CONTAINER TRACKING + REAL-TIME UPDATES + LIVE ROUTE VISIBILITY + USA → AFGHANIS",
+      "errorStateText": null,
+      "overflow": 0,
+      "overflowOffenders": [],
+      "unlabeledInputs": [],
+      "unnamedControls": [],
+      "smallTargetsUnder24Count": 0,
+      "smallTargetsUnder24": [],
+      "tables": 0,
+      "tableRows": 0
+    },
+    "axe": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": 1,
+        "targets": [
+          {
+            "target": ".mb-8 > .font-mono.text-\\[\\#8D7A1F\\].text-xs",
+            "summary": "Fix any of the following: |   Element has insufficient color contrast of 4.07 (foreground color: #8d7a1f, background color: #f9fafb, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "localFailures": []
+  },
+  {
+    "route": "/auth/signin",
+    "name": "signin",
+    "scope": "public",
+    "viewport": "desktop",
+    "finalUrl": "/auth/signin",
+    "navError": null,
+    "metrics": {
+      "title": "JACXI Shipping - Vehicle Shipping from USA & Canada to Afghanistan",
+      "h1": [
+        "Sign In"
+      ],
+      "headingSkips": [],
+      "headings": [
+        {
+          "level": 2,
+          "text": "USA and Canada to Afghanistan."
+        },
+        {
+          "level": 1,
+          "text": "Sign In"
+        }
+      ],
+      "mainTextLength": 334,
+      "mainTextExcerpt": "USA and Canada to Afghanistan. Sign in to follow a vehicle, open its documents, or check what is still owed. Find a shipment by VIN See container and dispatch status Open invoices and documents Sign In Staff and customers use the same sign-in. Email Access code Email Address Password Sign In Need a customer account? Contact the team",
+      "errorStateText": null,
+      "overflow": 0,
+      "overflowOffenders": [],
+      "unlabeledInputs": [],
+      "unnamedControls": [],
+      "smallTargetsUnder24Count": 0,
+      "smallTargetsUnder24": [],
+      "tables": 0,
+      "tableRows": 0
+    },
+    "axe": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "localFailures": []
+  },
+  {
+    "route": "/auth/signin",
+    "name": "signin",
+    "scope": "public",
+    "viewport": "mobile",
+    "finalUrl": "/auth/signin",
+    "navError": null,
+    "metrics": {
+      "title": "JACXI Shipping - Vehicle Shipping from USA & Canada to Afghanistan",
+      "h1": [
+        "Sign In"
+      ],
+      "headingSkips": [],
+      "headings": [
+        {
+          "level": 1,
+          "text": "Sign In"
+        }
+      ],
+      "mainTextLength": 140,
+      "mainTextExcerpt": "Sign In Staff and customers use the same sign-in. Email Access code Email Address Password Sign In Need a customer account? Contact the team",
+      "errorStateText": null,
+      "overflow": 0,
+      "overflowOffenders": [],
+      "unlabeledInputs": [],
+      "unnamedControls": [],
+      "smallTargetsUnder24Count": 0,
+      "smallTargetsUnder24": [],
+      "tables": 0,
+      "tableRows": 0
+    },
+    "axe": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "localFailures": []
+  },
+  {
+    "route": "/auth/simple-login",
+    "name": "simple-login",
+    "scope": "public",
+    "viewport": "desktop",
+    "finalUrl": "/auth/simple-login",
+    "navError": null,
+    "metrics": {
+      "title": "JACXI Shipping - Vehicle Shipping from USA & Canada to Afghanistan",
+      "h1": [
+        "Login with Code"
+      ],
+      "headingSkips": [],
+      "headings": [
+        {
+          "level": 1,
+          "text": "Login with Code"
+        }
+      ],
+      "mainTextLength": 160,
+      "mainTextExcerpt": "Skip to main content Login with Code Enter your 8-character access code to continue. 8-Character Code Login with Code Prefer email and password? Back to Sign In",
+      "errorStateText": null,
+      "overflow": 0,
+      "overflowOffenders": [],
+      "unlabeledInputs": [],
+      "unnamedControls": [],
+      "smallTargetsUnder24Count": 0,
+      "smallTargetsUnder24": [],
+      "tables": 0,
+      "tableRows": 0
+    },
+    "axe": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": 1,
+        "targets": [
+          {
+            "target": "button[type=\"button\"]",
+            "summary": "Fix any of the following: |   Element has insufficient color contrast of 2.1 (foreground color: #d4af37, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "localFailures": []
+  },
+  {
+    "route": "/dashboard",
+    "name": "dashboard",
+    "scope": "dashboard",
+    "viewport": "desktop",
+    "finalUrl": "/dashboard",
+    "navError": null,
+    "metrics": {
+      "title": "JACXI Shipping - Vehicle Shipping from USA & Canada to Afghanistan",
+      "h1": [
+        "Dashboard"
+      ],
+      "headingSkips": [],
+      "headings": [
+        {
+          "level": 1,
+          "text": "Dashboard"
+        },
+        {
+          "level": 2,
+          "text": "Needs attention"
+        },
+        {
+          "level": 2,
+          "text": "Admin Copilot"
+        }
+      ],
+      "mainTextLength": 972,
+      "mainTextExcerpt": "Dashboard Work that is stuck, late, or at risk. Volume charts live on Analytics. NEEDS ATTENTION 8 Analytics Needs attention Open the record, resolve it, then come back. 2021 Ford F-150 (3HGBH41JXMN109188) Awaiting dispatch progress Dispatch aging 401d Open dispatch 2019 Honda CR-V (2HGBH41JXMN109187) Awaiting dispatch progress Dispatch aging 401d Open dispatch 2011 2011 TOYOTA PRIUS THREE BLACK (JTDKN3DU7A1033985) Awaiting dispatch progress Dispatch aging 401d Open dispatch 2021 TOYOTA Corolla ",
+      "errorStateText": null,
+      "overflow": 0,
+      "overflowOffenders": [],
+      "unlabeledInputs": [],
+      "unnamedControls": [],
+      "smallTargetsUnder24Count": 0,
+      "smallTargetsUnder24": [],
+      "tables": 0,
+      "tableRows": 0
+    },
+    "axe": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "localFailures": []
+  },
+  {
+    "route": "/dashboard/shipments",
+    "name": "shipments",
+    "scope": "dashboard",
+    "viewport": "desktop",
+    "finalUrl": "/dashboard/shipments",
+    "navError": null,
+    "metrics": {
+      "title": "JACXI Shipping - Vehicle Shipping from USA & Canada to Afghanistan",
+      "h1": [
+        "Shipments"
+      ],
+      "headingSkips": [],
+      "headings": [
+        {
+          "level": 1,
+          "text": "Shipments"
+        },
+        {
+          "level": 2,
+          "text": "Admin Copilot"
+        }
+      ],
+      "mainTextLength": 212,
+      "mainTextExcerpt": "Home Dashboard Shipments Shipments Find a shipment, open it, or clear a saved filter. Export New shipment Scan Filters Cards Table Kanban … All Statuses On Hand Dispatching In Transit Port Arrival Delivered Saved",
+      "errorStateText": null,
+      "overflow": 0,
+      "overflowOffenders": [],
+      "unlabeledInputs": [],
+      "unnamedControls": [],
+      "smallTargetsUnder24Count": 0,
+      "smallTargetsUnder24": [],
+      "tables": 0,
+      "tableRows": 0
+    },
+    "axe": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "localFailures": []
+  },
+  {
+    "route": "/dashboard/invoices",
+    "name": "invoices",
+    "scope": "dashboard",
+    "viewport": "desktop",
+    "finalUrl": "/dashboard/invoices",
+    "navError": null,
+    "metrics": {
+      "title": "JACXI Shipping - Vehicle Shipping from USA & Canada to Afghanistan",
+      "h1": [
+        "All Invoices"
+      ],
+      "headingSkips": [],
+      "headings": [
+        {
+          "level": 1,
+          "text": "All Invoices"
+        },
+        {
+          "level": 2,
+          "text": "Admin Copilot"
+        }
+      ],
+      "mainTextLength": 2714,
+      "mainTextExcerpt": "Home Dashboard Invoices All Invoices Manage customer invoices TOTAL 676 PAID 2 $5,888.00 PENDING 20 OVERDUE 0 $50,797.00 Backfill Shipment Charges Saved 676 All (676) Overdue (0) Pending (20) Paid (2) Draft (3) Reversed (0) Compact Comfortable Columns Invoice # Customer Shipment / Container Issue Date Due Date Status Total Actions INV-2026-1635 ABDUL WALID 2025 TOYOTA Prius (JTDACAAU7S3055372) Dec 7, 2026 Jan 6, 2027 Draft $4,045.00 AUTO-INV-2026-0639 noorullah sadozai TGBU9389727 Dec 7, 2026 Ja",
+      "errorStateText": null,
+      "overflow": 0,
+      "overflowOffenders": [],
+      "unlabeledInputs": [],
+      "unnamedControls": [],
+      "smallTargetsUnder24Count": 0,
+      "smallTargetsUnder24": [],
+      "tables": 1,
+      "tableRows": 25
+    },
+    "axe": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "localFailures": []
+  },
+  {
+    "route": "/dashboard/customers",
+    "name": "customers",
+    "scope": "dashboard",
+    "viewport": "desktop",
+    "finalUrl": "/dashboard/customers",
+    "navError": null,
+    "metrics": {
+      "title": "JACXI Shipping - Vehicle Shipping from USA & Canada to Afghanistan",
+      "h1": [
+        "Customers"
+      ],
+      "headingSkips": [],
+      "headings": [
+        {
+          "level": 1,
+          "text": "Customers"
+        },
+        {
+          "level": 2,
+          "text": "Admin Copilot"
+        }
+      ],
+      "mainTextLength": 163,
+      "mainTextExcerpt": "Home Dashboard Customers Customers All registered client accounts and shipping portfolios CUSTOMERS 0 ON PAGE 0 PAGE 1 / 1 Export VINs Create Customer Scan Filters",
+      "errorStateText": null,
+      "overflow": 0,
+      "overflowOffenders": [],
+      "unlabeledInputs": [],
+      "unnamedControls": [],
+      "smallTargetsUnder24Count": 0,
+      "smallTargetsUnder24": [],
+      "tables": 0,
+      "tableRows": 0
+    },
+    "axe": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "localFailures": []
+  },
+  {
+    "route": "/dashboard/documents",
+    "name": "documents",
+    "scope": "dashboard",
+    "viewport": "desktop",
+    "finalUrl": "/dashboard/documents",
+    "navError": null,
+    "metrics": {
+      "title": "JACXI Shipping - Vehicle Shipping from USA & Canada to Afghanistan",
+      "h1": [
+        "Documents"
+      ],
+      "headingSkips": [],
+      "headings": [
+        {
+          "level": 1,
+          "text": "Documents"
+        },
+        {
+          "level": 2,
+          "text": "Official Announcement & Circular Generator"
+        },
+        {
+          "level": 2,
+          "text": "Admin Copilot"
+        }
+      ],
+      "mainTextLength": 568,
+      "mainTextExcerpt": "Home Dashboard Documents Documents Manage templates, uploads, and compliance documents Create Announcement AI Document OCR Upload Document Total Documents 0 Viewing Documents Categories 0 Official Invoices 0 Click to Preview Announcements Letterhead Click to Generate Official Announcement & Circular Generator Jacxi Shipping Letterhead Generate official Jacxi Shipping announcements and news documents in PDF matching the company letterhead. Simply enter Date, Title, and Body text to print or expor",
+      "errorStateText": null,
+      "overflow": 0,
+      "overflowOffenders": [],
+      "unlabeledInputs": [],
+      "unnamedControls": [],
+      "smallTargetsUnder24Count": 0,
+      "smallTargetsUnder24": [],
+      "tables": 0,
+      "tableRows": 0
+    },
+    "axe": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": 1,
+        "targets": [
+          {
+            "target": ".bg-red-500\\/10",
+            "summary": "Fix any of the following: |   Element has insufficient color contrast of 3.26 (foreground color: #ef4444, background color: #ffeaeb, font size: 7.5pt (10px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "localFailures": []
+  },
+  {
+    "route": "/dashboard/tracking",
+    "name": "dashboard-tracking",
+    "scope": "dashboard",
+    "viewport": "desktop",
+    "finalUrl": "/dashboard/tracking",
+    "navError": null,
+    "metrics": {
+      "title": "JACXI Shipping - Vehicle Shipping from USA & Canada to Afghanistan",
+      "h1": [
+        "Shipment Tracking"
+      ],
+      "headingSkips": [
+        "1->3: Start tracking"
+      ],
+      "headings": [
+        {
+          "level": 1,
+          "text": "Shipment Tracking"
+        },
+        {
+          "level": 3,
+          "text": "Start tracking"
+        },
+        {
+          "level": 2,
+          "text": "Admin Copilot"
+        }
+      ],
+      "mainTextLength": 556,
+      "mainTextExcerpt": "Home Dashboard Tracking Shipment Tracking Monitor containers and track shipment milestones in real-time Track Shipment Enter container or tracking number Single Tracking Mode Batch Mode Scan Track RECENT LOOKUPS Successful tracking searches will appear here for fast repeat checks. TRACKING READINESS Container number, booking number, or carrier tracking ID Results include carrier milestones, route, ETA, and progress when the provider returns those fields. Start tracking Enter a container or track",
+      "errorStateText": null,
+      "overflow": 0,
+      "overflowOffenders": [],
+      "unlabeledInputs": [],
+      "unnamedControls": [],
+      "smallTargetsUnder24Count": 0,
+      "smallTargetsUnder24": [],
+      "tables": 0,
+      "tableRows": 0
+    },
+    "axe": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "localFailures": []
+  },
+  {
+    "route": "/dashboard/mcp",
+    "name": "mcp",
+    "scope": "dashboard",
+    "viewport": "desktop",
+    "finalUrl": "/dashboard/mcp",
+    "navError": null,
+    "metrics": {
+      "title": "JACXI Shipping - Vehicle Shipping from USA & Canada to Afghanistan",
+      "h1": [
+        "MCP Server & AI Gateway"
+      ],
+      "headingSkips": [],
+      "headings": [
+        {
+          "level": 1,
+          "text": "MCP Server & AI Gateway"
+        },
+        {
+          "level": 2,
+          "text": "Admin Copilot"
+        }
+      ],
+      "mainTextLength": 5363,
+      "mainTextExcerpt": "Home Dashboard Mcp MCP Server & AI Gateway Manage your Model Context Protocol (MCP) server, API authentication keys, interactive tool playground, and 1-click integrations for ChatGPT, Google Gemini, xAI Grok, and Claude. ACTIVE Pause Gateway Refresh MCP Server Status Online Protocol 2025-03-26 • DATABASE Registered Capabilities 26 Tools 3 Resources • 2 Prompts Indexed Logistics Data 507 VINs 367 Containers • 0 Active Authentication Mode Protected Bearer Key, X-API-Key & LoginCode Interactive Too",
+      "errorStateText": null,
+      "overflow": 0,
+      "overflowOffenders": [],
+      "unlabeledInputs": [],
+      "unnamedControls": [],
+      "smallTargetsUnder24Count": 0,
+      "smallTargetsUnder24": [],
+      "tables": 0,
+      "tableRows": 0
+    },
+    "axe": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "localFailures": []
+  },
+  {
+    "route": "/dashboard/finance",
+    "name": "finance",
+    "scope": "dashboard",
+    "viewport": "desktop",
+    "finalUrl": "/dashboard/finance",
+    "navError": null,
+    "metrics": {
+      "title": "JACXI Shipping - Vehicle Shipping from USA & Canada to Afghanistan",
+      "h1": [
+        "Accounting & Finance"
+      ],
+      "headingSkips": [],
+      "headings": [
+        {
+          "level": 1,
+          "text": "Accounting & Finance"
+        },
+        {
+          "level": 2,
+          "text": "Open a ledger"
+        },
+        {
+          "level": 2,
+          "text": "Outstanding balances"
+        },
+        {
+          "level": 2,
+          "text": "Admin Copilot"
+        }
+      ],
+      "mainTextLength": 1174,
+      "mainTextExcerpt": "Home Dashboard Finance Accounting & Finance Where money sits, and what still needs a payment or a transfer. Record Payment Net Balance $1.1M Receivable • Debit $2.3M / Credit $1.2M Paid Shipments 60 Collected $16K Due Shipments 447 Outstanding $99K Dispatch Spend $0.00 0 expense entries Open a ledger Office & Operating Expenses Manage office overhead, rent, utilities, payroll, and supplies My Ledger View your transaction history Banking Preview and import bank CSV statements into your ledger Use",
+      "errorStateText": null,
+      "overflow": 0,
+      "overflowOffenders": [],
+      "unlabeledInputs": [],
+      "unnamedControls": [],
+      "smallTargetsUnder24Count": 0,
+      "smallTargetsUnder24": [],
+      "tables": 1,
+      "tableRows": 10
+    },
+    "axe": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "localFailures": []
+  },
+  {
+    "route": "/dashboard/finance/reports",
+    "name": "finance-reports",
+    "scope": "dashboard",
+    "viewport": "desktop",
+    "finalUrl": "/dashboard/finance/reports",
+    "navError": null,
+    "metrics": {
+      "title": "JACXI Shipping - Vehicle Shipping from USA & Canada to Afghanistan",
+      "h1": [],
+      "headingSkips": [],
+      "headings": [
+        {
+          "level": 2,
+          "text": "Admin Copilot"
+        }
+      ],
+      "mainTextLength": 0,
+      "mainTextExcerpt": "",
+      "errorStateText": null,
+      "overflow": 0,
+      "overflowOffenders": [],
+      "unlabeledInputs": [],
+      "unnamedControls": [],
+      "smallTargetsUnder24Count": 0,
+      "smallTargetsUnder24": [],
+      "tables": 0,
+      "tableRows": 0
+    },
+    "axe": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "localFailures": []
+  },
+  {
+    "route": "/dashboard/finance/transfers",
+    "name": "finance-transfers",
+    "scope": "dashboard",
+    "viewport": "desktop",
+    "finalUrl": "/dashboard/finance/transfers",
+    "navError": null,
+    "metrics": {
+      "title": "JACXI Shipping - Vehicle Shipping from USA & Canada to Afghanistan",
+      "h1": [
+        "Inter-Ledger Transfers"
+      ],
+      "headingSkips": [],
+      "headings": [
+        {
+          "level": 1,
+          "text": "Inter-Ledger Transfers"
+        },
+        {
+          "level": 2,
+          "text": "Admin Copilot"
+        }
+      ],
+      "mainTextLength": 599,
+      "mainTextExcerpt": "Home Dashboard Finance Transfers Inter-Ledger Transfers Move a balance from one ledger to another. TRANSFERRED $100.00 1 completed CUSTOMERS 1 COMPANY 0 PARTNERS 0 Refresh Transfer All Types Customer to Customer Customer to Company Company to Customer Company to Company All Statuses Completed Cancelled to Transfer # Type From (Source) To (Destination) Amount Date Status Actions TRF-20261123-3304 Ref: 0000 Customer ➔ Customer Zabih Noozai Rafiullah mahwandi $1,000.00 11/23/2026 Cancelled TRF-2026",
+      "errorStateText": null,
+      "overflow": 0,
+      "overflowOffenders": [],
+      "unlabeledInputs": [],
+      "unnamedControls": [],
+      "smallTargetsUnder24Count": 0,
+      "smallTargetsUnder24": [],
+      "tables": 1,
+      "tableRows": 2
+    },
+    "axe": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": 4,
+        "targets": [
+          {
+            "target": "tr[data-row-id=\"cmwt2vw850005mc02bjtv7un6\"] > td:nth-child(2) > .bg-blue-500\\/10.border-blue-500\\/20.px-2\\.5",
+            "summary": "Fix any of the following: |   Element has insufficient color contrast of 2.25 (foreground color: #51a2ff, background color: #e4eefb, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": "td:nth-child(7) > .bg-red-500\\/10.text-red-600.dark\\:text-red-400",
+            "summary": "Fix any of the following: |   Element has insufficient color contrast of 3.11 (foreground color: #ef4444, background color: #f9e5e7, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": "tr[data-row-id=\"cmuqnbv040005jp04eosqyzcy\"] > td:nth-child(2) > .bg-blue-500\\/10.border-blue-500\\/20.px-2\\.5",
+            "summary": "Fix any of the following: |   Element has insufficient color contrast of 2.25 (foreground color: #51a2ff, background color: #e4eefb, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": "td:nth-child(7) > .bg-emerald-500\\/10.text-emerald-600.dark\\:text-emerald-400",
+            "summary": "Fix any of the following: |   Element has insufficient color contrast of 3.19 (foreground color: #009966, background color: #e0f4ee, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "localFailures": []
+  },
+  {
+    "route": "/dashboard/finance/office-expenses",
+    "name": "finance-office-expenses",
+    "scope": "dashboard",
+    "viewport": "desktop",
+    "finalUrl": "/dashboard/finance/office-expenses",
+    "navError": null,
+    "metrics": {
+      "title": "JACXI Shipping - Vehicle Shipping from USA & Canada to Afghanistan",
+      "h1": [
+        "Office & Operating Expenses"
+      ],
+      "headingSkips": [],
+      "headings": [
+        {
+          "level": 1,
+          "text": "Office & Operating Expenses"
+        },
+        {
+          "level": 2,
+          "text": "Admin Copilot"
+        }
+      ],
+      "mainTextLength": 2942,
+      "mainTextExcerpt": "Home Dashboard Finance Office Expenses Office & Operating Expenses Manage operational overhead, facilities, staff compensation, vendor bills, and office running costs. THIS MONTH $107.00 8 bills THIS YEAR $5,191.70 96 entries TOP CATEGORY $2,500.00 Other Operating Expenses RECORDED $5,191.70 Avg $54.08 Export CSV Add Expense Expense Ledger (96) Category Breakdown & Trends Recurring Schedules Budgets & Caps Category All Categories Office Rent Utilities (Power/Water) Salaries & Payroll Office Supp",
+      "errorStateText": null,
+      "overflow": 0,
+      "overflowOffenders": [],
+      "unlabeledInputs": [],
+      "unnamedControls": [],
+      "smallTargetsUnder24Count": 0,
+      "smallTargetsUnder24": [],
+      "tables": 1,
+      "tableRows": 25
+    },
+    "axe": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "localFailures": []
+  },
+  {
+    "route": "/dashboard/finance/companies",
+    "name": "finance-companies",
+    "scope": "dashboard",
+    "viewport": "desktop",
+    "finalUrl": "/dashboard/finance/companies",
+    "navError": null,
+    "metrics": {
+      "title": "JACXI Shipping - Vehicle Shipping from USA & Canada to Afghanistan",
+      "h1": [
+        "Company Finance Ledgers"
+      ],
+      "headingSkips": [],
+      "headings": [
+        {
+          "level": 1,
+          "text": "Company Finance Ledgers"
+        },
+        {
+          "level": 2,
+          "text": "Admin Copilot"
+        }
+      ],
+      "mainTextLength": 268,
+      "mainTextExcerpt": "Home Dashboard Finance Companies Company Finance Ledgers Customer balances. Open a company to see what they still owe. COMPANIES 0 DEBIT $0.00 CREDIT $0.00 NET $0.00 Export Shipments Compare Prices Add Company All Types Shipping Dispatch Transit 0 Loading companies...",
+      "errorStateText": null,
+      "overflow": 0,
+      "overflowOffenders": [],
+      "unlabeledInputs": [],
+      "unnamedControls": [],
+      "smallTargetsUnder24Count": 0,
+      "smallTargetsUnder24": [],
+      "tables": 0,
+      "tableRows": 0
+    },
+    "axe": [],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "localFailures": []
+  },
+  {
+    "route": "/dashboard/finance/banking",
+    "name": "finance-banking",
+    "scope": "dashboard",
+    "viewport": "desktop",
+    "finalUrl": "/dashboard/finance/banking",
+    "navError": null,
+    "metrics": {
+      "title": "JACXI Shipping - Vehicle Shipping from USA & Canada to Afghanistan",
+      "h1": [
+        "Banking"
+      ],
+      "headingSkips": [],
+      "headings": [
+        {
+          "level": 1,
+          "text": "Banking"
+        },
+        {
+          "level": 2,
+          "text": "Connected accounts"
+        },
+        {
+          "level": 2,
+          "text": "Imported rows"
+        },
+        {
+          "level": 2,
+          "text": "Admin Copilot"
+        }
+      ],
+      "mainTextLength": 1797,
+      "mainTextExcerpt": "Home Dashboard Finance Banking Banking Match the bank statement to the ledger. Import a statement or sync a connected account. ROWS 16 MONEY IN $0.00 MONEY OUT $4,503.54 NET -$4,503.54 My Ledger Connect Bank Sync Now Import statement Bank imports post into JACXI Admin. Connected accounts: 0. Connected accounts No connected bank account yet. Use Connect Bank to link an account. Imported rows Compact Comfortable Columns Date Description Type Amount Balance 5/20/2026 PayPal Transfer BANK IMPORT Ban",
+      "errorStateText": null,
+      "overflow": 0,
+      "overflowOffenders": [],
+      "unlabeledInputs": [],
+      "unnamedControls": [],
+      "smallTargetsUnder24Count": 0,
+      "smallTargetsUnder24": [],
+      "tables": 1,
+      "tableRows": 16
+    },
+    "axe": [
+      {
+        "id": "color-contrast",
+        "impact": "serious",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "nodes": 4,
+        "targets": [
+          {
+            "target": "tr[data-row-id=\"cmphp1lkf009g1efftjl8kdvf\"] > .text-left:nth-child(2) > div > div:nth-child(1) > .text-\\[0\\.625rem\\]",
+            "summary": "Fix any of the following: |   Element has insufficient color contrast of 4.33 (foreground color: #2563eb, background color: #e2ecfa, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": "tr[data-row-id=\"cmphp1lkf009g1efftjl8kdvf\"] > .text-right.tabular-nums:nth-child(4) > span",
+            "summary": "Fix any of the following: |   Element has insufficient color contrast of 3.6 (foreground color: #ef4444, background color: #f9fafb, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".bg-\\[var\\(--panel\\)\\]\\/40[data-row-id=\"cmphp1lj6009e1eff103jeytf\"] > .text-left:nth-child(2) > div > div:nth-child(1) > .text-\\[0\\.625rem\\]",
+            "summary": "Fix any of the following: |   Element has insufficient color contrast of 4.38 (foreground color: #2563eb, background color: #e4edfc, font size: 7.5pt (10px), font weight: bold). Expected contrast ratio of 4.5:1"
+          },
+          {
+            "target": ".bg-\\[var\\(--panel\\)\\]\\/40[data-row-id=\"cmphp1lj6009e1eff103jeytf\"] > .text-right.tabular-nums:nth-child(4) > span",
+            "summary": "Fix any of the following: |   Element has insufficient color contrast of 3.66 (foreground color: #ef4444, background color: #fbfcfd, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
+          }
+        ]
+      }
+    ],
+    "consoleErrors": [],
+    "pageErrors": [],
+    "localFailures": []
+  }
+]

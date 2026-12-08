@@ -278,7 +278,7 @@ function TrackingPageInner() {
 										autoComplete="off"
 										aria-required="true"
 										aria-describedby={errorMessage ? 'tracking-error' : undefined}
-										className="w-full pl-12 pr-14 py-4 text-base rounded-xl bg-[#F9FAFB] border border-black/[0.06] text-gray-900 placeholder:text-black/45 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/30 focus:border-[#D4AF37]/60 transition-all touch-manipulation"
+										className="w-full pl-12 pr-14 py-4 text-base rounded-xl bg-[#F9FAFB] border border-black/[0.06] text-gray-900 placeholder:text-black/60 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/30 focus:border-[#D4AF37]/60 transition-all touch-manipulation"
 									/>
 									<button
 										type="button"
@@ -340,7 +340,7 @@ function TrackingPageInner() {
 					{Array.from({ length: 3 }).flatMap((_, gi) =>
 						['Container tracking', 'Real-time updates', 'Live route visibility', 'USA → Afghanistan', 'Herat • Kabul • Kandahar'].map((t) => (
 							<span key={`${gi}-${t}`} className="flex items-center gap-10">
-								<span className="text-sm font-bold uppercase tracking-[0.2em] text-slate-900/50">{t}</span>
+								<span className="text-sm font-bold uppercase tracking-[0.2em] text-slate-900/70">{t}</span>
 								<span className="text-[#D4AF37] text-lg font-serif">+</span>
 							</span>
 						))
@@ -363,7 +363,7 @@ function TrackingPageInner() {
 						<div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_60%_at_50%_0%,rgba(212,175,55,0.05),transparent)]" />
 						<div className="relative z-10">
 							<div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-[1.5rem] border border-black/5 bg-[#F9FAFB]">
-								<Ship className="w-9 h-9 text-[#D4AF37]" />
+								<Ship className="w-9 h-9 text-[#6B5C17]" />
 							</div>
 							<div className="inline-flex items-center gap-3 justify-center mb-4">
 								<span className="h-px w-6 bg-[#D4AF37]" />
@@ -376,7 +376,7 @@ function TrackingPageInner() {
 							</p>
 							<p className="text-sm text-black/60">
 								Need help?{' '}
-								<a href="/#contact" className="text-[#8D7A1F] hover:underline font-semibold">Contact our team</a>
+								<Link href="/#contact" className="inline-block py-1 text-[#8D7A1F] hover:underline font-semibold">Contact our team</Link>
 							</p>
 						</div>
 					</motion.div>
@@ -399,7 +399,7 @@ function TrackingPageInner() {
 							<div className="relative z-10">
 								<div className="inline-flex items-center gap-3 mb-8">
 									<span className="h-px w-6 bg-[#D4AF37]" />
-									<span className="text-xs font-mono uppercase tracking-[0.2em] text-[#D4AF37]">Container details</span>
+									<span className="text-xs font-mono uppercase tracking-[0.2em] text-[#6B5C17]">Container details</span>
 								</div>
 
 								<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
@@ -412,7 +412,7 @@ function TrackingPageInner() {
 									</div>
 									<div>
 										<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/40 font-mono mb-2">Status</p>
-										<span className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/10 px-4 py-1.5 text-sm font-bold text-[#D4AF37]">
+										<span className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/10 px-4 py-1.5 text-sm font-bold text-[#6B5C17]">
 											<span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37]" />
 											{trackingDetails.customerTracking?.currentStageLabel || trackingDetails.shipmentStatus || 'In Transit'}
 										</span>
@@ -451,7 +451,7 @@ function TrackingPageInner() {
 								<button
 									type="button"
 									onClick={() => setShowRouteMap((prev) => !prev)}
-									className="inline-flex items-center gap-2 rounded-2xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-5 py-2.5 text-sm font-bold text-[#D4AF37] hover:bg-[#D4AF37]/20 transition-all shadow-sm"
+									className="inline-flex items-center gap-2 rounded-2xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-5 py-2.5 text-sm font-bold text-[#6B5C17] hover:bg-[#D4AF37]/20 transition-all shadow-sm"
 								>
 									<Ship className="w-4 h-4" />
 									<span>{showRouteMap ? 'Hide Route Map' : 'View Interactive Route Map'}</span>
@@ -485,7 +485,7 @@ function TrackingPageInner() {
 						>
 							<div className="inline-flex items-center gap-3 mb-8">
 								<span className="h-px w-6 bg-[#D4AF37]" />
-								<span className="text-xs font-mono uppercase tracking-[0.2em] text-[#D4AF37]">Milestone updates</span>
+								<span className="text-xs font-mono uppercase tracking-[0.2em] text-[#6B5C17]">Milestone updates</span>
 							</div>
 
 							<h2 className="text-3xl font-extrabold tracking-tight mb-6">
@@ -531,7 +531,7 @@ function TrackingPageInner() {
 													}`}>
 														<Icon className={`w-5 h-5 ${
 															isComplete ? 'text-green-500'
-															: isCurrent ? 'text-[#D4AF37]'
+															: isCurrent ? 'text-[#6B5C17]'
 															: 'text-black/30'
 														}`} />
 													</div>
@@ -540,7 +540,7 @@ function TrackingPageInner() {
 														{isCurrent && (
 															<span className="inline-flex items-center gap-1.5 mt-0.5">
 																<span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37] animate-pulse" />
-																<span className="text-xs font-mono uppercase tracking-widest text-[#D4AF37]">Active</span>
+																<span className="text-xs font-mono uppercase tracking-widest text-[#6B5C17]">Active</span>
 															</span>
 														)}
 													</div>
@@ -552,7 +552,7 @@ function TrackingPageInner() {
 												</div>
 												<p className="text-sm text-black/60 font-medium pl-14">{milestone.description}</p>
 												{isCurrent && trackingDetails.currentLocation && (
-													<p className="text-sm text-[#D4AF37] font-bold pl-14 inline-flex items-center gap-1.5">
+													<p className="text-sm text-[#6B5C17] font-bold pl-14 inline-flex items-center gap-1.5">
 														<MapPin className="w-4 h-4" />
 														{trackingDetails.currentLocation}
 													</p>

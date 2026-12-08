@@ -41,7 +41,7 @@ export default function UserBalancesTable({ data }: UserBalancesTableProps) {
             render: (_, row) => {
                 if (row.currentBalance > 0) {
                     return (
-                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider" style={{ backgroundColor: 'rgba(245, 158, 11, 0.14)', color: 'var(--warning, #b45309)' }}>
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider" style={{ backgroundColor: 'rgba(245, 158, 11, 0.14)', color: 'var(--warning-dark)' }}>
                             Due
                         </span>
                     );

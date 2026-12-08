@@ -184,7 +184,7 @@ export default function BudgetsTab({ categoryLabels }: BudgetsTabProps) {
       {/* Active Alert Banners */}
       {alertBudgets.length > 0 && (
         <div className="p-4 rounded-xl border border-red-500/30 bg-red-500/10 space-y-2">
-          <div className="flex items-center gap-2 text-sm font-bold text-red-400">
+          <div className="flex items-center gap-2 text-sm font-bold text-red-600 dark:text-red-400">
             <ShieldAlert className="w-5 h-5 shrink-0" />
             <span>Spending Cap Alerts Detected ({alertBudgets.length} Budget Limits In Warning / Exceeded)</span>
           </div>
@@ -204,8 +204,8 @@ export default function BudgetsTab({ categoryLabels }: BudgetsTabProps) {
                 <span
                   className={`px-2 py-0.5 rounded-full text-xs font-bold ${
                     b.status === 'EXCEEDED'
-                      ? 'bg-red-500/20 text-red-400 border border-red-500/30'
-                      : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                      ? 'bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/30'
+                      : 'bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30'
                   }`}
                 >
                   {b.percentageUsed.toFixed(0)}% SPENT
@@ -283,11 +283,11 @@ export default function BudgetsTab({ categoryLabels }: BudgetsTabProps) {
         <div className="p-4 rounded-xl border border-border bg-panel">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted-foreground uppercase">Remaining Budget</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           </div>
           <div
             className={`text-2xl font-bold mt-2 ${
-              summary.totalRemaining >= 0 ? 'text-emerald-400' : 'text-red-400'
+              summary.totalRemaining >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
             }`}
           >
             {formatCurrency(Math.abs(summary.totalRemaining))}
@@ -300,13 +300,13 @@ export default function BudgetsTab({ categoryLabels }: BudgetsTabProps) {
         <div className="p-4 rounded-xl border border-border bg-panel">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted-foreground uppercase">Cap Alert Status</span>
-            <ShieldAlert className="w-4 h-4 text-amber-400" />
+            <ShieldAlert className="w-4 h-4 text-amber-600 dark:text-amber-400" />
           </div>
           <div className="text-2xl font-bold mt-2">
             {summary.activeAlertsCount === 0 ? (
-              <span className="text-emerald-400">All Safe</span>
+              <span className="text-emerald-600 dark:text-emerald-400">All Safe</span>
             ) : (
-              <span className="text-amber-400">{summary.activeAlertsCount} Alerts</span>
+              <span className="text-amber-600 dark:text-amber-400">{summary.activeAlertsCount} Alerts</span>
             )}
           </div>
           <div className="text-xs text-muted-foreground mt-1">
@@ -368,7 +368,7 @@ export default function BudgetsTab({ categoryLabels }: BudgetsTabProps) {
                       title="Delete budget"
                       variant="ghost"
                       size="sm"
-                      className="!h-6 !w-6 !min-w-0 !p-0 !text-red-400 hover:!bg-red-500/10"
+                      className="!h-6 !w-6 !min-w-0 !p-0 !text-red-600 dark:text-red-400 hover:!bg-red-500/10"
                       onClick={() => setDeleteConfirmId(b.id)}
                     />
                   </div>
@@ -392,15 +392,15 @@ export default function BudgetsTab({ categoryLabels }: BudgetsTabProps) {
                 <div className="flex items-center justify-between pt-3 mt-3 border-t border-border text-xs">
                   <div className="flex items-center gap-1 font-bold">
                     {isExceeded ? (
-                      <span className="text-red-400 flex items-center gap-1">
+                      <span className="text-red-600 dark:text-red-400 flex items-center gap-1">
                         <AlertTriangle className="w-3.5 h-3.5" /> Exceeded by {formatCurrency(Math.abs(b.remainingAmount))}
                       </span>
                     ) : isWarning ? (
-                      <span className="text-amber-400 flex items-center gap-1">
+                      <span className="text-amber-600 dark:text-amber-400 flex items-center gap-1">
                         <Info className="w-3.5 h-3.5" /> Near Cap ({b.percentageUsed.toFixed(0)}% used)
                       </span>
                     ) : (
-                      <span className="text-emerald-400 flex items-center gap-1">
+                      <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                         <CheckCircle2 className="w-3.5 h-3.5" /> {formatCurrency(b.remainingAmount)} left
                       </span>
                     )}

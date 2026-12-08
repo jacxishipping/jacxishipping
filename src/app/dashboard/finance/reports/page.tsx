@@ -469,7 +469,7 @@ export default function FinancialReportsPage() {
                     <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wider font-semibold">
                       II. Direct Freight Costs (COGS)
                     </p>
-                    <p className="text-2xl font-bold text-red-400 mt-1">
+                    <p className="text-2xl font-bold text-red-600 dark:text-red-400 mt-1">
                       {formatCurrency(reportData.costOfGoodsSold?.totalCOGS || 0)}
                     </p>
                     <p className="text-xs text-[var(--text-secondary)] mt-1">
@@ -481,7 +481,7 @@ export default function FinancialReportsPage() {
                     <p className="text-xs text-[var(--text-secondary)] uppercase tracking-wider font-semibold">
                       III. Gross Freight Profit
                     </p>
-                    <p className="text-2xl font-bold text-amber-400 mt-1">
+                    <p className="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1">
                       {formatCurrency(reportData.grossProfit?.amount || 0)}
                     </p>
                     <p className="text-xs text-[var(--text-secondary)] mt-1">
@@ -498,7 +498,7 @@ export default function FinancialReportsPage() {
                       IV. Net Operating Income (EBITDA)
                     </p>
                     <p className={`text-2xl font-bold mt-1 ${
-                      (reportData.netIncome?.amount || 0) >= 0 ? 'text-emerald-400' : 'text-red-400'
+                      (reportData.netIncome?.amount || 0) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'
                     }`}>
                       {formatCurrency(reportData.netIncome?.amount || 0)}
                     </p>
@@ -528,8 +528,8 @@ export default function FinancialReportsPage() {
                     {/* COGS Section */}
                     <div className="py-3">
                       <div className="flex items-center justify-between font-bold text-foreground mb-2">
-                        <span className="text-base text-red-400">2. Cost of Freight Logistics (Direct Expenses)</span>
-                        <span className="text-base text-red-400 font-mono">-{formatCurrency(reportData.costOfGoodsSold?.totalCOGS || 0)}</span>
+                        <span className="text-base text-red-600 dark:text-red-400">2. Cost of Freight Logistics (Direct Expenses)</span>
+                        <span className="text-base text-red-600 dark:text-red-400 font-mono">-{formatCurrency(reportData.costOfGoodsSold?.totalCOGS || 0)}</span>
                       </div>
                       <div className="pl-4 space-y-1.5 text-xs text-muted-foreground">
                         <div className="flex justify-between">
@@ -549,7 +549,7 @@ export default function FinancialReportsPage() {
 
                     {/* Gross Profit Bar */}
                     <div className="py-3 bg-muted/20 px-3 rounded-lg flex items-center justify-between font-bold text-foreground">
-                      <span className="text-amber-400">GROSS FREIGHT PROFIT</span>
+                      <span className="text-amber-600 dark:text-amber-400">GROSS FREIGHT PROFIT</span>
                       <div className="text-right">
                         <span className="text-base font-mono">{formatCurrency(reportData.grossProfit?.amount || 0)}</span>
                         <span className="text-xs text-muted-foreground ml-2">({((reportData.grossProfit?.marginPercent || 0)).toFixed(1)}% margin)</span>
@@ -587,8 +587,8 @@ export default function FinancialReportsPage() {
                     {/* Net Operating Income Bar */}
                     <div className={`p-4 rounded-xl flex items-center justify-between font-extrabold ${
                       (reportData.netIncome?.amount || 0) >= 0
-                        ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400'
-                        : 'bg-red-500/10 border border-red-500/20 text-red-400'
+                        ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400'
+                        : 'bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400'
                     }`}>
                       <div>
                         <div className="text-base">NET OPERATING INCOME (EBITDA)</div>

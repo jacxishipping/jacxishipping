@@ -107,6 +107,26 @@
     "contact": "اړیکه",
     "followUs": "موږ تعقیب کړئ"
   },
+  "auth": {
+    "signIn": "ننوتل",
+    "signUp": "نوم لیکنه",
+    "signOut": "وتل",
+    "signInSubtitle": "کارګر او مشتریان یوه د ننوتلو پاڼه کاروي.",
+    "signUpSubtitle": "د پیل لپاره خپل حساب جوړ کړئ",
+    "email": "د ایمیل پته",
+    "password": "پاسورډ",
+    "confirmPassword": "پاسورډ تایید کړئ",
+    "fullName": "بشپړ نوم",
+    "signingIn": "د ننوتلو په حال کې...",
+    "creatingAccount": "د حساب جوړولو په حال کې...",
+    "signInWithGoogle": "د ګوګل سره ننوتل",
+    "signUpWithGoogle": "د ګوګل سره نوم لیکنه",
+    "dontHaveAccount": "حساب نه لرئ؟",
+    "alreadyHaveAccount": "دمخه حساب لرئ؟",
+    "or": "یا",
+    "registrationSuccess": "نوم لیکنه بریالۍ شوه!",
+    "registrationSuccessMessage": "ستاسو حساب په بریالیتوب سره جوړ شو. د ننوتلو پاڼې ته روان یاست..."
+  },
   "common": {
     "loading": "د بارولو په حال کې...",
     "error": "تیروتنه",

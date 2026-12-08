@@ -415,7 +415,7 @@ export default function VehicleDamageInspectionModal({
           {/* Header */}
           <div className="flex items-center justify-between px-6 py-3.5 border-b border-[var(--border)] bg-[var(--panel)]">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-xl bg-[var(--accent-gold)]/10 text-[var(--accent-gold)] border border-[var(--accent-gold)]/20">
+              <div className="p-2 rounded-xl bg-[var(--accent-gold)]/10 text-[var(--accent-gold-text)] border border-[var(--accent-gold)]/20">
                 <Car className="w-5 h-5" />
               </div>
               <div>

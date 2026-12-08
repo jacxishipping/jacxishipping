@@ -40,7 +40,7 @@ export default function ServicesPreviewSection() {
 
           <Link
             href="/services"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1C1C1E] transition-colors hover:text-[#6B5C17] w-fit"
+            className="inline-flex min-h-6 items-center gap-1.5 text-sm font-medium text-[#1C1C1E] transition-colors hover:text-[#6B5C17] w-fit"
           >
             <span>View all services</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

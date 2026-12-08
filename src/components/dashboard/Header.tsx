@@ -424,17 +424,12 @@ export default function Header({ onMenuClick, mobileMenuOpen = false, pageTitle 
 
           {/* Settings — desktop/tablet; linked from account menu on mobile */}
           <Tooltip title="Settings">
-            <Link href="/dashboard/settings" style={{ textDecoration: "none" }} className="hidden md:inline-flex">
-              <JacxiButton
-                type="button"
-                variant="outline"
-                tone="primary"
-                aria-label="Settings"
-                style={{ fontFamily: "inherit" }}
-                className="!h-9 !w-9 !min-h-9 !min-w-9 !rounded-lg !border-0 !bg-transparent !p-1.5 !text-[var(--text-secondary)] transition-colors duration-200 hover:!bg-[rgba(var(--border-rgb),0.4)] hover:!text-[var(--text-primary)] focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] !shadow-none"
-              >
-                <Settings className="h-5 w-5" />
-              </JacxiButton>
+            <Link
+              href="/dashboard/settings"
+              aria-label="Settings"
+              className="hidden h-9 w-9 items-center justify-center rounded-lg p-1.5 text-[var(--text-secondary)] transition-colors duration-200 hover:bg-[rgba(var(--border-rgb),0.4)] hover:text-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(var(--accent-gold-rgb),0.35)] md:inline-flex"
+            >
+              <Settings className="h-5 w-5" aria-hidden="true" />
             </Link>
           </Tooltip>
 

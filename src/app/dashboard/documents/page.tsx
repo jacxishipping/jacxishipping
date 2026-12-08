@@ -445,12 +445,12 @@ export default function DocumentsPage() {
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
                         <div className="w-12 h-12 rounded-xl bg-[rgba(var(--accent-gold-rgb),0.12)] border border-[rgba(var(--accent-gold-rgb),0.25)] flex items-center justify-center text-[var(--accent-gold-text)] shrink-0">
-                            <Newspaper className="w-6 h-6 text-amber-500" />
+                            <Newspaper className="w-6 h-6 text-amber-600 dark:text-amber-400" />
                         </div>
                         <div>
                             <div className="flex items-center gap-2 flex-wrap">
                                 <h2 className="text-base font-bold text-[var(--text-primary)]">Official Announcement &amp; Circular Generator</h2>
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20">
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-500/10 text-red-700 dark:text-red-400 border border-red-500/20">
                                     Jacxi Shipping Letterhead
                                 </span>
                             </div>

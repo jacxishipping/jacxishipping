@@ -774,163 +774,104 @@ export function DataTable<T extends object>({
                 const rowId = String(row[keyField]);
                 const isSelected = selectedIds.has(rowId);
                 const customRowClassName = getRowClassName?.(row, rowIndex);
+                const columnCount = visibleColumns.length + (selectable ? 1 : 0) + (hasActionsColumn ? 1 : 0);
+                const rowClassName = cn(
+                  'transition-colors',
+                  zebraStripes && rowIndex % 2 === 1 && 'bg-[var(--panel)]/40',
+                  onRowClick && 'cursor-pointer hover:bg-[var(--panel)]',
+                  isSelected && 'bg-[var(--accent-gold)]/5',
+                  customRowClassName
+                );
+                const renderMetaRow = (content: ReactNode, key: string) => (
+                  <tr key={key}>
+                    <th
+                      scope="rowgroup"
+                      colSpan={columnCount}
+                      className="border-y border-[var(--border)] bg-[var(--background)] p-0 text-left"
+                    >
+                      {content}
+                    </th>
+                  </tr>
+                );
 
                 return (
-                  <tr
-                    key={rowId}
-                    data-row-id={rowId}
-                    className={cn(
-                      'transition-colors',
-                      zebraStripes && rowIndex % 2 === 1 && 'bg-[var(--panel)]/40',
-                      onRowClick && 'cursor-pointer hover:bg-[var(--panel)]',
-                      isSelected && 'bg-[var(--accent-gold)]/5',
-                      customRowClassName
-                    )}
-                    onClick={() => onRowClick?.(row)}
-                    onMouseEnter={() => onRowHover?.(row)}
-                  >
-                    {selectable && (
-                      <td className={cn(density === 'compact' ? 'px-2 py-0.5' : 'px-4 py-3')} onClick={(e) => e.stopPropagation()}>
-                        <GoldCheckbox
-                          checked={isSelected}
-                          onChange={(checked) => handleSelectRow(rowId, checked)}
-                          label="Select row"
-                        />
-                      </td>
-                    )}
-                    {visibleColumns.map((column, columnIndex) => {
-                      const isActionsCol =
-                        column.key === 'actions' ||
-                        column.header?.toLowerCase() === 'actions' ||
-                        (column.key === 'id' && column.header?.toLowerCase() === 'actions');
-                      const Cell = column.isRowHeader ? 'th' : 'td';
+                  <Fragment key={rowId}>
+                    {visibleColumns.map((column) => {
                       const prefix = column.rowPrefix?.(row, rowIndex);
-                      const suffix = column.rowSuffix?.(row, rowIndex);
-
-                      return (
-                        <Fragment key={column.key}>
-                          {prefix ? (
-                            <tr>
-                              <th
-                                scope="rowgroup"
-                                colSpan={visibleColumns.length + (selectable ? 1 : 0) + (hasActionsColumn ? 1 : 0)}
-                                className="border-y border-[var(--border)] bg-[var(--background)] p-0 text-left"
-                              >
-                                {prefix}
-                              </th>
-                            </tr>
-                          ) : null}
-                          <tr
-                            className={cn(
-                              'transition-colors',
-                              zebraStripes && rowIndex % 2 === 1 && 'bg-[var(--panel)]/40',
-                              onRowClick && 'cursor-pointer hover:bg-[var(--panel)]',
-                              isSelected && 'bg-[var(--accent-gold)]/5',
-                              customRowClassName
-                            )}
-                            onClick={() => onRowClick?.(row)}
-                            onMouseEnter={() => onRowHover?.(row)}
-                          >
-                            {selectable && (
-                              <td className={cn(density === 'compact' ? 'px-2 py-0.5' : 'px-4 py-3')} onClick={(e) => e.stopPropagation()}>
-                                <GoldCheckbox
-                                  checked={isSelected}
-                                  onChange={(checked) => handleSelectRow(rowId, checked)}
-                                  label="Select row"
-                                />
-                              </td>
-                            )}
-                            {visibleColumns.map((col, colIndex) => {
-                              const cellIsActions =
-                                col.key === 'actions' ||
-                                col.header?.toLowerCase() === 'actions' ||
-                                (col.key === 'id' && col.header?.toLowerCase() === 'actions');
-                              const BodyCell = col.isRowHeader ? 'th' : 'td';
-                              return (
-                                <BodyCell
-                                  key={col.key}
-                                  scope={col.isRowHeader ? 'row' : undefined}
-                                  className={cn(
-                                    'text-[var(--text-primary)]',
-                                    col.align === 'center' && 'text-center',
-                                    col.align === 'right' && 'text-right tabular-nums',
-                                    (!col.align || col.align === 'left') && 'text-left',
-                                    density === 'compact' ? 'px-2.5 py-1 text-xs' : 'px-4 py-3 text-sm',
-                                    stickyFirstColumn && colIndex === 0 && 'sticky left-0 z-[1] bg-[var(--panel)]',
-                                    col.className
-                                  )}
-                                  onClick={(e) => {
-                                    if (cellIsActions) e.stopPropagation();
-                                  }}
-                                >
-                                  {renderCell(col, row)}
-                                </BodyCell>
-                              );
-                            })}
-                            {hasActionsColumn && (
-                              <td className={cn(density === 'compact' ? 'px-2 py-0.5' : 'px-4 py-3')} onClick={(e) => e.stopPropagation()}>
-                                {renderRowActions ? (
-                                  renderRowActions(row)
-                                ) : (
-                                  <div className="flex items-center justify-end gap-1">
-                                    {onEdit && (
-                                      <button
-                                        type="button"
-                                        onClick={() => onEdit(row)}
-                                        className={cn(
-                                          "rounded transition-colors hover:bg-[var(--panel)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] inline-flex items-center justify-center",
-                                          density === 'compact' ? 'p-1 min-h-[24px] min-w-[24px]' : 'p-1.5 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0'
-                                        )}
-                                        aria-label={`Edit row ${rowId}`}
-                                        title="Edit"
-                                      >
-                                        <Edit className={cn("text-[var(--text-secondary)]", density === 'compact' ? 'w-3.5 h-3.5' : 'w-4 h-4')} />
-                                      </button>
-                                    )}
-                                  </div>
-                                )}
-                              </td>
-                            )}
-                          </tr>
-                          {suffix ? (
-                            <tr>
-                              <th
-                                scope="rowgroup"
-                                colSpan={visibleColumns.length + (selectable ? 1 : 0) + (hasActionsColumn ? 1 : 0)}
-                                className="border-y border-[var(--border)] bg-[var(--background)] p-0 text-left"
-                              >
-                                {suffix}
-                              </th>
-                            </tr>
-                          ) : null}
-                        </Fragment>
-                      );
+                      return prefix ? renderMetaRow(prefix, `prefix-${column.key}`) : null;
                     })}
-                    {hasActionsColumn && (
-                      <td className={cn(density === 'compact' ? 'px-2 py-0.5' : 'px-4 py-3')} onClick={(e) => e.stopPropagation()}>
-                        {renderRowActions ? (
-                          renderRowActions(row)
-                        ) : (
-                          <div className="flex items-center justify-end gap-1">
-                            {onEdit && (
-                              <button
-                                type="button"
-                                onClick={() => onEdit(row)}
-                                className={cn(
-                                  "rounded hover:bg-[var(--panel)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] transition-colors inline-flex items-center justify-center",
-                                  density === 'compact' ? 'p-1 min-h-[24px] min-w-[24px]' : 'p-1.5 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0'
-                                )}
-                                aria-label={`Edit row ${rowId}`}
-                                title="Edit"
-                              >
-                                <Edit className={cn("text-[var(--text-secondary)]", density === 'compact' ? 'w-3.5 h-3.5' : 'w-4 h-4')} />
-                              </button>
+                    <tr
+                      data-row-id={rowId}
+                      className={rowClassName}
+                      onClick={() => onRowClick?.(row)}
+                      onMouseEnter={() => onRowHover?.(row)}
+                    >
+                      {selectable && (
+                        <td className={cn(density === 'compact' ? 'px-2 py-0.5' : 'px-4 py-3')} onClick={(e) => e.stopPropagation()}>
+                          <GoldCheckbox
+                            checked={isSelected}
+                            onChange={(checked) => handleSelectRow(rowId, checked)}
+                            label="Select row"
+                          />
+                        </td>
+                      )}
+                      {visibleColumns.map((column, columnIndex) => {
+                        const cellIsActions =
+                          column.key === 'actions' ||
+                          column.header?.toLowerCase() === 'actions' ||
+                          (column.key === 'id' && column.header?.toLowerCase() === 'actions');
+                        const BodyCell = column.isRowHeader ? 'th' : 'td';
+                        return (
+                          <BodyCell
+                            key={column.key}
+                            scope={column.isRowHeader ? 'row' : undefined}
+                            className={cn(
+                              'text-[var(--text-primary)]',
+                              column.align === 'center' && 'text-center',
+                              column.align === 'right' && 'text-right tabular-nums',
+                              (!column.align || column.align === 'left') && 'text-left',
+                              density === 'compact' ? 'px-2.5 py-1 text-xs' : 'px-4 py-3 text-sm',
+                              stickyFirstColumn && columnIndex === 0 && 'sticky left-0 z-[1] bg-[var(--panel)]',
+                              column.className
                             )}
-                          </div>
-                        )}
-                      </td>
-                    )}
-                  </tr>
+                            onClick={(e) => {
+                              if (cellIsActions) e.stopPropagation();
+                            }}
+                          >
+                            {renderCell(column, row)}
+                          </BodyCell>
+                        );
+                      })}
+                      {hasActionsColumn && (
+                        <td className={cn(density === 'compact' ? 'px-2 py-0.5' : 'px-4 py-3')} onClick={(e) => e.stopPropagation()}>
+                          {renderRowActions ? (
+                            renderRowActions(row)
+                          ) : (
+                            <div className="flex items-center justify-end gap-1">
+                              {onEdit && (
+                                <button
+                                  type="button"
+                                  onClick={() => onEdit(row)}
+                                  className={cn(
+                                    "rounded transition-colors hover:bg-[var(--panel)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] inline-flex items-center justify-center",
+                                    density === 'compact' ? 'p-1 min-h-[24px] min-w-[24px]' : 'p-1.5 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0'
+                                  )}
+                                  aria-label={`Edit row ${rowId}`}
+                                  title="Edit"
+                                >
+                                  <Edit className={cn("text-[var(--text-secondary)]", density === 'compact' ? 'w-3.5 h-3.5' : 'w-4 h-4')} />
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </td>
+                      )}
+                    </tr>
+                    {visibleColumns.map((column) => {
+                      const suffix = column.rowSuffix?.(row, rowIndex);
+                      return suffix ? renderMetaRow(suffix, `suffix-${column.key}`) : null;
+                    })}
+                  </Fragment>
                 );
               })
             )}

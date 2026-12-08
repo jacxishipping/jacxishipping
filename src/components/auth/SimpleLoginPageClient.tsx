@@ -107,12 +107,12 @@ export default function SimpleLoginPageClient({ portal }: SimpleLoginPageClientP
 										<SiteMark size={72} />
 									)}
 								</div>
-								<h3
+								<h1
 									
 									className="text-[1.875rem] sm:text-4xl" style={{ fontWeight: 700, color: 'var(--text-primary)', marginBottom: 8 }}
 								>
 									Login with Code
-								</h3>
+								</h1>
 								<p
 									
 									style={{ color: 'var(--text-secondary)' }}
@@ -182,7 +182,7 @@ export default function SimpleLoginPageClient({ portal }: SimpleLoginPageClientP
 									
 									type="button"
 									onClick={() => router.push(staffLoginHref)}
-									style={{ background: 'none', border: 'none', color: 'var(--accent-gold)', fontWeight: 500, cursor: 'pointer', fontSize: '0.875rem', textDecoration: 'underline', transition: 'color 0.2s ease' }}
+									style={{ background: 'none', border: 'none', color: 'var(--accent-gold)', fontWeight: 500, cursor: 'pointer', fontSize: '0.875rem', textDecoration: 'underline', transition: 'color 0.2s ease', padding: '4px 6px' }}
 								>
 									Back to Sign In
 								</button>
@@ -224,12 +224,12 @@ export default function SimpleLoginPageClient({ portal }: SimpleLoginPageClientP
 							<p style={{ fontSize: '0.78rem', fontWeight: 700, letterSpacing: '0.16em', textTransform: 'uppercase', color: brand.accentColor }}>
 								{portal ? `${brand.companyLabel} Portal` : 'Customer Login'}
 							</p>
-							<h3
+							<h1
 								
 								className="text-[2.2rem] sm:text-[2.9rem]" style={{ fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.04em', lineHeight: 0.95 }}
 							>
 								{portal ? `Access ${brand.companyLabel}` : 'Enter Your Login Code'}
-							</h3>
+							</h1>
 							<p
 								
 								style={{ color: 'var(--text-secondary)', fontSize: '1.02rem', lineHeight: 1.75, maxWidth: 420, marginLeft: 'auto', marginRight: 'auto' }}

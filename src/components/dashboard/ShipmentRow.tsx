@@ -74,8 +74,8 @@ interface ShipmentRowProps {
 function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
 	return (
 		<div className={cn('min-w-0', className)}>
-			<p className="text-xs text-[var(--text-secondary)]">{label}</p>
-			<div className="mt-0.5 min-w-0 text-sm text-[var(--text-primary)]">{children}</div>
+			<dt className="text-xs text-[var(--text-secondary)]">{label}</dt>
+			<dd className="m-0 mt-0.5 min-w-0 text-sm text-[var(--text-primary)]">{children}</dd>
 		</div>
 	);
 }
@@ -126,13 +126,15 @@ export default function ShipmentRow({
 		>
 			<div className="flex min-w-0 flex-1 items-start gap-3">
 				{selectable && (
-					<input
-						type="checkbox"
-						checked={selected}
-						onChange={() => onToggleSelect?.(id)}
-						aria-label={selected ? 'Deselect shipment for batch action' : 'Select shipment for batch action'}
-						className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent-gold)]"
-					/>
+					<label className="mt-1 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center">
+						<input
+							type="checkbox"
+							checked={selected}
+							onChange={() => onToggleSelect?.(id)}
+							aria-label={selected ? 'Deselect shipment for batch action' : 'Select shipment for batch action'}
+							className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent-gold)]"
+						/>
+					</label>
 				)}
 				<div className="min-w-0">
 					{onQuickPeek ? (
@@ -141,7 +143,7 @@ export default function ShipmentRow({
 							variant="ghost"
 							size="sm"
 							onClick={() => onQuickPeek(id)}
-							className="!h-auto !min-w-0 !justify-start !gap-0 !p-0 !text-left !text-base !font-semibold leading-snug !text-[var(--text-primary)] hover:!bg-transparent hover:!text-[var(--accent-gold-text)]"
+							className="!h-auto !min-h-6 !min-w-0 !justify-start !gap-0 !p-0 !text-left !text-base !font-semibold leading-snug !text-[var(--text-primary)] hover:!bg-transparent hover:!text-[var(--accent-gold-text)]"
 						>
 							{vehicleInfo}
 						</Button>

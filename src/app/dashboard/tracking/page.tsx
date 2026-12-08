@@ -58,9 +58,29 @@ const formatDisplayDate = (value?: string) => {
 
 const RECENT_TRACKING_KEY = 'jacxi.recentTrackingNumbers';
 
+const EMPTY_TRACKING_NUMBERS: string[] = [];
+let cachedTrackingNumbers: string[] | null = null;
+
+function readStoredTrackingNumbers(): string[] {
+	if (typeof window === 'undefined') return EMPTY_TRACKING_NUMBERS;
+	try {
+		const value = window.localStorage.getItem(RECENT_TRACKING_KEY);
+		const parsed = value ? JSON.parse(value) : [];
+		return Array.isArray(parsed)
+			? parsed.filter((item): item is string => typeof item === 'string').slice(0, 6)
+			: EMPTY_TRACKING_NUMBERS;
+	} catch {
+		return EMPTY_TRACKING_NUMBERS;
+	}
+}
+
 function subscribeToTrackingStorage(onChange: () => void) {
-	window.addEventListener('storage', onChange);
-	return () => window.removeEventListener('storage', onChange);
+	const handleStorage = () => {
+		cachedTrackingNumbers = null;
+		onChange();
+	};
+	window.addEventListener('storage', handleStorage);
+	return () => window.removeEventListener('storage', handleStorage);
 }
 
 function subscribeToHydration() {
@@ -68,14 +88,8 @@ function subscribeToHydration() {
 }
 
 function getStoredTrackingNumbers() {
-	if (typeof window === 'undefined') return [];
-	try {
-		const value = window.localStorage.getItem(RECENT_TRACKING_KEY);
-		const parsed = value ? JSON.parse(value) : [];
-		return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string').slice(0, 6) : [];
-	} catch {
-		return [];
-	}
+	cachedTrackingNumbers ??= readStoredTrackingNumbers();
+	return cachedTrackingNumbers;
 }
 
 export default function DashboardTrackingPage() {
@@ -89,7 +103,7 @@ export default function DashboardTrackingPage() {
 	const storedTrackingNumbers = useSyncExternalStore(
 		subscribeToTrackingStorage,
 		getStoredTrackingNumbers,
-		() => []
+		() => EMPTY_TRACKING_NUMBERS
 	);
 	// Local edits win over storage; until hydration the server-rendered (empty)
 	// list is shown so markup matches.
@@ -111,11 +125,13 @@ export default function DashboardTrackingPage() {
 	const saveRecentTrackingNumber = (value: string) => {
 		const next = [value, ...recentTrackingNumbers.filter((item) => item.toLowerCase() !== value.toLowerCase())].slice(0, 6);
 		setEditedTrackingNumbers(next);
+		cachedTrackingNumbers = next;
 		window.localStorage.setItem(RECENT_TRACKING_KEY, JSON.stringify(next));
 	};
 
 	const clearRecentTrackingNumbers = () => {
 		setEditedTrackingNumbers([]);
+		cachedTrackingNumbers = EMPTY_TRACKING_NUMBERS;
 		window.localStorage.removeItem(RECENT_TRACKING_KEY);
 	};
 

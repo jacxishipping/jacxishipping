@@ -94,7 +94,7 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: { isAut
               <Link
                 key={item.key}
                 href={item.href}
-                className="text-sm font-medium text-[#5F6368] transition-colors hover:text-[#1C1C1E]"
+                className="inline-flex min-h-6 items-center text-sm font-medium text-[#5F6368] transition-colors hover:text-[#1C1C1E]"
               >
                 {t(`navigation.${item.key}`, item.key)}
               </Link>

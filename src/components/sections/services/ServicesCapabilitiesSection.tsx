@@ -76,12 +76,12 @@ export default function ServicesCapabilitiesSection() {
         >
           <div className="inline-flex items-center gap-3">
             <div className="h-px w-8 bg-[#D4AF37]" />
-            <span className="text-xs font-mono uppercase tracking-widest text-[#D4AF37]">capabilities</span>
+            <span className="text-xs font-mono uppercase tracking-widest text-[#6B5C17]">capabilities</span>
           </div>
           <h2 className="mt-8 text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl">
             End-to-end logistics.
             <br />
-            <span className="text-black/40 italic font-serif font-light tracking-normal">Simplified.</span>
+            <span className="text-black/50 italic font-serif font-light tracking-normal">Simplified.</span>
           </h2>
         </motion.div>
       </div>
@@ -131,12 +131,12 @@ function ServiceCard({
       {/* Text side */}
       <div className={`flex flex-col justify-center ${isOdd ? 'lg:order-2 lg:pl-16' : 'lg:pr-16'}`}>
         {/* Badge */}
-        <div className="mb-6 inline-flex self-start rounded-full bg-[#D4AF37]/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-[#D4AF37]">
+        <div className="mb-6 inline-flex self-start rounded-full bg-[#D4AF37]/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-[#6B5C17]">
           {service.badge}
         </div>
 
         {/* Icon */}
-        <div className="mb-8 flex h-16 w-16 items-center justify-center rounded-[2rem] border border-black/5 bg-white text-[#D4AF37] shadow-[0_0_30px_rgba(212,175,55,0.1)]">
+        <div className="mb-8 flex h-16 w-16 items-center justify-center rounded-[2rem] border border-black/5 bg-white text-[#6B5C17] shadow-[0_0_30px_rgba(212,175,55,0.1)]">
           {service.icon}
         </div>
 
@@ -170,7 +170,7 @@ function ServiceCard({
           ) : (
             /* Fallback gradient visual for services without SVGs */
             <div className="absolute inset-0 bg-gradient-to-br from-[#F9FAFB] via-white to-[#D4AF37]/5 flex items-center justify-center">
-              <div className="flex h-24 w-24 items-center justify-center rounded-[2rem] border border-[#D4AF37]/20 bg-white text-[#D4AF37] shadow-xl">
+              <div className="flex h-24 w-24 items-center justify-center rounded-[2rem] border border-[#D4AF37]/20 bg-white text-[#6B5C17] shadow-xl">
                 {service.icon}
               </div>
             </div>

@@ -75,19 +75,19 @@ export default function ServicesProcessSection() {
           <div className="mb-10 lg:mb-16">
             <div className="inline-flex items-center gap-3">
               <span className="h-px w-6 bg-[#D4AF37]" />
-              <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#D4AF37]">The process</span>
+              <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#6B5C17]">The process</span>
             </div>
             <h2 className="mt-6 text-4xl font-extrabold text-gray-900 sm:text-5xl lg:text-7xl max-w-4xl tracking-tight leading-[1.05]">
               Five milestones.
               <br />
-              <span className="text-black/50 italic font-serif font-light">Zero friction.</span>
+              <span className="text-black/60 italic font-serif font-light">Zero friction.</span>
             </h2>
             <div className="mt-8 flex items-center gap-4">
-              <span className="text-xs font-mono uppercase tracking-widest text-black/50">Scroll to follow the route</span>
+              <span className="text-xs font-mono uppercase tracking-widest text-black/60">Scroll to follow the route</span>
               <div className="h-0.5 w-40 overflow-hidden rounded-full bg-black/10">
                 <motion.div style={{ scaleX: scrollYProgress }} className="h-full w-full origin-left bg-[#D4AF37]" />
               </div>
-              <span className="text-xs font-bold text-black/40">01 — 05</span>
+              <span className="text-xs font-bold text-black/60">01 — 05</span>
             </div>
           </div>
 
@@ -105,11 +105,11 @@ export default function ServicesProcessSection() {
                   </div>
 
                   <div className="flex h-16 w-16 items-center justify-center rounded-[1.5rem] border border-black/5 group-hover:border-[#D4AF37]/50 transition-colors shadow-sm">
-                    <Icon className="h-7 w-7 text-gray-900 group-hover:text-[#D4AF37] transition-colors" />
+                    <Icon className="h-7 w-7 text-gray-900 group-hover:text-[#6B5C17] transition-colors" />
                   </div>
 
                   <div className="mt-8">
-                    <span className="inline-block rounded-full bg-[#D4AF37]/10 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-[#D4AF37] mb-4">
+                    <span className="inline-block rounded-full bg-[#D4AF37]/10 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-[#6B5C17] mb-4">
                       {step.location}
                     </span>
                     <h3 className="text-2xl font-extrabold text-gray-900 mb-4">{step.title}</h3>
@@ -118,7 +118,7 @@ export default function ServicesProcessSection() {
                     </p>
 
                     <div className="mt-auto border-t border-black/5 pt-6">
-                      <p className="text-xs uppercase tracking-widest text-black/40 font-mono mb-2">Key checkpoint</p>
+                      <p className="text-xs uppercase tracking-widest text-black/60 font-mono mb-2">Key checkpoint</p>
                       <p className="text-sm font-bold text-black/80">{step.checkpoint}</p>
                     </div>
                   </div>

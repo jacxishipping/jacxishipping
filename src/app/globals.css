@@ -80,7 +80,7 @@ html {
 	top: -40px;
 	left: 0;
 	background: var(--accent-gold);
-	color: var(--background);
+	color: var(--accent-gold-foreground);
 	padding: 8px 16px;
 	text-decoration: none;
 	border-radius: 0 0 4px 0;
@@ -227,7 +227,7 @@ html {
 	--warning: #F59E0B;
 	--warning-rgb: 245, 158, 11;
 	--warning-light: #FEF3C7;
-	--warning-dark: #B45309;
+	--warning-dark: #92400E;
 	
 	/* Semantic Colors - Error */
 	--error: #EF4444;

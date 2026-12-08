@@ -89,7 +89,7 @@ export default function InspectionConditionReportModal({
         {/* Sticky Action Toolbar (Hidden during print) */}
         <div className="print:hidden flex items-center justify-between px-6 py-4 border-b border-[var(--border)] bg-[var(--panel)]/90 backdrop-blur-md">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-[var(--accent-gold)]/10 text-[var(--accent-gold)] border border-[var(--accent-gold)]/20">
+            <div className="p-2 rounded-lg bg-[var(--accent-gold)]/10 text-[var(--accent-gold-text)] border border-[var(--accent-gold)]/20">
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
@@ -153,7 +153,7 @@ export default function InspectionConditionReportModal({
               </div>
 
               <div className="text-right">
-                <div className="inline-block rounded-md border border-[var(--accent-gold)]/40 bg-[var(--accent-gold)]/10 px-3 py-1 text-xs font-mono font-bold text-[var(--accent-gold)]">
+                <div className="inline-block rounded-md border border-[var(--accent-gold)]/40 bg-[var(--accent-gold)]/10 px-3 py-1 text-xs font-mono font-bold text-[var(--accent-gold-text)]">
                   {inspection.reportNumber}
                 </div>
                 <p className="text-xs text-slate-400 mt-1.5">

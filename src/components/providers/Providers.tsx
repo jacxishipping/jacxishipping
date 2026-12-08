@@ -2,17 +2,29 @@
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import { SiteBrandingProvider } from './SiteBrandingProvider';
 
 import { Toaster } from 'sonner';
 import { CommandPaletteProvider } from './CommandPaletteProvider';
-import i18n from '@/lib/i18n';
+import i18n, { LANGUAGE_STORAGE_KEY } from '@/lib/i18n';
 
 import { JXThemeProvider } from '@/components/design-system/JxCompat';
 
 export function Providers({ children }: { children: React.ReactNode }) {
+  // Restore the saved language after hydration so SSR markup (en/ltr) stays stable.
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+      if (saved && saved !== i18n.language) {
+        void i18n.changeLanguage(saved);
+      }
+    } catch {
+      // Storage unavailable; keep the default language.
+    }
+  }, []);
+
   const [queryClient] = useState(
     () =>
       new QueryClient({

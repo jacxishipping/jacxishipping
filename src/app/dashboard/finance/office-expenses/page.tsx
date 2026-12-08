@@ -99,21 +99,21 @@ interface ExpenseStats {
 }
 
 const CATEGORY_METADATA: Record<OfficeExpenseCategory, { label: string; color: string; bg: string; icon: string }> = {
-  RENT: { label: 'Office Rent', color: '#6366f1', bg: 'rgba(99, 102, 241, 0.15)', icon: '🏢' },
-  UTILITIES: { label: 'Utilities (Power/Water)', color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.15)', icon: '⚡' },
-  SALARIES_PAYROLL: { label: 'Salaries & Payroll', color: '#10b981', bg: 'rgba(16, 185, 129, 0.15)', icon: '👥' },
-  OFFICE_SUPPLIES: { label: 'Office Supplies', color: '#ec4899', bg: 'rgba(236, 72, 153, 0.15)', icon: '📎' },
-  EQUIPMENT_HARDWARE: { label: 'Equipment & Computers', color: '#8b5cf6', bg: 'rgba(139, 92, 246, 0.15)', icon: '💻' },
-  SOFTWARE_SUBSCRIPTIONS: { label: 'Software & Cloud', color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.15)', icon: '☁️' },
-  MAINTENANCE_REPAIRS: { label: 'Maintenance & Repairs', color: '#d97706', bg: 'rgba(217, 119, 6, 0.15)', icon: '🔧' },
-  TRAVEL_TRANSPORT: { label: 'Travel & Transport', color: '#06b6d4', bg: 'rgba(6, 182, 212, 0.15)', icon: '✈️' },
-  MARKETING_ADVERTISING: { label: 'Marketing & Ads', color: '#f43f5e', bg: 'rgba(244, 63, 94, 0.15)', icon: '📢' },
-  LEGAL_PROFESSIONAL: { label: 'Legal & Accounting', color: '#14b8a6', bg: 'rgba(20, 184, 166, 0.15)', icon: '⚖️' },
-  COMMUNICATION_INTERNET: { label: 'Internet & Telecom', color: '#0284c7', bg: 'rgba(2, 132, 199, 0.15)', icon: '📶' },
-  TAXES_GOVERNMENT_FEES: { label: 'Taxes & Gov Fees', color: '#e11d48', bg: 'rgba(225, 29, 72, 0.15)', icon: '🏛️' },
-  BANK_FEES: { label: 'Bank & Wire Fees', color: '#64748b', bg: 'rgba(100, 116, 139, 0.15)', icon: '💳' },
-  MEALS_ENTERTAINMENT: { label: 'Meals & Hospitality', color: '#f97316', bg: 'rgba(249, 115, 22, 0.15)', icon: '☕' },
-  OTHER: { label: 'Other Operating Expenses', color: '#94a3b8', bg: 'rgba(148, 163, 184, 0.15)', icon: '📦' },
+  RENT: { label: 'Office Rent', color: '#4338ca', bg: 'rgba(99, 102, 241, 0.15)', icon: '🏢' },
+  UTILITIES: { label: 'Utilities (Power/Water)', color: '#92400e', bg: 'rgba(245, 158, 11, 0.15)', icon: '⚡' },
+  SALARIES_PAYROLL: { label: 'Salaries & Payroll', color: '#047857', bg: 'rgba(16, 185, 129, 0.15)', icon: '👥' },
+  OFFICE_SUPPLIES: { label: 'Office Supplies', color: '#be185d', bg: 'rgba(236, 72, 153, 0.15)', icon: '📎' },
+  EQUIPMENT_HARDWARE: { label: 'Equipment & Computers', color: '#6d28d9', bg: 'rgba(139, 92, 246, 0.15)', icon: '💻' },
+  SOFTWARE_SUBSCRIPTIONS: { label: 'Software & Cloud', color: '#1d4ed8', bg: 'rgba(59, 130, 246, 0.15)', icon: '☁️' },
+  MAINTENANCE_REPAIRS: { label: 'Maintenance & Repairs', color: '#92400e', bg: 'rgba(217, 119, 6, 0.15)', icon: '🔧' },
+  TRAVEL_TRANSPORT: { label: 'Travel & Transport', color: '#0e7490', bg: 'rgba(6, 182, 212, 0.15)', icon: '✈️' },
+  MARKETING_ADVERTISING: { label: 'Marketing & Ads', color: '#be123c', bg: 'rgba(244, 63, 94, 0.15)', icon: '📢' },
+  LEGAL_PROFESSIONAL: { label: 'Legal & Accounting', color: '#0f766e', bg: 'rgba(20, 184, 166, 0.15)', icon: '⚖️' },
+  COMMUNICATION_INTERNET: { label: 'Internet & Telecom', color: '#0369a1', bg: 'rgba(2, 132, 199, 0.15)', icon: '📶' },
+  TAXES_GOVERNMENT_FEES: { label: 'Taxes & Gov Fees', color: '#be123c', bg: 'rgba(225, 29, 72, 0.15)', icon: '🏛️' },
+  BANK_FEES: { label: 'Bank & Wire Fees', color: '#334155', bg: 'rgba(100, 116, 139, 0.15)', icon: '💳' },
+  MEALS_ENTERTAINMENT: { label: 'Meals & Hospitality', color: '#9a3412', bg: 'rgba(249, 115, 22, 0.15)', icon: '☕' },
+  OTHER: { label: 'Other Operating Expenses', color: '#475569', bg: 'rgba(148, 163, 184, 0.15)', icon: '📦' },
 };
 
 const PAYMENT_METHODS = [
@@ -579,7 +579,7 @@ export default function OfficeExpensesPage() {
                                       name: expense.receiptName || 'Receipt Attachment',
                                     })
                                   }
-                                  className="!text-[var(--accent-gold-text)] hover:!text-[var(--accent-gold)]"
+                                  className="!text-[var(--accent-gold-text)] hover:!text-[var(--text-primary)]"
                                 />
                               </Tooltip>
                             )}
@@ -657,7 +657,7 @@ export default function OfficeExpensesPage() {
                       align: 'center',
                       render: (_, expense) =>
                         expense.status === 'PAID' ? (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                             <CheckCircle2 className="h-3 w-3" />
                             Paid
                           </span>

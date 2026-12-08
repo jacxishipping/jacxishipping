@@ -107,6 +107,26 @@
     "contact": "تماس",
     "followUs": "ما را دنبال کنید"
   },
+  "auth": {
+    "signIn": "ورود",
+    "signUp": "ثبت نام",
+    "signOut": "خروج",
+    "signInSubtitle": "کارمندان و مشتریان از یک صفحه ورود استفاده می‌کنند.",
+    "signUpSubtitle": "برای شروع حساب خود را ایجاد کنید",
+    "email": "آدرس ایمیل",
+    "password": "رمز عبور",
+    "confirmPassword": "تأیید رمز عبور",
+    "fullName": "نام کامل",
+    "signingIn": "در حال ورود...",
+    "creatingAccount": "در حال ایجاد حساب...",
+    "signInWithGoogle": "ورود با گوگل",
+    "signUpWithGoogle": "ثبت نام با گوگل",
+    "dontHaveAccount": "حساب ندارید؟",
+    "alreadyHaveAccount": "قبلاً حساب دارید؟",
+    "or": "یا",
+    "registrationSuccess": "ثبت نام موفقیت‌آمیز بود!",
+    "registrationSuccessMessage": "حساب شما با موفقیت ایجاد شد. در حال انتقال به صفحه ورود..."
+  },
   "common": {
     "loading": "در حال بارگذاری...",
     "error": "خطا",

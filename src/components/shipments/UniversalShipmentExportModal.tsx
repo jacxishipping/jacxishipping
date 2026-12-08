@@ -331,7 +331,7 @@ export function UniversalShipmentExportModal() {
 
   return (
     <Modal open={open} onClose={handleClose} size="sm" title={<><div className="flex items-center gap-2.5">
-          <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-[var(--accent-gold)]/10 text-[var(--accent-gold)] border border-[var(--accent-gold)]/20 shadow-xs">
+          <div className="flex items-center justify-center w-9 h-9 rounded-xl bg-[var(--accent-gold)]/10 text-[var(--accent-gold-text)] border border-[var(--accent-gold)]/20 shadow-xs">
             <Download className="w-5 h-5" />
           </div>
           <div>
@@ -573,7 +573,7 @@ export function UniversalShipmentExportModal() {
               <span className="text-xs font-bold text-[var(--text-primary)]">
                 Customize Columns
               </span>
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--accent-gold)]/10 text-[var(--accent-gold)] border border-[var(--accent-gold)]/20">
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[var(--accent-gold)]/10 text-[var(--accent-gold-text)] border border-[var(--accent-gold)]/20">
                 {selectedColumns.length} of {availableHeaders.length} selected
               </span>
             </div>
