@@ -1,16 +1,16 @@
 'use client';
 
 
-import { Suspense, useState, useEffect, forwardRef, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { Suspense, useState, useEffect, forwardRef, type CSSProperties } from 'react';
 import { JXBox, JXChip } from '@/components/design-system/JxCompat';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
-import { Activity, AlertTriangle, ArrowLeft, Calendar, ChevronDown, Compass, Copy, DollarSign, Download, Eye, FileDown, FileText, Layers, MapPin, Package, Pencil, Plus, Printer, QrCode, RefreshCw, Search, ShieldCheck, Ship, Trash2, TrendingUp } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowLeft, Calendar, Compass, Copy, DollarSign, Download, Eye, FileDown, FileText, Layers, MapPin, Package, Pencil, Plus, Printer, QrCode, RefreshCw, Search, ShieldCheck, Ship, Trash2, TrendingUp } from 'lucide-react';
 import QRCode from 'react-qr-code';
 import { formatMoney as formatCurrency } from '@/lib/format';
 import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
-import { PageHeader, Breadcrumbs, Button, toast, LoadingState, EmptyState, StatsCard, DashboardPageSkeleton, DetailPageSkeleton, FormPageSkeleton, FormField, CopyButton, MilestoneStepper, StatusBadge, type MilestoneStep, Modal } from '@/components/design-system';
+import { PageHeader, Breadcrumbs, Button, toast, LoadingState, EmptyState, StatsCard, DashboardPageSkeleton, DetailPageSkeleton, FormPageSkeleton, FormField, CopyButton, MilestoneStepper, StatusBadge, type MilestoneStep, Modal, BareSelect } from '@/components/design-system';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import AddExpenseModal from '@/components/containers/AddExpenseModal';
 import AddDamageModal from '@/components/containers/AddDamageModal';
@@ -29,49 +29,6 @@ import { CustomsDocumentPacketModal } from '@/components/containers/CustomsDocum
 import { ContainerLoadPlanner } from '@/components/dashboard/ContainerLoadPlanner';
 import { hasAnyPermission, hasPermission } from '@/lib/rbac';
 import { openUniversalShipmentExport } from '@/components/shipments/UniversalShipmentExportModal';
-
-/** Bare select with the Jacxi field look (no label) — filter dropdowns. Keeps the native event onChange. */
-function BareSelect({ options, placeholder, error = false, size = 'small', leftIcon, className, style, ...rest }: BareSelectProps) {
-  return (
-    <div className="relative">
-      {leftIcon && (
-        <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{leftIcon}</span>
-      )}
-      <select
-        {...rest}
-        aria-invalid={error || undefined}
-        style={style}
-        className={[
-          'w-full appearance-none rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors',
-          size === 'small' ? 'px-2.5 py-1.5 text-[0.8125rem]' : 'px-3 py-2 text-[0.875rem]',
-          leftIcon ? 'pl-9' : '',
-          'pr-9',
-          error
-            ? 'border-[var(--error)] focus:border-[var(--error)] focus:ring-2 focus:ring-[rgba(var(--error-rgb),0.2)]'
-            : 'border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]',
-          rest.disabled ? 'opacity-50' : '',
-          className,
-        ].filter(Boolean).join(' ')}
-      >
-        {placeholder && (
-          <option value="" disabled>{placeholder}</option>
-        )}
-        {options.map((option) => (
-          <option key={option.value} value={String(option.value)} disabled={option.disabled}>{option.label}</option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" aria-hidden="true" />
-    </div>
-  );
-}
-
-type BareSelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> & {
-  options: { value: string | number; label: string; disabled?: boolean }[];
-  placeholder?: string;
-  error?: boolean;
-  size?: 'small' | 'medium';
-  leftIcon?: ReactNode;
-};
 
 
 interface Shipment {

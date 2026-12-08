@@ -3,146 +3,21 @@
 import { formatMoney as formatCurrency } from '@/lib/format';
 import { JXBox } from '@/components/design-system/JxCompat';
 
-import { Suspense, useState, useEffect, forwardRef, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { Suspense, useState, useEffect, type CSSProperties } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { hasPermission } from '@/lib/rbac';
 import { useConfirmAction } from '@/components/ui/ConfirmActionProvider';
 import Link from 'next/link';
-import { ChevronDown, Download, ExternalLink, Eye, FileText, MoreHorizontal, Package, PanelRightOpen, Search, User } from 'lucide-react';
+import { Download, ExternalLink, Eye, FileText, MoreHorizontal, Package, PanelRightOpen, Search, User } from 'lucide-react';
 import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
 import InvoiceQuickPeek from '@/components/dashboard/InvoiceQuickPeek';
 import InvoicePreviewModal from '@/components/invoices/InvoicePreviewModal';
-import { 
-	PageHeader, 
-	Button, 
-	Breadcrumbs, 
-	toast, 
-	LoadingState, 
-	EmptyState, 
-	DashboardPageSkeleton,
-	StatusBadge,
-	CopyButton,
-	StatusFilterPills,
-	IconButton,
-} from '@/components/design-system';
+import { PageHeader, Button, Breadcrumbs, toast, LoadingState, EmptyState, DashboardPageSkeleton, StatusBadge, CopyButton, StatusFilterPills, IconButton, FormField, BareSelect } from '@/components/design-system';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { exportToCSVWithHeaders } from '@/lib/export';
 import { SavedFilterPresets } from '@/components/dashboard/SavedFilterPresets';
 
-/** Bare input with the Jacxi field look (no label) — search fields, table-cell editors. */
-const BareInput = forwardRef<HTMLInputElement | HTMLTextAreaElement, BareInputProps>(function BareInput(
-  { leftIcon, rightIcon, rightElement, error = false, helperText, size = 'small', multiline = false, rows, minRows, inputProps, className, style, ...rest },
-  ref,
-) {
-  const controlClass = [
-    'w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)]',
-    size === 'small' ? 'px-2.5 py-1.5 text-base sm:text-[0.8125rem]' : 'px-3 py-2 text-base sm:text-[0.875rem]',
-    leftIcon ? 'pl-9' : '',
-    rightIcon || rightElement ? 'pr-9' : '',
-    error
-      ? 'border-[var(--error)] focus:border-[var(--error)] focus:ring-2 focus:ring-[rgba(var(--error-rgb),0.2)]'
-      : 'border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]',
-    rest.disabled ? 'opacity-50' : '',
-    className,
-  ].filter(Boolean).join(' ');
-  return (
-    <div>
-      <div className="relative">
-        {leftIcon && (
-          <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{leftIcon}</span>
-        )}
-        {multiline ? (
-          <textarea
-            {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}
-            {...(inputProps as unknown as TextareaHTMLAttributes<HTMLTextAreaElement>)}
-            ref={ref as React.Ref<HTMLTextAreaElement>}
-            rows={rows ?? minRows ?? 3}
-            aria-invalid={error || undefined}
-            style={style}
-            className={`${controlClass} min-h-[80px] resize-y leading-[1.5]`}
-          />
-        ) : (
-          <input
-            {...rest}
-            {...inputProps}
-            ref={ref as React.Ref<HTMLInputElement>}
-            aria-invalid={error || undefined}
-            style={style}
-            className={controlClass}
-          />
-        )}
-        {rightIcon && (
-          <span className="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{rightIcon}</span>
-        )}
-        {rightElement && (
-          <span className="absolute right-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{rightElement}</span>
-        )}
-      </div>
-      {helperText && (
-        <p className="mt-0.5 text-[0.75rem]" style={{ color: error ? 'var(--error)' : 'var(--text-secondary)' }}>{helperText}</p>
-      )}
-    </div>
-  );
-});
-
-type BareInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & {
-  leftIcon?: ReactNode;
-  rightIcon?: ReactNode;
-  /** Interactive element on the right (e.g. password visibility toggle). */
-  rightElement?: ReactNode;
-  error?: boolean;
-  helperText?: ReactNode;
-  size?: 'small' | 'medium';
-  multiline?: boolean;
-  rows?: number;
-  minRows?: number;
-  inputProps?: InputHTMLAttributes<HTMLInputElement>;
-};
-
-
-/** Bare select with the Jacxi field look (no label) — filter dropdowns. Keeps the native event onChange. */
-function BareSelect({ options, placeholder, error = false, size = 'small', leftIcon, className, style, ...rest }: BareSelectProps) {
-  return (
-    <div className="relative">
-      {leftIcon && (
-        <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{leftIcon}</span>
-      )}
-      <select
-        {...rest}
-        aria-invalid={error || undefined}
-        style={style}
-        className={[
-          'w-full appearance-none rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors',
-          size === 'small' ? 'px-2.5 py-1.5 text-base sm:text-[0.8125rem]' : 'px-3 py-2 text-base sm:text-[0.875rem]',
-          leftIcon ? 'pl-9' : '',
-          'pr-9',
-          error
-            ? 'border-[var(--error)] focus:border-[var(--error)] focus:ring-2 focus:ring-[rgba(var(--error-rgb),0.2)]'
-            : 'border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]',
-          rest.disabled ? 'opacity-50' : '',
-          className,
-        ].filter(Boolean).join(' ')}
-      >
-        {placeholder && (
-          <option value="" disabled>{placeholder}</option>
-        )}
-        {options.map((option) => (
-          <option key={option.value} value={String(option.value)} disabled={option.disabled}>{option.label}</option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" aria-hidden="true" />
-    </div>
-  );
-}
-
-type BareSelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> & {
-  options: { value: string | number; label: string; disabled?: boolean }[];
-  placeholder?: string;
-  error?: boolean;
-  size?: 'small' | 'medium';
-  leftIcon?: ReactNode;
-};
 
 
 interface Invoice {
@@ -714,7 +589,7 @@ const confirmAction = useConfirmAction();
 				<div className="flex flex-col gap-3 border-b border-[var(--border)] px-3 py-3">
 					<div className="flex flex-col gap-3 lg:flex-row lg:items-center">
 						<div className="min-w-0 flex-1">
-							<BareInput aria-label="Search invoices by invoice number, customer, VIN, vehicle, or container" placeholder="Search by invoice #, customer, VIN, vehicle, or container..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} leftIcon={<Search className="w-4 h-4" />} size="small" />
+							<FormField aria-label="Search invoices by invoice number, customer, VIN, vehicle, or container" placeholder="Search by invoice #, customer, VIN, vehicle, or container..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} leftIcon={<Search className="w-4 h-4" />} size="small" />
 						</div>
 						<div className="flex items-center gap-2">
 							<SavedFilterPresets

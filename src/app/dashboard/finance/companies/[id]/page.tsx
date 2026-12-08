@@ -3,13 +3,13 @@
 import { formatMoney as formatCurrency } from '@/lib/format';
 import { JXBox } from '@/components/design-system/JxCompat';
 
-import { Suspense, ChangeEvent, ReactNode, useEffect, useMemo, useState, forwardRef, type CSSProperties, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { Suspense, ChangeEvent, ReactNode, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import { AlertTriangle, ArrowLeft, Building2, Car, CheckCircle2, ChevronDown, DollarSign, Download, Eye, GitCompareArrows, Landmark, Navigation, Package, Pencil, Plus, Printer, ReceiptText, Search, ShieldCheck, Ship, Trash2, Truck, Upload } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Building2, Car, CheckCircle2, DollarSign, Download, Eye, GitCompareArrows, Landmark, Navigation, Package, Pencil, Plus, Printer, ReceiptText, Search, ShieldCheck, Ship, Trash2, Truck, Upload } from 'lucide-react';
 import PermissionRoute from "@/components/auth/PermissionRoute";
 import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
-import { Breadcrumbs, Button, FormField, IconButton, PageHeader, Select, StatsCard, TableSkeleton, Tooltip, toast, Modal } from '@/components/design-system';
+import { Breadcrumbs, Button, FormField, IconButton, PageHeader, Select, StatsCard, TableSkeleton, Tooltip, toast, Modal, BareSelect } from '@/components/design-system';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { normalizeShippingRateConfig, type AuctionRateEntry, type ShippingRateCalculatorConfig } from '@/lib/shipping-rate-calculator';
 import CompanyPriceListDrawer from '@/components/finance/CompanyPriceListDrawer';
@@ -19,119 +19,6 @@ import { openUniversalShipmentExport } from '@/components/shipments/UniversalShi
 import { detectPriceListCorridor, isTransitPriceList, CORRIDOR_DEFINITIONS } from '@/lib/price-list-corridors';
 import LedgerAttachmentField, { LedgerAttachment } from '@/components/finance/LedgerAttachmentField';
 
-/** Bare input with the Jacxi field look (no label) — search fields, table-cell editors. */
-const BareInput = forwardRef<HTMLInputElement | HTMLTextAreaElement, BareInputProps>(function BareInput(
-  { leftIcon, rightIcon, rightElement, error = false, helperText, size = 'small', multiline = false, rows, minRows, inputProps, className, style, ...rest },
-  ref,
-) {
-  const controlClass = [
-    'w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)]',
-    size === 'small' ? 'px-2.5 py-1.5 text-[0.8125rem]' : 'px-3 py-2 text-[0.875rem]',
-    leftIcon ? 'pl-9' : '',
-    rightIcon || rightElement ? 'pr-9' : '',
-    error
-      ? 'border-[var(--error)] focus:border-[var(--error)] focus:ring-2 focus:ring-[rgba(var(--error-rgb),0.2)]'
-      : 'border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]',
-    rest.disabled ? 'opacity-50' : '',
-    className,
-  ].filter(Boolean).join(' ');
-  return (
-    <div>
-      <div className="relative">
-        {leftIcon && (
-          <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{leftIcon}</span>
-        )}
-        {multiline ? (
-          <textarea
-            {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}
-            {...(inputProps as unknown as TextareaHTMLAttributes<HTMLTextAreaElement>)}
-            ref={ref as React.Ref<HTMLTextAreaElement>}
-            rows={rows ?? minRows ?? 3}
-            aria-invalid={error || undefined}
-            style={style}
-            className={`${controlClass} min-h-[80px] resize-y leading-[1.5]`}
-          />
-        ) : (
-          <input
-            {...rest}
-            {...inputProps}
-            ref={ref as React.Ref<HTMLInputElement>}
-            aria-invalid={error || undefined}
-            style={style}
-            className={controlClass}
-          />
-        )}
-        {rightIcon && (
-          <span className="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{rightIcon}</span>
-        )}
-        {rightElement && (
-          <span className="absolute right-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{rightElement}</span>
-        )}
-      </div>
-      {helperText && (
-        <p className="mt-0.5 text-[0.75rem]" style={{ color: error ? 'var(--error)' : 'var(--text-secondary)' }}>{helperText}</p>
-      )}
-    </div>
-  );
-});
-
-type BareInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & {
-  leftIcon?: ReactNode;
-  rightIcon?: ReactNode;
-  /** Interactive element on the right (e.g. password visibility toggle). */
-  rightElement?: ReactNode;
-  error?: boolean;
-  helperText?: ReactNode;
-  size?: 'small' | 'medium';
-  multiline?: boolean;
-  rows?: number;
-  minRows?: number;
-  inputProps?: InputHTMLAttributes<HTMLInputElement>;
-};
-
-
-/** Bare select with the Jacxi field look (no label) — filter dropdowns. Keeps the native event onChange. */
-function BareSelect({ options, placeholder, error = false, size = 'small', leftIcon, className, style, ...rest }: BareSelectProps) {
-  return (
-    <div className="relative">
-      {leftIcon && (
-        <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{leftIcon}</span>
-      )}
-      <select
-        {...rest}
-        aria-invalid={error || undefined}
-        style={style}
-        className={[
-          'w-full appearance-none rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors',
-          size === 'small' ? 'px-2.5 py-1.5 text-[0.8125rem]' : 'px-3 py-2 text-[0.875rem]',
-          leftIcon ? 'pl-9' : '',
-          'pr-9',
-          error
-            ? 'border-[var(--error)] focus:border-[var(--error)] focus:ring-2 focus:ring-[rgba(var(--error-rgb),0.2)]'
-            : 'border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]',
-          rest.disabled ? 'opacity-50' : '',
-          className,
-        ].filter(Boolean).join(' ')}
-      >
-        {placeholder && (
-          <option value="" disabled>{placeholder}</option>
-        )}
-        {options.map((option) => (
-          <option key={option.value} value={String(option.value)} disabled={option.disabled}>{option.label}</option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" aria-hidden="true" />
-    </div>
-  );
-}
-
-type BareSelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> & {
-  options: { value: string | number; label: string; disabled?: boolean }[];
-  placeholder?: string;
-  error?: boolean;
-  size?: 'small' | 'medium';
-  leftIcon?: ReactNode;
-};
 
 
 type PriceListImportMode = 'replace' | 'merge' | 'add_new';
@@ -1874,7 +1761,7 @@ function CompanyLedgerDetailPageContent() {
             {activePriceList && showInlineRateLookup && (
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '16px', paddingTop: '16px', borderTop: '1px solid var(--border)', display: 'grid', gap: '12px'}}>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-                  <div className="min-w-0 flex-1"><BareInput placeholder="Look up rate by state, branch, or city (e.g. TX, Dallas, Atlanta, Copart)..." value={inlineRateSearch} onChange={(e) => setInlineRateSearch(e.target.value)} leftIcon={<Search className="w-4 h-4 mr-2 text-[var(--text-secondary)]" />} size="small" /></div>
+                  <div className="min-w-0 flex-1"><FormField placeholder="Look up rate by state, branch, or city (e.g. TX, Dallas, Atlanta, Copart)..." value={inlineRateSearch} onChange={(e) => setInlineRateSearch(e.target.value)} leftIcon={<Search className="w-4 h-4 mr-2 text-[var(--text-secondary)]" />} size="small" /></div>
                   {inlineRateSearch && (
                     <Button variant="ghost" size="sm" onClick={() => setInlineRateSearch('')}>
                       Clear
@@ -1932,17 +1819,17 @@ function CompanyLedgerDetailPageContent() {
           </JXBox>
 
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '12px', marginBottom: '16px'}} className="grid-cols-1 grid md:grid-cols-[minmax(0,_1fr)_160px_160px_220px_150px_150px]">
-            <BareInput placeholder="Search description / category / notes" value={filters.search} onChange={(event) => setFilters((prev) => ({ ...prev, search: event.target.value }))} size="small" />
+            <FormField placeholder="Search description / category / notes" value={filters.search} onChange={(event) => setFilters((prev) => ({ ...prev, search: event.target.value }))} size="small" />
             <BareSelect options={[{ value: "", label: 'All Types' }, { value: "DEBIT", label: 'DEBIT' }, { value: "CREDIT", label: 'CREDIT' }]} value={filters.type} size="small" onChange={(event) => setFilters((prev) => ({ ...prev, type: event.target.value }))} />
             <BareSelect options={[{ value: "", label: 'All Sources' }, { value: "BANK_IMPORT", label: 'Bank Imports' }, { value: "MANUAL", label: 'Manual Entries' }]} value={filters.source} size="small" onChange={(event) => setFilters((prev) => ({ ...prev, source: event.target.value }))} />
             <BareSelect options={[{ value: "", label: `All Shipments (${company.shipments?.length || 0})` }, ...(company.shipments || []).map((s) => ({ value: s.id, label: `${s.vehicleVIN ? `${s.vehicleVIN.slice(-8)} • ` : ''}${[s.vehicleMake, s.vehicleModel].filter(Boolean).join(' ') || 'Shipment'}` }))]} value={filters.shipmentId} size="small" onChange={(event) => setFilters((prev) => ({ ...prev, shipmentId: event.target.value }))} />
             <div className="min-w-0">
               <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]" htmlFor="company-ledger-start-date">From date</label>
-              <BareInput id="company-ledger-start-date" type="date" value={filters.startDate} onChange={(event) => setFilters((prev) => ({ ...prev, startDate: event.target.value }))} size="small" />
+              <FormField id="company-ledger-start-date" type="date" value={filters.startDate} onChange={(event) => setFilters((prev) => ({ ...prev, startDate: event.target.value }))} size="small" />
             </div>
             <div className="min-w-0">
               <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]" htmlFor="company-ledger-end-date">To date</label>
-              <BareInput id="company-ledger-end-date" type="date" value={filters.endDate} onChange={(event) => setFilters((prev) => ({ ...prev, endDate: event.target.value }))} size="small" />
+              <FormField id="company-ledger-end-date" type="date" value={filters.endDate} onChange={(event) => setFilters((prev) => ({ ...prev, endDate: event.target.value }))} size="small" />
             </div>
           </JXBox>
 
@@ -2075,7 +1962,7 @@ function CompanyLedgerDetailPageContent() {
             </DashboardGrid>
 
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '12px', marginBottom: '16px'}} className="grid-cols-1 grid md:grid-cols-[minmax(0,_1fr)_200px_180px]">
-              <BareInput placeholder="Search VIN / vehicle / customer / reference" value={shipmentSearch} onChange={(e) => setShipmentSearch(e.target.value)} size="small" />
+              <FormField placeholder="Search VIN / vehicle / customer / reference" value={shipmentSearch} onChange={(e) => setShipmentSearch(e.target.value)} size="small" />
               <BareSelect options={[{ value: "ALL", label: `All Roles (${company.shipments?.length || 0})` }, { value: "DISPATCH", label: `Dispatched (${(company.shipments || []).filter((s) => s.isDispatched).length})` }, { value: "SHIPPING", label: `Shipped (${(company.shipments || []).filter((s) => s.isShipped).length})` }, { value: "TRANSIT", label: `Transited (${(company.shipments || []).filter((s) => s.isTransited).length})` }]} value={shipmentRoleFilter} size="small" onChange={(e) => setShipmentRoleFilter(e.target.value as any)} />
               <BareSelect options={[{ value: "ALL", label: 'All Statuses' }, ...Array.from(new Set((company.shipments || []).map((s) => s.status))).filter(Boolean).map((st) => ({ value: st, label: st.replace(/_/g, ' ') }))]} value={shipmentStatusFilter} size="small" onChange={(e) => setShipmentStatusFilter(e.target.value)} />
             </JXBox>
@@ -2409,19 +2296,19 @@ function CompanyLedgerDetailPageContent() {
                         {priceListPreview.rows.length > 0 ? priceListPreview.rows.map((row, index) => (
                           <tr key={`${row.stateCode}-${row.branch}-${row.city}-${index}`} style={{ borderBottom: '1px solid var(--border)' }}>
                             <td style={{ padding: '8px 10px' }}>
-                              <BareInput value={row.stateCode} onChange={(event) => handleUpdatePreviewRow(index, 'stateCode', event.target.value.toUpperCase())} inputProps={{ maxLength: 2 }} size="small" />
+                              <FormField value={row.stateCode} onChange={(event) => handleUpdatePreviewRow(index, 'stateCode', event.target.value.toUpperCase())} inputProps={{ maxLength: 2 }} size="small" />
                             </td>
                             <td style={{ padding: '8px 10px' }}>
-                              <BareInput value={row.branch} onChange={(event) => handleUpdatePreviewRow(index, 'branch', event.target.value)} size="small" />
+                              <FormField value={row.branch} onChange={(event) => handleUpdatePreviewRow(index, 'branch', event.target.value)} size="small" />
                             </td>
                             <td style={{ padding: '8px 10px' }}>
-                              <BareInput value={row.city} onChange={(event) => handleUpdatePreviewRow(index, 'city', event.target.value)} size="small" />
+                              <FormField value={row.city} onChange={(event) => handleUpdatePreviewRow(index, 'city', event.target.value)} size="small" />
                             </td>
                             <td style={{ padding: '8px 10px' }}>
-                              <BareInput value={row.loadingPoint || ''} onChange={(event) => handleUpdatePreviewRow(index, 'loadingPoint', event.target.value)} size="small" />
+                              <FormField value={row.loadingPoint || ''} onChange={(event) => handleUpdatePreviewRow(index, 'loadingPoint', event.target.value)} size="small" />
                             </td>
                             <td style={{ padding: '8px 10px' }}>
-                              <BareInput type="number" value={row.total} onChange={(event) => handleUpdatePreviewRow(index, 'total', event.target.value)} inputProps={{ min: 1 }} size="small" />
+                              <FormField type="number" value={row.total} onChange={(event) => handleUpdatePreviewRow(index, 'total', event.target.value)} inputProps={{ min: 1 }} size="small" />
                             </td>
                             <td style={{ padding: '8px 10px' }}>
                               <JXBox padding="none" border={false} style={{display: 'inline-flex', alignItems: 'center', gap: '4px', paddingLeft: '8px', paddingRight: '8px', paddingTop: '2.8px', paddingBottom: '2.8px', borderRadius: '8px', border: row.source === 'ai' ? '1px solid rgba(234, 179, 8, 0.5)' : '1px solid var(--border)', background: row.source === 'ai' ? 'rgba(234, 179, 8, 0.1)' : 'var(--panel)', color: 'var(--text-secondary)', fontSize: '0.75rem', fontWeight: 700, whiteSpace: 'nowrap'}}>
@@ -2508,7 +2395,7 @@ function CompanyLedgerDetailPageContent() {
                         {priceListSearch.trim() ? `Print Filtered (${activePriceListRows.length})` : 'Print Ocean Rates'}
                       </Button>
                     )}
-                    <BareInput placeholder="Search state, branch, city" value={priceListSearch} onChange={(event) => setPriceListSearch(event.target.value)} size="small" />
+                    <FormField placeholder="Search state, branch, city" value={priceListSearch} onChange={(event) => setPriceListSearch(event.target.value)} size="small" />
                   </JXBox>
                 )}
 
