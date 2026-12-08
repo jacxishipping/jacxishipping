@@ -123,7 +123,7 @@ export default function StatsCard({
 				component="article"
 				surface="elevated"
 				padding="none"
-				className="stats-card relative z-[1] hover:z-[2] flex h-full w-full min-w-0 flex-wrap items-center overflow-hidden !bg-[var(--panel)] !border-[var(--border)] hover:!border-[rgba(var(--accent-gold-rgb),0.35)] jx-elevation-1"
+				className="stats-card relative z-[1] hover:z-[2] flex h-full w-full min-w-0 flex-wrap items-center overflow-hidden !bg-[var(--panel)] !border-[var(--border)] hover:!border-[rgba(var(--accent-gold-rgb),0.35)]"
 				style={{
 					borderRadius: isCompact ? '8px' : '10px',
 					padding: `${sizes.padding * 8}px`,

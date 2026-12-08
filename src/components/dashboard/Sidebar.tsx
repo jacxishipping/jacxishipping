@@ -808,10 +808,7 @@ function SidebarContent({
 			    are `w-full` plus horizontal margins, so they overflow the
 			    container sideways; with `overflow-auto` that produced a
 			    horizontal scrollbar at the bottom of this area, just above
-			    the profile card — and the global scrollbar thumb is gold
-			    (globals.css `::-webkit-scrollbar-thumb` gradient resolves
-			    to hsl(45 63% 52%)), so it read as a thick gold stripe.
-			    `overflow-x-hidden` removes that scrollbar entirely. */}
+			    the profile card. `overflow-x-hidden` removes it entirely. */}
 			<div className="flex flex-1 flex-col overflow-y-auto overflow-x-hidden px-1 py-3">
 				{!collapsed && (
 					<label className="mb-2 block px-3">

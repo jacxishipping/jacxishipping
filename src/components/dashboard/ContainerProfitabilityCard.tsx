@@ -45,7 +45,7 @@ export function ContainerProfitabilityCard({
     <JXBox
       surface="elevated"
       padding="none"
-      className="p-5 !rounded-xl !border-[var(--border)] !bg-[var(--panel)] jx-elevation-1 jx-spring"
+      className="p-5 !rounded-xl !border-[var(--border)] !bg-[var(--panel)]"
       style={{ fontFamily: 'inherit' }}
     >
       {/* Header */}
