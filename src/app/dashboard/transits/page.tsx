@@ -2,7 +2,7 @@
 import { formatMoney as formatCurrency } from '@/lib/format';
 import { JXBox } from '@/components/design-system/JxCompat';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Eye, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import AdminRoute from '@/components/auth/AdminRoute';
@@ -104,7 +104,7 @@ export default function TransitsPage() {
     notes: '',
   });
 
-  const fetchTransits = async () => {
+  const fetchTransits = useCallback(async () => {
     try {
       setLoading(true);
       const params = new URLSearchParams();
@@ -120,14 +120,14 @@ export default function TransitsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [search, statusFilter]);
 
   useEffect(() => {
     const loadTransits = async () => {
       await fetchTransits();
     };
     void loadTransits();
-  }, [search, statusFilter]);
+  }, [fetchTransits]);
 
   useEffect(() => {
     fetch('/api/finance/companies?active=true&companyType=TRANSIT')
@@ -262,7 +262,7 @@ export default function TransitsPage() {
     }
   };
 
-  const handleDeleteTransit = async (transit: Transit) => {
+  const handleDeleteTransit = useCallback(async (transit: Transit) => {
     const confirmed = await confirmAction({
       title: 'Delete Transit',
       message: `Delete transit ${transit.referenceNumber}? This action cannot be undone.`,
@@ -284,9 +284,9 @@ export default function TransitsPage() {
     } finally {
       setDeletingTransitId(null);
     }
-  };
+  }, [confirmAction, fetchTransits]);
 
-  const handleOpenEdit = (transit: Transit) => {
+  const handleOpenEdit = useCallback((transit: Transit) => {
     if (transit.status === 'DELIVERED') {
       toast.error('Use the transit detail page to review delivery confirmation records for delivered transits');
       router.push(`/dashboard/transits/${transit.id}`);
@@ -305,7 +305,7 @@ export default function TransitsPage() {
       notes: transit.notes || '',
     });
     setOpenEdit(true);
-  };
+  }, [router]);
 
   const handleUpdateTransit = async () => {
     if (!editingTransitId) return;
@@ -361,7 +361,7 @@ export default function TransitsPage() {
             <span style={{ fontWeight: 600, fontFamily: 'monospace' }}>{row.referenceNumber}</span>
             <CopyButton value={row.referenceNumber} label="Transit #" />
           </JXBox>
-          <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+          <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
             {row.currentCompany?.name ? (
               <span className="inline-flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
                 🚚 {row.currentCompany.name} {row.currentCompany.code ? `(${row.currentCompany.code})` : ''}
@@ -377,7 +377,7 @@ export default function TransitsPage() {
       key: 'origin',
       header: 'Route',
       render: (_, row) => (
-        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8125rem'}}>
+        <JXBox padding="none" border={false} className="text-[0.8125rem]" style={{backgroundColor: 'transparent', borderRadius: 0}}>
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>{row.currentEvent?.origin || row.origin}</JXBox>
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>→ {row.currentEvent?.destination || row.destination}</JXBox>
         </JXBox>
@@ -455,7 +455,7 @@ export default function TransitsPage() {
         </JXBox>
       ),
     },
-  ], [deletingTransitId, router]);
+  ], [deletingTransitId, handleDeleteTransit, handleOpenEdit, router]);
 
   return (
     <AdminRoute>
@@ -582,28 +582,32 @@ export default function TransitsPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-1 rounded-lg bg-background p-1 border border-border">
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="sm"
                       onClick={() => handleVehicleTypeChange('sedan')}
-                      className={`px-3 py-1 rounded text-xs font-semibold transition-all ${
+                      className={`!h-auto !px-3 !py-1 !rounded !text-xs !font-semibold transition-all ${
                         formData.vehicleType === 'sedan'
-                          ? 'bg-emerald-600 text-white shadow-sm'
-                          : 'text-muted-foreground hover:text-foreground'
+                          ? '!bg-emerald-600 !text-white shadow-sm hover:!bg-emerald-600'
+                          : '!text-muted-foreground hover:!bg-transparent hover:!text-foreground'
                       }`}
                     >
                       Sedan ($2,300)
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="sm"
                       onClick={() => handleVehicleTypeChange('suv')}
-                      className={`px-3 py-1 rounded text-xs font-semibold transition-all ${
+                      className={`!h-auto !px-3 !py-1 !rounded !text-xs !font-semibold transition-all ${
                         formData.vehicleType === 'suv'
-                          ? 'bg-emerald-600 text-white shadow-sm'
-                          : 'text-muted-foreground hover:text-foreground'
+                          ? '!bg-emerald-600 !text-white shadow-sm hover:!bg-emerald-600'
+                          : '!text-muted-foreground hover:!bg-transparent hover:!text-foreground'
                       }`}
                     >
                       SUV ($2,400)
-                    </button>
+                    </Button>
                   </div>
                 </div>
 

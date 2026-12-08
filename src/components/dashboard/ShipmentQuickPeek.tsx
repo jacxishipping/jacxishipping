@@ -250,8 +250,8 @@ export default function ShipmentQuickPeek({
         ) : visibleShipment ? (
           <div style={{display: 'flex', flexDirection: 'column', gap: '20px'}}>
             {/* Milestone Progression */}
-            <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background, #F9FAFB)', border: '1px solid var(--border, #E5E7EB)'}}>
-              <span style={{fontWeight: 700, color: 'var(--text-secondary, #6B7280)', marginBottom: '12px', display: 'block', textTransform: 'uppercase', letterSpacing: '0.05em'}} className="text-[0.75rem]">
+            <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)'}}>
+              <span style={{fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '12px', display: 'block', textTransform: 'uppercase', letterSpacing: '0.05em'}} className="text-[0.75rem]">
                 Milestone Progression
               </span>
               <MilestoneStepper
@@ -264,31 +264,33 @@ export default function ShipmentQuickPeek({
             {/* Key Details Cards Grid */}
             <div style={{display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px'}}>
               {/* Customer */}
-              <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background, #F9FAFB)', border: '1px solid var(--border, #E5E7EB)'}}>
-                <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: 'var(--text-secondary, #6B7280)', marginBottom: '4px'}}>
+              <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)'}}>
+                <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', color: 'var(--text-secondary)', marginBottom: '4px'}}>
                   <div style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
                     <User className="w-4 h-4 text-blue-600" />
                     <span style={{fontWeight: 600}} className="text-[0.75rem]">
                       Customer
                     </span>
                   </div>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={handleOpenWhatsAppStudio}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-500/10 text-emerald-600 border border-emerald-500/25 hover:bg-emerald-500/20 transition-colors"
+                    icon={<MessageSquare className="w-2.5 h-2.5" />}
+                    className="!h-auto !gap-1 !rounded-full !border-emerald-500/25 !bg-emerald-500/10 !px-[0.5rem] !py-0.5 !text-[10px] !text-emerald-600 hover:!bg-emerald-500/20"
                   >
-                    <MessageSquare className="w-2.5 h-2.5" />
                     Notify
-                  </button>
+                  </Button>
                 </div>
-                <p style={{whiteSpace: 'nowrap', fontWeight: 700, fontSize: '0.9375rem', color: 'var(--text-primary, #111827)'}} className="truncate">
+                <p style={{whiteSpace: 'nowrap', fontWeight: 700, color: 'var(--text-primary)'}} className="truncate text-[0.9375rem]">
                   {visibleShipment.user?.name || visibleShipment.user?.email || 'Direct / Unassigned'}
                 </p>
               </div>
 
               {/* Container Assignment */}
-              <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background, #F9FAFB)', border: '1px solid var(--border, #E5E7EB)'}}>
-                <div style={{display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary, #6B7280)', marginBottom: '4px'}}>
+              <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)'}}>
+                <div style={{display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary)', marginBottom: '4px'}}>
                   <Package className="w-4 h-4 text-amber-600" />
                   <span style={{fontWeight: 600}} className="text-[0.75rem]">
                     Container
@@ -301,17 +303,17 @@ export default function ShipmentQuickPeek({
                       onClick={onClose}
                       style={{ textDecoration: 'none' }}
                     >
-                      <span className="font-mono font-bold text-sm text-[var(--accent-gold-text,#8D7A1F)] hover:underline block truncate">
+                      <span className="font-mono font-bold text-sm text-[var(--accent-gold-text)] hover:underline block truncate">
                         {visibleShipment.container.containerNumber}
                       </span>
                     </Link>
                     {visibleShipment.container.destinationPort && (
-                      <p style={{whiteSpace: 'nowrap', fontSize: '0.75rem', color: 'var(--text-secondary, #6B7280)', marginTop: '2px'}} className="truncate">
+                      <p style={{whiteSpace: 'nowrap', color: 'var(--text-secondary)', marginTop: '2px'}} className="truncate text-xs">
                         {visibleShipment.container.destinationPort}
                       </p>
                     )}
                     {visibleShipment.container.estimatedArrival && (
-                      <p style={{whiteSpace: 'nowrap', fontSize: '0.625rem', color: 'var(--text-secondary, #6B7280)'}} className="truncate">
+                      <p style={{whiteSpace: 'nowrap', color: 'var(--text-secondary)'}} className="truncate text-[0.625rem]">
                         ETA: {new Date(visibleShipment.container.estimatedArrival).toLocaleDateString()}
                       </p>
                     )}
@@ -323,44 +325,44 @@ export default function ShipmentQuickPeek({
                       onClick={onClose}
                       style={{ textDecoration: 'none' }}
                     >
-                      <span className="font-mono font-bold text-sm text-[var(--accent-gold-text,#8D7A1F)] hover:underline block truncate">
+                      <span className="font-mono font-bold text-sm text-[var(--accent-gold-text)] hover:underline block truncate">
                         Transit {visibleShipment.transit.referenceNumber}
                       </span>
                     </Link>
                     {visibleShipment.transit.currentEvent ? (
-                      <p style={{whiteSpace: 'nowrap', fontSize: '0.75rem', color: 'rgb(99, 102, 241)', fontWeight: 600, marginTop: '2px'}} className="truncate">
+                      <p style={{whiteSpace: 'nowrap', color: 'rgb(99, 102, 241)', fontWeight: 600, marginTop: '2px'}} className="truncate text-xs">
                         Event: {visibleShipment.transit.currentEvent.status}
                         {visibleShipment.transit.currentEvent.location ? ` (${visibleShipment.transit.currentEvent.location})` : ''}
                       </p>
                     ) : (
-                      <p style={{whiteSpace: 'nowrap', fontSize: '0.75rem', color: 'var(--text-secondary, #6B7280)', marginTop: '2px'}} className="truncate">
+                      <p style={{whiteSpace: 'nowrap', color: 'var(--text-secondary)', marginTop: '2px'}} className="truncate text-xs">
                         Status: {visibleShipment.transit.status}
                       </p>
                     )}
                   </>
                 ) : (
-                  <p style={{fontWeight: 600, fontSize: '0.875rem', color: 'var(--text-secondary, #6B7280)'}}>
+                  <p style={{fontWeight: 600, color: 'var(--text-secondary)'}} className="text-sm">
                     Unallocated
                   </p>
                 )}
               </div>
 
               {/* Total Price */}
-              <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background, #F9FAFB)', border: '1px solid var(--border, #E5E7EB)'}}>
-                <div style={{display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary, #6B7280)', marginBottom: '4px'}}>
+              <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)'}}>
+                <div style={{display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary)', marginBottom: '4px'}}>
                   <DollarSign className="w-4 h-4 text-emerald-600" />
                   <span style={{fontWeight: 600}} className="text-[0.75rem]">
                     Total Price
                   </span>
                 </div>
-                <p style={{fontWeight: 700, fontSize: '0.9375rem', color: 'var(--text-primary, #111827)'}}>
+                <p style={{fontWeight: 700, color: 'var(--text-primary)'}} className="text-[0.9375rem]">
                   {formatCurrency(visibleShipment.price || 0)}
                 </p>
               </div>
 
               {/* Payment Status */}
-              <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background, #F9FAFB)', border: '1px solid var(--border, #E5E7EB)'}}>
-                <div style={{display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary, #6B7280)', marginBottom: '4px'}}>
+              <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)'}}>
+                <div style={{display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary)', marginBottom: '4px'}}>
                   <CreditCard className="w-4 h-4 text-purple-600" />
                   <span style={{fontWeight: 600}} className="text-[0.75rem]">
                     Payment Status
@@ -373,8 +375,8 @@ export default function ShipmentQuickPeek({
             </div>
 
             {/* Vehicle Metadata Box */}
-            <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--panel, #FFFFFF)', border: '1px solid var(--border, #E5E7EB)', display: 'flex', flexDirection: 'column', gap: '12px'}}>
-              <p style={{fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text-secondary, #6B7280)', textTransform: 'uppercase', letterSpacing: '0.05em'}}>
+            <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--panel)', border: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: '12px'}}>
+              <p style={{fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em'}} className="text-[0.8125rem]">
                 Vehicle Specifications
               </p>
 

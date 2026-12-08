@@ -2,7 +2,7 @@
 import { formatMoney as formatCurrency } from '@/lib/format';
 import { JXBox } from '@/components/design-system/JxCompat';
 
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Download, GitCompareArrows, Pencil, Plus, ReceiptText, Search, Trash2 } from 'lucide-react';
 import PermissionRoute from '@/components/auth/PermissionRoute';
@@ -65,7 +65,7 @@ export default function CompanyFinancePage() {
   // Delete state
   const [deleting, setDeleting] = useState<string | null>(null);
 
-  const fetchCompanies = async () => {
+  const fetchCompanies = useCallback(async () => {
     try {
       setLoading(true);
       const params = new URLSearchParams();
@@ -86,14 +86,14 @@ export default function CompanyFinancePage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [search, typeFilter]);
 
   useEffect(() => {
     const loadCompanies = async () => {
       await fetchCompanies();
     };
     void loadCompanies();
-  }, [search, typeFilter]);
+  }, [fetchCompanies]);
 
   const handleCreate = async () => {
     if (!formData.name.trim()) {
@@ -200,7 +200,7 @@ export default function CompanyFinancePage() {
     }
   };
 
-  const handleDelete = async (company: Company, event: React.MouseEvent) => {
+  const handleDelete = useCallback(async (company: Company, event: React.MouseEvent) => {
     event.stopPropagation();
 
     const hasEntries = company._count.ledgerEntries > 0;
@@ -231,7 +231,7 @@ export default function CompanyFinancePage() {
     } finally {
       setDeleting(null);
     }
-  };
+  }, [fetchCompanies]);
 
   const stats = useMemo(() => {
     // ⚡ Bolt: Consolidated multiple .reduce() iterations into a single O(N) loop
@@ -262,7 +262,7 @@ export default function CompanyFinancePage() {
         render: (_, row) => (
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600}}>{row.name}</JXBox>
-            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+            <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
               {row.code || row.email || 'No reference'}
             </JXBox>
           </JXBox>
@@ -293,7 +293,7 @@ export default function CompanyFinancePage() {
           const activeList = row.priceLists?.[0];
           if (!activeList) {
             return (
-              <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+              <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                 Not uploaded
               </span>
             );
@@ -301,13 +301,18 @@ export default function CompanyFinancePage() {
           const rowCount = activeList.importedAuctionRateCount || activeList.importedStateRateCount;
           return (
             <Tooltip title="View company price list inside ledger" arrow={false}>
-              <button type="button" onClick={(e) => {
+              <Button
+                variant="outline"
+                size="sm"
+                icon={<ReceiptText className="w-3.5 h-3.5" />}
+                onClick={(e) => {
                   e.stopPropagation();
                   router.push(`/dashboard/finance/companies/${row.id}?tab=price-list`);
-                }} style={{display: 'inline-flex', alignItems: 'center', gap: '4px', paddingLeft: '8px', paddingRight: '8px', paddingTop: '2.8px', paddingBottom: '2.8px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 700, backgroundColor: 'rgba(var(--accent-gold-rgb), 0.1)', color: 'var(--accent-gold)', border: '1px solid rgba(var(--accent-gold-rgb), 0.28)', cursor: 'pointer', transition: 'all 0.15s ease'}}>
-                <ReceiptText className="w-3.5 h-3.5" />
+                }}
+                className="!rounded-full !border-[rgba(var(--accent-gold-rgb),0.28)] !bg-[rgba(var(--accent-gold-rgb),0.1)] !text-[var(--accent-gold-text)] hover:!bg-[rgba(var(--accent-gold-rgb),0.16)]"
+              >
                 {rowCount} rates
-              </button>
+              </Button>
             </Tooltip>
           );
         },
@@ -356,7 +361,7 @@ export default function CompanyFinancePage() {
         ),
       },
     ],
-    []
+    [deleting, handleDelete, router]
   );
 
   return (

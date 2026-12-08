@@ -69,10 +69,10 @@ export function Table<T extends object>({
             {columns.map((column, index) => (
               <th
                 key={index}
+                className="text-xs"
                 style={{
                   padding: `${verticalPadding} 16px`,
                   textAlign: column.align || 'left',
-                  fontSize: '0.75rem',
                   fontWeight: 600,
                   color: 'var(--text-secondary)',
                   textTransform: 'uppercase',
@@ -119,9 +119,9 @@ export function Table<T extends object>({
                 return (
                   <td
                     key={colIndex}
+                    className="text-[0.85rem]"
                     style={{
                       padding: `${verticalPadding} 16px`,
-                      fontSize: '0.85rem',
                       fontVariantNumeric: 'tabular-nums',
                       color: 'var(--text-primary)',
                       textAlign: column.align || 'left',

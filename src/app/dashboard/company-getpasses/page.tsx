@@ -1,12 +1,11 @@
 'use client';
 import { formatMoney } from '@/lib/format';
 
-import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { Building2, CheckCircle2, Clock3, ExternalLink, Search, Undo2 } from 'lucide-react';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
-import { PageHeader, Button, EmptyState, FormField, toast } from '@/components/design-system';
+import { PageHeader, BareSelect, Button, EmptyState, FormField, toast } from '@/components/design-system';
 import { DataTable } from '@/components/ui/DataTable';
 
 type GetpassShipment = {
@@ -179,16 +178,17 @@ export default function CompanyGetpassesPage() {
                   leftIcon={<Search className="h-4 w-4 text-[var(--text-secondary)]" />}
                 />
               </div>
-              <select
+              <BareSelect
                 value={stateFilter}
                 onChange={(event) => setStateFilter(event.target.value as 'active' | 'completed' | 'all')}
-                className="h-10 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-sm text-[var(--text-primary)]"
+                className="h-10 w-auto"
                 aria-label="Getpass state"
-              >
-                <option value="active">Active</option>
-                <option value="completed">Completed</option>
-                <option value="all">All getpasses</option>
-              </select>
+                options={[
+                  { value: 'active', label: 'Active' },
+                  { value: 'completed', label: 'Completed' },
+                  { value: 'all', label: 'All getpasses' },
+                ]}
+              />
               <Button type="submit" variant="outline" size="sm">Search</Button>
               <span className="inline-flex min-w-8 items-center justify-center self-start rounded-full border border-[rgba(var(--accent-gold-rgb),0.25)] bg-[rgba(var(--accent-gold-rgb),0.12)] px-2 py-1 text-xs font-semibold tabular-nums text-[var(--accent-gold-text)]" aria-label={`${shipments.length} getpasses`}>
                 {loading ? '…' : shipments.length}

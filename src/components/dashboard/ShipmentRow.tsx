@@ -2,9 +2,18 @@
 
 import Link from 'next/link';
 import { Eye, MessageSquare, PanelRightOpen, Pencil, QrCode } from 'lucide-react';
-import { StatusBadge } from '@/components/design-system';
+import { Button, IconButton, StatusBadge } from '@/components/design-system';
 import { cn } from '@/lib/utils';
 import { formatShipmentVehicle, formatShipmentWorkflow, shipmentBalance } from '@/components/shipments/shipment-list-types';
+
+/** Payload ShipmentRow hands to `onOpenQR` to render the yard QR sticker. */
+export interface ShipmentQrPayload {
+	id: string;
+	vehicle: string;
+	vin: string;
+	customer: string;
+	status: string;
+}
 
 interface ShipmentRowProps {
 	id: string;
@@ -55,7 +64,7 @@ interface ShipmentRowProps {
 	onStatusUpdated?: () => void;
 	delay?: number;
 	onQuickPeek?: (id: string) => void;
-	onOpenQR?: (shipment: any) => void;
+	onOpenQR?: (shipment: ShipmentQrPayload) => void;
 	onNotify?: (id: string) => void;
 	selectable?: boolean;
 	selected?: boolean;
@@ -127,13 +136,15 @@ export default function ShipmentRow({
 				)}
 				<div className="min-w-0">
 					{onQuickPeek ? (
-						<button
+						<Button
 							type="button"
+							variant="ghost"
+							size="sm"
 							onClick={() => onQuickPeek(id)}
-							className="text-left text-base font-semibold leading-snug text-[var(--text-primary)] hover:text-[var(--accent-gold-text)]"
+							className="!h-auto !min-w-0 !justify-start !gap-0 !p-0 !text-left !text-base !font-semibold leading-snug !text-[var(--text-primary)] hover:!bg-transparent hover:!text-[var(--accent-gold-text)]"
 						>
 							{vehicleInfo}
-						</button>
+						</Button>
 					) : (
 						<Link href={shipmentHref} className="text-base font-semibold leading-snug text-[var(--text-primary)] no-underline">
 							{vehicleInfo}
@@ -180,19 +191,18 @@ export default function ShipmentRow({
 
 			<div className="flex shrink-0 items-center justify-end gap-1 border-t border-[var(--border)] pt-3 lg:border-l lg:border-t-0 lg:pl-3 lg:pt-0">
 				{onQuickPeek && (
-					<button type="button" className={iconButtonClass} aria-label="Quick peek shipment" title="Quick peek shipment" onClick={() => onQuickPeek(id)}>
-						<PanelRightOpen className="h-4 w-4" />
-					</button>
+					<IconButton icon={<PanelRightOpen className="h-4 w-4" />} ariaLabel="Quick peek shipment" title="Quick peek shipment" variant="ghost" size="sm" onClick={() => onQuickPeek(id)} />
 				)}
 				<Link href={shipmentHref} className={iconButtonClass} aria-label="View shipment details" title="View shipment details">
 					<Eye className="h-4 w-4" />
 				</Link>
 				{onOpenQR && (
-					<button
-						type="button"
-						className={iconButtonClass}
-						aria-label="Print Yard QR Sticker"
+					<IconButton
+						icon={<QrCode className="h-4 w-4" />}
+						ariaLabel="Print Yard QR Sticker"
 						title="Print Yard QR Sticker"
+						variant="ghost"
+						size="sm"
 						onClick={() =>
 							onOpenQR({
 								id,
@@ -202,14 +212,10 @@ export default function ShipmentRow({
 								status,
 							})
 						}
-					>
-						<QrCode className="h-4 w-4" />
-					</button>
+					/>
 				)}
 				{onNotify && (
-					<button type="button" className={iconButtonClass} aria-label="Notify customer" title="Notify customer" onClick={() => onNotify(id)}>
-						<MessageSquare className="h-4 w-4" />
-					</button>
+					<IconButton icon={<MessageSquare className="h-4 w-4" />} ariaLabel="Notify customer" title="Notify customer" variant="ghost" size="sm" onClick={() => onNotify(id)} />
 				)}
 				<Link href={editHref} className={iconButtonClass} aria-label="Edit shipment" title="Edit shipment">
 					<Pencil className="h-4 w-4" />

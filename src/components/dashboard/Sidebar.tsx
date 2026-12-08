@@ -38,6 +38,7 @@ import { signOut, useSession } from 'next-auth/react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { JXBox, JXButton, JXDivider, JXAvatar } from "@/components/design-system/JxCompat";
 import { JacxiButton } from '@/components/design-system/JacxiButton';
+import FormField from '@/components/design-system/FormField';
 import Tooltip from '@/components/design-system/Tooltip';
 import { hasPermission, type Permission } from '@/lib/rbac';
 import { useTheme } from '@/hooks/useTheme';
@@ -421,6 +422,7 @@ function NavItem({ item, isActive, badge, badgeColor, onNavClick, collapsed }: N
 			onMouseEnter={handlePrefetch}
 			onFocus={handlePrefetch}
 			aria-current={active ? 'page' : undefined}
+			aria-label={collapsed ? item.name : undefined}
 			className={[
 				'group relative flex w-full items-center rounded-lg transition-all duration-150 max-md:min-h-11',
 				collapsed
@@ -461,8 +463,7 @@ function NavItem({ item, isActive, badge, badgeColor, onNavClick, collapsed }: N
 			</span>
 			{!collapsed && (
 				<span
-					className="truncate text-[0.875rem] font-medium"
-					style={isCompact ? { fontSize: '0.8125rem' } : undefined}
+					className={`truncate font-medium ${isCompact ? 'text-[0.8125rem]' : 'text-[0.875rem]'}`}
 				>
 					{item.name}
 				</span>
@@ -811,18 +812,17 @@ function SidebarContent({
 			    the profile card. `overflow-x-hidden` removes it entirely. */}
 			<div className="flex flex-1 flex-col overflow-y-auto overflow-x-hidden px-1 py-3">
 				{!collapsed && (
-					<label className="mb-2 block px-3">
-						<span className="sr-only">Search to open a page</span>
-						<span className="flex items-center gap-2 rounded-md border border-[var(--border)] bg-[var(--background)] px-2.5 py-1.5">
-							<Search className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]" />
-							<input
-								value={pageQuery}
-								onChange={(event) => setPageQuery(event.target.value)}
-								placeholder="Search to open a page"
-								className="w-full bg-transparent text-xs text-[var(--text-primary)] outline-none placeholder:text-[var(--text-secondary)]"
-							/>
-						</span>
-					</label>
+					<div className="mb-2 px-3">
+						<FormField
+							aria-label="Search to open a page"
+							value={pageQuery}
+							onChange={(event) => setPageQuery(event.target.value)}
+							placeholder="Search to open a page"
+							leftIcon={<Search className="h-3.5 w-3.5 shrink-0 text-[var(--text-secondary)]" />}
+							size="small"
+							className="!bg-[var(--background)]"
+						/>
+					</div>
 				)}
 
 				{normalizedQuery ? (

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { ChevronDown, X } from 'lucide-react';
+import Button, { IconButton } from './Button';
 
 /**
  * Autocomplete — Jacxi object-aware autocomplete on a native input.
@@ -146,9 +147,14 @@ export function Autocomplete({
           {selectedOptions.map((o) => (
             <span key={o.id} className="inline-flex items-center gap-1 rounded-full bg-[rgba(var(--accent-gold-rgb),0.12)] px-2 py-0.5 text-xs font-medium text-[var(--accent-gold-text)]">
               {o.label}
-              <button type="button" aria-label={`Remove ${o.label}`} onClick={() => removeChip(o.id)} className="text-[var(--accent-gold-text)] hover:text-[var(--text-primary)]">
-                <X className="h-3 w-3" />
-              </button>
+              <IconButton
+                icon={<X className="h-3 w-3" />}
+                ariaLabel={`Remove ${o.label}`}
+                variant="ghost"
+                size="sm"
+                onClick={() => removeChip(o.id)}
+                className="!h-4 !w-4 !min-w-0 !p-0 text-[var(--accent-gold-text)] hover:text-[var(--text-primary)]"
+              />
             </span>
           ))}
         </div>
@@ -189,9 +195,15 @@ export function Autocomplete({
           <ChevronDown className="h-4 w-4" />
         </span>
         {text && !disabled ? (
-          <button type="button" aria-label="Clear" onClick={clearSelection} className="absolute right-9 top-1/2 -translate-y-1/2 text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
-            <X className="h-4 w-4" />
-          </button>
+          <IconButton
+            icon={<X className="h-4 w-4" />}
+            ariaLabel="Clear"
+            title="Clear"
+            variant="ghost"
+            size="sm"
+            onClick={clearSelection}
+            className="absolute right-9 top-1/2 -translate-y-1/2 !h-6 !w-6 !min-w-0 !p-0 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          />
         ) : null}
       </div>
       {helperText ? (
@@ -210,19 +222,22 @@ export function Autocomplete({
             filtered.map((o, idx) => {
               const isSelected = multiple ? selectedIds.includes(o.id) : selected?.id === o.id;
               return (
-                <button
+                <Button
                   key={o.id}
                   id={`${inputId}-option-${idx}`}
                   type="button"
                   role="option"
                   aria-selected={isSelected}
+                  variant="ghost"
                   onMouseDown={(e) => { e.preventDefault(); choose(o); }}
                   onMouseEnter={() => setActiveIndex(idx)}
-                  className={`flex w-full flex-col items-start gap-0.5 px-3 py-2 text-left text-sm ${idx === activeIndex || isSelected ? 'bg-[rgba(var(--accent-gold-rgb),0.1)]' : 'hover:bg-[rgba(var(--border-rgb),0.25)]'}`}
+                  className={`!h-auto !w-full !justify-start !rounded-none !border-0 !px-3 !py-2 !text-left !text-sm !font-normal ${idx === activeIndex || isSelected ? '!bg-[rgba(var(--accent-gold-rgb),0.1)]' : 'hover:!bg-[rgba(var(--border-rgb),0.25)]'}`}
                 >
-                  <span className="font-medium text-[var(--text-primary)]">{o.label}</span>
-                  {o.subtitle ? <span className="text-xs text-[var(--text-secondary)]">{o.subtitle}</span> : null}
-                </button>
+                  <span className="flex w-full flex-col items-start gap-0.5">
+                    <span className="font-medium text-[var(--text-primary)]">{o.label}</span>
+                    {o.subtitle ? <span className="text-xs text-[var(--text-secondary)]">{o.subtitle}</span> : null}
+                  </span>
+                </Button>
               );
             })
           )}

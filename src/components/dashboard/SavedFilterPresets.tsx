@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { JXBox } from "@/components/design-system/JxCompat";
 import { JacxiButton } from '@/components/design-system/JacxiButton';
 import { Bookmark, Plus, X, Check } from 'lucide-react';
-import { Button } from '@/components/design-system';
+import { Button, FormField } from '@/components/design-system';
 
 export interface FilterPreset<T = Record<string, any>> {
   id: string;
@@ -85,7 +85,7 @@ export function SavedFilterPresets<T extends Record<string, any>>({
     setIsAdding(false);
   };
 
-  const handleDeletePreset = (id: string, e: React.MouseEvent) => {
+  const handleDeletePreset = (id: string, e: React.MouseEvent | React.KeyboardEvent) => {
     e.stopPropagation();
     const updated = presets.filter((p) => p.id !== id);
     persistPresets(updated);
@@ -102,7 +102,7 @@ export function SavedFilterPresets<T extends Record<string, any>>({
       style={{ fontFamily: 'inherit' }}
     >
       <div className="flex items-center gap-1 mr-1">
-        <Bookmark size={14} style={{ color: 'var(--accent-gold)' }} />
+        <Bookmark size={14} style={{ color: 'var(--accent-gold-text)' }} />
         <span className="text-[0.75rem] font-bold text-[var(--text-secondary)]">
           Saved Views:
         </span>
@@ -110,12 +110,21 @@ export function SavedFilterPresets<T extends Record<string, any>>({
 
       {presets.map((preset) => {
         const isActive = activePresetId === preset.id;
+        const applyPreset = () => {
+          setActivePresetId(preset.id);
+          onApplyPreset(preset.filters);
+        };
         return (
           <div
             key={preset.id}
-            onClick={() => {
-              setActivePresetId(preset.id);
-              onApplyPreset(preset.filters);
+            role="button"
+            tabIndex={0}
+            onClick={applyPreset}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                applyPreset();
+              }
             }}
             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[0.75rem] font-semibold cursor-pointer transition-all duration-150 hover:-translate-y-px hover:border-[var(--accent-gold)]"
             style={{
@@ -127,7 +136,16 @@ export function SavedFilterPresets<T extends Record<string, any>>({
             <span>{preset.name}</span>
             {!preset.isDefault && (
               <span
+                role="button"
+                tabIndex={0}
+                aria-label={`Delete ${preset.name} view`}
                 onClick={(e) => handleDeletePreset(preset.id, e)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleDeletePreset(preset.id, e);
+                  }
+                }}
                 className="inline-flex items-center p-0.5 rounded opacity-70 hover:opacity-100 hover:bg-black/10"
               >
                 <X size={12} />
@@ -139,14 +157,16 @@ export function SavedFilterPresets<T extends Record<string, any>>({
 
       {isAdding ? (
         <form onSubmit={handleSaveCurrent} className="inline-flex items-center gap-1">
-          <input
+          <FormField
             type="text"
+            size="small"
+            aria-label="View name"
             placeholder="View name..."
             value={newPresetName}
             onChange={(e) => setNewPresetName(e.target.value)}
             autoFocus
+            className="text-xs"
             style={{
-              fontSize: '0.75rem',
               padding: '4px 8px',
               borderRadius: '6px',
               border: '1px solid var(--accent-gold)',

@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { DashboardGrid, DashboardPanel, DashboardSurface } from '@/components/dashboard/DashboardSurface';
@@ -112,13 +111,13 @@ function MetricCard({
       style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 14, background: backgrounds[tone], display: 'grid', gap: 6.8, alignContent: 'start' }}
     >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <p style={{ fontSize: '0.78rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
+        <p className="text-xs" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
           {label}
         </p>
         <div style={{ color: 'var(--text-secondary)', display: 'inline-flex', flexShrink: 0 }}>{icon}</div>
       </div>
-      <p style={{ fontSize: '1.45rem', fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.1 }}>{value}</p>
-      <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', overflowWrap: 'anywhere' }}>{helper}</p>
+      <p className="text-[1.45rem]" style={{ fontWeight: 800, letterSpacing: '-0.03em', lineHeight: 1.1 }}>{value}</p>
+      <p className="text-sm" style={{ color: 'var(--text-secondary)', overflowWrap: 'anywhere' }}>{helper}</p>
     </div>
   );
 }
@@ -256,10 +255,10 @@ export default function PortalOverviewPage() {
         className="flex flex-col items-start md:flex-row md:items-center" style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}
       >
         <div style={{ display: 'grid', gap: 2.8 }}>
-          <p style={{ fontSize: '0.75rem', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
+          <p className="text-xs" style={{ letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
             Overview
           </p>
-          <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+          <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
             {loading
               ? 'Loading portal workspace data.'
               : `${portal?.name || 'Portal'} workspace: ${assignments.length} shipments, ${customers.length} customers, ${memberships.length} members, ${adminCount} admin${adminCount === 1 ? '' : 's'}.`}
@@ -330,7 +329,7 @@ export default function PortalOverviewPage() {
             <div
               style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 16, backgroundColor: 'var(--panel)', display: 'grid', gap: 10 }}
             >
-              <p style={{ fontSize: '0.8rem', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
+              <p className="text-xs" style={{ letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
                 Getting started
               </p>
               {[
@@ -344,13 +343,14 @@ export default function PortalOverviewPage() {
                 >
                   <div
                     aria-hidden
-                    style={{ width: 28, height: 28, borderRadius: '50%', display: 'grid', placeItems: 'center', flexShrink: 0, backgroundColor: item.done ? 'var(--success)' : 'rgba(var(--text-primary-rgb),0.08)', color: item.done ? '#fff' : 'var(--text-secondary)', fontWeight: 800, fontSize: '0.8rem' }}
+                    className="text-xs"
+                    style={{ width: 28, height: 28, borderRadius: '50%', display: 'grid', placeItems: 'center', flexShrink: 0, backgroundColor: item.done ? 'var(--success)' : 'rgba(var(--text-primary-rgb),0.08)', color: item.done ? '#fff' : 'var(--text-secondary)', fontWeight: 800 }}
                   >
                     {item.done ? '✓' : item.step}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <p style={{ fontSize: '0.92rem', fontWeight: 700 }}>{item.label}</p>
-                    <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{item.description}</p>
+                    <p className="text-sm" style={{ fontWeight: 700 }}>{item.label}</p>
+                    <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{item.description}</p>
                   </div>
                   <Button href={item.href} variant={item.done ? 'outline' : 'primary'} size="sm">
                       {item.done ? 'Review' : 'Start'}
@@ -410,8 +410,8 @@ export default function PortalOverviewPage() {
                     return (
                       <div key={status} style={{ display: 'grid', gap: 5.2 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'center' }}>
-                          <p style={{ fontSize: '0.9rem', fontWeight: 600 }}>{formatStatusLabel(status)}</p>
-                          <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{count}</p>
+                          <p className="text-sm" style={{ fontWeight: 600 }}>{formatStatusLabel(status)}</p>
+                          <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{count}</p>
                         </div>
                         <div style={{ width: '100%', height: 10, borderRadius: 7992, backgroundColor: 'rgba(var(--text-primary-rgb),0.08)', overflow: 'hidden' }}>
                           <div style={{ width: `${ratio}%`, height: '100%', backgroundColor: 'var(--portal-accent)', borderRadius: 7992 }} />
@@ -432,11 +432,11 @@ export default function PortalOverviewPage() {
             >
               <div style={{ display: 'grid', gap: 10 }}>
                 <div style={{ padding: 12, borderRadius: 20, backgroundColor: 'rgba(var(--portal-accent-rgb),0.07)' }}>
-                  <p style={{ fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text-secondary)' }}>
+                  <p className="text-xs" style={{ textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text-secondary)' }}>
                     Assignment coverage
                   </p>
-                  <p style={{ fontSize: '1.5rem', fontWeight: 800 }}>{assignments.length === 0 ? '0%' : `${Math.round((linkedShipments / assignments.length) * 100)}%`}</p>
-                  <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  <p className="text-2xl" style={{ fontWeight: 800 }}>{assignments.length === 0 ? '0%' : `${Math.round((linkedShipments / assignments.length) * 100)}%`}</p>
+                  <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                     {linkedShipments} of {assignments.length} shipments are already tied to a portal customer.
                   </p>
                 </div>
@@ -446,8 +446,8 @@ export default function PortalOverviewPage() {
                 ) : (
                   customerCoverage.map(([name, count]) => (
                     <div key={name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
-                      <p style={{ fontSize: '0.9rem', fontWeight: 600 }}>{name}</p>
-                      <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{count} shipment{count === 1 ? '' : 's'}</p>
+                      <p className="text-sm" style={{ fontWeight: 600 }}>{name}</p>
+                      <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{count} shipment{count === 1 ? '' : 's'}</p>
                     </div>
                   ))
                 )}
@@ -470,14 +470,14 @@ export default function PortalOverviewPage() {
                       style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12, display: 'grid', gap: 4, backgroundColor: 'var(--panel)' }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
-                        <p style={{ fontSize: '0.95rem', fontWeight: 700 }}>{formatVehicleLabel(assignment.shipment)}</p>
-                        <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{formatStatusLabel(assignment.shipment.status)}</p>
+                        <p className="text-sm" style={{ fontWeight: 700 }}>{formatVehicleLabel(assignment.shipment)}</p>
+                        <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{formatStatusLabel(assignment.shipment.status)}</p>
                       </div>
-                      <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                         {assignment.partnerCustomer?.name ? `Linked to ${assignment.partnerCustomer.name}` : 'Not linked to a portal customer yet'}
                       </p>
                       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
-                        <p style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>{assignment.shipment.serviceType.replaceAll('_', ' ')}</p>
+                        <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{assignment.shipment.serviceType.replaceAll('_', ' ')}</p>
                         <Button href={`/portal/${portalId}/shipments/${assignment.shipment.id}`} variant="outline" size="sm">
                             <VisibilityOutlinedIcon size={16} />
                             View details
@@ -501,10 +501,10 @@ export default function PortalOverviewPage() {
                   {memberships.slice(0, 4).map((membership) => (
                     <div key={membership.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'center' }}>
                       <div>
-                        <p style={{ fontSize: '0.9rem', fontWeight: 600 }}>{membership.user.name || membership.user.email || 'Portal member'}</p>
-                        <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>{membership.user.email || 'No email'}</p>
+                        <p className="text-sm" style={{ fontWeight: 600 }}>{membership.user.name || membership.user.email || 'Portal member'}</p>
+                        <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{membership.user.email || 'No email'}</p>
                       </div>
-                      <div style={{ paddingLeft: 9.6, paddingRight: 9.6, paddingTop: 3.6, paddingBottom: 3.6, borderRadius: 7992, backgroundColor: membership.role === 'ADMIN' ? 'rgba(var(--portal-accent-rgb),0.12)' : 'rgba(var(--text-primary-rgb),0.06)', color: membership.role === 'ADMIN' ? 'var(--portal-accent)' : 'var(--text-secondary)', fontSize: '0.75rem', fontWeight: 700, whiteSpace: 'nowrap' }}>
+                      <div className="text-xs" style={{ paddingLeft: 9.6, paddingRight: 9.6, paddingTop: 3.6, paddingBottom: 3.6, borderRadius: 7992, backgroundColor: membership.role === 'ADMIN' ? 'rgba(var(--portal-accent-rgb),0.12)' : 'rgba(var(--text-primary-rgb),0.06)', color: membership.role === 'ADMIN' ? 'var(--portal-accent)' : 'var(--text-secondary)', fontWeight: 700, whiteSpace: 'nowrap' }}>
                         {membership.role}
                       </div>
                     </div>
@@ -512,26 +512,27 @@ export default function PortalOverviewPage() {
                 </div>
 
                 <div style={{ borderTop: '1px solid var(--border)', paddingTop: 16, display: 'grid', gap: 10 }}>
-                  <p style={{ fontSize: '0.8rem', textTransform: 'uppercase', letterSpacing: '0.14em', color: 'var(--text-secondary)' }}>
+                  <p className="text-xs" style={{ textTransform: 'uppercase', letterSpacing: '0.14em', color: 'var(--text-secondary)' }}>
                     Recent activity
                   </p>
                   {!canViewActivity ? (
-                    <div style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
+                    <div className="text-sm" style={{ color: 'var(--text-secondary)' }}>
                       Activity is available to portal admins so member changes and login access events stay controlled.
                     </div>
                   ) : partialLoadWarning ? (
                     <div
-                      style={{ border: '1px solid rgba(var(--accent-gold-rgb),0.35)', borderRadius: 16, padding: 10, backgroundColor: 'rgba(var(--accent-gold-rgb),0.08)', fontSize: '0.85rem', color: 'var(--text-primary)' }}
+                      className="text-sm"
+                      style={{ border: '1px solid rgba(var(--accent-gold-rgb),0.35)', borderRadius: 16, padding: 10, backgroundColor: 'rgba(var(--accent-gold-rgb),0.08)', color: 'var(--text-primary)' }}
                     >
                       {partialLoadWarning}
                     </div>
                   ) : activities.length === 0 ? (
-                    <div style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>No recent membership activity was recorded for this portal.</div>
+                    <div className="text-sm" style={{ color: 'var(--text-secondary)' }}>No recent membership activity was recorded for this portal.</div>
                   ) : (
                     activities.map((activity) => (
                       <div key={activity.id} style={{ display: 'grid', gap: 2 }}>
-                        <p style={{ fontSize: '0.88rem', fontWeight: 600 }}>{activity.summary}</p>
-                        <p style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
+                        <p className="text-sm" style={{ fontWeight: 600 }}>{activity.summary}</p>
+                        <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                           {formatRelativeTime(activity.performedAt)}
                         </p>
                       </div>

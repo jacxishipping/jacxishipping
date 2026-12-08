@@ -81,7 +81,7 @@ export default function PartnerPortalsPage() {
             <Building2 className="w-4 h-4" />
           </div>
           <div>
-            <p className="text-sm leading-relaxed" style={{fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)'}}>
+            <p className="text-sm leading-relaxed" style={{fontWeight: 700, color: 'var(--text-primary)'}}>
               {row.name}
             </p>
             <span className="font-mono text-xs text-gray-500">{row.code || 'NO-CODE'}</span>

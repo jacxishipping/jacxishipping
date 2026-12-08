@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { DollarSign, Plus, Trash2, Paperclip, X, TrendingUp, TrendingDown } from 'lucide-react';
-import { Button, FormField, Modal, Select, toast } from '@/components/design-system';
+import { Button, FormField, IconButton, Modal, Select, toast } from '@/components/design-system';
 
 interface ShipmentOption {
 	id: string;
@@ -72,7 +72,7 @@ export default function AddShipmentExpenseModal({
 		notes: '',
 		receiptUrl: '',
 		receiptName: '',
-		paymentMode: 'DUE' as 'DUE',
+		paymentMode: 'DUE' as const,
 	});
 
 	const createEmptyItem = useCallback(() => ({
@@ -85,7 +85,7 @@ export default function AddShipmentExpenseModal({
 		notes: '',
 		receiptUrl: '',
 		receiptName: '',
-		paymentMode: 'DUE' as 'DUE',
+		paymentMode: 'DUE' as const,
 		useSplitAmounts: false,
 	}), [singleShipmentId]);
 
@@ -371,7 +371,7 @@ export default function AddShipmentExpenseModal({
 			size={isBulkMode ? 'lg' : 'sm'}
 			title={
 				<div style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
-					<DollarSign style={{ fontSize: 24, color: 'var(--accent-gold)' }} />
+					<DollarSign className="text-2xl text-[var(--accent-gold-text)]" />
 					<span>{modalTitle || 'Add Shipment Expense'}</span>
 				</div>
 			}
@@ -398,7 +398,7 @@ export default function AddShipmentExpenseModal({
 				{isBulkMode ? (
 					<>
 						<div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
-							<div style={{fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
+							<div className="text-sm text-[var(--text-secondary)]">
 								Add multiple shipment expenses in one submission
 							</div>
 							<Button type="button" variant="outline" size="sm" icon={<Plus className="w-4 h-4" />} onClick={addItem} disabled={loading}>
@@ -409,7 +409,7 @@ export default function AddShipmentExpenseModal({
 						{expenseItems.map((item, index) => (
 							<div key={item.id || `expense-row-${index}`} style={{border: '1px solid var(--border)', borderRadius: '16px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px'}}>
 								<div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
-									<div style={{fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-secondary)'}}>Expense #{index + 1}</div>
+									<div className="text-[0.8rem] font-semibold text-[var(--text-secondary)]">Expense #{index + 1}</div>
 									<Button type="button" variant="outline" size="sm" icon={<Trash2 className="w-3 h-3" />} onClick={() => removeItem(index)} disabled={loading || expenseItems.length === 1}>
 										Remove
 									</Button>
@@ -421,7 +421,7 @@ export default function AddShipmentExpenseModal({
 
 								<FormField id={`bulk-desc-${item.id || index}`} name="description" label="Description" value={item.description} onChange={(e) => updateItem(index, 'description', e.target.value)} required size="small" />
 
-								<label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--text-primary)]"><input type="checkbox" checked={item.useSplitAmounts} onChange={(e) => updateItem(index, 'useSplitAmounts', e.target.checked)} className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-50" />{<span style={{fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>Use split amounts (Customer vs. Company Cost)</span>}</label>
+								<label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--text-primary)]"><input type="checkbox" checked={item.useSplitAmounts} onChange={(e) => updateItem(index, 'useSplitAmounts', e.target.checked)} className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-50" />{<span className="text-[0.8125rem] text-[var(--text-secondary)]">Use split amounts (Customer vs. Company Cost)</span>}</label>
 
 								{!item.useSplitAmounts ? (
 									<FormField id={`bulk-amount-${item.id || index}`} name="amount" label="Amount (USD)" type="number" value={item.amount} onChange={(e) => updateItem(index, 'amount', e.target.value)} required inputProps={{ min: 0, step: 0.01 }} helperText="Only the customer ledger will be debited" size="small" leftIcon={'$'} />
@@ -438,16 +438,17 @@ export default function AddShipmentExpenseModal({
 										<div style={{display: 'flex', alignItems: 'center', gap: '8px', paddingLeft: '12px', paddingRight: '12px', paddingTop: '6px', paddingBottom: '6px', border: '1px solid var(--border)', borderRadius: '12px', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.08)'}}>
 											<Paperclip className="w-3.5 h-3.5 text-[var(--accent-gold-text)]" />
 											<span className="text-xs truncate max-w-[200px] text-[var(--text-primary)]">{item.receiptName || 'Attached Receipt'}</span>
-											<button
-												type="button"
+											<IconButton
+												icon={<X className="w-3 h-3" />}
+												ariaLabel="Remove attached receipt"
+												variant="ghost"
+												size="sm"
 												onClick={() => {
 													updateItem(index, 'receiptUrl', '');
 													updateItem(index, 'receiptName', '');
 												}}
-												className="text-[var(--text-secondary)] hover:text-red-400 p-0.5"
-											>
-												<X className="w-3 h-3" />
-											</button>
+												className="!h-6 !w-6 !min-w-0 !p-0.5 text-[var(--text-secondary)] hover:!text-red-400"
+											/>
 										</div>
 									) : (
 										<label className="inline-flex items-center gap-1.5 px-3 py-1 border border-dashed border-[var(--border)] rounded text-xs text-[var(--text-secondary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold-text)] cursor-pointer transition-colors">
@@ -466,7 +467,7 @@ export default function AddShipmentExpenseModal({
 									)}
 								</div>
 
-								<div style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+								<div className="text-xs text-[var(--text-secondary)]">
 									Payment mode: Due (invoice first)
 								</div>
 
@@ -482,14 +483,14 @@ export default function AddShipmentExpenseModal({
 
 						{/* Accounting Leg Selector (when context is not locked by props) */}
 						{!contextTypeProp && (
-							<Select label="Accounting Leg / Posting Route" value={selectedContextType} onChange={(val) => setSelectedContextType(String(val) as any)} options={[{ value: "", label: `${'Auto-detect from expense type & shipment setup'}` }, { value: "CONTAINER", label: 'Container / Ocean Shipping Line' }, { value: "DISPATCH", label: 'Dispatch / Inland Towing Carrier' }, { value: "TRANSIT", label: 'Transit / Destination Transport Carrier' }]} />
+							<Select label="Accounting Leg / Posting Route" value={selectedContextType} onChange={(val) => setSelectedContextType(String(val) as 'CONTAINER' | 'DISPATCH' | 'TRANSIT' | '')} options={[{ value: "", label: `${'Auto-detect from expense type & shipment setup'}` }, { value: "CONTAINER", label: 'Container / Ocean Shipping Line' }, { value: "DISPATCH", label: 'Dispatch / Inland Towing Carrier' }, { value: "TRANSIT", label: 'Transit / Destination Transport Carrier' }]} />
 						)}
 
 						<Select label="Expense Type" value={formData.expenseType} onChange={(val) => handleChange('expenseType', String(val))} options={expenseTypes.map((type) => ({ value: type.value, label: type.label }))} />
 
 						<FormField id="shipment-expense-description" name="description" label="Description" value={formData.description} onChange={(e) => handleChange('description', e.target.value)} required placeholder="e.g. Forklift fee, storage demurrage, extra towing" size="small" />
 
-						<label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--text-primary)]"><input type="checkbox" checked={useSplitAmounts} onChange={(e) => setUseSplitAmounts(e.target.checked)} className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-50" />{<span style={{fontSize: '0.875rem', color: 'var(--text-secondary)'}}>Use split amounts (Track Customer Charge vs. Carrier Cost)</span>}</label>
+						<label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--text-primary)]"><input type="checkbox" checked={useSplitAmounts} onChange={(e) => setUseSplitAmounts(e.target.checked)} className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-50" />{<span className="text-sm text-[var(--text-secondary)]">Use split amounts (Track Customer Charge vs. Carrier Cost)</span>}</label>
 
 						{!useSplitAmounts ? (
 							<FormField id="shipment-expense-amount" name="amount" label="Amount (USD)" type="number" value={formData.amount} onChange={(e) => handleChange('amount', e.target.value)} required inputProps={{ min: 0, step: 0.01 }} helperText="Customer ledger debited. Company ledger credited at same amount." size="small" leftIcon={'$'} />
@@ -502,7 +503,7 @@ export default function AddShipmentExpenseModal({
 
 								{/* Dynamic Margin Indicator */}
 								{customerAmountNum > 0 && companyAmountNum > 0 && (
-									<div style={{padding: '10px', borderRadius: '12px', border: '1px solid', borderColor: marginNum >= 0 ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)', backgroundColor: marginNum >= 0 ? 'rgba(34,197,94,0.08)' : 'rgba(239,68,68,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.8125rem'}}>
+									<div style={{padding: '10px', borderRadius: '12px', border: '1px solid', borderColor: marginNum >= 0 ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)', backgroundColor: marginNum >= 0 ? 'rgba(34,197,94,0.08)' : 'rgba(239,68,68,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between'}} className="text-[0.8125rem]">
 										<div style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
 											{marginNum >= 0 ? (
 												<TrendingUp className="w-4 h-4 text-emerald-500" />
@@ -523,7 +524,7 @@ export default function AddShipmentExpenseModal({
 
 						{/* Document / Receipt Upload */}
 						<div style={{display: 'flex', flexDirection: 'column', gap: '8px'}}>
-							<div style={{fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text-secondary)'}}>
+							<div className="text-[0.8125rem] font-semibold text-[var(--text-secondary)]">
 								Receipt / Invoice Document
 							</div>
 							<input
@@ -540,18 +541,19 @@ export default function AddShipmentExpenseModal({
 								<div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px', border: '1px solid rgba(var(--accent-gold-rgb), 0.35)', borderRadius: '12px', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.08)'}}>
 									<div style={{display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0}}>
 										<Paperclip className="w-4 h-4 text-[var(--accent-gold-text)] shrink-0" />
-										<div style={{fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-primary)'}} className="truncate">
+										<div className="truncate text-[0.8125rem] font-medium text-[var(--text-primary)]">
 											{formData.receiptName || 'Receipt Document Attached'}
 										</div>
 									</div>
-									<button
-										type="button"
+									<IconButton
+										icon={<X className="w-4 h-4" />}
+										ariaLabel="Remove attached receipt"
+										variant="ghost"
+										size="sm"
 										onClick={() => setFormData((prev) => ({ ...prev, receiptUrl: '', receiptName: '' }))}
-										className="p-1 text-[var(--text-secondary)] hover:text-red-400 rounded transition-colors"
 										title="Remove attached receipt"
-									>
-										<X className="w-4 h-4" />
-									</button>
+										className="!h-7 !w-7 !min-w-0 !rounded !p-1 text-[var(--text-secondary)] hover:!text-red-400"
+									/>
 								</div>
 							) : (
 								<Button
@@ -567,7 +569,7 @@ export default function AddShipmentExpenseModal({
 							)}
 						</div>
 
-						<div style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+						<div className="text-xs text-[var(--text-secondary)]">
 							Payment mode: Due (invoice first)
 						</div>
 

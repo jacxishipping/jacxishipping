@@ -1,11 +1,10 @@
 'use client';
 import { formatMoney as formatCurrency } from '@/lib/format';
 
-import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { DashboardGrid, DashboardHeader, DashboardPanel, DashboardSurface } from '@/components/dashboard/DashboardSurface';
-import { Button, EmptyState, FormField, PaymentStatusBadge, Select, Skeleton, SkeletonTable, toast } from '@/components/design-system';
+import { Button, EmptyState, FormField, PaymentStatusBadge, Select, Skeleton, toast } from '@/components/design-system';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { Wallet as AccountBalanceWalletOutlinedIcon, History as HistoryOutlinedIcon, ReceiptText as ReceiptLongOutlinedIcon, TriangleAlert as WarningAmberOutlinedIcon, Package as Inventory2OutlinedIcon, FileText as RequestQuoteOutlinedIcon, ExternalLink as OpenInNewOutlinedIcon, FilePlus as NoteAddOutlinedIcon, Wallet as PaymentsOutlinedIcon, Receipt as ReceiptOutlinedIcon } from 'lucide-react';
 
@@ -191,7 +190,7 @@ export default function PortalCustomerFinanceDetailPage() {
     notes: '',
   });
 
-  const fetchDetail = async () => {
+  const fetchDetail = useCallback(async () => {
     try {
       setLoading(true);
       const searchParams = new URLSearchParams();
@@ -216,7 +215,7 @@ export default function PortalCustomerFinanceDetailPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [activityEndDate, activityStartDate, customerId, portalId]);
 
   useEffect(() => {
     if (portalId && customerId) {
@@ -225,7 +224,7 @@ export default function PortalCustomerFinanceDetailPage() {
       }, 0);
       return () => clearTimeout(timer);
     }
-  }, [activityEndDate, activityStartDate, customerId, portalId]);
+  }, [fetchDetail, customerId, portalId]);
 
   const activityExportHref = useMemo(() => {
     const searchParams = new URLSearchParams({ format: 'csv' });
@@ -362,8 +361,8 @@ export default function PortalCustomerFinanceDetailPage() {
       header: 'Invoice',
       render: (_, row) => (
         <div style={{ display: 'grid', gap: 2.8 }}>
-          <p style={{ fontSize: '0.92rem', fontWeight: 700 }}>{row.invoiceNumber}</p>
-          <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Issued {formatDate(row.issueDate)}</p>
+          <p className="text-[0.92rem]" style={{ fontWeight: 700 }}>{row.invoiceNumber}</p>
+          <p className="text-[0.78rem]" style={{ color: 'var(--text-secondary)' }}>Issued {formatDate(row.issueDate)}</p>
         </div>
       ),
     },
@@ -398,10 +397,10 @@ export default function PortalCustomerFinanceDetailPage() {
               Shipment
             </Button>
           <a href={`/api/partner-portals/${portalId}/finance/invoices/${row.id}/pdf`} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>
-            <Button variant="outline" size="sm">View PDF</Button>
+            <Button variant="outline" size="sm" href={`/api/partner-portals/${portalId}/finance/invoices/${row.id}/pdf`} target="_blank" rel="noreferrer">View PDF</Button>
           </a>
           <a href={`/api/partner-portals/${portalId}/finance/invoices/${row.id}/pdf?download=1`} style={{ textDecoration: 'none' }}>
-            <Button variant="outline" size="sm">Download</Button>
+            <Button variant="outline" size="sm" href={`/api/partner-portals/${portalId}/finance/invoices/${row.id}/pdf?download=1`}>Download</Button>
           </a>
         </div>
       ),
@@ -419,8 +418,8 @@ export default function PortalCustomerFinanceDetailPage() {
       header: 'Charge',
       render: (_, row) => (
         <div style={{ display: 'grid', gap: 2.8 }}>
-          <p style={{ fontSize: '0.9rem', fontWeight: 700 }}>{row.description}</p>
-          <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>{row.chargeCode} • {row.category.replace(/_/g, ' ')}</p>
+          <p className="text-[0.9rem]" style={{ fontWeight: 700 }}>{row.description}</p>
+          <p className="text-[0.78rem]" style={{ color: 'var(--text-secondary)' }}>{row.chargeCode} • {row.category.replace(/_/g, ' ')}</p>
         </div>
       ),
     },
@@ -478,7 +477,7 @@ export default function PortalCustomerFinanceDetailPage() {
     {
       key: 'mainStatus',
       header: 'Main Shipment Payment',
-      render: (_, row) => <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{row.paymentStatus}</p>,
+      render: (_, row) => <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>{row.paymentStatus}</p>,
     },
     {
       key: 'actions',
@@ -503,8 +502,8 @@ export default function PortalCustomerFinanceDetailPage() {
       header: 'Entry',
       render: (_, row) => (
         <div style={{ display: 'grid', gap: 2.4 }}>
-          <p style={{ fontSize: '0.9rem', fontWeight: 700 }}>{row.description}</p>
-          <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>{row.shipmentReference || 'Customer-level entry'}</p>
+          <p className="text-[0.9rem]" style={{ fontWeight: 700 }}>{row.description}</p>
+          <p className="text-[0.78rem]" style={{ color: 'var(--text-secondary)' }}>{row.shipmentReference || 'Customer-level entry'}</p>
         </div>
       ),
     },
@@ -569,7 +568,7 @@ export default function PortalCustomerFinanceDetailPage() {
         actions={
           <div className="no-print" style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <a href={activityExportHref} style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm">Export Portal-Only Activity</Button>
+              <Button variant="outline" size="sm" href={activityExportHref}>Export Portal-Only Activity</Button>
             </a>
             <Button href={`/portal/${portalId}/finance`} variant="outline" size="sm">Back To Finance</Button>
             <Button href={`/portal/${portalId}/customers`} variant="outline" size="sm">Customers</Button>
@@ -596,6 +595,7 @@ export default function PortalCustomerFinanceDetailPage() {
         </DashboardGrid>
       ) : !data ? (
         <DashboardPanel title="Customer finance unavailable">
+          <h2 className="sr-only">Customer finance</h2>
           <EmptyState icon={<AccountBalanceWalletOutlinedIcon />} title="Customer finance unavailable" description="This customer finance view could not be loaded." />
         </DashboardPanel>
       ) : (
@@ -604,19 +604,19 @@ export default function PortalCustomerFinanceDetailPage() {
             <DashboardPanel title="Customer Profile" description="Portal identity, main aging, and downstream customer context.">
               <div style={{ display: 'grid', gap: 12 }}>
                 <div style={{ display: 'grid', gap: 2.8 }}>
-                  <p style={{ fontSize: '1.1rem', fontWeight: 800 }}>{data.customer.name}</p>
+                  <p className="text-[1.1rem]" style={{ fontWeight: 800 }}>{data.customer.name}</p>
                   <p style={{ color: 'var(--text-secondary)' }}>{data.customer.email || 'No email saved'}</p>
                   <p style={{ color: 'var(--text-secondary)' }}>{data.customer.phone || 'No phone saved'}</p>
                   <p style={{ color: 'var(--text-secondary)' }}>{[data.customer.city, data.customer.country].filter(Boolean).join(', ') || 'No location saved'}</p>
                 </div>
                 {data.customer.notes ? (
                   <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12, backgroundColor: 'rgba(var(--text-primary-rgb),0.03)' }}>
-                    <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: 6 }}>Portal Notes</p>
+                    <p className="text-[0.76rem]" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: 6 }}>Portal Notes</p>
                     <p style={{ color: 'var(--text-secondary)' }}>{data.customer.notes}</p>
                   </div>
                 ) : null}
                 <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12, backgroundColor: 'rgba(var(--portal-accent-rgb),0.06)' }}>
-                  <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: 6 }}>Main Invoice Aging</p>
+                  <p className="text-[0.76rem]" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: 6 }}>Main Invoice Aging</p>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
                     {[
                       { label: 'Current', value: data.aging.current.amount, count: data.aging.current.count },
@@ -626,9 +626,9 @@ export default function PortalCustomerFinanceDetailPage() {
                       { label: '90+ Days', value: data.aging.days90plus.amount, count: data.aging.days90plus.count },
                     ].map((bucket) => (
                       <div key={bucket.label} style={{ border: '1px solid var(--border)', borderRadius: 16, padding: 10, backgroundColor: '#fff' }}>
-                        <p style={{ fontSize: '0.74rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>{bucket.label}</p>
-                        <p style={{ fontSize: '1rem', fontWeight: 800 }}>{formatCurrency(bucket.value)}</p>
-                        <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>{bucket.count} invoices</p>
+                        <p className="text-[0.74rem]" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>{bucket.label}</p>
+                        <p className="text-base" style={{ fontWeight: 800 }}>{formatCurrency(bucket.value)}</p>
+                        <p className="text-[0.78rem]" style={{ color: 'var(--text-secondary)' }}>{bucket.count} invoices</p>
                       </div>
                     ))}
                   </div>
@@ -642,7 +642,7 @@ export default function PortalCustomerFinanceDetailPage() {
                   <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 14, display: 'grid', gap: 10, backgroundColor: 'rgba(var(--portal-accent-rgb),0.05)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <NoteAddOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
-                      <p style={{ fontSize: '0.95rem', fontWeight: 700 }}>Create Manual Ledger Entry</p>
+                      <p className="text-[0.95rem]" style={{ fontWeight: 700 }}>Create Manual Ledger Entry</p>
                     </div>
                     <FormField label="Description" value={ledgerForm.description} onChange={(event) => setLedgerForm((current) => ({ ...current, description: event.target.value }))} />
                     <div className="grid grid-cols-1 md:grid-cols-3" style={{ display: 'grid', gap: 10 }}>
@@ -657,7 +657,7 @@ export default function PortalCustomerFinanceDetailPage() {
                     </div>
                     <FormField label="Notes" value={ledgerForm.notes} onChange={(event) => setLedgerForm((current) => ({ ...current, notes: event.target.value }))} minRows={2} />
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
-                      <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>This portal-only entry does not alter the main shipment finance state.</p>
+                      <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>This portal-only entry does not alter the main shipment finance state.</p>
                       <Button variant="primary" onClick={() => void handleCreateLedgerEntry()} disabled={savingLedgerEntry}>
                         {savingLedgerEntry ? 'Saving...' : 'Create Ledger Entry'}
                       </Button>
@@ -667,7 +667,7 @@ export default function PortalCustomerFinanceDetailPage() {
                   <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 14, display: 'grid', gap: 10, backgroundColor: 'rgba(34,197,94,0.06)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <PaymentsOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
-                      <p style={{ fontSize: '0.95rem', fontWeight: 700 }}>Record Portal Payment</p>
+                      <p className="text-[0.95rem]" style={{ fontWeight: 700 }}>Record Portal Payment</p>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-3" style={{ display: 'grid', gap: 10 }}>
                       <FormField label="Amount" type="number" value={paymentForm.amount} onChange={(event) => setPaymentForm((current) => ({ ...current, amount: event.target.value }))} />
@@ -680,7 +680,7 @@ export default function PortalCustomerFinanceDetailPage() {
                       <FormField label="Notes" placeholder="Optional" value={paymentForm.notes} onChange={(event) => setPaymentForm((current) => ({ ...current, notes: event.target.value }))} />
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
-                      <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>Portal-only payments write a portal-only credit and update the portal shipment balance, not the main shipment payment state.</p>
+                      <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>Portal-only payments write a portal-only credit and update the portal shipment balance, not the main shipment payment state.</p>
                       <Button variant="primary" onClick={() => void handleCreatePaymentRecord()} disabled={savingPaymentRecord}>
                         {savingPaymentRecord ? 'Recording...' : 'Record Payment'}
                       </Button>
@@ -716,9 +716,9 @@ export default function PortalCustomerFinanceDetailPage() {
                     Clear Dates
                   </Button>
                   <a href={activityExportHref} style={{ textDecoration: 'none' }}>
-                    <Button variant="outline" size="sm">Export Filtered CSV</Button>
+                    <Button variant="outline" size="sm" href={activityExportHref}>Export Filtered CSV</Button>
                   </a>
-                  <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>
                     {activityStartDate || activityEndDate
                       ? `Showing portal-only activity from ${activityStartDate || 'the beginning'} to ${activityEndDate || 'today'}.`
                       : 'Showing all portal-only activity.'}
@@ -727,20 +727,20 @@ export default function PortalCustomerFinanceDetailPage() {
 
                 <DashboardGrid className="grid-cols-1 gap-3 md:grid-cols-4">
                   <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12.8, backgroundColor: 'rgba(var(--portal-accent-rgb),0.08)', display: 'grid', gap: 5.2 }}>
-                    <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Current Portal-Only Balance</p>
-                    <p style={{ fontSize: '1.35rem', fontWeight: 800 }}>{formatCurrency(data.portalLedgerSummary.balance)}</p>
+                    <p className="text-[0.76rem]" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Current Portal-Only Balance</p>
+                    <p className="text-[1.35rem]" style={{ fontWeight: 800 }}>{formatCurrency(data.portalLedgerSummary.balance)}</p>
                   </div>
                   <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12.8, backgroundColor: 'rgba(245,158,11,0.08)', display: 'grid', gap: 5.2 }}>
-                    <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Activity Debits</p>
-                    <p style={{ fontSize: '1.35rem', fontWeight: 800 }}>{formatCurrency(data.activitySummary.debitAmount)}</p>
+                    <p className="text-[0.76rem]" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Activity Debits</p>
+                    <p className="text-[1.35rem]" style={{ fontWeight: 800 }}>{formatCurrency(data.activitySummary.debitAmount)}</p>
                   </div>
                   <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12.8, backgroundColor: 'rgba(34,197,94,0.08)', display: 'grid', gap: 5.2 }}>
-                    <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Activity Credits</p>
-                    <p style={{ fontSize: '1.35rem', fontWeight: 800 }}>{formatCurrency(data.activitySummary.creditAmount)}</p>
+                    <p className="text-[0.76rem]" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Activity Credits</p>
+                    <p className="text-[1.35rem]" style={{ fontWeight: 800 }}>{formatCurrency(data.activitySummary.creditAmount)}</p>
                   </div>
                   <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12.8, backgroundColor: 'rgba(var(--text-primary-rgb),0.05)', display: 'grid', gap: 5.2 }}>
-                    <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Activity Payments</p>
-                    <p style={{ fontSize: '1.35rem', fontWeight: 800 }}>{data.activitySummary.paymentRecordCount}</p>
+                    <p className="text-[0.76rem]" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Activity Payments</p>
+                    <p className="text-[1.35rem]" style={{ fontWeight: 800 }}>{data.activitySummary.paymentRecordCount}</p>
                   </div>
                 </DashboardGrid>
 
@@ -750,7 +750,7 @@ export default function PortalCustomerFinanceDetailPage() {
                   <DataTable data={data.portalLedgerEntries} columns={ledgerColumns} keyField="id" />
                 )}
 
-                <p style={{ fontSize: '0.82rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Portal-Only Payment Records</p>
+                <p className="text-[0.82rem]" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Portal-Only Payment Records</p>
                 {data.portalPaymentRecords.length === 0 ? (
                   <div style={{ color: 'var(--text-secondary)' }}>No portal-only payment records match the selected activity window.</div>
                 ) : (
@@ -780,23 +780,23 @@ export default function PortalCustomerFinanceDetailPage() {
 
           <DashboardGrid className="grid-cols-1 gap-3 md:grid-cols-4">
             <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--portal-accent-rgb),0.08)', display: 'grid', gap: 6 }}>
-              <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Invoice History</p>
-              <p style={{ fontSize: '1.55rem', fontWeight: 800 }}>{data.summary.invoiceCount}</p>
+              <p className="text-[0.76rem]" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Invoice History</p>
+              <p className="text-[1.55rem]" style={{ fontWeight: 800 }}>{data.summary.invoiceCount}</p>
               <HistoryOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
             <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(245,158,11,0.08)', display: 'grid', gap: 6 }}>
-              <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Overdue Exposure</p>
-              <p style={{ fontSize: '1.55rem', fontWeight: 800 }}>{formatCurrency(data.summary.overdueAmount)}</p>
+              <p className="text-[0.76rem]" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Overdue Exposure</p>
+              <p className="text-[1.55rem]" style={{ fontWeight: 800 }}>{formatCurrency(data.summary.overdueAmount)}</p>
               <WarningAmberOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
             <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--text-primary-rgb),0.05)', display: 'grid', gap: 6 }}>
-              <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Portal-Only Ledger Entries</p>
-              <p style={{ fontSize: '1.55rem', fontWeight: 800 }}>{data.portalLedgerSummary.ledgerEntryCount}</p>
+              <p className="text-[0.76rem]" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Portal-Only Ledger Entries</p>
+              <p className="text-[1.55rem]" style={{ fontWeight: 800 }}>{data.portalLedgerSummary.ledgerEntryCount}</p>
               <NoteAddOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
             <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(34,197,94,0.08)', display: 'grid', gap: 6 }}>
-              <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Portal-Only Payments</p>
-              <p style={{ fontSize: '1.55rem', fontWeight: 800 }}>{data.portalLedgerSummary.paymentRecordCount}</p>
+              <p className="text-[0.76rem]" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Portal-Only Payments</p>
+              <p className="text-[1.55rem]" style={{ fontWeight: 800 }}>{data.portalLedgerSummary.paymentRecordCount}</p>
               <PaymentsOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
           </DashboardGrid>

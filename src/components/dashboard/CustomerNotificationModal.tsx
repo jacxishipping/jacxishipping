@@ -16,7 +16,6 @@ import {
   Bold,
   Italic,
   Code,
-  Sparkles,
   ChevronLeft,
   ChevronRight,
   Lock,
@@ -26,7 +25,7 @@ import {
   QrCode,
   PhoneCall,
 } from 'lucide-react';
-import { toast } from '@/components/design-system';
+import { Button, FormField, IconButton, toast } from '@/components/design-system';
 import { GoogleVoiceLiveCallPanel } from '@/components/voice/GoogleVoiceLiveCallPanel';
 
 export interface CustomerNotificationPayload {
@@ -466,8 +465,8 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
         ok: true,
         mode: `${channel.toUpperCase()} Dispatched`,
       });
-    } catch (err: any) {
-      toast.error(err?.message || 'Failed to send notification');
+    } catch (err: unknown) {
+      toast.error(err instanceof Error && err.message ? err.message : 'Failed to send notification');
     } finally {
       setSending(false);
     }
@@ -510,34 +509,38 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
             {/* Batch Recipient Switcher if multiple shipments selected */}
             {recipients.length > 1 && (
               <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-[var(--border)] bg-[var(--panel)] text-xs">
-                <button
-                  type="button"
+                <IconButton
+                  icon={<ChevronLeft className="w-4 h-4" />}
+                  ariaLabel="Previous recipient"
+                  variant="ghost"
+                  size="sm"
                   disabled={recipientIndex === 0}
                   onClick={() => setRecipientIndex((i) => Math.max(0, i - 1))}
-                  className="p-0.5 rounded hover:bg-[var(--background)] disabled:opacity-40"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
+                  className="!h-auto !w-auto !min-w-0 !rounded !p-0.5 hover:!bg-[var(--background)]"
+                />
                 <span className="font-bold text-[var(--accent-gold-text)]">
                   {recipientIndex + 1} / {recipients.length}
                 </span>
-                <button
-                  type="button"
+                <IconButton
+                  icon={<ChevronRight className="w-4 h-4" />}
+                  ariaLabel="Next recipient"
+                  variant="ghost"
+                  size="sm"
                   disabled={recipientIndex === recipients.length - 1}
                   onClick={() => setRecipientIndex((i) => Math.min(recipients.length - 1, i + 1))}
-                  className="p-0.5 rounded hover:bg-[var(--background)] disabled:opacity-40"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
+                  className="!h-auto !w-auto !min-w-0 !rounded !p-0.5 hover:!bg-[var(--background)]"
+                />
               </div>
             )}
 
-            <button
+            <IconButton
+              icon={<X className="w-5 h-5" />}
+              ariaLabel="Close notification studio"
+              variant="ghost"
+              size="sm"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--panel)] transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
+              className="!h-auto !w-auto !min-w-0 !rounded-lg !p-1.5 !text-[var(--text-secondary)] hover:!text-[var(--text-primary)] hover:!bg-[var(--panel)]"
+            />
           </div>
         </div>
 
@@ -553,27 +556,29 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                   {[
-                    { id: 'whatsapp', label: 'WhatsApp', icon: MessageSquare, activeCls: 'bg-emerald-600 text-white border-emerald-600' },
-                    { id: 'google_voice', label: 'Google Voice', icon: PhoneCall, activeCls: 'bg-blue-600 text-white border-blue-600' },
-                    { id: 'sms', label: 'Direct SMS', icon: Smartphone, activeCls: 'bg-sky-600 text-white border-sky-600' },
-                    { id: 'email', label: 'Email', icon: Mail, activeCls: 'bg-[var(--accent-gold)] text-white border-[var(--accent-gold)]' },
+                    { id: 'whatsapp', label: 'WhatsApp', icon: MessageSquare, activeCls: '!bg-emerald-600 !text-white !border-emerald-600' },
+                    { id: 'google_voice', label: 'Google Voice', icon: PhoneCall, activeCls: '!bg-blue-600 !text-white !border-blue-600' },
+                    { id: 'sms', label: 'Direct SMS', icon: Smartphone, activeCls: '!bg-sky-600 !text-white !border-sky-600' },
+                    { id: 'email', label: 'Email', icon: Mail, activeCls: '!bg-[var(--accent-gold)] !text-[var(--accent-gold-foreground)] !border-[var(--accent-gold)]' },
                   ].map((c) => {
                     const isSel = channel === c.id;
                     const Icon = c.icon;
                     return (
-                      <button
+                      <Button
                         key={c.id}
                         type="button"
+                        variant="ghost"
+                        size="sm"
                         onClick={() => setChannel(c.id as NotificationChannel)}
-                        className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl border text-xs font-bold transition-all ${
+                        className={`!h-auto !py-2 !px-2.5 !rounded-xl !gap-1.5 !text-xs !font-bold transition-all ${
                           isSel
                             ? `${c.activeCls} shadow-sm`
-                            : 'bg-[var(--background)] text-[var(--text-secondary)] border-[var(--border)] hover:border-[var(--accent-gold)]/40'
+                            : '!bg-[var(--background)] !text-[var(--text-secondary)] !border !border-[var(--border)] hover:!border-[var(--accent-gold)]/40'
                         }`}
                       >
                         <Icon className="w-3.5 h-3.5" />
                         {c.label}
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
@@ -588,19 +593,21 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
                   {LANGUAGES.map((lang) => {
                     const isSel = language === lang.id;
                     return (
-                      <button
+                      <Button
                         key={lang.id}
                         type="button"
+                        variant="ghost"
+                        size="sm"
                         onClick={() => setLanguage(lang.id)}
                         title={lang.label}
-                        className={`py-2 px-1.5 rounded-xl border text-xs font-bold transition-all ${
+                        className={`!h-auto !py-2 !px-1.5 !rounded-xl !text-xs !font-bold transition-all ${
                           isSel
-                            ? 'bg-[var(--accent-gold)] text-white border-[var(--accent-gold)] shadow-xs'
-                            : 'bg-[var(--background)] text-[var(--text-secondary)] border-[var(--border)] hover:border-[var(--accent-gold)]/40'
+                            ? '!bg-[var(--accent-gold)] !text-[var(--accent-gold-foreground)] !border-[var(--accent-gold)] shadow-xs'
+                            : '!bg-[var(--background)] !text-[var(--text-secondary)] !border !border-[var(--border)] hover:!border-[var(--accent-gold)]/40'
                         }`}
                       >
                         {lang.native}
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
@@ -637,23 +644,25 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
                 </span>
                 <div className="flex items-center gap-1">
                   {COUNTRY_PREFIXES.map((cp) => (
-                    <button
+                    <Button
                       key={cp.code}
                       type="button"
+                      variant="ghost"
+                      size="sm"
                       onClick={() => {
                         setDefaultCountryCode(cp.code);
                         if (!customPhone.trim()) {
                           setCustomPhone(`${cp.code} `);
                         }
                       }}
-                      className={`px-2 py-0.5 text-[10px] font-semibold rounded-md border transition-colors ${
+                      className={`!h-auto !px-2 !py-0.5 !rounded-md !text-[10px] !font-semibold transition-colors ${
                         defaultCountryCode === cp.code
-                          ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                          : 'border-[var(--border)] bg-[var(--panel)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                          ? '!border !border-emerald-500/50 !bg-emerald-500/10 !text-emerald-600 dark:!text-emerald-400'
+                          : '!border !border-[var(--border)] !bg-[var(--panel)] !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'
                       }`}
                     >
                       {cp.label}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -661,12 +670,13 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
                   <div className="relative">
-                    <input
+                    <FormField
                       type="text"
                       value={customPhone}
                       onChange={(e) => setCustomPhone(e.target.value)}
                       placeholder={`${defaultCountryCode} 70 411 7413`}
-                      className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] focus:outline-none focus:border-emerald-500"
+                      aria-label="Recipient phone number"
+                      className="!py-2 !text-xs !rounded-lg"
                     />
                     {normalizedE164Phone && (
                       <span className="mt-1 inline-flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400 font-mono">
@@ -677,12 +687,13 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
                   </div>
                 </div>
                 <div>
-                  <input
+                  <FormField
                     type="email"
                     value={customEmail}
                     onChange={(e) => setCustomEmail(e.target.value)}
                     placeholder="consignee@example.com (for Email)"
-                    className="w-full px-3 py-2 text-xs rounded-lg border border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-gold)]"
+                    aria-label="Recipient email address"
+                    className="!py-2 !text-xs !rounded-lg"
                   />
                   {activePayload.vin && activePayload.vin !== 'N/A' && (
                     <span className="mt-1 inline-flex items-center gap-1 text-[10px] text-[var(--text-secondary)] font-mono">
@@ -702,14 +713,16 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
                 {templates.map((tmpl) => {
                   const isSel = selectedTemplateId === tmpl.id;
                   return (
-                    <button
+                    <Button
                       key={tmpl.id}
                       type="button"
+                      variant="ghost"
+                      size="sm"
                       onClick={() => setSelectedTemplateId(tmpl.id)}
-                      className={`flex flex-col text-left p-2.5 rounded-xl border transition-all ${
+                      className={`!flex !flex-col !items-stretch !gap-0 !h-auto !text-left !p-2.5 !rounded-xl !font-normal transition-all ${
                         isSel
-                          ? 'border-emerald-500 bg-emerald-500/8 shadow-xs'
-                          : 'border-[var(--border)] bg-[var(--background)] hover:border-emerald-500/40'
+                          ? '!border !border-emerald-500 !bg-emerald-500/8 shadow-xs'
+                          : '!border !border-[var(--border)] !bg-[var(--background)] hover:!border-emerald-500/40'
                       }`}
                     >
                       <div className="flex items-center justify-between w-full">
@@ -726,7 +739,7 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
                           {tmpl.tag}
                         </span>
                       </div>
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -746,31 +759,35 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
                 )}
               </div>
               <div className="flex flex-wrap gap-2">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={handleToggleReceipt}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all ${
+                  className={`!h-auto !gap-1.5 !px-3 !py-1.5 !rounded-lg !text-xs !font-semibold transition-all ${
                     attachReceipt
-                      ? 'border-emerald-500 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                      : 'border-[var(--border)] bg-[var(--panel)] text-[var(--text-secondary)] hover:border-[var(--accent-gold)]'
+                      ? '!border !border-emerald-500 !bg-emerald-500/15 !text-emerald-600 dark:!text-emerald-400'
+                      : '!border !border-[var(--border)] !bg-[var(--panel)] !text-[var(--text-secondary)] hover:!border-[var(--accent-gold)]'
                   }`}
                 >
                   <FileText className="w-3.5 h-3.5" />
                   {attachReceipt ? '✓ Shipment Receipt PDF Attached' : '+ Attach Shipment Receipt PDF'}
-                </button>
+                </Button>
 
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={handleToggleGatePass}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold transition-all ${
+                  className={`!h-auto !gap-1.5 !px-3 !py-1.5 !rounded-lg !text-xs !font-semibold transition-all ${
                     attachGatePass
-                      ? 'border-emerald-500 bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                      : 'border-[var(--border)] bg-[var(--panel)] text-[var(--text-secondary)] hover:border-[var(--accent-gold)]'
+                      ? '!border !border-emerald-500 !bg-emerald-500/15 !text-emerald-600 dark:!text-emerald-400'
+                      : '!border !border-[var(--border)] !bg-[var(--panel)] !text-[var(--text-secondary)] hover:!border-[var(--accent-gold)]'
                   }`}
                 >
                   <QrCode className="w-3.5 h-3.5" />
                   {attachGatePass ? '✓ Official Gate Pass PDF Attached' : '+ Attach Gate Pass PDF'}
-                </button>
+                </Button>
               </div>
             </div>
 
@@ -781,44 +798,49 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] mr-1">
                     Composer
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => handleWrapFormat('*')}
+                  <IconButton
+                    icon={<Bold className="w-3 h-3" />}
+                    ariaLabel="WhatsApp bold formatting"
                     title="WhatsApp Bold (*text*)"
-                    className="p-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  >
-                    <Bold className="w-3 h-3" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleWrapFormat('_')}
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleWrapFormat('*')}
+                    className="!h-auto !w-auto !min-w-0 !p-1 !rounded !border !border-[var(--border)] !bg-[var(--background)] !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]"
+                  />
+                  <IconButton
+                    icon={<Italic className="w-3 h-3" />}
+                    ariaLabel="WhatsApp italic formatting"
                     title="WhatsApp Italic (_text_)"
-                    className="p-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  >
-                    <Italic className="w-3 h-3" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleWrapFormat('`')}
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleWrapFormat('_')}
+                    className="!h-auto !w-auto !min-w-0 !p-1 !rounded !border !border-[var(--border)] !bg-[var(--background)] !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]"
+                  />
+                  <IconButton
+                    icon={<Code className="w-3 h-3" />}
+                    ariaLabel="WhatsApp monospace formatting"
                     title="WhatsApp Monospace (`text`)"
-                    className="p-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  >
-                    <Code className="w-3 h-3" />
-                  </button>
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleWrapFormat('`')}
+                    className="!h-auto !w-auto !min-w-0 !p-1 !rounded !border !border-[var(--border)] !bg-[var(--background)] !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]"
+                  />
                 </div>
 
                 <div className="flex items-center gap-2">
                   <span className="text-[10px] text-[var(--text-secondary)]">
                     {messageBody.length} chars
                   </span>
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={handleCopy}
-                    className="flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400 hover:underline font-semibold"
+                    className="!h-auto !gap-1 !p-0 !text-xs !text-emerald-600 dark:!text-emerald-400 hover:!text-emerald-600 dark:hover:!text-emerald-400 hover:!underline !font-semibold"
                   >
                     {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                     {copied ? 'Copied' : 'Copy Text'}
-                  </button>
+                  </Button>
                 </div>
               </div>
 
@@ -832,23 +854,27 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
                   { label: '+ ETA', val: activePayload.eta || 'TBD' },
                   { label: '+ Tracking URL', val: activePayload.trackingLink || 'https://www.jacxishipping.com/tracking' },
                 ].map((chip) => (
-                  <button
+                  <Button
                     key={chip.label}
                     type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => handleInsertVariable(chip.val)}
-                    className="px-2 py-0.5 text-[10px] font-medium rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent-gold)] hover:text-[var(--text-primary)] transition-colors"
+                    className="!h-auto !px-2 !py-0.5 !text-[10px] !font-medium !rounded-md !bg-[var(--background)] !border !border-[var(--border)] !text-[var(--text-secondary)] hover:!border-[var(--accent-gold)] hover:!text-[var(--text-primary)] transition-colors"
                   >
                     {chip.label}
-                  </button>
+                  </Button>
                 ))}
               </div>
 
-              <textarea
+              <FormField
+                multiline
                 rows={5}
                 dir={isRtl ? 'rtl' : 'ltr'}
                 value={messageBody}
                 onChange={(e) => setMessageBody(e.target.value)}
-                className="w-full p-3 text-xs font-sans rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)] focus:outline-none focus:border-emerald-500 resize-none leading-relaxed"
+                aria-label="Message body"
+                className="!min-h-0 !p-3 !text-xs font-sans !rounded-xl !border-[var(--border)] !bg-[var(--background)] !resize-none !leading-relaxed focus:!border-emerald-500 focus:!ring-0"
               />
             </div>
 
@@ -864,18 +890,20 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
                     { id: 'wa_me', label: '💬 WhatsApp Web / App' },
                     { id: 'api_only', label: '☁️ Cloud API Only' },
                   ].map((m) => (
-                    <button
+                    <Button
                       key={m.id}
                       type="button"
+                      variant="ghost"
+                      size="sm"
                       onClick={() => setWaDispatchMode(m.id as WhatsAppDispatchMode)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ${
+                      className={`!h-auto !px-2.5 !py-1 !rounded-lg !text-[11px] !font-semibold transition-all ${
                         waDispatchMode === m.id
-                          ? 'border-emerald-500 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                          : 'border-[var(--border)] bg-[var(--background)] text-[var(--text-secondary)]'
+                          ? '!border !border-emerald-500 !bg-emerald-500/10 !text-emerald-600 dark:!text-emerald-400'
+                          : '!border !border-[var(--border)] !bg-[var(--background)] !text-[var(--text-secondary)]'
                       }`}
                     >
                       {m.label}
-                    </button>
+                    </Button>
                   ))}
                 </div>
               </div>
@@ -1026,45 +1054,53 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
 
         {/* Footer Actions */}
         <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-3.5 border-t border-[var(--border)] bg-[var(--background)]">
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-semibold rounded-xl border border-[var(--border)] text-[var(--text-secondary)] hover:bg-[var(--panel)] transition-colors"
+            className="!h-auto !px-4 !py-2 !text-xs !font-semibold !rounded-xl !border !border-[var(--border)] !text-[var(--text-secondary)] hover:!text-[var(--text-secondary)] hover:!bg-[var(--panel)] transition-colors"
           >
             Close
-          </button>
+          </Button>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={handleCopy}
-              className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] hover:border-[var(--accent-gold)] transition-colors"
+              className="!h-auto !gap-1.5 !px-3.5 !py-2 !text-xs !font-semibold !rounded-xl !border !border-[var(--border)] !bg-[var(--panel)] !text-[var(--text-primary)] hover:!border-[var(--accent-gold)] transition-colors"
             >
               <Copy className="w-3.5 h-3.5" />
               Copy Text
-            </button>
+            </Button>
 
             {channel === 'whatsapp' && (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="sm"
                 onClick={handleOpenWaMeDirect}
-                className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 transition-colors"
+                className="!h-auto !gap-1.5 !px-4 !py-2 !text-xs !font-bold !rounded-xl !border !border-emerald-500/40 !bg-emerald-500/10 !text-emerald-600 dark:!text-emerald-400 hover:!text-emerald-600 dark:hover:!text-emerald-400 hover:!bg-emerald-500/20 transition-colors"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 Open in WhatsApp App
-              </button>
+              </Button>
             )}
 
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               disabled={sending}
               onClick={handleSend}
-              className={`flex items-center gap-1.5 px-5 py-2 text-xs font-bold rounded-xl text-white hover:opacity-90 transition-opacity shadow-md disabled:opacity-50 ${
+              className={`!h-auto !gap-1.5 !px-5 !py-2 !text-xs !font-bold !rounded-xl hover:!opacity-90 transition-opacity shadow-md disabled:opacity-50 ${
                 channel === 'whatsapp'
-                  ? 'bg-emerald-600'
+                  ? '!bg-emerald-600 !text-white hover:!bg-emerald-600 hover:!text-white'
                   : channel === 'google_voice'
-                    ? 'bg-blue-600'
-                    : 'bg-[var(--accent-gold)]'
+                    ? '!bg-blue-600 !text-white hover:!bg-blue-600 hover:!text-white'
+                    : '!bg-[var(--accent-gold)] !text-[var(--accent-gold-foreground)] hover:!bg-[var(--accent-gold)] hover:!text-[var(--accent-gold-foreground)]'
               }`}
             >
               <Send className="w-3.5 h-3.5" />
@@ -1075,7 +1111,7 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
                   : channel === 'google_voice'
                     ? 'Call in Google Voice'
                     : `Dispatch ${channel.toUpperCase()}`}
-            </button>
+            </Button>
           </div>
         </div>
       </div>

@@ -6,7 +6,7 @@ import { useMemo, useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import Link from 'next/link';
 import { ArrowLeft, Package, DollarSign } from 'lucide-react';
-import { Button, PageHeader } from '@/components/design-system';
+import { Button, PageHeader, FormField } from '@/components/design-system';
 import { DashboardSurface, DashboardPanel } from '@/components/dashboard/DashboardSurface';
 
 type ItemFormData = {
@@ -147,13 +147,11 @@ export default function NewItemPage() {
 								<label htmlFor="vin" className="block text-sm font-medium text-[var(--text-primary)] mb-2">
 									VIN <span className="text-[var(--error)]">*</span>
 								</label>
-								<input
+								<FormField
 									type="text"
 									id="vin"
+									error={!!errors.vin}
 									{...register('vin', { required: 'VIN is required' })}
-									className={`w-full px-4 py-2.5 bg-[var(--panel)] border rounded-lg text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.25)] ${
-										errors.vin ? 'border-[var(--error)]' : 'border-[var(--border)]'
-									}`}
 								/>
 								{errors.vin && <p className="mt-1 text-xs text-[var(--error)]">{errors.vin.message as string}</p>}
 							</div>
@@ -162,13 +160,11 @@ export default function NewItemPage() {
 								<label htmlFor="lotNumber" className="block text-sm font-medium text-[var(--text-primary)] mb-2">
 									Lot Number <span className="text-[var(--error)]">*</span>
 								</label>
-								<input
+								<FormField
 									type="text"
 									id="lotNumber"
+									error={!!errors.lotNumber}
 									{...register('lotNumber', { required: 'Lot number is required' })}
-									className={`w-full px-4 py-2.5 bg-[var(--panel)] border rounded-lg text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.25)] ${
-										errors.lotNumber ? 'border-[var(--error)]' : 'border-[var(--border)]'
-									}`}
 								/>
 								{errors.lotNumber && <p className="mt-1 text-xs text-[var(--error)]">{errors.lotNumber.message as string}</p>}
 							</div>
@@ -177,13 +173,11 @@ export default function NewItemPage() {
 								<label htmlFor="auctionCity" className="block text-sm font-medium text-[var(--text-primary)] mb-2">
 									Auction City <span className="text-[var(--error)]">*</span>
 								</label>
-								<input
+								<FormField
 									type="text"
 									id="auctionCity"
+									error={!!errors.auctionCity}
 									{...register('auctionCity', { required: 'Auction city is required' })}
-									className={`w-full px-4 py-2.5 bg-[var(--panel)] border rounded-lg text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.25)] ${
-										errors.auctionCity ? 'border-[var(--error)]' : 'border-[var(--border)]'
-									}`}
 								/>
 								{errors.auctionCity && <p className="mt-1 text-xs text-[var(--error)]">{errors.auctionCity.message as string}</p>}
 							</div>
@@ -202,27 +196,27 @@ export default function NewItemPage() {
 						<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 							<div>
 								<label htmlFor="freightCost" className="block text-sm font-medium text-[var(--text-primary)] mb-2">Freight Cost</label>
-								<input type="number" step="0.01" id="freightCost" {...register('freightCost')} defaultValue={0} className="w-full px-4 py-2.5 bg-[var(--panel)] border border-[var(--border)] rounded-lg text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.25)]" />
+								<FormField type="number" step="0.01" id="freightCost" {...register('freightCost')} defaultValue={0} />
 							</div>
 							<div>
 								<label htmlFor="towingCost" className="block text-sm font-medium text-[var(--text-primary)] mb-2">Towing Cost</label>
-								<input type="number" step="0.01" id="towingCost" {...register('towingCost')} defaultValue={0} className="w-full px-4 py-2.5 bg-[var(--panel)] border border-[var(--border)] rounded-lg text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.25)]" />
+								<FormField type="number" step="0.01" id="towingCost" {...register('towingCost')} defaultValue={0} />
 							</div>
 							<div>
 								<label htmlFor="clearanceCost" className="block text-sm font-medium text-[var(--text-primary)] mb-2">Clearance Cost</label>
-								<input type="number" step="0.01" id="clearanceCost" {...register('clearanceCost')} defaultValue={0} className="w-full px-4 py-2.5 bg-[var(--panel)] border border-[var(--border)] rounded-lg text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.25)]" />
+								<FormField type="number" step="0.01" id="clearanceCost" {...register('clearanceCost')} defaultValue={0} />
 							</div>
 							<div>
 								<label htmlFor="vatCost" className="block text-sm font-medium text-[var(--text-primary)] mb-2">VAT Cost</label>
-								<input type="number" step="0.01" id="vatCost" {...register('vatCost')} defaultValue={0} className="w-full px-4 py-2.5 bg-[var(--panel)] border border-[var(--border)] rounded-lg text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.25)]" />
+								<FormField type="number" step="0.01" id="vatCost" {...register('vatCost')} defaultValue={0} />
 							</div>
 							<div>
 								<label htmlFor="customsCost" className="block text-sm font-medium text-[var(--text-primary)] mb-2">Customs Cost</label>
-								<input type="number" step="0.01" id="customsCost" {...register('customsCost')} defaultValue={0} className="w-full px-4 py-2.5 bg-[var(--panel)] border border-[var(--border)] rounded-lg text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.25)]" />
+								<FormField type="number" step="0.01" id="customsCost" {...register('customsCost')} defaultValue={0} />
 							</div>
 							<div>
 								<label htmlFor="otherCost" className="block text-sm font-medium text-[var(--text-primary)] mb-2">Other Cost</label>
-								<input type="number" step="0.01" id="otherCost" {...register('otherCost')} defaultValue={0} className="w-full px-4 py-2.5 bg-[var(--panel)] border border-[var(--border)] rounded-lg text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.25)]" />
+								<FormField type="number" step="0.01" id="otherCost" {...register('otherCost')} defaultValue={0} />
 							</div>
 						</div>
 
@@ -244,7 +238,7 @@ export default function NewItemPage() {
 						<Button href={`/dashboard/containers/${containerId ?? ''}`} variant="outline" disabled={isSubmitting} className="w-full sm:w-auto border-[var(--border)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
 							Cancel
 						</Button>
-						<Button type="submit" disabled={isSubmitting} className="w-full sm:w-auto bg-[var(--accent-gold)] text-white hover:bg-[var(--accent-gold)] font-semibold shadow-sm">
+						<Button type="submit" disabled={isSubmitting} className="w-full sm:w-auto bg-[var(--accent-gold)] text-[var(--accent-gold-foreground)] hover:bg-[var(--accent-gold)] font-semibold shadow-sm">
 							{isSubmitting ? 'Creating...' : 'Create Item'}
 						</Button>
 					</div>

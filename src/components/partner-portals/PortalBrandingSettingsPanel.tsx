@@ -185,7 +185,7 @@ export default function PortalBrandingSettingsPanel({
         setDomainCheckError(null);
         toast.success('Domain is available for this portal');
       }
-    } catch (error) {
+    } catch {
       setDomainCheckError('Failed to check domain availability');
     } finally {
       setCheckingDomain(false);
@@ -391,37 +391,36 @@ export default function PortalBrandingSettingsPanel({
           <FormField label="Company Label" placeholder="Partner company name shown in the portal" value={form.companyLabel} onChange={(event) => setForm((prev) => ({ ...prev, companyLabel: event.target.value }))} disabled={!canEdit || saving} />
           <FormField label="Accent Color" placeholder="#0f766e" value={form.accentColor} onChange={(event) => setForm((prev) => ({ ...prev, accentColor: event.target.value }))} disabled={!canEdit || saving} helperText="Use a 6-digit hex color. Example: #0f766e" />
           <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12, backgroundColor: 'rgba(var(--portal-accent-rgb),0.05)', display: 'grid', gap: 8.8 }}>
-            <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
+            <p className="text-[0.76rem] uppercase tracking-[0.12em]" style={{ color: 'var(--text-secondary)' }}>
               Portal Logo
             </p>
-            <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+            <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>
               Upload a logo directly here for the portal. A public URL is optional and only needed if you prefer linking an existing image.
             </p>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               {(pendingLogoPreviewUrl || form.logoUrl) ? (
                 <img
-                 
                   src={pendingLogoPreviewUrl || form.logoUrl}
                   alt="Portal logo preview"
                   style={{ width: 56, height: 56, borderRadius: 16, objectFit: 'cover', border: '1px solid var(--border)', backgroundColor: '#fff' }}
                 />
               ) : (
-                <div style={{ width: 56, height: 56, borderRadius: 16, display: 'grid', placeItems: 'center', backgroundColor: brand.accentColor, color: '#fff', fontSize: '1rem', fontWeight: 800 }}>
+                <div className="text-[1rem]" style={{ width: 56, height: 56, borderRadius: 16, display: 'grid', placeItems: 'center', backgroundColor: brand.accentColor, color: '#fff', fontWeight: 800 }}>
                   {brand.companyLabel.slice(0, 1).toUpperCase()}
                 </div>
               )}
               <div style={{ display: 'grid', gap: 2.8 }}>
-                <p style={{ fontSize: '0.9rem', fontWeight: 700 }}>
+                <p className="text-[0.9rem]" style={{ fontWeight: 700 }}>
                   {pendingLogoFile ? 'Logo ready to upload' : form.logoUrl ? 'Logo configured' : 'No logo uploaded yet'}
                 </p>
-                <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                <p className="text-[0.8rem]" style={{ color: 'var(--text-secondary)' }}>
                   {pendingLogoFile ? 'Review the crop preview below, then upload it.' : 'Square logos work best in the portal header and cards.'}
                 </p>
               </div>
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {canEdit ? (
-                <Button variant="outline" size="sm" onClick={() => logoInputRef.current?.click()} disabled={saving || uploadingLogo}>
+                <Button variant="outline" size="sm" onClick={() => logoInputRef.current?.click()} disabled={saving || uploadingLogo} aria-label="Choose a logo image file">
                   {pendingLogoFile ? 'Choose Different Logo' : form.logoUrl ? 'Replace Logo' : 'Upload Logo'}
                 </Button>
               ) : null}
@@ -435,7 +434,7 @@ export default function PortalBrandingSettingsPanel({
           <FormField label="Logo URL (Optional)" placeholder="https://..." value={form.logoUrl} onChange={(event) => setForm((prev) => ({ ...prev, logoUrl: event.target.value }))} disabled={!canEdit || saving || uploadingLogo} helperText="Optional fallback if you want to link an existing public image instead of uploading a file." />
           <FormField label="Custom Domain" placeholder="portal.partner.com" value={form.customDomain} onChange={(event) => setForm((prev) => ({ ...prev, customDomain: event.target.value.trim().toLowerCase() }))} disabled={!canEdit || saving} error={Boolean(domainCheckError)} helperText="Hostname only. No http://, https://, ports, or paths. After saving, point this DNS record to the main app host." />
           {canEdit && form.customDomain && !hasUnsavedDomainChange && (
-            <p style={{ color: 'var(--error)', fontSize: '0.8rem' }}>
+            <p className="text-[0.8rem]" style={{ color: 'var(--error)' }}>
               {domainCheckError || 'Domain is available'}
             </p>
           )}
@@ -445,17 +444,17 @@ export default function PortalBrandingSettingsPanel({
                 {checkingDomain ? 'Checking...' : 'Check Availability'}
               </Button>
               {domainCheckError ? (
-                <p style={{ fontSize: '0.82rem', color: 'var(--error)' }}>{domainCheckError}</p>
+                <p className="text-[0.82rem]" style={{ color: 'var(--error)' }}>{domainCheckError}</p>
               ) : null}
             </div>
           )}
 
           <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12, backgroundColor: 'rgba(var(--portal-accent-rgb),0.05)', display: 'grid', gap: 5.2 }}>
-            <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
+            <p className="text-[0.76rem] uppercase tracking-[0.12em]" style={{ color: 'var(--text-secondary)' }}>
               Public Entry Preview
             </p>
-            <p style={{ fontSize: '0.92rem', fontWeight: 700 }}>{publicEntryPreview}</p>
-            <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+            <p className="text-[0.92rem]" style={{ fontWeight: 700 }}>{publicEntryPreview}</p>
+            <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>
               {form.customDomain
                 ? `After DNS points ${form.customDomain} to ${appHost || 'this app'}, visitors land on the branded portal site at /. They can sign in there and continue into the workspace.`
                 : `Without a custom domain, share /portal-site/${portalId} as the branded entry page. Signed-in members still work inside /portal/${portalId}.`}
@@ -465,40 +464,40 @@ export default function PortalBrandingSettingsPanel({
 
           {savedCustomDomain ? (
             <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12, backgroundColor: 'rgba(15,23,42,0.03)', display: 'grid', gap: 6.8 }}>
-              <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
+              <p className="text-[0.76rem] uppercase tracking-[0.12em]" style={{ color: 'var(--text-secondary)' }}>
                 Domain Verification
               </p>
-              <p style={{ fontSize: '0.88rem', fontWeight: 700 }}>
+              <p className="text-[0.88rem]" style={{ fontWeight: 700 }}>
                 {portal?.customDomainVerifiedAt
                   ? `Verified on ${new Date(portal.customDomainVerifiedAt).toLocaleString()}`
                   : 'Verification pending'}
               </p>
               {hasUnsavedDomainChange ? (
-                <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>
                   Save the custom domain first to generate the correct DNS verification record.
                 </p>
               ) : (
                 <>
                   <div style={{ border: '1px solid var(--border)', borderRadius: 16, padding: 10, backgroundColor: 'rgba(var(--portal-accent-rgb),0.04)', display: 'grid', gap: 6.8 }}>
-                    <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
+                    <p className="text-[0.76rem] uppercase tracking-[0.12em]" style={{ color: 'var(--text-secondary)' }}>
                       DNS Routing Setup
                     </p>
-                    <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                    <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>
                       For a subdomain such as {portal?.customDomain}, create a CNAME that points the hostname to {appHost || 'your main app host'}.
                     </p>
                     <FormField label="Recommended Record Type" value="CNAME" inputProps={{ readOnly: true }} />
                     <FormField label="CNAME Target" value={appHost || ''} helperText="Some DNS providers want only the label (for example, portal). Others accept the full hostname." inputProps={{ readOnly: true }} />
-                    <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                      If you want to use the root domain instead of a subdomain, use ALIAS, ANAME, or CNAME flattening to {appHost || 'your main app host'} when your DNS provider supports it. If your provider only supports A records at the root, use the hosting platform's documented A-record target for this app.
+                    <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>
+                      If you want to use the root domain instead of a subdomain, use ALIAS, ANAME, or CNAME flattening to {appHost || 'your main app host'} when your DNS provider supports it. If your provider only supports A records at the root, use the hosting platform&apos;s documented A-record target for this app.
                     </p>
                   </div>
 
-                  <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>
                     Add this TXT record to prove that you control the domain before it starts routing traffic to the portal.
                   </p>
                   <FormField label="TXT Host" value={verificationHost || ''} inputProps={{ readOnly: true }} />
                   <FormField label="TXT Value" value={verificationValue || ''} inputProps={{ readOnly: true }} />
-                  <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>
                     Keep the DNS target pointed at {appHost || 'the main app host'} separately. Verification only proves control of the hostname.
                   </p>
                   {canEdit && !portal?.customDomainVerifiedAt ? (
@@ -520,6 +519,8 @@ export default function PortalBrandingSettingsPanel({
             </div>
           ) : null}
 
+          {/* Native file input driven by the Upload Logo button above; it has no
+              visible field of its own, so FormField does not apply here. */}
           <input
             ref={logoInputRef}
             type="file"
@@ -530,10 +531,10 @@ export default function PortalBrandingSettingsPanel({
 
           {pendingLogoPreviewUrl ? (
             <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, display: 'grid', gap: 10, backgroundColor: 'rgba(15,23,42,0.03)' }}>
-              <p style={{ fontSize: '0.78rem', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
+              <p className="text-[0.78rem] uppercase tracking-[0.14em]" style={{ color: 'var(--text-secondary)' }}>
                 Crop Preview
               </p>
-              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+              <p className="text-[0.85rem]" style={{ color: 'var(--text-secondary)' }}>
                 This is the exact square crop and normalized size that will be uploaded for the portal shell.
               </p>
               <div style={{ width: 160, height: 160, borderRadius: 24, overflow: 'hidden', border: '1px solid var(--border)', backgroundColor: '#fff' }}>
@@ -566,44 +567,43 @@ export default function PortalBrandingSettingsPanel({
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               {brand.logoUrl ? (
                 <img
-                 
                   src={pendingLogoPreviewUrl || brand.logoUrl}
                   alt={`${brand.companyLabel} logo`}
                   style={{ width: 52, height: 52, borderRadius: 16, objectFit: 'cover', border: '1px solid rgba(255,255,255,0.5)', backgroundColor: 'rgba(255,255,255,0.88)' }}
                 />
               ) : (
-                <div style={{ width: 52, height: 52, borderRadius: 16, display: 'grid', placeItems: 'center', backgroundColor: brand.accentColor, color: '#fff', fontSize: '1.1rem', fontWeight: 800 }}>
+                <div className="text-[1.1rem]" style={{ width: 52, height: 52, borderRadius: 16, display: 'grid', placeItems: 'center', backgroundColor: brand.accentColor, color: '#fff', fontWeight: 800 }}>
                   {brand.companyLabel.slice(0, 1).toUpperCase()}
                 </div>
               )}
               <div>
-                <p style={{ fontSize: '0.76rem', letterSpacing: '0.16em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
+                <p className="text-[0.76rem] uppercase tracking-[0.16em]" style={{ color: 'var(--text-secondary)' }}>
                   Branding Preview
                 </p>
-                <p style={{ fontSize: '1.15rem', fontWeight: 800 }}>{brand.companyLabel}</p>
-                <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{portal?.name || 'Portal Workspace'}</p>
+                <p className="text-[1.15rem]" style={{ fontWeight: 800 }}>{brand.companyLabel}</p>
+                <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>{portal?.name || 'Portal Workspace'}</p>
               </div>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
               <div style={{ padding: 12, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.72)' }}>
-                <p style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.14em', color: 'var(--text-secondary)' }}>
+                <p className="text-[0.72rem] uppercase tracking-[0.14em]" style={{ color: 'var(--text-secondary)' }}>
                   Partner Label
                 </p>
-                <p style={{ fontSize: '0.96rem', fontWeight: 700 }}>{brand.companyLabel}</p>
+                <p className="text-[0.96rem]" style={{ fontWeight: 700 }}>{brand.companyLabel}</p>
               </div>
               <div style={{ padding: 12, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.72)' }}>
-                <p style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.14em', color: 'var(--text-secondary)' }}>
+                <p className="text-[0.72rem] uppercase tracking-[0.14em]" style={{ color: 'var(--text-secondary)' }}>
                   Accent
                 </p>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <div style={{ width: 18, height: 18, borderRadius: 7992, backgroundColor: brand.accentColor, border: '1px solid rgba(15,23,42,0.12)' }} />
-                  <p style={{ fontSize: '0.9rem', fontWeight: 700 }}>{brand.accentColor}</p>
+                  <p className="text-[0.9rem]" style={{ fontWeight: 700 }}>{brand.accentColor}</p>
                 </div>
               </div>
             </div>
 
-            <p style={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>
+            <p className="text-[0.84rem]" style={{ color: 'var(--text-secondary)' }}>
               The portal keeps your main system structure, but adds partner-specific identity in the header, navigation, and workspace cards.
             </p>
           </div>

@@ -291,17 +291,17 @@ function InvoicesPageContent() {
 			dueDate: invoice.dueDate,
 			status: invoice.status,
 			total: invoice.total,
-			reversedAt: (invoice as { reversedAt?: string | null }).reversedAt ?? null,
-			reversedByLabel: (invoice as { reversedBy?: { name: string | null; email: string } | null }).reversedBy
-				? ((invoice as { reversedBy: { name: string | null; email: string } }).reversedBy.name ||
-					(invoice as { reversedBy: { name: string | null; email: string } }).reversedBy.email)
+			reversedAt: invoice.reversedAt ?? null,
+			reversedByLabel: invoice.reversedBy
+				? (invoice.reversedBy.name ||
+					invoice.reversedBy.email)
 				: null,
 		};
 	});
 
 	// The Reversed column is mostly "-" — only show it when at least one
 	// visible invoice is actually reversed (Round 3 F5: table width).
-	const hasReversed = invoices.some((invoice) => Boolean((invoice as { reversedAt?: string | null }).reversedAt));
+	const hasReversed = invoices.some((invoice) => Boolean(invoice.reversedAt));
 
 	const invoiceColumns: Column<InvoiceTableRow>[] = [
 		{
@@ -379,7 +379,7 @@ function InvoicesPageContent() {
 					return <span className="text-[var(--text-secondary)]">-</span>;
 				}
 				return (
-					<span style={{ fontSize: '0.8125rem' }}>
+					<span className="text-[0.8125rem]">
 						{formatDate(String(row.reversedAt))}
 						{row.reversedByLabel ? (
 							<JXBox padding="none" border={false} component="span" style={{backgroundColor: 'transparent', borderRadius: 0, display: 'block', color: 'var(--text-secondary)'}}>
@@ -629,8 +629,8 @@ const confirmAction = useConfirmAction();
 						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '12px'}}>
 							<User className="w-4 h-4" />
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-secondary)'}}>Customer Filter</JXBox>
-								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '1rem', fontWeight: 600, color: 'var(--text-primary)'}}>{customerFilterLabel}</JXBox>
+								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-secondary)'}} className="text-xs">Customer Filter</JXBox>
+								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}} className="text-base">{customerFilterLabel}</JXBox>
 							</JXBox>
 						</JXBox>
 						<Button variant="outline" size="sm" onClick={() => router.push('/dashboard/invoices')}>
@@ -687,13 +687,13 @@ const confirmAction = useConfirmAction();
 					<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '24px'}}>
 						{/* Items per page selector */}
 						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '16px'}}>
-							<span style={{ fontSize: '0.875rem' }}>Items per page:</span>
+							<span className="text-sm">Items per page:</span>
 							<div style={{minWidth: '80px'}}><BareSelect aria-label="Invoices per page" options={[{ value: 10, label: '10' }, { value: 25, label: '25' }, { value: 50, label: '50' }, { value: 100, label: '100' }]} value={itemsPerPage} size="small" onChange={(e) => handleItemsPerPageChange(Number(e.target.value))} /></div>
 						</JXBox>
 
 						{/* Pagination info and controls */}
 						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '16px'}}>
-							<span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+							<span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
 								{pagination.total === 0
 									? 'Showing 0 of 0 invoices'
 									: `Showing ${((currentPage - 1) * itemsPerPage) + 1} to ${Math.min(currentPage * itemsPerPage, pagination.total)} of ${pagination.total} invoices`}
@@ -824,11 +824,12 @@ const confirmAction = useConfirmAction();
 								style={{ top: actionMenu.top, left: actionMenu.left }}
 							>
 								{menuItems.map((item) => (
-									<button
+									<Button
 										key={item.label}
-										type="button"
+										variant="ghost"
+										size="sm"
 										role="menuitem"
-										className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--background)]"
+										className="!h-auto w-full !justify-start gap-2.5 !rounded-lg !px-3 !py-2 text-left text-sm font-medium"
 										onClick={() => {
 											setActionMenu(null);
 											item.onSelect();
@@ -836,7 +837,7 @@ const confirmAction = useConfirmAction();
 									>
 										{item.icon}
 										{item.label}
-									</button>
+									</Button>
 								))}
 							</div>
 						</>

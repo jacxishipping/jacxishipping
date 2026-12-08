@@ -24,7 +24,7 @@ import {
   TrendingDown,
 } from 'lucide-react';
 import AdminRoute from '@/components/auth/AdminRoute';
-import { Button, PageHeader, toast, DashboardPageSkeleton, TableSkeleton, SkeletonCard } from '@/components/design-system';
+import { Button, FormField, PageHeader, toast, DashboardPageSkeleton, TableSkeleton, SkeletonCard } from '@/components/design-system';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { ResponsiveDataView, CardField } from '@/components/ui/MobileCardView';
 import { DashboardSurface, DashboardPanel } from '@/components/dashboard/DashboardSurface';
@@ -365,13 +365,14 @@ export default function FinancialReportsPage() {
 
         if (linkedRecoveries.length === 1 && linkedRecoveries[0].linkedCompanyLedgerEntry) {
           return (
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => router.push(`/dashboard/finance/companies/${linkedRecoveries[0].linkedCompanyLedgerEntry!.companyId}?entryId=${linkedRecoveries[0].linkedCompanyLedgerEntry!.id}`)}
-              className="rounded border border-[var(--border)] px-2 py-1 text-xs font-semibold text-[var(--accent-gold-text)] hover:border-[var(--accent-gold)]"
+              className="!h-auto !px-2 !py-1 !text-xs !font-semibold !text-[var(--accent-gold-text)]"
             >
               View Entry
-            </button>
+            </Button>
           );
         }
 
@@ -419,19 +420,19 @@ export default function FinancialReportsPage() {
         <section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
           <div className="border-b border-[var(--border)] px-4 py-3">
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-              <button type="button" onClick={() => setReportType('pnl')} aria-pressed={reportType === 'pnl'} className={`rounded-lg border px-3 py-2 text-left text-sm font-semibold ${reportType === 'pnl' ? 'border-[var(--accent-gold)] bg-[rgba(var(--accent-gold-rgb),0.08)] text-[var(--text-primary)]' : 'border-[var(--border)] text-[var(--text-primary)]'}`}>Profit and loss</button>
-              <button type="button" onClick={() => setReportType('summary')} aria-pressed={reportType === 'summary'} className={`rounded-lg border px-3 py-2 text-left text-sm font-semibold ${reportType === 'summary' ? 'border-[var(--accent-gold)] bg-[rgba(var(--accent-gold-rgb),0.08)] text-[var(--text-primary)]' : 'border-[var(--border)] text-[var(--text-primary)]'}`}>Summary</button>
-              <button type="button" onClick={() => setReportType('user-wise')} aria-pressed={reportType === 'user-wise'} className={`rounded-lg border px-3 py-2 text-left text-sm font-semibold ${reportType === 'user-wise' ? 'border-[var(--accent-gold)] bg-[rgba(var(--accent-gold-rgb),0.08)] text-[var(--text-primary)]' : 'border-[var(--border)] text-[var(--text-primary)]'}`}>By customer</button>
-              <button type="button" onClick={() => setReportType('shipment-wise')} aria-pressed={reportType === 'shipment-wise'} className={`rounded-lg border px-3 py-2 text-left text-sm font-semibold ${reportType === 'shipment-wise' ? 'border-[var(--accent-gold)] bg-[rgba(var(--accent-gold-rgb),0.08)] text-[var(--text-primary)]' : 'border-[var(--border)] text-[var(--text-primary)]'}`}>By shipment</button>
+              <Button type="button" variant="outline" onClick={() => setReportType('pnl')} aria-pressed={reportType === 'pnl'} className={`!h-auto !justify-start !rounded-lg !px-3 !py-2 !text-left !text-sm !font-semibold ${reportType === 'pnl' ? '!border-[var(--accent-gold)] !bg-[rgba(var(--accent-gold-rgb),0.08)] !text-[var(--text-primary)]' : '!border-[var(--border)] !text-[var(--text-primary)]'}`}>Profit and loss</Button>
+              <Button type="button" variant="outline" onClick={() => setReportType('summary')} aria-pressed={reportType === 'summary'} className={`!h-auto !justify-start !rounded-lg !px-3 !py-2 !text-left !text-sm !font-semibold ${reportType === 'summary' ? '!border-[var(--accent-gold)] !bg-[rgba(var(--accent-gold-rgb),0.08)] !text-[var(--text-primary)]' : '!border-[var(--border)] !text-[var(--text-primary)]'}`}>Summary</Button>
+              <Button type="button" variant="outline" onClick={() => setReportType('user-wise')} aria-pressed={reportType === 'user-wise'} className={`!h-auto !justify-start !rounded-lg !px-3 !py-2 !text-left !text-sm !font-semibold ${reportType === 'user-wise' ? '!border-[var(--accent-gold)] !bg-[rgba(var(--accent-gold-rgb),0.08)] !text-[var(--text-primary)]' : '!border-[var(--border)] !text-[var(--text-primary)]'}`}>By customer</Button>
+              <Button type="button" variant="outline" onClick={() => setReportType('shipment-wise')} aria-pressed={reportType === 'shipment-wise'} className={`!h-auto !justify-start !rounded-lg !px-3 !py-2 !text-left !text-sm !font-semibold ${reportType === 'shipment-wise' ? '!border-[var(--accent-gold)] !bg-[rgba(var(--accent-gold-rgb),0.08)] !text-[var(--text-primary)]' : '!border-[var(--border)] !text-[var(--text-primary)]'}`}>By shipment</Button>
             </div>
             <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-[1fr_1fr_auto] md:items-end">
               <label className="block text-sm text-[var(--text-secondary)]">
                 Start date
-                <input type="date" value={filters.startDate} onChange={(e) => setFilters({ ...filters, startDate: e.target.value })} className="mt-1 h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-base text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none lg:h-9 lg:text-sm" />
+                <FormField type="date" value={filters.startDate} onChange={(e) => setFilters({ ...filters, startDate: e.target.value })} className="mt-1 !h-11 lg:!h-9" />
               </label>
               <label className="block text-sm text-[var(--text-secondary)]">
                 End date
-                <input type="date" value={filters.endDate} onChange={(e) => setFilters({ ...filters, endDate: e.target.value })} className="mt-1 h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-base text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none lg:h-9 lg:text-sm" />
+                <FormField type="date" value={filters.endDate} onChange={(e) => setFilters({ ...filters, endDate: e.target.value })} className="mt-1 !h-11 lg:!h-9" />
               </label>
               <Button onClick={fetchReport}>Apply</Button>
             </div>
@@ -818,13 +819,14 @@ export default function FinancialReportsPage() {
                                   </div>
                                   <div className="flex items-center gap-3">
                                     <span className="text-sm font-semibold text-[var(--error)]">{formatCurrency(expense.amount)}</span>
-                                    <button
-                                      type="button"
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
                                       onClick={() => router.push(`/dashboard/finance/companies/${expense.linkedCompanyLedgerEntry!.companyId}?entryId=${expense.linkedCompanyLedgerEntry!.id}`)}
-                                      className="rounded border border-[var(--border)] px-2 py-1 text-xs font-semibold text-[var(--accent-gold-text)] hover:border-[var(--accent-gold)]"
+                                      className="!h-auto !px-2 !py-1 !text-xs !font-semibold !text-[var(--accent-gold-text)]"
                                     >
                                       Company Entry
-                                    </button>
+                                    </Button>
                                   </div>
                                 </div>
                               ))}

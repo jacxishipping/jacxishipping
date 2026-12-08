@@ -216,14 +216,14 @@ export default function UsersPage() {
 			sortable: true,
 			render: (_, row) => (
 				<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '12px'}}>
-					<JXBox padding="none" border={false} style={{width: '32px', height: '32px', borderRadius: '50%', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.15)', color: 'var(--accent-gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600, fontSize: '0.8125rem'}}>
+					<JXBox padding="none" border={false} className="text-[0.8125rem]" style={{width: '32px', height: '32px', borderRadius: '50%', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.15)', color: 'var(--accent-gold-text)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600}}>
 						{(row.name || row.email || 'U')[0].toUpperCase()}
 					</JXBox>
 					<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-						<p className="text-sm leading-relaxed" style={{fontWeight: 600, fontSize: '0.875rem', color: 'var(--text-primary)'}}>
+						<p className="text-sm leading-relaxed" style={{fontWeight: 600, color: 'var(--text-primary)'}}>
 							{row.name || 'Unnamed User'}
 						</p>
-						<p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+						<p className="text-xs leading-relaxed" style={{color: 'var(--text-secondary)'}}>
 							{formatRole(row.role)}
 						</p>
 					</JXBox>
@@ -251,7 +251,7 @@ export default function UsersPage() {
 			sortable: true,
 			render: (_, row) => (
 				<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-					<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-primary)'}}>
+					<p className="text-sm leading-relaxed" style={{color: 'var(--text-primary)'}}>
 						{showEmailsFor.has(row.id) ? row.email : maskEmail(row.email)}
 					</p>
 					<Tooltip title={showEmailsFor.has(row.id) ? 'Hide email' : 'Show email'} arrow={false}>
@@ -266,7 +266,7 @@ export default function UsersPage() {
 							<IconButton icon={copiedEmail === row.id ? (
 									<Check style={{ color: 'green', width: 15, height: 15 }} />
 								) : (
-									<Copy style={{ color: 'var(--accent-gold)', width: 15, height: 15 }} />
+									<Copy style={{ color: 'var(--accent-gold-text)', width: 15, height: 15 }} />
 								)} ariaLabel={copiedEmail === row.id ? 'Copied!' : 'Copy email'} variant="ghost" size="sm" onClick={() => copyToClipboard(row.email, row.id)} />
 						</Tooltip>
 					)}
@@ -288,7 +288,7 @@ export default function UsersPage() {
 			header: 'Joined',
 			sortable: true,
 			render: (_, row) => (
-				<p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>
+				<p className="text-[0.8125rem] leading-relaxed" style={{color: 'var(--text-secondary)'}}>
 					{row.createdAt ? new Date(row.createdAt).toLocaleDateString() : '—'}
 				</p>
 			),
@@ -422,7 +422,7 @@ export default function UsersPage() {
 							<Button variant="outline" size="sm" onClick={() => { setCurrentPage((p) => Math.max(1, p - 1)); fetchUsers(currentPage - 1, searchFilters.query); }} disabled={currentPage === 1}>
 								Previous
 							</Button>
-							<p className="text-sm leading-relaxed" style={{color: 'var(--text-secondary)', fontSize: '0.875rem'}}>Page {currentPage} of {totalPages}</p>
+							<p className="text-sm leading-relaxed" style={{color: 'var(--text-secondary)'}}>Page {currentPage} of {totalPages}</p>
 							<Button variant="outline" size="sm" onClick={() => { setCurrentPage((p) => Math.min(totalPages, p + 1)); fetchUsers(currentPage + 1, searchFilters.query); }} disabled={currentPage === totalPages}>
 								Next
 							</Button>

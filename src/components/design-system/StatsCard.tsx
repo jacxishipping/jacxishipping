@@ -79,14 +79,14 @@ export default function StatsCard({
 
 	const sizeConfig = isCompact
 		? {
-				sm: { iconSize: 26, padding: 1, fontSize: '0.95rem' },
-				md: { iconSize: 32, padding: 1.25, fontSize: '1.15rem' },
-				lg: { iconSize: 38, padding: 1.5, fontSize: '1.3rem' },
+				sm: { iconSize: 26, padding: 1, fontSizeClass: 'text-[0.95rem]' },
+				md: { iconSize: 32, padding: 1.25, fontSizeClass: 'text-[1.15rem]' },
+				lg: { iconSize: 38, padding: 1.5, fontSizeClass: 'text-[1.3rem]' },
 		  }
 		: {
-				sm: { iconSize: 36, padding: 1.5, fontSize: '1.125rem' },
-				md: { iconSize: 48, padding: 2, fontSize: '1.5rem' },
-				lg: { iconSize: 56, padding: 2.5, fontSize: '1.75rem' },
+				sm: { iconSize: 36, padding: 1.5, fontSizeClass: 'text-[1.125rem]' },
+				md: { iconSize: 48, padding: 2, fontSizeClass: 'text-[1.5rem]' },
+				lg: { iconSize: 56, padding: 2.5, fontSizeClass: 'text-[1.75rem]' },
 		  };
 
 	const colors = variantConfig[variant];
@@ -149,8 +149,7 @@ export default function StatsCard({
 					</p>
 					<span
 						title={typeof value === 'string' && value.length > 12 ? value : undefined}
-						className="block w-full overflow-hidden text-ellipsis whitespace-nowrap font-semibold tabular-nums leading-[1.25] tracking-[-0.02em] text-[var(--text-primary)]"
-						style={{ fontSize: sizes.fontSize }}
+						className={`block w-full overflow-hidden text-ellipsis whitespace-nowrap font-semibold tabular-nums leading-[1.25] tracking-[-0.02em] text-[var(--text-primary)] ${sizes.fontSizeClass}`}
 					>
 						{compactValue ?? value}
 					</span>

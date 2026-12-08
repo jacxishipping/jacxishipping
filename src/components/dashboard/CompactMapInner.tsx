@@ -4,7 +4,7 @@ import React, { useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import 'leaflet/dist/leaflet.css';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { MapPin, Ship, Truck } from 'lucide-react';
+import { Icon, type IconOptions } from 'leaflet';
 
 const MapContainer = dynamic(() => import('react-leaflet').then((m) => m.MapContainer), { ssr: false });
 const TileLayer = dynamic(() => import('react-leaflet').then((m) => m.TileLayer), { ssr: false });
@@ -101,7 +101,7 @@ function getProgressPosition(route: [number, number][], progressPercent: number)
   ];
 }
 
-function createMarkerIcon(color: string, pulse = false) {
+function createMarkerIcon(color: string, pulse = false): IconOptions {
   const svg = renderToStaticMarkup(
     <svg width="28" height="40" viewBox="0 0 28 40" xmlns="http://www.w3.org/2000/svg">
       <defs>
@@ -126,10 +126,20 @@ function createMarkerIcon(color: string, pulse = false) {
   );
   return {
     iconUrl: `data:image/svg+xml;base64,${btoa(svg)}`,
-    iconSize: [28, 40] as [number, number],
-    iconAnchor: [14, 40] as [number, number],
-    popupAnchor: [0, -40] as [number, number],
+    iconSize: [28, 40],
+    iconAnchor: [14, 40],
+    popupAnchor: [0, -40],
   };
+}
+
+/**
+ * Leaflet's Icon reads the document at construction time, so it can only be
+ * created in the browser. This component is loaded with `ssr: false`, but the
+ * module still has to stay import-safe for the server bundle.
+ */
+function createLeafletIcon(options: IconOptions) {
+  if (typeof window === 'undefined') return undefined;
+  return new Icon(options);
 }
 
 export default function CompactMapInner({ shipments }: CompactMapInnerProps) {
@@ -201,13 +211,13 @@ export default function CompactMapInner({ shipments }: CompactMapInnerProps) {
         <Marker
           key={m.id}
           position={m.position}
-          icon={new (require('leaflet').Icon)(createMarkerIcon(
+          icon={createLeafletIcon(createMarkerIcon(
             m.status === 'IN_TRANSIT' ? '#10b981' : '#f59e0b',
             m.status === 'IN_TRANSIT'
           ))}
         >
           <Popup>
-            <div style={{ fontSize: '12px', fontFamily: 'system-ui, sans-serif' }}>
+            <div className="text-xs" style={{ fontFamily: 'system-ui, sans-serif' }}>
               <strong>{m.label}</strong>
               <br />
               <span style={{ color: m.status === 'IN_TRANSIT' ? '#10b981' : '#f59e0b' }}>

@@ -21,6 +21,7 @@ import {
   FileCheck
 } from 'lucide-react';
 import Modal from '@/components/design-system/Modal';
+import { Button, IconButton } from '@/components/design-system';
 
 export interface DocumentPreviewItem {
   id: string;
@@ -200,96 +201,101 @@ export default function DocumentPreviewModal({
           {/* Navigation previous / next */}
           {(hasPrev || hasNext) && (
             <div className="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 mr-2">
-              <button
-                type="button"
+              <IconButton
+                icon={<ChevronLeft className="w-4 h-4" />}
+                ariaLabel="Previous Document"
+                variant="ghost"
+                size="sm"
                 onClick={onNavigatePrev}
                 disabled={!hasPrev}
-                className="p-1 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30 disabled:hover:text-[var(--text-secondary)] transition-colors"
                 title="Previous Document (Left Arrow)"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
+                className="!h-7 !w-7 !min-w-0 !rounded !p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              />
+              <IconButton
+                icon={<ChevronRight className="w-4 h-4" />}
+                ariaLabel="Next Document"
+                variant="ghost"
+                size="sm"
                 onClick={onNavigateNext}
                 disabled={!hasNext}
-                className="p-1 rounded text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-30 disabled:hover:text-[var(--text-secondary)] transition-colors"
                 title="Next Document (Right Arrow)"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
+                className="!h-7 !w-7 !min-w-0 !rounded !p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              />
             </div>
           )}
 
           {/* Zoom controls for image / view */}
           {isImage && (
             <div className="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 mr-1">
-              <button
-                type="button"
+              <IconButton
+                icon={<ZoomOut className="w-4 h-4" />}
+                ariaLabel="Zoom out"
+                variant="ghost"
+                size="sm"
                 onClick={() => setViewState((v) => ({ ...v, scale: Math.max(0.4, v.scale - 0.2) }))}
-                className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                 title="Zoom Out"
-              >
-                <ZoomOut className="w-4 h-4" />
-              </button>
+                className="!h-7 !w-7 !min-w-0 !rounded !p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              />
               <span className="px-1 text-[11px] font-mono text-[var(--text-secondary)] font-bold min-w-[42px] text-center">
                 {Math.round(viewScale * 100)}%
               </span>
-              <button
-                type="button"
+              <IconButton
+                icon={<ZoomIn className="w-4 h-4" />}
+                ariaLabel="Zoom in"
+                variant="ghost"
+                size="sm"
                 onClick={() => setViewState((v) => ({ ...v, scale: Math.min(3, v.scale + 0.2) }))}
-                className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                 title="Zoom In"
-              >
-                <ZoomIn className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
+                className="!h-7 !w-7 !min-w-0 !rounded !p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              />
+              <IconButton
+                icon={<RotateCw className="w-3.5 h-3.5" />}
+                ariaLabel="Rotate 90 degrees"
+                variant="ghost"
+                size="sm"
                 onClick={() => setViewState((v) => ({ ...v, rotation: (v.rotation + 90) % 360 }))}
-                className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors border-l border-[var(--border)]"
                 title="Rotate 90°"
-              >
-                <RotateCw className="w-3.5 h-3.5" />
-              </button>
+                className="!h-7 !w-7 !min-w-0 !rounded !p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] border-l border-[var(--border)]"
+              />
             </div>
           )}
 
           {/* Details toggle */}
-          <button
-            type="button"
+          <Button
+            variant="outline"
+            size="sm"
+            icon={<Info className="w-4 h-4" />}
             onClick={() => setShowMetadata(m => !m)}
-            className={`p-2 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors ${
-              showMetadata
-                ? 'border-[var(--accent-gold)] bg-[rgba(var(--accent-gold-rgb),0.12)] text-[var(--accent-gold-text)]'
-                : 'border-[var(--border)] bg-[var(--background)] hover:bg-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            }`}
+            aria-pressed={showMetadata}
+            className={`!border ${showMetadata
+              ? '!border-[var(--accent-gold)] !bg-[rgba(var(--accent-gold-rgb),0.12)] !text-[var(--accent-gold-text)]'
+              : '!border-[var(--border)] !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
             title="Toggle Document Details"
           >
-            <Info className="w-4 h-4" />
             <span className="hidden md:inline">Details</span>
-          </button>
+          </Button>
 
           {/* Print button */}
-          <button
-            type="button"
+          <Button
+            variant="outline"
+            size="sm"
+            icon={<Printer className="w-4 h-4" />}
             onClick={handlePrint}
-            className="p-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1.5 text-xs font-semibold"
             title="Print Document"
           >
-            <Printer className="w-4 h-4" />
             <span className="hidden md:inline">Print</span>
-          </button>
+          </Button>
 
           {/* Download button */}
-          <button
-            type="button"
+          <Button
+            variant="outline"
+            size="sm"
+            icon={<Download className="w-4 h-4" />}
             onClick={handleDownload}
-            className="p-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1.5 text-xs font-semibold"
             title="Download Document"
           >
-            <Download className="w-4 h-4" />
             <span className="hidden md:inline">Download</span>
-          </button>
+          </Button>
 
           {/* Open in new tab */}
           <a
@@ -303,14 +309,15 @@ export default function DocumentPreviewModal({
           </a>
 
           {/* Close button */}
-          <button
-            type="button"
+          <IconButton
+            icon={<X className="w-5 h-5" />}
+            ariaLabel="Close preview"
+            variant="ghost"
+            size="sm"
             onClick={onClose}
-            className="p-2 rounded-lg hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 text-[var(--text-secondary)] transition-colors ml-1"
             title="Close Preview (Esc)"
-          >
-            <X className="w-5 h-5" />
-          </button>
+            className="!ml-1 text-[var(--text-secondary)] hover:!bg-red-500/10 hover:!text-red-600 dark:hover:!text-red-400"
+          />
         </div>
       </div>
 
@@ -374,14 +381,14 @@ export default function DocumentPreviewModal({
               </div>
 
               <div className="flex items-center gap-3 mt-2">
-                <button
-                  type="button"
+                <Button
+                  variant="primary"
+                  size="sm"
+                  icon={<Download className="w-4 h-4" />}
                   onClick={handleDownload}
-                  className="px-4 py-2 rounded-xl text-xs font-bold bg-[var(--accent-gold)] text-white shadow-md hover:opacity-95 transition-all flex items-center gap-2"
                 >
-                  <Download className="w-4 h-4" />
-                  <span>Download File</span>
-                </button>
+                  Download File
+                </Button>
                 <a
                   href={document.fileUrl}
                   target="_blank"
@@ -410,13 +417,14 @@ export default function DocumentPreviewModal({
                 <Info className="w-4 h-4 text-[var(--accent-gold-text)]" />
                 <span>Document Details</span>
               </h4>
-              <button
-                type="button"
+              <IconButton
+                icon={<X className="w-4 h-4" />}
+                ariaLabel="Close details panel"
+                variant="ghost"
+                size="sm"
                 onClick={() => setShowMetadata(false)}
-                className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] p-1 rounded"
-              >
-                <X className="w-4 h-4" />
-              </button>
+                className="!h-7 !w-7 !min-w-0 !rounded !p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              />
             </div>
 
             {/* Properties List */}

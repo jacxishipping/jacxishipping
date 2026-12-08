@@ -56,7 +56,7 @@ export function BulkActionBar({
           className="flex h-7 w-7 items-center justify-center rounded-md"
           style={{
             backgroundColor: 'rgba(var(--accent-gold-rgb), 0.15)',
-            color: 'var(--accent-gold)',
+            color: 'var(--accent-gold-text)',
           }}
         >
           <CheckSquare size={16} />
@@ -102,17 +102,19 @@ export function BulkActionBar({
                 }}
               >
                 {statusOptions.map((opt) => (
-                  <button
+                  <Button
                     key={opt.value}
                     type="button"
+                    variant="secondary"
+                    size="sm"
                     onClick={() => {
                       onBulkStatusChange(opt.value);
                       setShowStatusMenu(false);
                     }}
-                    className="block w-full px-4 py-2 text-left text-[0.8125rem] font-semibold text-[var(--text-primary)] hover:bg-[var(--background)] hover:text-[var(--accent-gold-text)] transition-colors"
+                    className="!h-auto !w-full !justify-start !rounded-none !border-0 !px-4 !py-2 !text-[0.8125rem] !font-semibold hover:!text-[var(--accent-gold-text)]"
                   >
                     {opt.label}
-                  </button>
+                  </Button>
                 ))}
               </JXBox>
             )}

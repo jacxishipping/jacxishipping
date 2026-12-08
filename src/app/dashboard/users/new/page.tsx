@@ -178,17 +178,17 @@ function CreateUserPageContent() {
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '20px'}} className="grid-cols-1 grid sm:grid-cols-[1fr_1fr]">
 								{/* Name */}
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, gridColumn: '1 / -1'}}>
-									<label className="text-sm leading-relaxed" htmlFor="name" style={{display: 'block', fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>Full Name</label>
+									<label className="text-sm leading-relaxed" htmlFor="name" style={{display: 'block', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>Full Name</label>
 									<div className="min-w-0 flex-1"><FormField id="name" name="name" type="text" value={formData.name} onChange={handleChange} required placeholder="Enter full name" leftIcon={<PersonIcon className="h-[20px] w-[20px]" style={{color: 'var(--text-secondary)'}} />} /></div>
 								</JXBox>
 								{/* Email */}
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, gridColumn: '1 / -1'}}>
-									<label className="text-sm leading-relaxed" htmlFor="email" style={{display: 'block', fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>Email</label>
+									<label className="text-sm leading-relaxed" htmlFor="email" style={{display: 'block', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>Email</label>
 									<div className="min-w-0 flex-1"><FormField id="email" name="email" type="email" value={formData.email} onChange={handleChange} required placeholder="Enter email address" leftIcon={<EmailIcon className="h-[20px] w-[20px]" style={{color: 'var(--text-secondary)'}} />} /></div>
 								</JXBox>
 								{/* Role */}
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, gridColumn: '1 / -1'}}>
-									<label className="text-sm leading-relaxed" htmlFor="role" style={{display: 'block', fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>Role</label>
+									<label className="text-sm leading-relaxed" htmlFor="role" style={{display: 'block', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>Role</label>
 									{accountType === 'customer' ? (
 										<div className="min-w-0 flex-1"><FormField id="role" name="role" value="Customer" disabled leftIcon={<BadgeIcon className="h-[20px] w-[20px]" style={{color: 'var(--text-secondary)'}} />} /></div>
 									) : (
@@ -202,22 +202,22 @@ function CreateUserPageContent() {
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '20px'}} className="grid-cols-1 grid sm:grid-cols-[1fr_1fr]">
 								{/* Phone */}
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, gridColumn: '1 / -1'}}>
-									<label className="text-sm leading-relaxed" htmlFor="phone" style={{display: 'block', fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>Phone</label>
+									<label className="text-sm leading-relaxed" htmlFor="phone" style={{display: 'block', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>Phone</label>
 									<div className="min-w-0 flex-1"><FormField id="phone" name="phone" type="tel" value={formData.phone} onChange={handleChange} placeholder="Enter phone number" leftIcon={<PhoneIcon className="h-[20px] w-[20px]" style={{color: 'var(--text-secondary)'}} />} /></div>
 								</JXBox>
 								{/* Address */}
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, gridColumn: '1 / -1'}}>
-									<label className="text-sm leading-relaxed" htmlFor="address" style={{display: 'block', fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>Address</label>
+									<label className="text-sm leading-relaxed" htmlFor="address" style={{display: 'block', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>Address</label>
 									<div className="min-w-0 flex-1"><FormField id="address" name="address" type="text" value={formData.address} onChange={handleChange} placeholder="Enter address" leftIcon={<HomeIcon className="h-[20px] w-[20px]" style={{color: 'var(--text-secondary)'}} />} /></div>
 								</JXBox>
 								{/* City */}
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-									<label className="text-sm leading-relaxed" htmlFor="city" style={{display: 'block', fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>City</label>
+									<label className="text-sm leading-relaxed" htmlFor="city" style={{display: 'block', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>City</label>
 									<div className="min-w-0 flex-1"><FormField id="city" name="city" type="text" value={formData.city} onChange={handleChange} placeholder="Enter city" leftIcon={<LocationCityIcon className="h-[20px] w-[20px]" style={{color: 'var(--text-secondary)'}} />} /></div>
 								</JXBox>
 								{/* Country */}
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-									<label className="text-sm leading-relaxed" htmlFor="country" style={{display: 'block', fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>Country</label>
+									<label className="text-sm leading-relaxed" htmlFor="country" style={{display: 'block', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>Country</label>
 									<div className="min-w-0 flex-1"><FormField id="country" name="country" type="text" value={formData.country} onChange={handleChange} placeholder="Enter country" leftIcon={<PublicIcon className="h-[20px] w-[20px]" style={{color: 'var(--text-secondary)'}} />} /></div>
 								</JXBox>
 							</JXBox>
@@ -227,13 +227,13 @@ function CreateUserPageContent() {
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '20px'}} className="grid-cols-1 grid sm:grid-cols-[1fr_1fr]">
 								{/* Password */}
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, gridColumn: '1 / -1'}}>
-									<label className="text-sm leading-relaxed" htmlFor="password" style={{display: 'block', fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>Password</label>
-									<div className="min-w-0 flex-1"><FormField id="password" name="password" type={showPassword ? 'text' : 'password'} value={formData.password} onChange={handleChange} required placeholder="Enter password (min. 6 characters)" leftIcon={<LockIcon className="h-[20px] w-[20px]" style={{color: 'var(--text-secondary)'}} />} rightElement={<IconButton icon={showPassword ? <VisibilityOff className="h-[20px] w-[20px]" /> : <Visibility className="h-[20px] w-[20px]" />} ariaLabel={showPassword ? 'Hide password' : 'Show password'} variant="ghost" size="md" onClick={() => setShowPassword(!showPassword)} style={{color: 'var(--accent-gold)'}} />} /></div>
+									<label className="text-sm leading-relaxed" htmlFor="password" style={{display: 'block', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>Password</label>
+									<div className="min-w-0 flex-1"><FormField id="password" name="password" type={showPassword ? 'text' : 'password'} value={formData.password} onChange={handleChange} required placeholder="Enter password (min. 6 characters)" leftIcon={<LockIcon className="h-[20px] w-[20px]" style={{color: 'var(--text-secondary)'}} />} rightElement={<IconButton icon={showPassword ? <VisibilityOff className="h-[20px] w-[20px]" /> : <Visibility className="h-[20px] w-[20px]" />} ariaLabel={showPassword ? 'Hide password' : 'Show password'} variant="ghost" size="md" onClick={() => setShowPassword(!showPassword)} style={{color: 'var(--accent-gold-text)'}} />} /></div>
 								</JXBox>
 								{/* Confirm Password */}
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, gridColumn: '1 / -1'}}>
-									<label className="text-sm leading-relaxed" htmlFor="confirmPassword" style={{display: 'block', fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>Confirm Password</label>
-									<div className="min-w-0 flex-1"><FormField id="confirmPassword" name="confirmPassword" type={showConfirmPassword ? 'text' : 'password'} value={formData.confirmPassword} onChange={handleChange} required placeholder="Confirm password" leftIcon={<LockIcon className="h-[20px] w-[20px]" style={{color: 'var(--text-secondary)'}} />} rightElement={<IconButton icon={showConfirmPassword ? <VisibilityOff className="h-[20px] w-[20px]" /> : <Visibility className="h-[20px] w-[20px]" />} ariaLabel={showConfirmPassword ? 'Hide password' : 'Show password'} variant="ghost" size="md" onClick={() => setShowConfirmPassword(!showConfirmPassword)} style={{color: 'var(--accent-gold)'}} />} /></div>
+									<label className="text-sm leading-relaxed" htmlFor="confirmPassword" style={{display: 'block', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>Confirm Password</label>
+									<div className="min-w-0 flex-1"><FormField id="confirmPassword" name="confirmPassword" type={showConfirmPassword ? 'text' : 'password'} value={formData.confirmPassword} onChange={handleChange} required placeholder="Confirm password" leftIcon={<LockIcon className="h-[20px] w-[20px]" style={{color: 'var(--text-secondary)'}} />} rightElement={<IconButton icon={showConfirmPassword ? <VisibilityOff className="h-[20px] w-[20px]" /> : <Visibility className="h-[20px] w-[20px]" />} ariaLabel={showConfirmPassword ? 'Hide password' : 'Show password'} variant="ghost" size="md" onClick={() => setShowConfirmPassword(!showConfirmPassword)} style={{color: 'var(--accent-gold-text)'}} />} /></div>
 								</JXBox>
 							</JXBox>
 						)}

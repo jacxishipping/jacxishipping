@@ -55,7 +55,13 @@ export default function AdminLedgersPage() {
       }
       
       // Fetch ledger summaries in bulk to avoid N+1 API calls
-      let summaryMap: Record<string, any> = {};
+      let summaryMap: Record<string, {
+        totalDebit: number;
+        totalCredit: number;
+        transactionCount: number;
+        currentBalance: number;
+        lastTransaction: string | null;
+      }> = {};
       try {
         const summaryResponse = await fetch('/api/ledger/summary');
         if (summaryResponse.ok) {
@@ -121,16 +127,16 @@ export default function AdminLedgersPage() {
   const getBalanceChip = (balance: number) => {
     if (balance > 0) {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{backgroundColor: 'rgba(var(--error-rgb), 0.1)', color: 'var(--error)', fontWeight: 600, fontSize: '0.8125rem'}}>{<TrendingUpIcon />} {formatCurrency(balance)}</span>
+        <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.8125rem]" style={{backgroundColor: 'rgba(var(--error-rgb), 0.1)', color: 'var(--error)', fontWeight: 600}}>{<TrendingUpIcon />} {formatCurrency(balance)}</span>
       );
     }
     if (balance < 0) {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{backgroundColor: 'rgba(var(--success-rgb), 0.1)', color: 'var(--success)', fontWeight: 600, fontSize: '0.8125rem'}}>{<TrendingDownIcon />} {formatCurrency(Math.abs(balance))}</span>
+        <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.8125rem]" style={{backgroundColor: 'rgba(var(--success-rgb), 0.1)', color: 'var(--success)', fontWeight: 600}}>{<TrendingDownIcon />} {formatCurrency(Math.abs(balance))}</span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{backgroundColor: 'rgba(var(--text-secondary-rgb), 0.1)', color: 'var(--text-secondary)', fontWeight: 600, fontSize: '0.8125rem'}}>{formatCurrency(0)}</span>
+      <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.8125rem]" style={{backgroundColor: 'rgba(var(--text-secondary-rgb), 0.1)', color: 'var(--text-secondary)', fontWeight: 600}}>{formatCurrency(0)}</span>
     );
   };
 
@@ -169,10 +175,10 @@ export default function AdminLedgersPage() {
       sortable: true,
       render: (_, row) => (
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-          <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-primary)', fontWeight: 500}}>
+          <p className="text-sm leading-relaxed" style={{ color: 'var(--text-primary)', fontWeight: 500 }}>
             {row.userName}
           </p>
-          <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+          <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
             {row.email}
           </p>
         </JXBox>
@@ -191,7 +197,7 @@ export default function AdminLedgersPage() {
       sortable: true,
       align: 'right' as const,
       render: (_, row) => (
-        <span style={{ fontSize: '0.875rem', color: 'var(--text-primary)' }}>
+        <span className="text-sm" style={{ color: 'var(--text-primary)' }}>
           {formatCurrency(row.totalDebit)}
         </span>
       )
@@ -202,7 +208,7 @@ export default function AdminLedgersPage() {
       sortable: true,
       align: 'right' as const,
       render: (_, row) => (
-        <span style={{ fontSize: '0.875rem', color: 'var(--success)' }}>
+        <span className="text-sm" style={{ color: 'var(--success)' }}>
           {formatCurrency(row.totalCredit)}
         </span>
       )
@@ -213,7 +219,7 @@ export default function AdminLedgersPage() {
       sortable: true,
       align: 'center' as const,
       render: (_, row) => (
-        <span style={{ fontSize: '0.875rem', color: 'var(--text-primary)' }}>
+        <span className="text-sm" style={{ color: 'var(--text-primary)' }}>
           {row.transactionCount}
         </span>
       )
@@ -223,7 +229,7 @@ export default function AdminLedgersPage() {
       header: 'Last Activity',
       sortable: true,
       render: (_, row) => (
-        <span style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
+        <span className="text-[0.8125rem]" style={{ color: 'var(--text-secondary)' }}>
           {formatDate(row.lastTransaction)}
         </span>
       )
@@ -238,7 +244,8 @@ export default function AdminLedgersPage() {
               variant="outline"
               size="sm"
               icon={<Visibility />}
-              style={{textTransform: 'none', fontSize: '0.75rem'}}
+              style={{textTransform: 'none'}}
+              className="!text-xs"
             >
               View Ledger
             </Button>
@@ -292,7 +299,8 @@ export default function AdminLedgersPage() {
                 variant="primary"
                 size="sm"
                 icon={<Payment />}
-                style={{textTransform: 'none', fontSize: '0.75rem', fontWeight: 600}}
+                style={{textTransform: 'none', fontWeight: 600}}
+                className="!text-xs"
               >
                 Record Payment
               </Button>

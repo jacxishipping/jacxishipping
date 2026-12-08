@@ -99,7 +99,7 @@ export default function ShipmentCard({
 							{/* Container Number and Status */}
 							<div className="flex min-w-0 items-center justify-between gap-2">
 								<div className="flex min-w-0 flex-1 items-center gap-1">
-									<Truck className="h-4 w-4" style={{ color: 'var(--accent-gold)' }}/>
+									<Truck className="h-4 w-4 text-[var(--accent-gold-text)]"/>
 									<Link href={`/dashboard/containers/${containerId}`} style={{ textDecoration: 'none', minWidth: 0, overflow: 'hidden' }}>
 										<span className="truncate text-[0.6875rem] sm:text-[0.75rem] font-semibold text-[var(--accent-gold-text)] hover:underline">
 											{container.containerNumber}

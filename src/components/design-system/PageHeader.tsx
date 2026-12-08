@@ -1,6 +1,7 @@
 "use client";
 
 import { JXBox } from '@/components/design-system/JxCompat';
+import Button from '@/components/design-system/Button';
 import { ReactNode } from 'react';
 import Breadcrumbs, { BreadcrumbsCompact } from './Breadcrumbs';
 import { useTheme } from '@/hooks/useTheme';
@@ -92,15 +93,15 @@ export default function PageHeader({ title, description, actions, showBreadcrumb
 								} ${item.pressed ? '!border-[var(--accent-gold)]' : ''}`;
 								if (item.onClick) {
 									return (
-										<button
+										<Button
 											key={item.label}
-											type="button"
+											variant="ghost"
 											onClick={item.onClick}
 											aria-pressed={item.pressed}
-											className={className}
+											className={`!h-auto !justify-start !font-normal ${className}`}
 										>
 											{content}
-										</button>
+										</Button>
 									);
 								}
 								return (

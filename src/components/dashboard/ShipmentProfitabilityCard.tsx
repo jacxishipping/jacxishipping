@@ -54,7 +54,7 @@ export function ShipmentProfitabilityCard({
             className="flex items-center justify-center w-7 h-7 rounded-md"
             style={{
               backgroundColor: 'rgba(var(--accent-gold-rgb), 0.12)',
-              color: 'var(--accent-gold)',
+              color: 'var(--accent-gold-text)',
             }}
           >
             <DollarSign size={16} />
@@ -74,17 +74,17 @@ export function ShipmentProfitabilityCard({
             className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[0.75rem] font-bold"
             style={{
               backgroundColor: isHealthyMargin
-                ? 'rgba(34, 197, 94, 0.12)'
+                ? 'rgba(var(--success-rgb), 0.12)'
                 : isProfitable
-                ? 'rgba(234, 179, 8, 0.12)'
-                : 'rgba(239, 68, 68, 0.12)',
-              color: isHealthyMargin ? '#16a34a' : isProfitable ? '#b45309' : '#dc2626',
+                ? 'rgba(var(--warning-rgb), 0.12)'
+                : 'rgba(var(--error-rgb), 0.12)',
+              color: isHealthyMargin ? 'var(--success-dark)' : isProfitable ? 'var(--warning-dark)' : 'var(--error-dark)',
               border: `1px solid ${
                 isHealthyMargin
-                  ? 'rgba(34, 197, 94, 0.3)'
+                  ? 'rgba(var(--success-rgb), 0.3)'
                   : isProfitable
-                  ? 'rgba(234, 179, 8, 0.3)'
-                  : 'rgba(239, 68, 68, 0.3)'
+                  ? 'rgba(var(--warning-rgb), 0.3)'
+                  : 'rgba(var(--error-rgb), 0.3)'
               }`,
             }}
           >
@@ -125,7 +125,7 @@ export function ShipmentProfitabilityCard({
           <span className="block text-[0.75rem] font-semibold text-[var(--text-secondary)] uppercase mb-0.5">
             Direct Expenses
           </span>
-          <div className="text-[1.125rem] font-extrabold text-[#dc2626]">
+          <div className="text-[1.125rem] font-extrabold text-[var(--error)]">
             {formatCurrency(totalExpenses)}
           </div>
           <span className="block text-[0.6875rem] text-[var(--text-secondary)]">
@@ -139,14 +139,14 @@ export function ShipmentProfitabilityCard({
           padding="none"
           className="p-3 !rounded-lg shadow-none"
           style={{
-            backgroundColor: isProfitable ? 'rgba(34, 197, 94, 0.05)' : 'rgba(239, 68, 68, 0.05)',
-            border: `1px solid ${isProfitable ? 'rgba(34, 197, 94, 0.25)' : 'rgba(239, 68, 68, 0.25)'}`,
+            backgroundColor: isProfitable ? 'rgba(var(--success-rgb), 0.05)' : 'rgba(var(--error-rgb), 0.05)',
+            border: `1px solid ${isProfitable ? 'rgba(var(--success-rgb), 0.25)' : 'rgba(var(--error-rgb), 0.25)'}`,
           }}
         >
           <span
             className={[
               'block text-[0.75rem] font-semibold uppercase mb-0.5',
-              isProfitable ? 'text-[#16a34a]' : 'text-[#dc2626]',
+              isProfitable ? 'text-[var(--success)]' : 'text-[var(--error)]',
             ].join(' ')}
           >
             Net Margin
@@ -155,7 +155,7 @@ export function ShipmentProfitabilityCard({
             <div
               className={[
                 'text-[1.125rem] font-extrabold',
-                isProfitable ? 'text-[#16a34a]' : 'text-[#dc2626]',
+                isProfitable ? 'text-[var(--success)]' : 'text-[var(--error)]',
               ].join(' ')}
             >
               {isProfitable ? '+' : ''}{formatCurrency(netProfit)}
@@ -163,7 +163,7 @@ export function ShipmentProfitabilityCard({
             <span
               className={[
                 'text-[0.875rem] font-bold',
-                isProfitable ? 'text-[#16a34a]' : 'text-[#dc2626]',
+                isProfitable ? 'text-[var(--success)]' : 'text-[var(--error)]',
               ].join(' ')}
             >
               ({marginPercent.toFixed(1)}%)
@@ -189,7 +189,7 @@ export function ShipmentProfitabilityCard({
           <div className="flex h-2.5 rounded-full overflow-hidden bg-[var(--border)] gap-[1px]">
             {dispatchShare > 0 && (
               <Tooltip title={`Dispatch / Towing: ${formatCurrency(dispatchCost)} (${dispatchShare.toFixed(1)}%)`}>
-                <div style={{width: `${dispatchShare}%`, backgroundColor: '#3b82f6', transition: 'width 0.3s ease'}} />
+                <div style={{width: `${dispatchShare}%`, backgroundColor: 'var(--info)', transition: 'width 0.3s ease'}} />
               </Tooltip>
             )}
             {oceanShare > 0 && (
@@ -199,12 +199,12 @@ export function ShipmentProfitabilityCard({
             )}
             {otherShare > 0 && (
               <Tooltip title={`Port/Storage/Other: ${formatCurrency(terminalStorageCost + otherExpensesCost)} (${otherShare.toFixed(1)}%)`}>
-                <div style={{width: `${otherShare}%`, backgroundColor: '#f59e0b', transition: 'width 0.3s ease'}} />
+                <div style={{width: `${otherShare}%`, backgroundColor: 'var(--warning)', transition: 'width 0.3s ease'}} />
               </Tooltip>
             )}
             {profitShare > 0 && (
               <Tooltip title={`Net Profit: ${formatCurrency(netProfit)} (${profitShare.toFixed(1)}%)`}>
-                <div style={{width: `${profitShare}%`, backgroundColor: '#22c55e', transition: 'width 0.3s ease'}} />
+                <div style={{width: `${profitShare}%`, backgroundColor: 'var(--success)', transition: 'width 0.3s ease'}} />
               </Tooltip>
             )}
           </div>
@@ -214,7 +214,7 @@ export function ShipmentProfitabilityCard({
       {/* Cost Breakdown Details */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3 border-t border-[var(--border)]">
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#3b82f6] shrink-0" />
+          <span className="w-2 h-2 rounded-full bg-[var(--info)] shrink-0" />
           <div className="min-w-0">
             <span className="block truncate text-[0.6875rem] text-[var(--text-secondary)]">
               Towing / Dispatch
@@ -238,7 +238,7 @@ export function ShipmentProfitabilityCard({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#f59e0b] shrink-0" />
+          <span className="w-2 h-2 rounded-full bg-[var(--warning)] shrink-0" />
           <div className="min-w-0">
             <span className="block truncate text-[0.6875rem] text-[var(--text-secondary)]">
               Storage &amp; Customs

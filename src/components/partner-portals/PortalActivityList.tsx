@@ -30,7 +30,7 @@ export function PortalActivityList({ activities, emptyTitle, emptyDescription }:
       {activities.map((activity) => (
         <div key={activity.id} style={{ border: '1px solid var(--border)', borderRadius: 16, padding: 16, display: 'grid', gap: 4 }}>
           <p style={{ fontWeight: 600 }}>{activity.summary}</p>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+          <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
             {formatRelativeTime(activity.performedAt)} • {new Date(activity.performedAt).toLocaleString()} • {activity.actor.name || activity.actor.email || 'Unknown actor'}
           </p>
         </div>

@@ -14,9 +14,8 @@ import {
   Trash2,
   Info,
   Calendar,
-  Layers,
 } from 'lucide-react';
-import { Button, toast, Modal } from '@/components/design-system';
+import { Button, BareSelect, FormField, IconButton, toast, Modal } from '@/components/design-system';
 import { formatMoney as formatCurrency } from '@/lib/format';
 import type { OfficeExpenseCategory } from './page';
 
@@ -87,8 +86,8 @@ export default function BudgetsTab({ categoryLabels }: BudgetsTabProps) {
       const data = await res.json();
       setBudgets(data.budgets || []);
       if (data.summary) setSummary(data.summary);
-    } catch (e: any) {
-      toast.error(e.message || 'Error loading budgets');
+    } catch (e) {
+      toast.error((e instanceof Error && e.message) || 'Error loading budgets');
     } finally {
       setLoading(false);
     }
@@ -156,8 +155,8 @@ export default function BudgetsTab({ categoryLabels }: BudgetsTabProps) {
       toast.success(editingBudget ? 'Budget cap updated' : 'Budget cap established');
       setModalOpen(false);
       fetchBudgets();
-    } catch (err: any) {
-      toast.error(err.message || 'Error saving budget');
+    } catch (err) {
+      toast.error((err instanceof Error && err.message) || 'Error saving budget');
     } finally {
       setSaving(false);
     }
@@ -173,8 +172,8 @@ export default function BudgetsTab({ categoryLabels }: BudgetsTabProps) {
       toast.success('Budget cap removed');
       setDeleteConfirmId(null);
       fetchBudgets();
-    } catch (err: any) {
-      toast.error(err.message);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Error deleting budget');
     }
   };
 
@@ -220,43 +219,33 @@ export default function BudgetsTab({ categoryLabels }: BudgetsTabProps) {
       {/* Top Banner & Action Controls */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl border border-border bg-panel">
         <div>
-          <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+          <h2 className="text-base font-bold text-foreground flex items-center gap-2">
             <Sliders className="w-4 h-4 text-[var(--accent-gold-text)]" />
             Budget Limits & Spending Caps
-          </h3>
+          </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
             Set monthly departmental spending limits and receive automated warnings when spending reaches cap thresholds.
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center gap-1.5 bg-background px-3 py-1.5 rounded-lg border border-border text-xs">
-            <Calendar className="w-3.5 h-3.5 text-muted-foreground" />
-            <select
-              value={selectedMonth}
-              onChange={(e) => setSelectedMonth(parseInt(e.target.value, 10))}
-              className="bg-transparent text-foreground font-semibold focus:outline-none cursor-pointer"
-            >
-              {[
-                'January', 'February', 'March', 'April', 'May', 'June',
-                'July', 'August', 'September', 'October', 'November', 'December'
-              ].map((m, i) => (
-                <option key={m} value={i + 1}>
-                  {m}
-                </option>
-              ))}
-            </select>
-            <select
-              value={selectedYear}
-              onChange={(e) => setSelectedYear(parseInt(e.target.value, 10))}
-              className="bg-transparent text-foreground font-semibold focus:outline-none cursor-pointer"
-            >
-              {[2024, 2025, 2026, 2027].map((y) => (
-                <option key={y} value={y}>
-                  {y}
-                </option>
-              ))}
-            </select>
-          </div>
+          <BareSelect
+            aria-label="Filter by month"
+            leftIcon={<Calendar className="w-3.5 h-3.5" />}
+            value={selectedMonth}
+            onChange={(e) => setSelectedMonth(parseInt(e.target.value, 10))}
+            options={[
+              'January', 'February', 'March', 'April', 'May', 'June',
+              'July', 'August', 'September', 'October', 'November', 'December'
+            ].map((m, i) => ({ value: i + 1, label: m }))}
+            className="!w-auto"
+          />
+          <BareSelect
+            aria-label="Filter by year"
+            value={selectedYear}
+            onChange={(e) => setSelectedYear(parseInt(e.target.value, 10))}
+            options={[2024, 2025, 2026, 2027].map((y) => ({ value: y, label: String(y) }))}
+            className="!w-auto"
+          />
 
           <Button variant="primary" size="sm" onClick={() => handleOpenModal()}>
             <Plus className="w-3.5 h-3.5 mr-1.5" />
@@ -337,7 +326,7 @@ export default function BudgetsTab({ categoryLabels }: BudgetsTabProps) {
           <div className="col-span-full py-12 text-center text-muted-foreground bg-panel border border-border rounded-xl">
             <Sliders className="w-8 h-8 text-muted-foreground/30 mx-auto mb-2" />
             <p className="font-semibold text-foreground">No spending caps or budgets established</p>
-            <p className="text-xs mt-1">Click "Set Budget Cap" to create your first spending limit.</p>
+            <p className="text-xs mt-1">Click &quot;Set Budget Cap&quot; to create your first spending limit.</p>
           </div>
         ) : (
           budgets.map((b) => {
@@ -364,22 +353,24 @@ export default function BudgetsTab({ categoryLabels }: BudgetsTabProps) {
                     </span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => handleOpenModal(b)}
-                      className="p-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted"
+                    <IconButton
+                      icon={<Edit2 className="w-3.5 h-3.5" />}
+                      ariaLabel="Edit budget"
                       title="Edit budget"
-                    >
-                      <Edit2 className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDeleteConfirmId(b.id)}
-                      className="p-1 rounded text-red-400 hover:bg-red-500/10"
+                      variant="ghost"
+                      size="sm"
+                      className="!h-6 !w-6 !min-w-0 !p-0 !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]"
+                      onClick={() => handleOpenModal(b)}
+                    />
+                    <IconButton
+                      icon={<Trash2 className="w-3.5 h-3.5" />}
+                      ariaLabel="Delete budget"
                       title="Delete budget"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                      variant="ghost"
+                      size="sm"
+                      className="!h-6 !w-6 !min-w-0 !p-0 !text-red-400 hover:!bg-red-500/10"
+                      onClick={() => setDeleteConfirmId(b.id)}
+                    />
                   </div>
                 </div>
 
@@ -432,89 +423,63 @@ export default function BudgetsTab({ categoryLabels }: BudgetsTabProps) {
         size="md"
       >
         <form onSubmit={handleSaveBudget} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-muted-foreground uppercase mb-1">
-              Budget Name *
-            </label>
-            <input
-              type="text"
-              required
-              value={formName}
-              onChange={(e) => setFormName(e.target.value)}
-              placeholder="e.g. Monthly Marketing Budget, Office Supplies Spending Cap"
-              className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground focus:outline-none focus:border-[var(--accent-gold)]"
-            />
-          </div>
+          <FormField
+            label="Budget Name *"
+            type="text"
+            required
+            value={formName}
+            onChange={(e) => setFormName(e.target.value)}
+            placeholder="e.g. Monthly Marketing Budget, Office Supplies Spending Cap"
+          />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-semibold text-muted-foreground uppercase mb-1">
                 Expense Category
               </label>
-              <select
+              <BareSelect
+                aria-label="Expense category"
                 value={formCategory}
                 onChange={(e) => setFormCategory(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground focus:outline-none focus:border-[var(--accent-gold)]"
-              >
-                <option value="ALL">★ Overall Monthly OpEx Cap</option>
-                {Object.entries(categoryLabels).map(([cat, label]) => (
-                  <option key={cat} value={cat}>
-                    {label}
-                  </option>
-                ))}
-              </select>
+                options={[
+                  { value: 'ALL', label: '★ Overall Monthly OpEx Cap' },
+                  ...Object.entries(categoryLabels).map(([cat, label]) => ({ value: cat, label })),
+                ]}
+              />
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-muted-foreground uppercase mb-1">
-                Monthly Spending Limit ($ USD) *
-              </label>
-              <div className="relative">
-                <DollarSign className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <input
-                  type="number"
-                  step="0.01"
-                  min="0.01"
-                  required
-                  value={formAmount}
-                  onChange={(e) => setFormAmount(e.target.value)}
-                  placeholder="0.00"
-                  className="w-full pl-8 pr-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground font-semibold focus:outline-none focus:border-[var(--accent-gold)]"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-semibold text-muted-foreground uppercase mb-1">
-              Warning Alert Threshold (% of budget)
-            </label>
-            <input
+            <FormField
+              label="Monthly Spending Limit ($ USD) *"
               type="number"
-              min="10"
-              max="100"
+              step="0.01"
+              min="0.01"
               required
-              value={formWarningThreshold}
-              onChange={(e) => setFormWarningThreshold(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground focus:outline-none focus:border-[var(--accent-gold)]"
+              value={formAmount}
+              onChange={(e) => setFormAmount(e.target.value)}
+              placeholder="0.00"
+              leftIcon={<DollarSign className="w-4 h-4" />}
+              className="font-semibold"
             />
-            <p className="text-[11px] text-muted-foreground mt-1">
-              Show warning badges and alerts when spending reaches {formWarningThreshold}% of the cap limit.
-            </p>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-muted-foreground uppercase mb-1">
-              Internal Notes (Optional)
-            </label>
-            <input
-              type="text"
-              value={formNotes}
-              onChange={(e) => setFormNotes(e.target.value)}
-              placeholder="e.g. Approved by board for Q3 operational roadmap"
-              className="w-full px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground focus:outline-none focus:border-[var(--accent-gold)]"
-            />
-          </div>
+          <FormField
+            label="Warning Alert Threshold (% of budget)"
+            type="number"
+            min="10"
+            max="100"
+            required
+            value={formWarningThreshold}
+            onChange={(e) => setFormWarningThreshold(e.target.value)}
+            helperText={`Show warning badges and alerts when spending reaches ${formWarningThreshold}% of the cap limit.`}
+          />
+
+          <FormField
+            label="Internal Notes (Optional)"
+            type="text"
+            value={formNotes}
+            onChange={(e) => setFormNotes(e.target.value)}
+            placeholder="e.g. Approved by board for Q3 operational roadmap"
+          />
 
           <div className="flex items-center justify-end gap-2 pt-4 border-t border-border">
             <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>

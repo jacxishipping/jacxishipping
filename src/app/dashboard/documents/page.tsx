@@ -1,19 +1,19 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { ElementType } from 'react';
 import { JXBox } from '@/components/design-system/JxCompat';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, Brain, CheckCircle2, FileText, Folder, Newspaper, Search as SearchIcon, ShieldCheck, Upload, Eye, Receipt, Printer, ExternalLink, Download } from 'lucide-react';
+import { AlertTriangle, Brain, CheckCircle2, FileText, Folder, Newspaper, Search as SearchIcon, ShieldCheck, Upload, Eye, Receipt, Download } from 'lucide-react';
 import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
 import { 
     PageHeader, 
     StatsCard, 
     Button, 
     EmptyState, 
-    FormField, 
-    Breadcrumbs, 
-    toast, 
+    FormField,
+    toast,
     DashboardPageSkeleton, 
     Modal,
     Select,
@@ -74,11 +74,24 @@ function getSafeDocumentCategory(value: string | undefined, fallback: string) {
         : fallback;
 }
 
+type InvoiceSummary = {
+	id: string;
+	invoiceNumber: string;
+	status: string;
+	issueDate: string;
+	createdAt: string;
+	total: number;
+	user: {
+		name: string | null;
+		email: string;
+	};
+};
+
 type DocumentCategory = {
 	id: string;
 	title: string;
 	description: string;
-	icon: any;
+	icon: ElementType;
 	iconColor: string;
 	iconBg: string;
 	documents: Document[];
@@ -98,7 +111,7 @@ export default function DocumentsPage() {
     const [activeTab, setActiveTab] = useState<'documents' | 'invoices'>('documents');
     const [previewDocument, setPreviewDocument] = useState<Document | null>(null);
     const [previewInvoice, setPreviewInvoice] = useState<{ id: string; invoiceNumber?: string; customerName?: string; totalAmount?: number; status?: string } | null>(null);
-    const [invoices, setInvoices] = useState<any[]>([]);
+    const [invoices, setInvoices] = useState<InvoiceSummary[]>([]);
     const [loadingInvoices, setLoadingInvoices] = useState(false);
 
     // Upload & OCR State
@@ -264,7 +277,7 @@ export default function DocumentsPage() {
 
           fetchDocuments();
     
-        } catch (error: any) {
+        } catch (error) {
           console.error('Upload error:', error);
           throw error;
         }
@@ -281,7 +294,7 @@ export default function DocumentsPage() {
 					title: 'Company Documents',
 					description: 'Invoices, Bills of Lading, and other operational documents.',
 					icon: FileText,
-					iconColor: 'var(--accent-gold)',
+					iconColor: 'var(--accent-gold-text)',
 					iconBg: 'rgba(var(--accent-gold-rgb), 0.12)',
 					documents: documents.filter(doc => templateTypes.includes(doc.category)),
 				},
@@ -370,14 +383,14 @@ export default function DocumentsPage() {
 					onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setActiveTab('documents'); }}
 				>
 					<StatsCard
-						icon={<FileText style={{ fontSize: 18 }} />}
+						icon={<FileText className="h-[18px] w-[18px]" />}
 						title="Total Documents"
 						value={totalDocuments}
 						subtitle={activeTab === 'documents' ? 'Viewing Documents' : 'Click to View'}
 					/>
 				</div>
                 <StatsCard
-                    icon={<Folder style={{ fontSize: 18 }} />}
+                    icon={<Folder className="h-[18px] w-[18px]" />}
                     title="Categories"
                     value={categories.filter(c => c.documents.length > 0).length}
                     variant="info"
@@ -394,7 +407,7 @@ export default function DocumentsPage() {
 					onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { setActiveTab('invoices'); if (invoices.length === 0) fetchInvoices(); } }}
 				>
 					<StatsCard
-						icon={<Receipt style={{ fontSize: 18 }} />}
+						icon={<Receipt className="h-[18px] w-[18px]" />}
 						title="Official Invoices"
 						value={invoices.length}
 						variant="success"
@@ -410,7 +423,7 @@ export default function DocumentsPage() {
                     onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setIsAnnouncementOpen(true); }}
                 >
                     <StatsCard
-                        icon={<Newspaper style={{ fontSize: 18 }} />}
+                        icon={<Newspaper className="h-[18px] w-[18px]" />}
                         title="Announcements"
                         value="Letterhead"
                         variant="warning"
@@ -436,7 +449,7 @@ export default function DocumentsPage() {
                         </div>
                         <div>
                             <div className="flex items-center gap-2 flex-wrap">
-                                <h3 className="text-base font-bold text-[var(--text-primary)]">Official Announcement & Circular Generator</h3>
+                                <h2 className="text-base font-bold text-[var(--text-primary)]">Official Announcement &amp; Circular Generator</h2>
                                 <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20">
                                     Jacxi Shipping Letterhead
                                 </span>
@@ -460,33 +473,27 @@ export default function DocumentsPage() {
 
 			{/* Document vs Invoice Hub Tab Switcher */}
 			<div className="flex items-center gap-2 border-b border-[var(--border)] pb-3 mt-2">
-				<button
+				<Button
 					type="button"
+					variant={activeTab === 'documents' ? 'primary' : 'outline'}
+					size="sm"
+					icon={<FileText className="w-4 h-4" />}
 					onClick={() => setActiveTab('documents')}
-					className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-sm ${
-						activeTab === 'documents'
-							? 'bg-[var(--accent-gold)] text-white'
-							: 'bg-[var(--background)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border)]'
-					}`}
 				>
-					<FileText className="w-4 h-4" />
-					<span>Company Documents ({documents.length})</span>
-				</button>
-				<button
+					Company Documents ({documents.length})
+				</Button>
+				<Button
 					type="button"
+					variant={activeTab === 'invoices' ? 'primary' : 'outline'}
+					size="sm"
+					icon={<Receipt className="w-4 h-4" />}
 					onClick={() => {
 						setActiveTab('invoices');
 						if (invoices.length === 0) fetchInvoices();
 					}}
-					className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-sm ${
-						activeTab === 'invoices'
-							? 'bg-[var(--accent-gold)] text-white'
-							: 'bg-[var(--background)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border)]'
-					}`}
 				>
-					<Receipt className="w-4 h-4" />
-					<span>Official Invoices ({invoices.length})</span>
-				</button>
+					Official Invoices ({invoices.length})
+				</Button>
 			</div>
 
 			{/* TAB 1: ALL COMPANY & UPLOADED DOCUMENTS */}
@@ -497,12 +504,13 @@ export default function DocumentsPage() {
 							<FormField
 								label=""
 								placeholder="Search documents..."
+								aria-label="Search documents..."
 								value={search}
 								onChange={(e) => {
 									setSearch(e.target.value);
 									setPage(1);
 								}}
-								leftIcon={<SearchIcon style={{ fontSize: 20, color: 'var(--text-secondary)' }} />}
+								leftIcon={<SearchIcon className="h-5 w-5 text-[var(--text-secondary)]" />}
 							/>
 						</div>
 						<span className="inline-flex min-w-8 items-center justify-center self-start rounded-full border border-[rgba(var(--accent-gold-rgb),0.25)] bg-[rgba(var(--accent-gold-rgb),0.12)] px-2 py-1 text-xs font-semibold tabular-nums text-[var(--accent-gold-text)]" aria-label={`${documents.length} documents`}>
@@ -535,7 +543,7 @@ export default function DocumentsPage() {
 									description={category.description}
 									actions={
 										<JXBox padding="none" border={false} style={{width: '40px', height: '40px', borderRadius: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: category.iconBg, color: category.iconColor}}>
-											<Icon style={{ fontSize: 20 }} />
+											<Icon className="h-5 w-5" />
 										</JXBox>
 									}
 								>
@@ -544,22 +552,22 @@ export default function DocumentsPage() {
 											<JXBox padding="none" border={false} key={document.id} className="hover:-translate-y-0.5 hover:!shadow-[0_16px_32px_rgba(var(--text-primary-rgb),0.1)]" style={{borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)', boxShadow: '0 8px 20px rgba(var(--text-primary-rgb), 0.06)', padding: '20px', cursor: 'pointer', transition: 'all 0.2s ease', display: 'flex', flexDirection: 'column', justifyContent: 'space-between'}} onClick={() => setPreviewDocument(document)}>
 												<div>
 													<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '12px'}}>
-														<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', flex: 1, wordBreak: 'break-all'}}>
+														<p className="text-sm leading-relaxed" style={{fontWeight: 700, color: 'var(--text-primary)', flex: 1, wordBreak: 'break-all'}}>
 															{document.name}
 														</p>
-														<JXBox padding="none" border={false} style={{paddingLeft: '8px', paddingRight: '8px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '8px', fontSize: '0.625rem', fontWeight: 700, textTransform: 'uppercase', backgroundColor: 'var(--background)', border: '1px solid var(--border)', color: 'var(--text-secondary)', marginLeft: '8px', flexShrink: 0}}>
+														<JXBox padding="none" border={false} className="text-[0.625rem]" style={{paddingLeft: '8px', paddingRight: '8px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '8px', fontWeight: 700, textTransform: 'uppercase', backgroundColor: 'var(--background)', border: '1px solid var(--border)', color: 'var(--text-secondary)', marginLeft: '8px', flexShrink: 0}}>
 															{document.fileType.split('/')[1] || 'FILE'}
 														</JXBox>
 													</JXBox>
 
-													<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '16px', marginBottom: '12px', fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+													<JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '16px', marginBottom: '12px', color: 'var(--text-secondary)'}}>
 														<JXBox padding="none" border={false} style={{paddingLeft: '12px', paddingRight: '12px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '8px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', textTransform: 'capitalize', fontWeight: 600}}>
 															{document.category.replace('_', ' ').toLowerCase()}
 														</JXBox>
 														<span className="self-center font-mono">{formatSize(document.fileSize)}</span>
 													</JXBox>
 													
-													<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+													<JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
 														Uploaded by {document.uploadedBy} on {new Date(document.createdAt).toLocaleDateString()}
 													</JXBox>
 												</div>
@@ -667,7 +675,7 @@ export default function DocumentsPage() {
 											<StatusBadge status={inv.status} size="sm" />
 										</div>
 
-										<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px'}}>
+										<p className="text-sm leading-relaxed mb-1" style={{fontWeight: 700, color: 'var(--text-primary)'}}>
 											{inv.user?.name || inv.user?.email || 'Customer'}
 										</p>
 
@@ -752,13 +760,13 @@ export default function DocumentsPage() {
                             },
                         ].map((item) => (
                             <JXBox padding="none" border={false} key={item.title} style={{padding: '12px', border: '1px solid var(--border)', borderRadius: '16px', backgroundColor: 'var(--background)'}}>
-                                <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--accent-gold)', marginBottom: '6px'}}>
+                                <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--accent-gold-text)', marginBottom: '6px'}}>
                                     {item.icon}
-                                    <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-primary)'}}>
+                                    <p className="text-xs leading-relaxed" style={{fontWeight: 700, color: 'var(--text-primary)'}}>
                                         {item.title}
                                     </p>
                                 </JXBox>
-                                <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.55}}>
+                                <p className="text-xs leading-relaxed" style={{color: 'var(--text-secondary)', lineHeight: 1.55}}>
                                     {item.text}
                                 </p>
                             </JXBox>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   RefreshCw,
   CheckCircle2,
@@ -17,9 +17,7 @@ import {
   Key,
   ChevronDown,
   ChevronUp,
-  Terminal,
   Zap,
-  Info,
   MapPin,
   Navigation,
   Radio,
@@ -29,27 +27,18 @@ import {
   EyeOff,
   Search,
   Wifi,
-  WifiOff,
   Timer,
-  ArrowUpDown,
-  BarChart3,
-  PieChart,
   TrendingUp,
   Package,
   Bell,
-  MessageSquare,
-  Smartphone,
-  Webhook,
   Download,
   FlaskConical,
   Layers,
-  List,
   Loader2,
-  Trash2,
   AlertCircle,
 } from 'lucide-react';
 import { DashboardGrid, DashboardPanel } from '@/components/dashboard/DashboardSurface';
-import { Button, IconButton, StatsCard, StatusBadge, toast } from '@/components/design-system';
+import { BareSelect, Button, FormField, IconButton, StatsCard, StatusBadge, toast } from '@/components/design-system';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -153,9 +142,6 @@ const formatExpiryTime = (seconds: number | null) => {
   if (hours > 0) return `${hours}h ${minutes}m remaining`;
   return `${minutes}m remaining`;
 };
-
-const statusColor = (success: boolean | undefined | null) =>
-  success ? 'success' : 'error';
 
 const statusIcon = (success: boolean | undefined | null) =>
   success ? CheckCircle2 : XCircle;
@@ -515,7 +501,7 @@ export function TrackingDiagnosticsPanel() {
           </p>
         </div>
         <div style={{display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap'}}>
-          <span className="flex shrink-0 items-center gap-2"><button type="button" role="switch" aria-checked={autoRefresh} onClick={() => setAutoRefresh(!(autoRefresh))} className="relative h-5 w-9 shrink-0 rounded-full transition-colors" style={{ backgroundColor: autoRefresh ? 'var(--accent-gold)' : 'rgba(var(--border-rgb),0.6)' }}><span className="absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all" style={{ left: autoRefresh ? '18px' : '2px' }} /></button><p style={{fontSize: '0.75rem', color: 'var(--text-secondary)', whiteSpace: 'nowrap'}}>Auto-refresh 30s</p></span>
+          <span className="flex shrink-0 items-center gap-2"><button type="button" role="switch" aria-checked={autoRefresh} aria-label="Auto-refresh every 30 seconds" onClick={() => setAutoRefresh(!(autoRefresh))} className="relative h-5 w-9 shrink-0 rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(var(--accent-gold-rgb),0.5)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--panel)]" style={{ backgroundColor: autoRefresh ? 'var(--accent-gold)' : 'rgba(var(--border-rgb),0.6)' }}><span className="absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all" style={{ left: autoRefresh ? '18px' : '2px' }} /></button><p className="text-xs" style={{ color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>Auto-refresh 30s</p></span>
           <Button variant="outline" size="sm" icon={<Download className="w-4 h-4" />} onClick={handleExportReport}>
             Export Report
           </Button>
@@ -544,7 +530,7 @@ export function TrackingDiagnosticsPanel() {
 
             {/* Status Distribution Bar Chart */}
             <div style={{marginTop: '24px'}}>
-              <p style={{fontSize: '0.6875rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '12px'}}>
+              <p className="text-[0.6875rem] font-semibold uppercase text-[var(--text-secondary)]" style={{ marginBottom: '12px' }}>
                 Status Distribution
               </p>
               <div style={{display: 'flex', flexDirection: 'column', gap: '8px'}}>
@@ -555,16 +541,16 @@ export function TrackingDiagnosticsPanel() {
                     const color = STATUS_COLORS[status] || '#6b7280';
                     return (
                       <div key={status} style={{display: 'flex', alignItems: 'center', gap: '12px'}}>
-                        <p style={{minWidth: 100, fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)'}}>
+                        <p className="text-xs font-semibold text-[var(--text-secondary)]" style={{minWidth: 100}}>
                           {STATUS_LABELS[status] || status}
                         </p>
                         <div style={{flex: 1, position: 'relative', height: 22, borderRadius: '12px', backgroundColor: 'var(--background)', overflow: 'hidden'}}>
                           <div style={{height: '100%', width: `${pct}%`, borderRadius: '12px', backgroundColor: color, opacity: 0.7, transition: 'width 0.5s ease'}} />
-                          <p style={{position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)', fontSize: '0.625rem', fontWeight: 700, color: pct > 15 ? 'white' : 'var(--text-secondary)'}}>
+                          <p className="text-[0.625rem] font-bold" style={{position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)', color: pct > 15 ? 'white' : 'var(--text-secondary)'}}>
                             {count}
                           </p>
                         </div>
-                        <p style={{minWidth: 40, textAlign: 'right', fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)'}}>
+                        <p className="text-xs font-semibold text-[var(--text-secondary)]" style={{minWidth: 40, textAlign: 'right'}}>
                           {pct.toFixed(1)}%
                         </p>
                       </div>
@@ -577,17 +563,17 @@ export function TrackingDiagnosticsPanel() {
             <DashboardGrid className="mt-6 grid-cols-1 md:grid-cols-2">
               {stats.carrierDistribution.length > 0 && (
                 <div style={{padding: '16px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--background)'}}>
-                  <p style={{fontSize: '0.6875rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '12px'}}>
+                  <p className="text-[0.6875rem] font-semibold uppercase text-[var(--text-secondary)]" style={{ marginBottom: '12px' }}>
                     <Ship className="w-3.5 h-3.5 inline mr-1" /> Top Carriers
                   </p>
                   <div style={{display: 'flex', flexDirection: 'column', gap: '6px'}}>
                     {stats.carrierDistribution.slice(0, 8).map((c) => (
                       <div key={c.carrier} style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
-                        <p style={{flex: 1, fontSize: '0.75rem', color: 'var(--text-primary)'}}>{c.carrier}</p>
+                        <p className="text-xs text-[var(--text-primary)]" style={{flex: 1}}>{c.carrier}</p>
                         <div style={{width: 120, height: 6, borderRadius: '8px', backgroundColor: 'var(--panel)', overflow: 'hidden'}}>
                           <div style={{height: '100%', width: `${(c.count / Math.max(...stats.carrierDistribution.map(x => x.count))) * 100}%`, borderRadius: '8px', backgroundColor: 'var(--accent-gold)', opacity: 0.7}} />
                         </div>
-                        <p style={{minWidth: 30, textAlign: 'right', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-primary)'}}>{c.count}</p>
+                        <p className="text-xs font-bold text-[var(--text-primary)]" style={{minWidth: 30, textAlign: 'right'}}>{c.count}</p>
                       </div>
                     ))}
                   </div>
@@ -595,17 +581,17 @@ export function TrackingDiagnosticsPanel() {
               )}
               {stats.topDestinations.length > 0 && (
                 <div style={{padding: '16px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--background)'}}>
-                  <p style={{fontSize: '0.6875rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '12px'}}>
+                  <p className="text-[0.6875rem] font-semibold uppercase text-[var(--text-secondary)]" style={{ marginBottom: '12px' }}>
                     <MapPin className="w-3.5 h-3.5 inline mr-1" /> Top Destinations
                   </p>
                   <div style={{display: 'flex', flexDirection: 'column', gap: '6px'}}>
                     {stats.topDestinations.map((d) => (
                       <div key={d.port} style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
-                        <p style={{flex: 1, fontSize: '0.75rem', color: 'var(--text-primary)'}}>{d.port}</p>
+                        <p className="text-xs text-[var(--text-primary)]" style={{flex: 1}}>{d.port}</p>
                         <div style={{width: 120, height: 6, borderRadius: '8px', backgroundColor: 'var(--panel)', overflow: 'hidden'}}>
                           <div style={{height: '100%', width: `${(d.count / Math.max(...stats.topDestinations.map(x => x.count))) * 100}%`, borderRadius: '8px', backgroundColor: '#06b6d4', opacity: 0.7}} />
                         </div>
-                        <p style={{minWidth: 30, textAlign: 'right', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-primary)'}}>{d.count}</p>
+                        <p className="text-xs font-bold text-[var(--text-primary)]" style={{minWidth: 30, textAlign: 'right'}}>{d.count}</p>
                       </div>
                     ))}
                   </div>
@@ -652,7 +638,7 @@ export function TrackingDiagnosticsPanel() {
           <StatsCard
             title="Token Expiry"
             value={
-              <p style={{fontSize: '0.875rem', fontWeight: 600, color: s?.isTokenExpired ? 'var(--error)' : 'var(--text-primary)'}}>
+              <p className="text-sm font-semibold" style={{ color: s?.isTokenExpired ? 'var(--error)' : 'var(--text-primary)' }}>
                 {s?.tokenExpiresAt ? new Date(s.tokenExpiresAt).toLocaleString() : 'N/A'}
               </p>
             }
@@ -674,20 +660,20 @@ export function TrackingDiagnosticsPanel() {
         <div style={{marginTop: '16px', display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'center'}}>
           <div style={{display: 'flex', alignItems: 'center', gap: '12px', paddingLeft: '16px', paddingRight: '16px', paddingTop: '12px', paddingBottom: '12px', borderRadius: '16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)'}}>
             <Key className="w-4 h-4 text-cyan-500" />
-            <p style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+            <p className="text-xs text-[var(--text-secondary)]">
               Anon Key: <strong className="text-[var(--text-primary)]">{showSecrets ? s?.maskedAnonKey || '—' : '••••••••'}</strong>
             </p>
             <IconButton  onClick={() => setShowSecrets(!showSecrets)} style={{color: 'var(--text-secondary)'}} variant="ghost" size="sm" ariaLabel={showSecrets ? 'Hide secrets' : 'Show secrets'} icon={showSecrets ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}></IconButton>
           </div>
           <div style={{display: 'flex', alignItems: 'center', gap: '12px', paddingLeft: '16px', paddingRight: '16px', paddingTop: '12px', paddingBottom: '12px', borderRadius: '16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)'}}>
             <Globe className="w-4 h-4 text-cyan-500" />
-            <p style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+            <p className="text-xs text-[var(--text-secondary)]">
               URL: <strong className="text-[var(--text-primary)]">{s?.supabaseUrl || '—'}</strong>
             </p>
           </div>
           <div style={{display: 'flex', alignItems: 'center', gap: '12px', paddingLeft: '16px', paddingRight: '16px', paddingTop: '12px', paddingBottom: '12px', borderRadius: '16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)'}}>
             <Database className="w-4 h-4 text-cyan-500" />
-            <p style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+            <p className="text-xs text-[var(--text-secondary)]">
               User ID: <strong className="text-[var(--text-primary)]">{s?.userId ? `${s.userId.slice(0, 12)}...` : '—'}</strong>
             </p>
           </div>
@@ -737,14 +723,14 @@ export function TrackingDiagnosticsPanel() {
           <div style={{padding: '20px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--background)'}}>
             <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px'}}>
               <div style={{display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: '1 1 auto'}}>
-                <div style={{padding: '8px', borderRadius: '12px', backgroundColor: isTokenValid ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.12)'}}>
+                <div style={{padding: '8px', borderRadius: '12px', backgroundColor: isTokenValid ? 'rgba(var(--success-rgb), 0.12)' : 'rgba(var(--error-rgb), 0.12)'}}>
                   <Database className={`w-4 h-4 ${isTokenValid ? 'text-emerald-500' : 'text-red-500'}`} />
                 </div>
                 <div style={{minWidth: 0}}>
-                  <p style={{fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text-primary)'}}>
+                  <p className="text-[0.8125rem] font-bold text-[var(--text-primary)]">
                     Supabase ContainerTracking
                   </p>
-                  <p style={{fontSize: '0.6875rem', color: 'var(--text-secondary)'}}>
+                  <p className="text-[0.6875rem] text-[var(--text-secondary)]">
                     Primary Live Engine
                   </p>
                 </div>
@@ -752,7 +738,7 @@ export function TrackingDiagnosticsPanel() {
               <div style={{flexShrink: 0}}><StatusBadge status={isTokenValid ? 'ACTIVE' : 'ERROR'} size="sm" /></div>
             </div>
             <div role="separator" style={{borderColor: 'var(--border)', marginBottom: '12px'}} className="border-t border-[var(--border)]" />
-            <div style={{display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+            <div className="text-xs text-[var(--text-secondary)]" style={{display: 'flex', justifyContent: 'space-between'}}>
               <span>Token: {isTokenValid ? 'Valid' : s?.isTokenExpired ? 'Expired' : 'Missing'}</span>
               <span>{s?.hasRefreshToken ? 'Refresh ✓' : 'No Refresh'}</span>
             </div>
@@ -766,10 +752,10 @@ export function TrackingDiagnosticsPanel() {
                   <Ship className="w-4 h-4 text-cyan-500" />
                 </div>
                 <div style={{minWidth: 0}}>
-                  <p style={{fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text-primary)'}}>
+                  <p className="text-[0.8125rem] font-bold text-[var(--text-primary)]">
                     Turkon Line
                   </p>
-                  <p style={{fontSize: '0.6875rem', color: 'var(--text-secondary)'}}>
+                  <p className="text-[0.6875rem] text-[var(--text-secondary)]">
                     {data?.turkon?.name || 'Direct API'}
                   </p>
                 </div>
@@ -777,7 +763,7 @@ export function TrackingDiagnosticsPanel() {
               <div style={{flexShrink: 0}}><StatusBadge status={data?.turkon?.status || 'ACTIVE'} size="sm" /></div>
             </div>
             <div role="separator" style={{borderColor: 'var(--border)', marginBottom: '12px'}} className="border-t border-[var(--border)]" />
-            <div style={{display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+            <div className="text-xs text-[var(--text-secondary)]" style={{display: 'flex', justifyContent: 'space-between'}}>
               <span>Prefix: <strong className="text-[var(--text-primary)]">{data?.turkon?.targetPrefix || 'TRKU'}</strong></span>
               <Button variant="ghost" size="sm" onClick={() => handleQuickTest('turkon')}>
                 Test
@@ -793,10 +779,10 @@ export function TrackingDiagnosticsPanel() {
                   <Anchor className="w-4 h-4 text-purple-500" />
                 </div>
                 <div style={{minWidth: 0}}>
-                  <p style={{fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text-primary)'}}>
+                  <p className="text-[0.8125rem] font-bold text-[var(--text-primary)]">
                     PGL Legacy
                   </p>
-                  <p style={{fontSize: '0.6875rem', color: 'var(--text-secondary)'}}>
+                  <p className="text-[0.6875rem] text-[var(--text-secondary)]">
                     Upstream Fallback
                   </p>
                 </div>
@@ -804,7 +790,7 @@ export function TrackingDiagnosticsPanel() {
               <div style={{flexShrink: 0}}><StatusBadge status={data?.pgl?.status || 'ACTIVE'} size="sm" /></div>
             </div>
             <div role="separator" style={{borderColor: 'var(--border)', marginBottom: '12px'}} className="border-t border-[var(--border)]" />
-            <div style={{display: 'flex', justifyContent: 'space-between', gap: '12px', fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+            <div className="text-xs text-[var(--text-secondary)]" style={{display: 'flex', justifyContent: 'space-between', gap: '12px'}}>
               <span title={data?.pgl?.protocol || undefined} style={{minWidth: 0, flex: '1 1 auto', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}}>Protocol: {data?.pgl?.protocol ? `${data.pgl.protocol.slice(0, 28)}…` : '—'}</span>
               <Button variant="ghost" size="sm" onClick={() => handleQuickTest('pgl')}>
                 Test
@@ -816,14 +802,14 @@ export function TrackingDiagnosticsPanel() {
           <div style={{padding: '20px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--background)'}}>
             <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px'}}>
               <div style={{display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: '1 1 auto'}}>
-                <div style={{padding: '8px', borderRadius: '12px', backgroundColor: 'rgba(251,191,36,0.12)'}}>
+                <div style={{padding: '8px', borderRadius: '12px', backgroundColor: 'rgba(var(--warning-rgb), 0.12)'}}>
                   <Globe className="w-4 h-4 text-amber-500" />
                 </div>
                 <div style={{minWidth: 0}}>
-                  <p style={{fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text-primary)'}}>
+                  <p className="text-[0.8125rem] font-bold text-[var(--text-primary)]">
                     Public API Gateway
                   </p>
-                  <p style={{fontSize: '0.6875rem', color: 'var(--text-secondary)'}}>
+                  <p className="text-[0.6875rem] text-[var(--text-secondary)]">
                     {data?.publicGateway?.keyCount || 0} key(s) configured
                   </p>
                 </div>
@@ -831,7 +817,7 @@ export function TrackingDiagnosticsPanel() {
               <div style={{flexShrink: 0}}><StatusBadge status={data?.publicGateway?.keysConfigured ? 'ACTIVE' : 'INACTIVE'} size="sm" /></div>
             </div>
             <div role="separator" style={{borderColor: 'var(--border)', marginBottom: '12px'}} className="border-t border-[var(--border)]" />
-            <div style={{display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+            <div className="text-xs text-[var(--text-secondary)]" style={{display: 'flex', justifyContent: 'space-between'}}>
               <span>Endpoints: {data?.publicGateway?.endpoints?.length || 0}</span>
               <Button variant="ghost" size="sm" onClick={() => handleQuickTest('public-api')}>
                 Test
@@ -850,12 +836,12 @@ export function TrackingDiagnosticsPanel() {
               return (
                 <div key={i} style={{display: 'flex', alignItems: 'center', gap: '12px', paddingLeft: '16px', paddingRight: '16px', paddingTop: '8px', paddingBottom: '8px', borderRadius: '12px', backgroundColor: 'var(--background)', border: '1px solid var(--border)'}}>
                   <div style={{width: 80, flexShrink: 0}}>
-                    <p style={{fontSize: '0.625rem', fontWeight: 600, color: 'var(--text-secondary)'}}>{meta?.label || r.target}</p>
+                    <p className="text-[0.625rem] font-semibold text-[var(--text-secondary)]">{meta?.label || r.target}</p>
                   </div>
                   <div style={{flex: 1, height: 6, borderRadius: '8px', backgroundColor: 'var(--panel)', overflow: 'hidden'}}>
-                    <div style={{height: '100%', borderRadius: '8px', backgroundColor: r.success ? '#10b981' : '#ef4444', width: `${Math.min(100, (r.latencyMs / 5000) * 100)}%`, transition: 'width 0.3s ease'}} />
+                    <div style={{height: '100%', borderRadius: '8px', backgroundColor: r.success ? 'var(--success)' : 'var(--error)', width: `${Math.min(100, (r.latencyMs / 5000) * 100)}%`, transition: 'width 0.3s ease'}} />
                   </div>
-                  <p style={{minWidth: 60, textAlign: 'right', fontSize: '0.75rem', fontWeight: 700, fontFamily: 'monospace', color: r.latencyMs < 500 ? '#10b981' : r.latencyMs < 2000 ? '#f59e0b' : '#ef4444'}}>
+                  <p className="text-xs font-bold" style={{minWidth: 60, textAlign: 'right', fontFamily: 'monospace', color: r.latencyMs < 500 ? 'var(--success)' : r.latencyMs < 2000 ? 'var(--warning)' : 'var(--error)'}}>
                     {r.latencyMs}ms
                   </p>
                   {r.success ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> : <XCircle className="w-3.5 h-3.5 text-red-500" />}
@@ -881,28 +867,40 @@ export function TrackingDiagnosticsPanel() {
         {/* Controls */}
         <div style={{display: 'flex', flexWrap: 'wrap', gap: '16px', marginBottom: '24px'}}>
           <div style={{flex: '1 1 200px', minWidth: 160}}>
-            <p style={{fontSize: '0.6875rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+            <p className="text-[0.6875rem] font-semibold uppercase text-[var(--text-secondary)]" style={{ marginBottom: '4px' }}>
               Test Target
             </p>
             <div style={{display: 'flex', flexWrap: 'wrap', gap: '4px'}}>
               {(Object.entries(testTargetMeta) as [TestTarget, typeof testTargetMeta[TestTarget]][]).map(([key, meta]) => {
                 const Icon = meta.icon;
                 return (
-                  <button type="button" key={key} onClick={() => setTestTarget(key)} style={{fontWeight: 600, fontSize: '0.75rem', backgroundColor: testTarget === key ? 'rgba(var(--accent-gold-rgb), 0.15)' : undefined, borderColor: testTarget === key ? 'var(--accent-gold)' : 'var(--border)', color: testTarget === key ? 'var(--accent-gold)' : 'var(--text-secondary)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{<Icon className="w-3.5 h-3.5" />}{meta.label}</button>
+                  <Button
+                    type="button"
+                    key={key}
+                    variant="outline"
+                    size="sm"
+                    aria-pressed={testTarget === key}
+                    onClick={() => setTestTarget(key)}
+                    icon={<Icon className="w-3.5 h-3.5" />}
+                    className={`!h-auto !rounded-full !px-2 !py-0.5 !text-[0.6875rem] !font-medium ${testTarget === key ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : ''}`}
+                    style={testTarget === key ? { backgroundColor: 'rgba(var(--accent-gold-rgb), 0.15)' } : undefined}
+                  >
+                    {meta.label}
+                  </Button>
                 );
               })}
             </div>
           </div>
 
           <div style={{flex: '1 1 240px', minWidth: 180}}>
-            <p style={{fontSize: '0.6875rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+            <p className="text-[0.6875rem] font-semibold uppercase text-[var(--text-secondary)]" style={{ marginBottom: '4px' }}>
               {testTarget === 'supabase-vessel' ? 'Vessel IMO Number' : 'Container / Tracking Number'}
             </p>
             <div style={{display: 'flex', gap: '8px'}}>
-              <div style={{flex: 1}}><input value={testTarget === 'supabase-vessel' ? vesselImo : trackingNumber} onChange={(e) => {
+              <div style={{flex: 1}}><FormField value={testTarget === 'supabase-vessel' ? vesselImo : trackingNumber} onChange={(e) => {
                   if (testTarget === 'supabase-vessel') setVesselImo(e.target.value);
                   else setTrackingNumber(e.target.value);
-                }} onKeyDown={(e) => { if (e.key === 'Enter') handleRunTest(); }} placeholder={testTarget === 'supabase-vessel' ? 'e.g. 9811000' : 'e.g. TRKU3019842'} className="ds-form-field-control w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] px-2.5 py-1.5 text-[0.8125rem] border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]" /></div>
+                }} onKeyDown={(e) => { if (e.key === 'Enter') handleRunTest(); }} placeholder={testTarget === 'supabase-vessel' ? 'e.g. 9811000' : 'e.g. TRKU3019842'} aria-label={testTarget === 'supabase-vessel' ? 'Vessel IMO number' : 'Container or tracking number'} className="rounded-lg bg-[var(--background)] px-2.5 py-1.5 text-[0.8125rem]" /></div>
               <Button
                 variant="primary"
                 size="sm"
@@ -919,12 +917,22 @@ export function TrackingDiagnosticsPanel() {
         {/* Quick Test Buttons from Recent Containers */}
         {data?.recentContainers && data.recentContainers.length > 0 && (
           <div style={{marginBottom: '20px'}}>
-            <p style={{fontSize: '0.6875rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '6px'}}>
+            <p className="text-[0.6875rem] font-semibold uppercase text-[var(--text-secondary)]" style={{ marginBottom: '6px' }}>
               Quick Test — Recent Containers
             </p>
             <div style={{display: 'flex', flexWrap: 'wrap', gap: '6px'}}>
               {data.recentContainers.slice(0, 6).map((c) => (
-                <button type="button" key={c.id} onClick={() => handleQuickTest('supabase-container', c.containerNumber)} style={{fontSize: '0.75rem', fontWeight: 600, backgroundColor: 'var(--background)', border: '1px solid var(--border)', color: 'var(--text-secondary)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{<Search className="w-3 h-3" />}{`${c.containerNumber} (${c.status})`}</button>
+                <Button
+                  type="button"
+                  key={c.id}
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleQuickTest('supabase-container', c.containerNumber)}
+                  icon={<Search className="w-3 h-3" />}
+                  className="!h-auto !rounded-full !px-2 !py-0.5 !text-[0.6875rem] !font-medium"
+                >
+                  {`${c.containerNumber} (${c.status})`}
+                </Button>
               ))}
             </div>
           </div>
@@ -932,7 +940,7 @@ export function TrackingDiagnosticsPanel() {
 
         {/* Result Display */}
         {testResult && (
-          <div style={{borderRadius: '16px', border: '1px solid', borderColor: testResult.success ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)', backgroundColor: testResult.success ? 'rgba(16,185,129,0.04)' : 'rgba(239,68,68,0.04)', overflow: 'hidden'}}>
+          <div style={{borderRadius: '16px', border: '1px solid', borderColor: testResult.success ? 'rgba(var(--success-rgb), 0.3)' : 'rgba(var(--error-rgb), 0.3)', backgroundColor: testResult.success ? 'rgba(var(--success-rgb), 0.04)' : 'rgba(var(--error-rgb), 0.04)', overflow: 'hidden'}}>
             {/* Result Header */}
             <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingLeft: '20px', paddingRight: '20px', paddingTop: '12px', paddingBottom: '12px', borderBottom: '1px solid var(--border)', flexWrap: 'wrap', gap: '8px'}}>
               <div style={{display: 'flex', alignItems: 'center', gap: '16px'}}>
@@ -942,10 +950,10 @@ export function TrackingDiagnosticsPanel() {
                   <XCircle className="w-5 h-5 text-red-500" />
                 )}
                 <div>
-                  <p style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)'}}>
+                  <p className="text-sm font-bold text-[var(--text-primary)]">
                     {testResult.target ? (testTargetMeta[testResult.target as TestTarget]?.label || testResult.target) : 'Result'}
                   </p>
-                  <p style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+                  <p className="text-xs text-[var(--text-secondary)]">
                     HTTP {testResult.httpStatus || '—'} · {testResult.latencyMs}ms · {testResult.message || testResult.error || 'No message'}
                   </p>
                 </div>
@@ -972,7 +980,7 @@ export function TrackingDiagnosticsPanel() {
 
             {/* Result Body */}
             {jsonExpanded && (
-              <div style={{padding: '20px', maxHeight: 400, overflow: 'auto', fontFamily: '"JetBrains Mono", "Fira Code", monospace', fontSize: '0.75rem', lineHeight: 1.6, color: 'var(--text-primary)', whiteSpace: 'pre'}}>
+              <div className="text-xs" style={{padding: '20px', maxHeight: 400, overflow: 'auto', fontFamily: '"JetBrains Mono", "Fira Code", monospace', lineHeight: 1.6, color: 'var(--text-primary)', whiteSpace: 'pre'}}>
                 {JSON.stringify(testResult, null, 2)}
               </div>
             )}
@@ -982,7 +990,7 @@ export function TrackingDiagnosticsPanel() {
         {/* Test History */}
         {testHistory.length > 0 && (
           <div style={{marginTop: '20px'}}>
-            <p style={{fontSize: '0.6875rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '8px'}}>
+            <p className="text-[0.6875rem] font-semibold uppercase text-[var(--text-secondary)]" style={{ marginBottom: '8px' }}>
               Test History ({testHistory.length})
             </p>
             <div style={{display: 'flex', flexDirection: 'column', gap: '4px'}}>
@@ -992,13 +1000,13 @@ export function TrackingDiagnosticsPanel() {
                 return (
                   <div key={i} onClick={() => { setTestResult(h); setJsonExpanded(true); }} style={{display: 'flex', alignItems: 'center', gap: '12px', paddingLeft: '16px', paddingRight: '16px', paddingTop: '8px', paddingBottom: '8px', borderRadius: '12px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', cursor: 'pointer', transition: 'all 0.15s ease'}}>
                     <Icon className={`w-4 h-4 ${h.success ? 'text-emerald-500' : 'text-red-500'}`} />
-                    <p style={{flex: 1, fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+                    <p className="text-xs font-semibold text-[var(--text-primary)]" style={{flex: 1}}>
                       {meta?.label || h.target}
                     </p>
-                    <p style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+                    <p className="text-xs text-[var(--text-secondary)]">
                       {h.latencyMs}ms
                     </p>
-                    <p style={{fontSize: '0.75rem', color: h.success ? 'var(--text-secondary)' : 'var(--error)'}}>
+                    <p className={`text-xs ${h.success ? 'text-[var(--text-secondary)]' : 'text-[var(--error)]'}`}>
                       {h.message || h.error || (h.success ? 'OK' : 'Failed')}
                     </p>
                   </div>
@@ -1013,11 +1021,11 @@ export function TrackingDiagnosticsPanel() {
       <DashboardPanel title="Bulk Batch Testing" description="Test multiple containers at once against the Supabase tracking API">
         <div style={{display: 'flex', flexWrap: 'wrap', gap: '16px'}}>
           <div style={{flex: '1 1 300px'}}>
-            <p style={{fontSize: '0.6875rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Container Numbers (one per line)</p>
-            <div style={{width: '100%'}}><textarea rows={4} value={bulkContainers} onChange={(e) => setBulkContainers(e.target.value)} placeholder="TRKU3019842\nMSKU9048123\nHLCU1234567" className="ds-form-field-control w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] px-3 py-2 text-[0.875rem] border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)] min-h-[80px] resize-y leading-[1.5]" /></div>
+            <p className="text-[0.6875rem] font-semibold uppercase text-[var(--text-secondary)]" style={{ marginBottom: '4px' }}>Container Numbers (one per line)</p>
+            <div style={{width: '100%'}}><FormField multiline rows={4} value={bulkContainers} onChange={(e) => setBulkContainers(e.target.value)} placeholder={'TRKU3019842\nMSKU9048123\nHLCU1234567'} aria-label="Container numbers, one per line" className="rounded-lg bg-[var(--background)] px-3 py-2 text-[0.875rem]" /></div>
           </div>
           <div style={{flex: '1 1 200px'}}>
-            <p style={{fontSize: '0.6875rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>&nbsp;</p>
+            <p className="text-[0.6875rem] font-semibold uppercase text-[var(--text-secondary)]" style={{ marginBottom: '4px' }}>&nbsp;</p>
             <div style={{display: 'flex', flexDirection: 'column', gap: '8px'}}>
               <Button variant="primary" size="sm" icon={bulkRunning ? <Loader2 className="w-4 h-4 animate-spin" /> : <Layers className="w-4 h-4" />} onClick={handleBulkTest} disabled={bulkRunning}>
                 {bulkRunning ? `Testing... ${bulkProgress}%` : 'Run Batch Test'}
@@ -1029,17 +1037,17 @@ export function TrackingDiagnosticsPanel() {
 
         {bulkResults.length > 0 && (
           <div style={{marginTop: '16px'}}>
-            <p style={{fontSize: '0.6875rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '8px'}}>
+            <p className="text-[0.6875rem] font-semibold uppercase text-[var(--text-secondary)]" style={{ marginBottom: '8px' }}>
               Results ({bulkResults.filter(r => r.success).length}/{bulkResults.length} succeeded)
             </p>
             <div style={{display: 'flex', flexDirection: 'column', gap: '4px', maxHeight: 300, overflow: 'auto'}}>
               {bulkResults.map((r, i) => (
                 <div key={i} style={{display: 'flex', alignItems: 'center', gap: '12px', paddingLeft: '16px', paddingRight: '16px', paddingTop: '10px', paddingBottom: '10px', borderRadius: '12px', backgroundColor: 'var(--background)', border: '1px solid var(--border)'}}>
                   {r.success ? <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" /> : <XCircle className="w-4 h-4 text-red-500 shrink-0" />}
-                  <p style={{flex: 1, fontSize: '0.75rem', fontWeight: 600, fontFamily: 'monospace', color: 'var(--text-primary)'}}>{r.trackingNumber || r.target}</p>
-                  <p style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>{r.latencyMs}ms</p>
-                  <p style={{fontSize: '0.75rem', color: r.success ? 'var(--text-secondary)' : 'var(--error)'}}>{r.message || r.error || (r.success ? 'OK' : 'Failed')}</p>
-                  <p style={{fontSize: '0.625rem', color: 'var(--text-secondary)'}}>Events: {(r as any).eventsCount ?? '—'}</p>
+                  <p className="text-xs font-semibold text-[var(--text-primary)]" style={{flex: 1, fontFamily: 'monospace'}}>{r.trackingNumber || r.target}</p>
+                  <p className="text-xs text-[var(--text-secondary)]">{r.latencyMs}ms</p>
+                  <p className={`text-xs ${r.success ? 'text-[var(--text-secondary)]' : 'text-[var(--error)]'}`}>{r.message || r.error || (r.success ? 'OK' : 'Failed')}</p>
+                  <p className="text-[0.625rem] text-[var(--text-secondary)]">Events: {typeof r.eventsCount === 'number' ? r.eventsCount : '—'}</p>
                 </div>
               ))}
             </div>
@@ -1051,8 +1059,8 @@ export function TrackingDiagnosticsPanel() {
       <DashboardPanel title="Carrier Detection Playground" description="Identify ocean carriers from container numbers using ISO 6346 prefix matching">
         <div style={{display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'flex-end'}}>
           <div style={{flex: '1 1 240px'}}>
-            <p style={{fontSize: '0.6875rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Container Number or Carrier Name</p>
-            <div style={{width: '100%'}}><input value={carrierQuery} onChange={(e) => setCarrierQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') handleDetectCarrier(); }} placeholder="e.g. MSKU9048123, MSCU, Maersk" className="ds-form-field-control w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] px-2.5 py-1.5 text-[0.8125rem] border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]" /></div>
+            <p className="text-[0.6875rem] font-semibold uppercase text-[var(--text-secondary)]" style={{ marginBottom: '4px' }}>Container Number or Carrier Name</p>
+            <div style={{width: '100%'}}><FormField value={carrierQuery} onChange={(e) => setCarrierQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') handleDetectCarrier(); }} placeholder="e.g. MSKU9048123, MSCU, Maersk" aria-label="Container number or carrier name" className="rounded-lg bg-[var(--background)] px-2.5 py-1.5 text-[0.8125rem]" /></div>
           </div>
           <Button variant="primary" size="sm" icon={<FlaskConical className="w-4 h-4" />} onClick={handleDetectCarrier}>Detect Carrier</Button>
           <Button variant="outline" size="sm" icon={<Play className="w-4 h-4" />} onClick={() => handleQuickTest('supabase-container', carrierQuery)}>Test This Container</Button>
@@ -1065,8 +1073,8 @@ export function TrackingDiagnosticsPanel() {
                 <Ship className="w-6 h-6" style={{ color: carrierResult.color }} />
               </div>
               <div style={{flex: 1}}>
-                <p style={{fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)'}}>{carrierResult.carrier}</p>
-                <p style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+                <p className="text-base font-bold text-[var(--text-primary)]">{carrierResult.carrier}</p>
+                <p className="text-xs text-[var(--text-secondary)]">
                   SCAC: <strong className="text-[var(--text-primary)]">{carrierResult.scac}</strong>
                   {carrierResult.prefixes.length > 0 && <> · Prefixes: <strong className="text-[var(--text-primary)]">{carrierResult.prefixes.join(', ')}</strong></>}
                 </p>
@@ -1076,7 +1084,7 @@ export function TrackingDiagnosticsPanel() {
                 {carrierResult.isValid === false && <StatusBadge status="INVALID" size="sm" />}
                 {carrierResult.isValid === null && <StatusBadge status="UNKNOWN" size="sm" />}
                 {carrierResult.checkDigit !== undefined && (
-                  <p style={{fontSize: '0.625rem', color: 'var(--text-secondary)', marginTop: '4px'}}>Check digit: {carrierResult.checkDigit}</p>
+                  <p className="text-[0.625rem] text-[var(--text-secondary)]" style={{ marginTop: '4px' }}>Check digit: {carrierResult.checkDigit}</p>
                 )}
               </div>
             </div>
@@ -1088,23 +1096,21 @@ export function TrackingDiagnosticsPanel() {
       <DashboardPanel title="Milestone Alert Test" description="Test the multi-channel milestone notification system">
         <div style={{display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'flex-end'}}>
           <div style={{minWidth: 180}}>
-            <p style={{fontSize: '0.6875rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Milestone Type</p>
-            <div className="relative">
-              <select
-                value={milestoneType}
-                onChange={(e) => setMilestoneType(e.target.value)}
-                className="ds-select-control w-full appearance-none rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors px-2.5 py-1.5 text-[0.8125rem] pr-9 border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]"
-              >
-                {['VEHICLE_PICKED_UP', 'CONTAINER_LOADED', 'VESSEL_DEPARTED', 'ARRIVED_AT_PORT', 'CUSTOMS_CLEARED'].map((m) => (
-                  <option key={m} value={m}>{m.replace(/_/g, ' ')}</option>
-                ))}
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" aria-hidden="true" />
-            </div>
+            <p className="text-[0.6875rem] font-semibold uppercase text-[var(--text-secondary)]" style={{ marginBottom: '4px' }}>Milestone Type</p>
+            <BareSelect
+              aria-label="Milestone type"
+              value={milestoneType}
+              onChange={(e) => setMilestoneType(e.target.value)}
+              className="px-2.5 py-1.5 text-[0.8125rem]"
+              options={['VEHICLE_PICKED_UP', 'CONTAINER_LOADED', 'VESSEL_DEPARTED', 'ARRIVED_AT_PORT', 'CUSTOMS_CLEARED'].map((m) => ({
+                value: m,
+                label: m.replace(/_/g, ' '),
+              }))}
+            />
           </div>
           <div style={{flex: '1 1 200px'}}>
-            <p style={{fontSize: '0.6875rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Customer Phone (optional)</p>
-            <input value={milestonePhone} onChange={(e) => setMilestonePhone(e.target.value)} placeholder="+1 555 123 4567" className="ds-form-field-control w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] px-2.5 py-1.5 text-[0.8125rem] border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]" />
+            <p className="text-[0.6875rem] font-semibold uppercase text-[var(--text-secondary)]" style={{ marginBottom: '4px' }}>Customer Phone (optional)</p>
+            <FormField type="tel" value={milestonePhone} onChange={(e) => setMilestonePhone(e.target.value)} placeholder="+1 555 123 4567" aria-label="Customer phone (optional)" className="rounded-lg bg-[var(--background)] px-2.5 py-1.5 text-[0.8125rem]" />
           </div>
           <Button variant="primary" size="sm" icon={milestoneSending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Bell className="w-4 h-4" />} onClick={handleTestMilestone} disabled={milestoneSending}>
             {milestoneSending ? 'Sending...' : 'Test Milestone Alert'}
@@ -1112,17 +1118,17 @@ export function TrackingDiagnosticsPanel() {
         </div>
 
         {milestoneResult && (
-          <div style={{marginTop: '16px', padding: '16px', borderRadius: '16px', border: '1px solid', borderColor: milestoneResult.success ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)', backgroundColor: milestoneResult.success ? 'rgba(16,185,129,0.04)' : 'rgba(239,68,68,0.04)'}}>
+          <div style={{marginTop: '16px', padding: '16px', borderRadius: '16px', border: '1px solid', borderColor: milestoneResult.success ? 'rgba(var(--success-rgb), 0.3)' : 'rgba(var(--error-rgb), 0.3)', backgroundColor: milestoneResult.success ? 'rgba(var(--success-rgb), 0.04)' : 'rgba(var(--error-rgb), 0.04)'}}>
             <div style={{display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px'}}>
               {milestoneResult.success ? <CheckCircle2 className="w-4 h-4 text-emerald-500" /> : <AlertCircle className="w-4 h-4 text-amber-500" />}
-              <p style={{fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+              <p className="text-[0.8125rem] font-semibold text-[var(--text-primary)]">
                 {milestoneResult.success ? 'Alert dispatched' : milestoneResult.message || 'Dispatch completed with warnings'}
               </p>
             </div>
             {milestoneResult.channels && (
               <div style={{display: 'flex', gap: '12px'}}>
                 {Object.entries(milestoneResult.channels).map(([channel, sent]) => (
-                  <span key={channel} style={{fontSize: '0.625rem', fontWeight: 600}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{sent ? <CheckCircle2 className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}{channel}</span>
+                  <span key={channel} className="inline-flex items-center gap-1 rounded-full text-[0.6875rem] font-semibold px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{sent ? <CheckCircle2 className="w-3 h-3" /> : <XCircle className="w-3 h-3" />}{channel}</span>
                 ))}
               </div>
             )}
@@ -1134,8 +1140,8 @@ export function TrackingDiagnosticsPanel() {
       <DashboardPanel title="End-to-End Pipeline" description="Full tracking resolution pipeline test">
         <div style={{display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'flex-end'}}>
           <div style={{flex: '1 1 240px'}}>
-            <p style={{fontSize: '0.6875rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Container Number</p>
-            <input value={trackingNumber} onChange={(e) => setTrackingNumber(e.target.value)} placeholder="e.g. TRKU3019842" className="ds-form-field-control w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] px-2.5 py-1.5 text-[0.8125rem] border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]" />
+            <p className="text-[0.6875rem] font-semibold uppercase text-[var(--text-secondary)]" style={{ marginBottom: '4px' }}>Container Number</p>
+            <FormField value={trackingNumber} onChange={(e) => setTrackingNumber(e.target.value)} placeholder="e.g. TRKU3019842" aria-label="Container number" className="rounded-lg bg-[var(--background)] px-2.5 py-1.5 text-[0.8125rem]" />
           </div>
           <Button variant="primary" size="sm" icon={<Activity className="w-4 h-4" />} onClick={() => handleQuickTest('pipeline')} disabled={runningTest}>Run Full Pipeline</Button>
           <Button variant="outline" size="sm" icon={<Ship className="w-4 h-4" />} onClick={() => handleQuickTest('turkon')} disabled={runningTest}>Test Turkon Only</Button>

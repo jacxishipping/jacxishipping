@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { DashboardSurface, DashboardPanel, DashboardGrid, DashboardHeader } from '@/components/dashboard/DashboardSurface';
 import { Button, EmptyState, FormField, Skeleton, SkeletonTable, toast } from '@/components/design-system';
@@ -61,7 +61,7 @@ export default function PortalCustomersPage() {
   const [query, setQuery] = useState('');
   const [form, setForm] = useState({ name: '', email: '', phone: '', city: '', country: '', notes: '' });
 
-  const fetchCustomers = async () => {
+  const fetchCustomers = useCallback(async () => {
     try {
       setLoading(true);
       const response = await fetch(`/api/partner-portals/${portalId}/customers`, { cache: 'no-store' });
@@ -80,14 +80,14 @@ export default function PortalCustomersPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [portalId]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
       void fetchCustomers();
     }, 0);
     return () => clearTimeout(timer);
-  }, [portalId]);
+  }, [fetchCustomers]);
 
   const filteredCustomers = useMemo(() => {
     const value = query.trim().toLowerCase();
@@ -112,7 +112,7 @@ export default function PortalCustomersPage() {
     setEditingCustomerId(null);
   };
 
-  const handleDeleteCustomer = async (customerId: string) => {
+  const handleDeleteCustomer = useCallback(async (customerId: string) => {
     if (!confirm('Delete this portal customer? Shipments linked to it will become unassigned.')) {
       return;
     }
@@ -136,9 +136,9 @@ export default function PortalCustomersPage() {
     } finally {
       setDeletingCustomerId(null);
     }
-  };
+  }, [editingCustomerId, fetchCustomers, portalId]);
 
-  const handleIssueCustomerAccess = async (customer: PortalCustomer) => {
+  const handleIssueCustomerAccess = useCallback(async (customer: PortalCustomer) => {
     const fallbackEmail = customer.email || prompt('Enter the email address that should receive portal login access:', '') || '';
     const email = fallbackEmail.trim();
 
@@ -174,7 +174,7 @@ export default function PortalCustomersPage() {
     } finally {
       setIssuingAccessCustomerId(null);
     }
-  };
+  }, [fetchCustomers, portalId]);
 
 
   const columns = useMemo<Column<PortalCustomer>[]>(() => [
@@ -209,7 +209,7 @@ export default function PortalCustomersPage() {
       header: 'Actions',
       align: 'right',
       render: (_, row) => (
-        <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'nowrap', whiteSpace: 'nowrap' }} onClick={(e) => e.stopPropagation()}>
+        <div className="flex justify-end gap-2 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
           {viewer.canManageCustomers ? (
             <>
               <Button
@@ -250,7 +250,7 @@ export default function PortalCustomersPage() {
         </div>
       ),
     },
-  ], [deletingCustomerId, issuingAccessCustomerId, viewer.canManageCustomers]);
+  ], [deletingCustomerId, handleDeleteCustomer, handleIssueCustomerAccess, issuingAccessCustomerId, viewer.canManageCustomers]);
 
   const handleSaveCustomer = async () => {
     if (!form.name.trim()) {
@@ -340,7 +340,7 @@ export default function PortalCustomersPage() {
                   </div>
                 </div>
               ) : (
-                <div style={{ color: 'var(--text-secondary)' }}>
+                <div className="text-[var(--text-secondary)]">
                   This login is tied to a single portal customer. Staff-only customer creation, editing, and deletion are disabled.
                 </div>
               )}
@@ -363,18 +363,18 @@ export default function PortalCustomersPage() {
 
                 <DashboardGrid className="grid-cols-1 gap-3 md:grid-cols-3">
                   <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 14.4, backgroundColor: 'rgba(var(--portal-accent-rgb),0.08)', display: 'grid', gap: 5.2 }}>
-                    <p style={{ fontSize: '0.75rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Directory Size</p>
-                    <p style={{ fontSize: '1.4rem', fontWeight: 800 }}>{customers.length}</p>
+                    <p className="text-xs" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Directory Size</p>
+                    <p className="text-[1.4rem]" style={{ fontWeight: 800 }}>{customers.length}</p>
                     <GroupsOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
                   </div>
                   <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 14.4, backgroundColor: 'rgba(var(--accent-gold-rgb),0.08)', display: 'grid', gap: 5.2 }}>
-                    <p style={{ fontSize: '0.75rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Shipment Load</p>
-                    <p style={{ fontSize: '1.4rem', fontWeight: 800 }}>{totalAssignedShipments}</p>
+                    <p className="text-xs" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Shipment Load</p>
+                    <p className="text-[1.4rem]" style={{ fontWeight: 800 }}>{totalAssignedShipments}</p>
                     <Inventory2OutlinedIcon style={{ color: 'var(--text-secondary)' }} />
                   </div>
                   <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 14.4, backgroundColor: 'rgba(var(--text-primary-rgb),0.05)', display: 'grid', gap: 5.2 }}>
-                    <p style={{ fontSize: '0.75rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Geographies</p>
-                    <p style={{ fontSize: '1.4rem', fontWeight: 800 }}>{locationsTracked}</p>
+                    <p className="text-xs" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Geographies</p>
+                    <p className="text-[1.4rem]" style={{ fontWeight: 800 }}>{locationsTracked}</p>
                     <FmdGoodOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
                   </div>
                 </DashboardGrid>
@@ -384,7 +384,7 @@ export default function PortalCustomersPage() {
                 {customers.length === 0 ? (
                   <EmptyState icon={<PersonOutlineIcon />} title="No customers yet" description="Create your first portal customer, then assign shipments to them from the Assigned Shipments page." />
                 ) : filteredCustomers.length === 0 ? (
-                  <div style={{ color: 'var(--text-secondary)' }}>No customers matched your current search.</div>
+                  <div className="text-[var(--text-secondary)]">No customers matched your current search.</div>
                 ) : (
                   <DataTable data={filteredCustomers} columns={columns} keyField="id" />
                 )}

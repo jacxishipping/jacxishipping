@@ -5,8 +5,7 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { Check, Copy, Eye, EyeOff, Key, Package, User, Eye as VisibilityIcon, Pencil as EditIcon, Trash2 as DeleteIcon } from 'lucide-react';
 import { JXBox } from "@/components/design-system/JxCompat";
-import { JacxiButton } from '@/components/design-system/JacxiButton';
-import { Button, Tooltip } from '@/components/design-system';
+import { Button, IconButton, Tooltip } from '@/components/design-system';
 
 interface UserData {
   id: string;
@@ -83,7 +82,7 @@ export default function UserCard({
               style={{ backgroundColor: "rgba(6,182,212,0.06)" }}
             >
               <User
-                style={{ width: 20, height: 20, color: "var(--accent-gold)" }}
+                style={{ width: 20, height: 20, color: "var(--accent-gold-text)" }}
               />
             </div>
             <div className="flex-1 min-w-0">
@@ -97,21 +96,15 @@ export default function UserCard({
             <div>
               <Tooltip title={showEmail ? "Hide email" : "Show email"}>
                 <span className="inline-flex">
-                  <JacxiButton
+                  <IconButton
                     type="button"
-                    variant="outline"
-                    tone="primary"
+                    variant="ghost"
+                    size="sm"
+                    icon={showEmail ? <EyeOff style={{ width: 16, height: 16 }} /> : <Eye style={{ width: 16, height: 16 }} />}
+                    ariaLabel={showEmail ? "Hide email" : "Show email"}
                     onClick={() => onToggleEmail(user.id)}
-                    aria-label={showEmail ? "Hide email" : "Show email"}
-                    style={{ fontFamily: "inherit" }}
-                    className="!h-7 !w-7 !min-h-0 !min-w-0 !rounded-md !border-0 !bg-transparent !p-1 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--border-rgb),0.25)] !shadow-none"
-                  >
-                    {showEmail ? (
-                      <EyeOff style={{ width: 16, height: 16 }} />
-                    ) : (
-                      <Eye style={{ width: 16, height: 16 }} />
-                    )}
-                  </JacxiButton>
+                    className="!h-[28px] !w-[28px] !rounded-[6px] !border-transparent !bg-transparent !p-[4px] !px-[4px] !text-[var(--text-secondary)] hover:!bg-[rgba(var(--border-rgb),0.25)]"
+                  />
                 </span>
               </Tooltip>
             </div>
@@ -128,21 +121,19 @@ export default function UserCard({
               {showEmail && (
                 <Tooltip title={copiedEmail === user.id ? "Email copied" : "Copy email"}>
                   <span className="inline-flex">
-                    <JacxiButton
+                    <IconButton
                       type="button"
-                      variant="outline"
-                      tone="primary"
-                      onClick={() => onCopyEmail(user.email, user.id)}
-                      aria-label={copiedEmail === user.id ? "Email copied" : "Copy email"}
-                      style={{ fontFamily: "inherit" }}
-                      className="!h-7 !w-7 !min-h-0 !min-w-0 !rounded-md !border-0 !bg-transparent !p-1 !shadow-none"
-                    >
-                      {copiedEmail === user.id ? (
+                      variant="ghost"
+                      size="sm"
+                      icon={copiedEmail === user.id ? (
                         <Check style={{ color: 'green', width: 16, height: 16 }} />
                       ) : (
-                        <Copy style={{ color: 'var(--accent-gold)', width: 16, height: 16 }} />
+                        <Copy style={{ color: 'var(--accent-gold-text)', width: 16, height: 16 }} />
                       )}
-                    </JacxiButton>
+                      ariaLabel={copiedEmail === user.id ? "Email copied" : "Copy email"}
+                      onClick={() => onCopyEmail(user.email, user.id)}
+                      className="!h-[28px] !w-[28px] !rounded-[6px] !p-[4px]"
+                    />
                   </span>
                 </Tooltip>
               )}
@@ -179,7 +170,7 @@ export default function UserCard({
               variant="outline"
               size="sm"
               icon={<VisibilityIcon />}
-              style={{textTransform: "none", fontSize: "0.6875rem"}}
+              className="!normal-case !text-[0.6875rem]"
             >
               View
             </Button>
@@ -199,7 +190,7 @@ export default function UserCard({
               variant="ghost"
               size="sm"
               icon={<EditIcon />}
-              style={{textTransform: "none", fontSize: "0.6875rem"}}
+              className="!normal-case !text-[0.6875rem]"
             >
               Edit
             </Button>

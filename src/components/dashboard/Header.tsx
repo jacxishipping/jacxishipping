@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { JXBox, JXDivider, JXAvatar } from "@/components/design-system/JxCompat";
-import { JacxiButton } from '@/components/design-system/JacxiButton';
+import { Button, JacxiButton } from '@/components/design-system';
 import {
   Settings,
   LogOut,
@@ -135,20 +135,21 @@ function HeaderMenuItem({
   className?: string;
 }) {
   return (
-    <button
+    <Button
       type="button"
       role="menuitem"
+      size="sm"
       onClick={onClick}
       className={[
-        "flex w-full items-center px-4 py-2.5 text-left text-[0.875rem] transition-colors",
+        "!h-auto !w-full !justify-start !gap-0 !rounded-none !border-0 !bg-transparent !px-4 !py-2.5 !text-left !text-[0.875rem] !font-normal hover:!brightness-100 transition-colors",
         danger
-          ? "text-[var(--error)] hover:bg-[rgba(var(--error-rgb),0.1)]"
-          : "text-[var(--text-primary)] hover:bg-[rgba(var(--border-rgb),0.4)]",
+          ? "!text-[var(--error)] hover:!bg-[rgba(var(--error-rgb),0.1)]"
+          : "!text-[var(--text-primary)] hover:!bg-[rgba(var(--border-rgb),0.4)]",
         className,
       ].filter(Boolean).join(" ")}
     >
       {children}
-    </button>
+    </Button>
   );
 }
 

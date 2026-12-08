@@ -362,7 +362,7 @@ export default function UserLedgerManagementPage() {
         sortable: true,
         width: "15%",
         render: (_, row) => (
-          <span style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>
+          <span className="text-[0.8125rem]" style={{ color: "var(--text-secondary)" }}>
             {formatDate(row.transactionDate)}
           </span>
         ),
@@ -381,27 +381,27 @@ export default function UserLedgerManagementPage() {
           return (
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: "flex", alignItems: "center", gap: '8px', flexWrap: "wrap"}}>
-                <p className="text-sm leading-relaxed" style={{fontSize: "0.875rem", color: "var(--text-primary)", fontWeight: 500}}>
+                <p className="text-sm leading-relaxed" style={{color: "var(--text-primary)", fontWeight: 500}}>
                   {row.description}
                 </p>
                 {isPending && (
-                  <JXBox padding="none" border={false} component="span" style={{display: "inline-flex", alignItems: "center", paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: "0.625rem", fontWeight: 700, letterSpacing: "0.05em", backgroundColor: "rgba(var(--warning-rgb), 0.15)", color: "var(--warning-dark, #B45309)", border: "1px solid rgba(var(--warning-rgb), 0.3)", textTransform: "uppercase"}}>
+                  <JXBox padding="none" border={false} component="span" className="text-[0.625rem]" style={{display: "inline-flex", alignItems: "center", paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontWeight: 700, letterSpacing: "0.05em", backgroundColor: "rgba(var(--warning-rgb), 0.15)", color: "var(--warning-dark, #B45309)", border: "1px solid rgba(var(--warning-rgb), 0.3)", textTransform: "uppercase"}}>
                     Pending Invoice
                   </JXBox>
                 )}
                 {isInvoicePaid && (
-                  <JXBox padding="none" border={false} component="span" style={{display: "inline-flex", alignItems: "center", paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: "0.625rem", fontWeight: 700, letterSpacing: "0.05em", backgroundColor: "rgba(var(--success-rgb), 0.15)", color: "var(--success-dark, #047857)", border: "1px solid rgba(var(--success-rgb), 0.3)", textTransform: "uppercase"}}>
+                  <JXBox padding="none" border={false} component="span" className="text-[0.625rem]" style={{display: "inline-flex", alignItems: "center", paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontWeight: 700, letterSpacing: "0.05em", backgroundColor: "rgba(var(--success-rgb), 0.15)", color: "var(--success-dark, #047857)", border: "1px solid rgba(var(--success-rgb), 0.3)", textTransform: "uppercase"}}>
                     Invoice Paid
                   </JXBox>
                 )}
               </JXBox>
-              <p className="text-sm leading-relaxed" style={{fontSize: "0.75rem", color: "var(--accent-gold)", marginTop: '4px', fontWeight: 600}}>
+              <p className="text-xs leading-relaxed" style={{color: "var(--accent-gold-text)", marginTop: '4px', fontWeight: 600}}>
                 {row.transactionInfoType
                   ? transactionInfoTypeLabels[row.transactionInfoType]
                   : "Not specified"}
               </p>
               {row.notes && (
-                <p className="text-sm leading-relaxed" style={{fontSize: "0.75rem", color: "var(--text-secondary)", marginTop: '4px'}}>
+                <p className="text-xs leading-relaxed" style={{color: "var(--text-secondary)", marginTop: '4px'}}>
                   {row.notes}
                 </p>
               )}
@@ -416,7 +416,7 @@ export default function UserLedgerManagementPage() {
                 </a>
               )}
               {row.shipment && (
-                <p className="text-sm leading-relaxed" style={{fontSize: "0.75rem", color: "var(--accent-gold)", marginTop: '4px'}}>
+                <p className="text-xs leading-relaxed" style={{color: "var(--accent-gold-text)", marginTop: '4px'}}>
                   {row.shipment.vehicleMake} {row.shipment.vehicleModel}
                 </p>
               )}
@@ -431,9 +431,9 @@ export default function UserLedgerManagementPage() {
         align: "center" as const,
         width: "10%",
         render: (_, row) => (
-          <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{backgroundColor: row.type === "DEBIT"
+          <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs" style={{backgroundColor: row.type === "DEBIT"
                   ? "rgba(var(--error-rgb), 0.1)"
-                  : "rgba(var(--success-rgb), 0.1)", color: row.type === "DEBIT" ? "var(--error)" : "var(--success)", fontWeight: 600, fontSize: "0.75rem"}}>{row.type === "DEBIT" ? <TrendingDownIcon /> : <TrendingUpIcon />} {row.type}</span>
+                  : "rgba(var(--success-rgb), 0.1)", color: row.type === "DEBIT" ? "var(--error)" : "var(--success)", fontWeight: 600}}>{row.type === "DEBIT" ? <TrendingDownIcon /> : <TrendingUpIcon />} {row.type}</span>
         ),
       },
       {
@@ -444,8 +444,8 @@ export default function UserLedgerManagementPage() {
         width: "15%",
         render: (_, row) => (
           <span
+            className="text-sm"
             style={{
-              fontSize: "0.875rem",
               fontWeight: 600,
               color: row.type === "DEBIT" ? "var(--error)" : "var(--success)",
             }}
@@ -465,8 +465,8 @@ export default function UserLedgerManagementPage() {
         width: "15%",
         render: (_, row) => (
           <span
+            className="text-sm"
             style={{
-              fontSize: "0.875rem",
               fontWeight: 600,
               color: getBalanceColor(row.balance),
             }}
@@ -483,10 +483,10 @@ export default function UserLedgerManagementPage() {
         render: (_, row) => (
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: "flex", gap: '4px', justifyContent: "center", flexWrap: "nowrap", whiteSpace: "nowrap"}} onClick={(e) => e.stopPropagation()}>
             <Tooltip title="Edit transaction">
-              <IconButton icon={<Edit className="h-5 w-5" />} ariaLabel="Edit transaction" variant="ghost" size="sm" onClick={() => openEditModal(row)} style={{color: "var(--accent-gold)"}} />
+              <IconButton icon={<Edit className="h-5 w-5" />} ariaLabel="Edit transaction" variant="ghost" size="sm" onClick={() => openEditModal(row)} style={{color: "var(--accent-gold-text)"}} />
             </Tooltip>
             <Tooltip title="Delete transaction">
-              <IconButton icon={<Delete className="h-5 w-5" />} ariaLabel="Delete transaction" variant="ghost" size="sm" onClick={() => handleDeleteEntry(row.id)} style={{color: "#ef4444"}} />
+              <IconButton icon={<Delete className="h-5 w-5" />} ariaLabel="Delete transaction" variant="ghost" size="sm" onClick={() => handleDeleteEntry(row.id)} style={{color: "var(--error)"}} />
             </Tooltip>
           </JXBox>
         ),
@@ -560,7 +560,7 @@ export default function UserLedgerManagementPage() {
           {/* Pagination */}
           {totalPages > 1 && (
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: '24px'}}>
-              <p className="text-sm leading-relaxed" style={{fontSize: "0.875rem", color: "var(--text-secondary)"}}>
+              <p className="text-sm leading-relaxed" style={{color: "var(--text-secondary)"}}>
                 Page {page} of {totalPages}
               </p>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: "flex", gap: '8px'}}>
@@ -570,7 +570,7 @@ export default function UserLedgerManagementPage() {
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={page === 1}
                   icon={<ChevronLeft />}
-                  style={{textTransform: "none", fontSize: "0.75rem"}}
+                  style={{textTransform: "none"}}
                 >
                   Previous
                 </Button>
@@ -580,7 +580,7 @@ export default function UserLedgerManagementPage() {
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                   disabled={page === totalPages}
                   icon={<ChevronRight />}
-                  style={{textTransform: "none", fontSize: "0.75rem"}}
+                  style={{textTransform: "none"}}
                 >
                   Next
                 </Button>
@@ -667,7 +667,7 @@ export default function UserLedgerManagementPage() {
                   setFormData({ ...formData, amount: e.target.value })
                 } placeholder="0.00" inputProps={{ step: "0.01", min: "0.01" }} required />
                 {formData.amount ? (
-                  <p className="mt-0.5 text-[0.75rem]" style={{ color: '#22c55e' }}>
+                  <p className="mt-0.5 text-[0.75rem]" style={{ color: 'var(--success)' }}>
                     {(() => {
                       const amt = parseFloat(formData.amount) || 0;
                       const projected =

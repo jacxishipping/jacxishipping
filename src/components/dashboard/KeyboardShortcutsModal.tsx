@@ -1,6 +1,6 @@
 'use client';
 
-import { JacxiButton } from '@/components/design-system/JacxiButton';
+import { Button, IconButton } from '@/components/design-system';
 import { useEffect, useState, useCallback } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { 
@@ -85,7 +85,7 @@ export function KeyboardShortcutsModal() {
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)] bg-[var(--background)]">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-[var(--accent-gold)] text-white shadow-sm">
+            <div className="p-2 rounded-lg bg-[var(--accent-gold)] text-[var(--accent-gold-foreground)] shadow-sm">
               <Keyboard className="w-5 h-5" />
             </div>
             <div>
@@ -97,14 +97,14 @@ export function KeyboardShortcutsModal() {
               </p>
             </div>
           </div>
-          <JacxiButton
+          <IconButton
             type="button"
+            icon={<X className="w-5 h-5" />}
+            ariaLabel="Close shortcuts modal"
+            variant="ghost"
+            size="sm"
             onClick={() => setOpen(false)}
-            aria-label="Close shortcuts modal"
-            className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--panel)] transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </JacxiButton>
+          />
         </div>
 
         {/* Content */}
@@ -149,13 +149,15 @@ export function KeyboardShortcutsModal() {
         {/* Footer */}
         <div className="flex items-center justify-between px-6 py-3 border-t border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text-secondary)]">
           <span>Press <kbd className="px-1.5 py-0.5 font-mono text-[10px] font-bold rounded bg-[var(--panel)] border border-[var(--border)]">?</kbd> anywhere to toggle this window</span>
-          <JacxiButton
+          <Button
             type="button"
+            variant="primary"
+            size="sm"
             onClick={() => setOpen(false)}
-            className="px-3 py-1 text-xs font-semibold rounded-lg bg-[var(--accent-gold)] text-white hover:brightness-105 transition-all shadow-sm"
+            className="!h-auto !rounded-lg !px-3 !py-1 !text-xs"
           >
             Got It
-          </JacxiButton>
+          </Button>
         </div>
       </div>
     </div>

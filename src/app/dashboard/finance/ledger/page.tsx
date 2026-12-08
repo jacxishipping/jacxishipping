@@ -384,7 +384,7 @@ export default function LedgerPage() {
             header: 'Customer',
             width: '18%',
             render: (_: unknown, row: LedgerEntry) => (
-              <span style={{ fontSize: '0.875rem', color: 'var(--text-primary)' }}>
+              <span className="text-sm" style={{ color: 'var(--text-primary)' }}>
                 {row.user?.name || row.user?.email || '—'}
               </span>
             ),
@@ -398,7 +398,7 @@ export default function LedgerPage() {
       width: '15%',
       className: 'whitespace-nowrap',
       render: (_, row) => (
-        <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
+        <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
           {formatDate(row.transactionDate)}
         </span>
       )
@@ -416,30 +416,30 @@ export default function LedgerPage() {
         return (
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap'}}>
-              <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-primary)', fontWeight: 500}}>
+              <p className="text-sm leading-relaxed" style={{color: 'var(--text-primary)', fontWeight: 500}}>
                 {normalizeShipmentReference(row)}
               </p>
               {isBankImport && (
-                <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.625rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(59, 130, 246, 0.12)', color: '#2563eb', border: '1px solid rgba(59, 130, 246, 0.22)', textTransform: 'uppercase'}}>
+                <JXBox padding="none" border={false} component="span" className="text-[0.625rem]" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(59, 130, 246, 0.12)', color: '#2563eb', border: '1px solid rgba(59, 130, 246, 0.22)', textTransform: 'uppercase'}}>
                   Bank Import
                 </JXBox>
               )}
               {isPending && (
-                <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.625rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(234, 179, 8, 0.15)', color: '#ca8a04', border: '1px solid rgba(234, 179, 8, 0.3)', textTransform: 'uppercase'}}>
+                <JXBox padding="none" border={false} component="span" className="text-[0.625rem]" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(234, 179, 8, 0.15)', color: '#ca8a04', border: '1px solid rgba(234, 179, 8, 0.3)', textTransform: 'uppercase'}}>
                   Pending Invoice
                 </JXBox>
               )}
               {isInvoicePaid && (
-                <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.625rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(34, 197, 94, 0.15)', color: '#16a34a', border: '1px solid rgba(34, 197, 94, 0.3)', textTransform: 'uppercase'}}>
+                <JXBox padding="none" border={false} component="span" className="text-[0.625rem]" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(34, 197, 94, 0.15)', color: '#16a34a', border: '1px solid rgba(34, 197, 94, 0.3)', textTransform: 'uppercase'}}>
                   Invoice Paid
                 </JXBox>
               )}
             </JXBox>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px', fontWeight: 600}}>
+            <p className="text-xs leading-relaxed" style={{color: 'var(--text-secondary)', marginTop: '4px', fontWeight: 600}}>
               {row.transactionInfoType ? transactionInfoTypeLabels[row.transactionInfoType] : 'Not specified'}
             </p>
             {row.notes && (
-              <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
+              <p className="text-xs leading-relaxed" style={{color: 'var(--text-secondary)', marginTop: '4px'}}>
                 {row.notes}
               </p>
             )}
@@ -454,7 +454,7 @@ export default function LedgerPage() {
               </a>
             )}
             {row.shipment && (
-              <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
+              <p className="text-xs leading-relaxed" style={{color: 'var(--text-secondary)', marginTop: '4px'}}>
                 {row.shipment.vehicleVIN
                   ? `VIN: ${row.shipment.vehicleVIN}`
                   : `${row.shipment.vehicleMake || ''} ${row.shipment.vehicleModel || ''}`.trim() || row.shipment.id}
@@ -471,7 +471,7 @@ export default function LedgerPage() {
       align: 'center' as const,
       width: '15%',
       render: (_, row) => (
-        <JXBox padding="none" border={false} style={{display: 'inline-flex', alignItems: 'center', gap: '4px', paddingLeft: '12px', paddingRight: '12px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '8px', fontSize: '0.75rem', fontWeight: 600, backgroundColor: row.type === 'DEBIT' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(34, 197, 94, 0.1)', color: row.type === 'DEBIT' ? '#ef4444' : '#22c55e'}}>
+        <JXBox padding="none" border={false} className="text-xs" style={{display: 'inline-flex', alignItems: 'center', gap: '4px', paddingLeft: '12px', paddingRight: '12px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '8px', fontWeight: 600, backgroundColor: row.type === 'DEBIT' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(34, 197, 94, 0.1)', color: row.type === 'DEBIT' ? '#ef4444' : '#22c55e'}}>
           {row.type === 'DEBIT' ? <TrendingDown size={14} /> : <TrendingUp size={14} />}
           {row.type}
         </JXBox>
@@ -484,7 +484,7 @@ export default function LedgerPage() {
       align: 'right' as const,
       width: '15%',
       render: (_, row) => (
-        <span style={{ fontSize: '0.875rem', fontWeight: 600, color: row.type === 'DEBIT' ? '#ef4444' : '#22c55e' }}>
+        <span className="text-sm" style={{ fontWeight: 600, color: row.type === 'DEBIT' ? '#ef4444' : '#22c55e' }}>
           {/* Money direction (Round 3 F4): DEBIT is money out (−, red),
               CREDIT is money in (+, green). */}
           {row.type === 'DEBIT' ? '−' : '+'}{formatCurrency(row.amount)}
@@ -498,7 +498,7 @@ export default function LedgerPage() {
       align: 'right' as const,
       width: '15%',
       render: (_, row) => (
-        <span style={{ fontSize: '0.875rem', fontWeight: 600, color: getBalanceColor(row.balance) }}>
+        <span className="text-sm" style={{ fontWeight: 600, color: getBalanceColor(row.balance) }}>
           {formatCurrency(row.balance)}
         </span>
       )
@@ -511,7 +511,7 @@ export default function LedgerPage() {
       render: (_: unknown, row: LedgerEntry) => (
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '4px', justifyContent: 'center', flexWrap: 'nowrap', whiteSpace: 'nowrap'}} onClick={(e) => e.stopPropagation()}>
           <Tooltip title="Edit transaction">
-            <IconButton icon={<Edit2 size={16} />} ariaLabel={`Edit ${row.description}`} variant="ghost" size="sm" onClick={() => openEditEntry(row)} style={{color: 'var(--accent-gold)'}} />
+            <IconButton icon={<Edit2 size={16} />} ariaLabel={`Edit ${row.description}`} variant="ghost" size="sm" onClick={() => openEditEntry(row)} style={{color: 'var(--accent-gold-text)'}} />
           </Tooltip>
           <Tooltip title="Delete transaction">
             <IconButton icon={<Trash2 size={16} />} ariaLabel={`Delete ${row.description}`} variant="ghost" size="sm" color="error" onClick={() => void handleDeleteEntry(row.id)} />

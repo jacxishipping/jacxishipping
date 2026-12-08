@@ -6,7 +6,6 @@ import { Suspense, useCallback, useEffect, useMemo, useState, useRef } from 'rea
 import Image from 'next/image';
 import { useSession } from 'next-auth/react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { DashboardSurface, DashboardPanel } from '@/components/dashboard/DashboardSurface';
 import { Button, DetailPageSkeleton, StatusBadge } from '@/components/design-system';
@@ -54,6 +53,25 @@ import type {
   ShipmentPhotoLightboxState,
   StatusColors,
 } from '@/components/shipments/shipment-detail-types';
+
+/** Subset of ledger-entry metadata this page reads. */
+type LedgerEntryMetadata = {
+  isExpense?: boolean | string;
+  expenseSource?: string;
+  isContainerExpense?: boolean | string;
+  dispatchId?: string;
+  transitId?: string;
+  isShipmentPurchasePrice?: boolean;
+  linkedUserExpenseEntryId?: string;
+  linkedCompanyLedgerEntryId?: string;
+  reference?: string;
+  invoiceNumber?: string;
+  invoiceId?: string;
+  invoiceStatus?: string;
+  settled?: boolean;
+  isSettled?: boolean;
+  pendingInvoice?: boolean;
+};
 
 function RelativeMenu({
   anchorEl,
@@ -104,20 +122,21 @@ function RelativeMenuItem( {
   disabled?: boolean;
 }) {
   return (
-    <button
+    <Button
       type="button"
       role="menuitem"
+      variant="ghost"
       onClick={onClick}
       disabled={disabled}
       className={[
-        "flex w-full items-center px-4 py-2.5 text-left text-[0.875rem] transition-colors disabled:opacity-50",
+        "!flex !h-auto !w-full !justify-start !rounded-none !px-4 !py-2.5 !text-left !text-[0.875rem] !font-normal transition-colors disabled:opacity-50",
         danger
-          ? "text-[var(--error)] hover:bg-[rgba(var(--error-rgb),0.1)]"
-          : "text-[var(--text-primary)] hover:bg-[rgba(var(--border-rgb),0.4)]",
+          ? "!text-[var(--error)] hover:!bg-[rgba(var(--error-rgb),0.1)]"
+          : "!text-[var(--text-primary)] hover:!bg-[rgba(var(--border-rgb),0.4)]",
       ].join(" ")}
     >
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -804,7 +823,7 @@ function ShipmentDetailPageContent() {
             .map(e => ({
                 description: e.description,
                 amount: e.amount,
-                metadata: (e as any).metadata
+                metadata: e.metadata as LedgerEntryMetadata | undefined
             }));
 
         const invoiceData = {
@@ -1421,8 +1440,9 @@ function ShipmentDetailPageContent() {
             <div className="flex flex-col gap-4 p-4 lg:flex-row lg:items-center">
               <button
                 type="button"
+                aria-label="Open vehicle photo"
                 onClick={() => openLightbox(primaryPhoto ? [primaryPhoto] : [], 0, 'Vehicle Photo')}
-                className="relative h-28 w-full shrink-0 overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--background)] text-left lg:h-24 lg:w-36"
+                className="relative h-28 w-full shrink-0 overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--background)] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(var(--accent-gold-rgb),0.5)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--panel)] lg:h-24 lg:w-36"
               >
                 {primaryPhoto && primaryPhoto !== failedPhotoUrl ? (
                   <Image src={primaryPhoto} alt={vehicleLabel} fill className="object-cover" sizes="144px" onError={() => setFailedPhotoUrl(primaryPhoto)} />
@@ -1534,9 +1554,14 @@ function ShipmentDetailPageContent() {
               <div className="min-w-0">
                 <dt className="text-xs text-[var(--text-secondary)]">Price list</dt>
                 <dd>
-                  <button type="button" onClick={() => openShipmentTab('financials')} className="text-left text-sm font-semibold text-[var(--text-primary)] hover:text-[var(--accent-gold-text)]">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => openShipmentTab('financials')}
+                    className="!h-auto !justify-start !p-0 !text-left !text-sm !font-semibold !text-[var(--text-primary)] hover:!text-[var(--accent-gold-text)]"
+                  >
                     {priceListHeaderStatus}
-                  </button>
+                  </Button>
                 </dd>
                 <dd className="truncate text-xs text-[var(--text-secondary)]">{priceListHeaderDetail}</dd>
               </div>
@@ -1582,22 +1607,23 @@ function ShipmentDetailPageContent() {
             {shipmentTabs.map((tab) => {
               const selected = activeTab === tab.index;
               return (
-                <button
+                <Button
                   key={tab.index}
                   id={`shipment-tab-${tab.index}`}
                   type="button"
+                  variant="ghost"
                   role="tab"
                   aria-selected={selected}
                   aria-controls={`shipment-tabpanel-${tab.index}`}
                   tabIndex={selected ? 0 : -1}
                   onClick={() => openShipmentTab(tab.index)}
-                  className={`inline-flex min-h-11 items-center gap-1.5 border-b-2 px-3 text-sm font-medium ${selected ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+                  className={`!h-auto min-h-11 !rounded-none !border-b-2 !px-3 !text-sm !font-medium ${selected ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
                 >
                   {tab.label}
                   {tab.count ? (
                     <span className={`tabular-nums text-xs ${tab.attention ? 'text-[var(--error)]' : 'text-[var(--text-secondary)]'}`}>{tab.count}</span>
                   ) : null}
-                </button>
+                </Button>
               );
             })}
           </div>

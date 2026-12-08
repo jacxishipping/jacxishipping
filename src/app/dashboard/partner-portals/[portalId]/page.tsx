@@ -645,14 +645,7 @@ export default function PartnerPortalDetailPage() {
         description={portal?.code ? `Portal code: ${portal.code}` : 'Partner portal detail'}
         actions={
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
-            <a
-              href={publicSiteHref}
-              target="_blank"
-              rel="noreferrer"
-              style={{ textDecoration: 'none' }}
-            >
-              <Button variant="outline" size="sm">Open Portal Website</Button>
-            </a>
+            <Button href={publicSiteHref} target="_blank" rel="noreferrer" variant="outline" size="sm">Open Portal Website</Button>
             <Button href="/dashboard/partner-portals" variant="outline" size="sm">Back to Portals</Button>
           </JXBox>
         }
@@ -663,66 +656,66 @@ export default function PartnerPortalDetailPage() {
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '24px'}}>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, borderBottom: 1, borderColor: 'var(--border)'}}>
               <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-[var(--border)]">
-                <button
+                <Button
                   key={"shipments"}
-                  type="button"
+                  variant="ghost"
                   role="tab"
                   aria-selected={activeTab === "shipments"}
                   onClick={() => { const value = "shipments"; setActiveTab(value); }}
-                  className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === "shipments" ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+                  className={`!h-auto shrink-0 whitespace-nowrap rounded-none border-b-2 px-3 py-2.5 !text-sm font-medium transition-colors ${activeTab === "shipments" ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
                 >
                   {`Shipments (${assignments.length})`}
-                </button>
-                <button
+                </Button>
+                <Button
                   key={"members"}
-                  type="button"
+                  variant="ghost"
                   role="tab"
                   aria-selected={activeTab === "members"}
                   onClick={() => { const value = "members"; setActiveTab(value); }}
-                  className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === "members" ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+                  className={`!h-auto shrink-0 whitespace-nowrap rounded-none border-b-2 px-3 py-2.5 !text-sm font-medium transition-colors ${activeTab === "members" ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
                 >
                   {`Members (${memberships.length})`}
-                </button>
-                <button
+                </Button>
+                <Button
                   key={"activity"}
-                  type="button"
+                  variant="ghost"
                   role="tab"
                   aria-selected={activeTab === "activity"}
                   onClick={() => { const value = "activity"; setActiveTab(value); }}
-                  className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === "activity" ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+                  className={`!h-auto shrink-0 whitespace-nowrap rounded-none border-b-2 px-3 py-2.5 !text-sm font-medium transition-colors ${activeTab === "activity" ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
                 >
                   {`Activity (${activities.length})`}
-                </button>
-                <button
+                </Button>
+                <Button
                   key={"branding"}
-                  type="button"
+                  variant="ghost"
                   role="tab"
                   aria-selected={activeTab === "branding"}
                   onClick={() => { const value = "branding"; setActiveTab(value); }}
-                  className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === "branding" ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+                  className={`!h-auto shrink-0 whitespace-nowrap rounded-none border-b-2 px-3 py-2.5 !text-sm font-medium transition-colors ${activeTab === "branding" ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
                 >
                   {"Branding"}
-                </button>
-                <button
+                </Button>
+                <Button
                   key={"customers"}
-                  type="button"
+                  variant="ghost"
                   role="tab"
                   aria-selected={activeTab === "customers"}
                   onClick={() => { const value = "customers"; setActiveTab(value); }}
-                  className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === "customers" ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+                  className={`!h-auto shrink-0 whitespace-nowrap rounded-none border-b-2 px-3 py-2.5 !text-sm font-medium transition-colors ${activeTab === "customers" ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
                 >
                   {`Customers (${customers.length})`}
-                </button>
-                <button
+                </Button>
+                <Button
                   key={"danger"}
-                  type="button"
+                  variant="ghost"
                   role="tab"
                   aria-selected={activeTab === "danger"}
                   onClick={() => { const value = "danger"; setActiveTab(value); }}
-                  className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === "danger" ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+                  className={`!h-auto shrink-0 whitespace-nowrap rounded-none border-b-2 px-3 py-2.5 !text-sm font-medium transition-colors ${activeTab === "danger" ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
                 >
                   {"Danger Zone"}
-                </button>
+                </Button>
               
               </div>
             </JXBox>
@@ -746,7 +739,7 @@ export default function PartnerPortalDetailPage() {
                             <p className="text-sm leading-relaxed" style={{fontWeight: 600}}>
                               {[shipment.vehicleYear, shipment.vehicleMake, shipment.vehicleModel].filter(Boolean).join(' ') || shipment.vehicleType}
                             </p>
-                            <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
+                            <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)'}}>
                               {shipment.vehicleVIN || 'No VIN'} • {shipment.status} • {shipment.user?.name || shipment.user?.email || 'No owner'}
                             </p>
                           </JXBox>
@@ -801,8 +794,8 @@ export default function PartnerPortalDetailPage() {
 
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '24px', display: 'grid', gap: '16px'}} className="grid-cols-1 lg:grid-cols-2">
                   <JXBox padding="none" border={false} style={{border: '1px solid var(--border)', borderRadius: '20px', padding: '18px', display: 'grid', gap: '10px', backgroundColor: 'rgba(255,255,255,0.7)'}}>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '1rem', fontWeight: 700}}>Add Existing User</p>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
+                    <p className="text-base leading-relaxed" style={{ fontWeight: 700}}>Add Existing User</p>
+                    <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)'}}>
                       Link an existing account to this portal and assign the correct workspace role.
                     </p>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'flex-start'}}>
@@ -821,8 +814,8 @@ export default function PartnerPortalDetailPage() {
                   </JXBox>
 
                   <JXBox padding="none" border={false} style={{border: '1px solid rgba(var(--accent-gold-rgb), 0.24)', borderRadius: '20px', padding: '18px', display: 'grid', gap: '10px', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.08)'}}>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '1rem', fontWeight: 700}}>Create New Portal User</p>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
+                    <p className="text-base leading-relaxed" style={{ fontWeight: 700}}>Create New Portal User</p>
+                    <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)'}}>
                       Create a new portal-ready user, then issue an access code and sign-in link immediately.
                     </p>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'flex-start'}}>
@@ -895,7 +888,7 @@ export default function PartnerPortalDetailPage() {
                     <p className="text-sm leading-relaxed" style={{fontWeight: 700, color: 'var(--error, #ef4444)'}}>
                       Delete this portal permanently
                     </p>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
+                    <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)'}}>
                       Deleting <strong>{portal?.name || 'this portal'}</strong> permanently removes the workspace along with
                       {' '}{memberships.length} member{memberships.length === 1 ? '' : 's'},
                       {' '}{customers.length} customer{customers.length === 1 ? '' : 's'}, and
@@ -951,7 +944,7 @@ export default function PartnerPortalDetailPage() {
               </>}
             >
 
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
+                <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)'}}>
                   Search for an existing application user, then assign their portal role before saving access.
                 </p>
                                 <Autocomplete
@@ -995,7 +988,7 @@ export default function PartnerPortalDetailPage() {
               </>}
             >
 
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
+                <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)'}}>
                   Create a portal-ready user profile and generate the initial access code in one step.
                 </p>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}} className="grid-cols-1 md:grid-cols-2">
@@ -1042,7 +1035,7 @@ export default function PartnerPortalDetailPage() {
               </>}
             >
 
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
+                <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)'}}>
                   This will permanently delete <strong>{portal?.name}</strong> and all of its members, customers, shipment links, and finance records. The shipments themselves remain in the main system. This action cannot be undone.
                 </p>
                 <div className="min-w-0 flex-1"><FormField label={`Type "${portal?.name || ''}" to confirm`} value={deleteConfirmText} onChange={(event) => setDeleteConfirmText(event.target.value)} disabled={deletingPortal} /></div>

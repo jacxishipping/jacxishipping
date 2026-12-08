@@ -100,7 +100,7 @@ export function BatchActionsHUD({
       >
         {/* Selection Count Badge */}
         <div className="flex items-center gap-2.5">
-          <div className="flex items-center justify-center w-7 h-7 rounded-xl bg-[var(--accent-gold)] text-white font-bold text-xs shadow-sm">
+          <div className="flex items-center justify-center w-7 h-7 rounded-xl bg-[var(--accent-gold)] text-[var(--accent-gold-foreground)] font-bold text-xs shadow-sm">
             {selectedItems.length}
           </div>
           <div>
@@ -138,6 +138,7 @@ export function BatchActionsHUD({
               onClick={onBulkAssignContainer}
               style={{ fontFamily: 'inherit' }}
               className="flex items-center gap-1.5 !h-auto !min-h-0 !px-3 !py-1.5 !rounded-xl !border !border-[var(--border)] !bg-[var(--background)] hover:!border-[var(--accent-gold)] !text-xs !font-semibold !text-[var(--text-primary)] shadow-sm"
+              aria-label="Assign selected items to a container"
             >
               <Package className="w-3.5 h-3.5 text-amber-500" />
               <span>Assign Container</span>
@@ -181,6 +182,7 @@ export function BatchActionsHUD({
             style={{ fontFamily: 'inherit' }}
             className="!h-auto !min-h-0 !p-1.5 !rounded-xl !border-0 !bg-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)] hover:!bg-[var(--background)] ml-1 !shadow-none"
             title="Deselect all"
+            aria-label="Deselect all"
           >
             <X className="w-4 h-4" />
           </JacxiButton>

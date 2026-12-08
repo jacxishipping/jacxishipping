@@ -47,7 +47,7 @@ import {
 } from 'lucide-react';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
-import { PageHeader, Button, toast, CopyButton, Modal, FormField, Select, CompactSkeleton } from '@/components/design-system';
+import { PageHeader, Button, IconButton, toast, CopyButton, Modal, FormField, Select, BareSelect, CompactSkeleton } from '@/components/design-system';
 import { DataTable } from '@/components/ui/DataTable';
 import { DISPATCH_STATUS_LABELS } from '@/lib/dispatch-workflow';
 import VehicleDamageInspectionModal from '@/components/inspections/VehicleDamageInspectionModal';
@@ -373,9 +373,9 @@ export default function OperationsBoardPage() {
       setSelectedShipmentIds([]);
       setDraggedShipmentIds([]);
       fetchBoardData();
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
-      toast.error(err.message || 'Failed to assign shipment to dispatch');
+      toast.error(err instanceof Error ? err.message : 'Failed to assign shipment to dispatch');
       fetchBoardData();
     }
   };
@@ -412,9 +412,9 @@ export default function OperationsBoardPage() {
       setSelectedShipmentIds([]);
       setDraggedShipmentIds([]);
       fetchBoardData();
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
-      toast.error(err.message || 'Failed to assign shipment to container');
+      toast.error(err instanceof Error ? err.message : 'Failed to assign shipment to container');
       fetchBoardData();
     }
   };
@@ -445,9 +445,9 @@ export default function OperationsBoardPage() {
       setSelectedShipmentIds([]);
       setDraggedShipmentIds([]);
       fetchBoardData();
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
-      toast.error(err.message || 'Failed to update status');
+      toast.error(err instanceof Error ? err.message : 'Failed to update status');
       fetchBoardData();
     }
   };
@@ -501,8 +501,8 @@ export default function OperationsBoardPage() {
         toast.success(`Smart Auto-Stow: Stowed ${data.count} vehicle(s) by destination port`);
       }
       fetchBoardData();
-    } catch (err: any) {
-      toast.error(err.message || 'Auto-stow failed');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Auto-stow failed');
     } finally {
       setRefreshing(false);
     }
@@ -553,8 +553,8 @@ export default function OperationsBoardPage() {
       toast.success(`Created dispatch ${result.dispatch?.referenceNumber || ''}`);
       setShowCreateDispatchModal(false);
       fetchBoardData();
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to create dispatch');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to create dispatch');
     } finally {
       setCreatingDispatch(false);
     }
@@ -592,8 +592,8 @@ export default function OperationsBoardPage() {
         notes: '',
       });
       fetchBoardData();
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to create container');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to create container');
     } finally {
       setCreatingContainer(false);
     }
@@ -684,28 +684,30 @@ export default function OperationsBoardPage() {
                     role="menu"
                     className="absolute right-0 z-20 mt-1 min-w-[140px] rounded-lg border border-[var(--border)] bg-[var(--panel)] p-1 shadow-lg"
                   >
-                    <button
-                      type="button"
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       role="menuitem"
-                      className="block w-full rounded-md px-3 py-2 text-left text-sm text-[var(--text-primary)] hover:bg-[var(--background)]"
+                      className="!h-auto !w-full !justify-start !rounded-md !px-3 !py-2 !text-sm !font-normal !text-[var(--text-primary)] hover:!bg-[var(--background)]"
                       onClick={() => {
                         setMode('flow');
                         setBoardToolsOpen(false);
                       }}
                     >
                       Flow
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       role="menuitem"
-                      className="block w-full rounded-md px-3 py-2 text-left text-sm text-[var(--text-primary)] hover:bg-[var(--background)]"
+                      className="!h-auto !w-full !justify-start !rounded-md !px-3 !py-2 !text-sm !font-normal !text-[var(--text-primary)] hover:!bg-[var(--background)]"
                       onClick={() => {
                         setMode('analytics');
                         setBoardToolsOpen(false);
                       }}
                     >
                       Radar
-                    </button>
+                    </Button>
                   </div>
                 )}
               </div>
@@ -758,64 +760,74 @@ export default function OperationsBoardPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             {/* Mode Switcher Buttons */}
             <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[var(--background)] border border-[var(--border)]">
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-pressed={mode === 'dispatch'}
                 onClick={() => setMode('dispatch')}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                className={`!h-auto !rounded-lg !px-3 !py-1.5 !text-xs !font-semibold ${
                   mode === 'dispatch'
-                    ? 'bg-[rgba(var(--accent-gold-rgb),0.15)] text-[var(--accent-gold-text)] shadow-[inset_0_0_0_1px_rgba(var(--accent-gold-rgb),0.2)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    ? '!bg-[rgba(var(--accent-gold-rgb),0.15)] !text-[var(--accent-gold-text)] shadow-[inset_0_0_0_1px_rgba(var(--accent-gold-rgb),0.2)]'
+                    : '!text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'
                 }`}
               >
                 <Truck className="w-4 h-4" />
                 <span>Dispatch</span>
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-pressed={mode === 'container'}
                 onClick={() => setMode('container')}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                className={`!h-auto !rounded-lg !px-3 !py-1.5 !text-xs !font-semibold ${
                   mode === 'container'
-                    ? 'bg-[rgba(var(--accent-gold-rgb),0.15)] text-[var(--accent-gold-text)] shadow-[inset_0_0_0_1px_rgba(var(--accent-gold-rgb),0.2)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    ? '!bg-[rgba(var(--accent-gold-rgb),0.15)] !text-[var(--accent-gold-text)] shadow-[inset_0_0_0_1px_rgba(var(--accent-gold-rgb),0.2)]'
+                    : '!text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'
                 }`}
               >
                 <Ship className="w-4 h-4" />
                 <span>Containers</span>
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-pressed={mode === 'pipeline'}
                 onClick={() => setMode('pipeline')}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+                className={`!h-auto !rounded-lg !px-3 !py-1.5 !text-xs !font-semibold ${
                   mode === 'pipeline'
-                    ? 'bg-[rgba(var(--accent-gold-rgb),0.15)] text-[var(--accent-gold-text)] shadow-[inset_0_0_0_1px_rgba(var(--accent-gold-rgb),0.2)]'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                    ? '!bg-[rgba(var(--accent-gold-rgb),0.15)] !text-[var(--accent-gold-text)] shadow-[inset_0_0_0_1px_rgba(var(--accent-gold-rgb),0.2)]'
+                    : '!text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'
                 }`}
               >
                 <Layers className="w-4 h-4" />
                 <span>Pipeline</span>
-              </button>
+              </Button>
             </div>
 
             {/* Search Input */}
             <div className="flex items-center gap-2 flex-1 min-w-[320px]">
               <div className="relative w-full">
-                <Search className="w-4 h-4 text-[var(--text-secondary)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
+                <FormField
                   type="text"
+                  size="small"
+                  aria-label="Search VIN, make/model, lot #, client, port"
                   placeholder="Search VIN, make/model, lot #, client, port..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-9 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:outline-none focus:border-[var(--accent-gold)] transition-colors font-mono"
+                  leftIcon={<Search className="w-4 h-4" />}
+                  rightElement={
+                    <IconButton
+                      icon={<Camera className="w-3.5 h-3.5" />}
+                      ariaLabel="Scan VIN or Yard QR Code"
+                      title="Scan VIN or Yard QR Code"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setScannerOpen(true)}
+                      className="!h-6 !w-6 !min-w-0 !p-1 !text-[var(--text-secondary)] hover:!text-[var(--accent-gold-text)] hover:!bg-[var(--panel)]"
+                    />
+                  }
+                  className="!rounded-xl !bg-[var(--background)] font-mono"
                 />
-                <button
-                  type="button"
-                  onClick={() => setScannerOpen(true)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-lg text-[var(--text-secondary)] hover:text-[var(--accent-gold-text)] hover:bg-[var(--panel)] transition-colors"
-                  title="Scan VIN or Yard QR Code"
-                  aria-label="Scan VIN or Yard QR Code"
-                >
-                  <Camera className="w-3.5 h-3.5" />
-                </button>
               </div>
             </div>
             <Button
@@ -831,26 +843,28 @@ export default function OperationsBoardPage() {
           {!filtersOpen && (activeFilterTag !== 'all' || portFilter !== 'all') && (
             <div className="flex flex-wrap items-center gap-2">
               {activeFilterTag !== 'all' && (
-                <button
-                  type="button"
-                  className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)]"
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="!h-auto !rounded-full !px-2.5 !py-1 !text-xs !font-semibold !text-[var(--text-primary)]"
                   onClick={() => setActiveFilterTag('all')}
                 >
                   {FILTER_LABELS[activeFilterTag]}
                   <X className="h-3 w-3" />
                   <span className="sr-only">Clear filter</span>
-                </button>
+                </Button>
               )}
               {portFilter !== 'all' && (
-                <button
-                  type="button"
-                  className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--background)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)]"
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="!h-auto !rounded-full !px-2.5 !py-1 !text-xs !font-semibold !text-[var(--text-primary)]"
                   onClick={() => setPortFilter('all')}
                 >
                   {portFilter}
                   <X className="h-3 w-3" />
                   <span className="sr-only">Clear port</span>
-                </button>
+                </Button>
               )}
             </div>
           )}
@@ -861,83 +875,91 @@ export default function OperationsBoardPage() {
               <span className="text-[11px] font-bold text-[var(--text-secondary)] uppercase tracking-wider mr-1">
                 Filter:
               </span>
-              <button
-                type="button"
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-pressed={activeFilterTag === 'all'}
                 onClick={() => setActiveFilterTag('all')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
+                className={`!h-auto !rounded-lg !px-2.5 !py-1 !text-xs !font-semibold ${
                   activeFilterTag === 'all'
-                    ? 'bg-[var(--text-primary)] text-[var(--background)]'
-                    : 'bg-[var(--background)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border)]'
+                    ? '!bg-[var(--text-primary)] !text-[var(--background)]'
+                    : '!bg-[var(--background)] !text-[var(--text-secondary)] hover:!text-[var(--text-primary)] border border-[var(--border)]'
                 }`}
               >
                 All Ready ({shipments.filter(s => mode === 'dispatch' ? !s.dispatchId : !s.containerId).length})
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-pressed={activeFilterTag === 'title_ok'}
                 onClick={() => setActiveFilterTag('title_ok')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 transition-all ${
+                className={`!h-auto !rounded-lg !px-2.5 !py-1 !text-xs !font-semibold ${
                   activeFilterTag === 'title_ok'
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-[var(--background)] text-emerald-500 border border-emerald-500/30'
+                    ? '!bg-emerald-600 !text-white'
+                    : '!bg-[var(--background)] !text-emerald-500 border border-emerald-500/30'
                 }`}
               >
                 <FileCheck className="w-3.5 h-3.5" />
                 <span>Title Ready</span>
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-pressed={activeFilterTag === 'title_pending'}
                 onClick={() => setActiveFilterTag('title_pending')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 transition-all ${
+                className={`!h-auto !rounded-lg !px-2.5 !py-1 !text-xs !font-semibold ${
                   activeFilterTag === 'title_pending'
-                    ? 'bg-amber-600 text-white'
-                    : 'bg-[var(--background)] text-amber-500 border border-amber-500/30'
+                    ? '!bg-amber-600 !text-white'
+                    : '!bg-[var(--background)] !text-amber-500 border border-amber-500/30'
                 }`}
               >
                 <FileX className="w-3.5 h-3.5" />
                 <span>Title Pending (Customs Hold)</span>
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-pressed={activeFilterTag === 'has_keys'}
                 onClick={() => setActiveFilterTag('has_keys')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 transition-all ${
+                className={`!h-auto !rounded-lg !px-2.5 !py-1 !text-xs !font-semibold ${
                   activeFilterTag === 'has_keys'
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-[var(--background)] text-blue-500 border border-blue-500/30'
+                    ? '!bg-blue-600 !text-white'
+                    : '!bg-[var(--background)] !text-blue-500 border border-blue-500/30'
                 }`}
               >
                 <Key className="w-3.5 h-3.5" />
                 <span>Keys Present</span>
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-pressed={activeFilterTag === 'aging_alert'}
                 onClick={() => setActiveFilterTag('aging_alert')}
-                className={`px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 transition-all ${
+                className={`!h-auto !rounded-lg !px-2.5 !py-1 !text-xs !font-semibold ${
                   activeFilterTag === 'aging_alert'
-                    ? 'bg-red-600 text-white'
-                    : 'bg-[var(--background)] text-red-500 border border-red-500/30'
+                    ? '!bg-red-600 !text-white'
+                    : '!bg-[var(--background)] !text-red-500 border border-red-500/30'
                 }`}
               >
                 <AlertTriangle className="w-3.5 h-3.5" />
                 <span>Yard Aging &gt; 14 Days</span>
-              </button>
+              </Button>
             </div>
 
             {/* Port Filter Dropdown */}
             {availablePorts.length > 0 && (
               <div className="flex items-center gap-1.5">
                 <Compass className="w-3.5 h-3.5 text-[var(--accent-gold-text)]" />
-                <select
+                <BareSelect
+                  aria-label="Destination port filter"
                   value={portFilter}
                   onChange={(e) => setPortFilter(e.target.value)}
-                  className="bg-[var(--background)] text-xs font-mono font-bold text-[var(--text-primary)] border border-[var(--border)] rounded-lg px-2.5 py-1 outline-none cursor-pointer"
-                >
-                  <option value="all">All Destination Ports</option>
-                  {availablePorts.map((p) => (
-                    <option key={p} value={p}>
-                      {p}
-                    </option>
-                  ))}
-                </select>
+                  options={[
+                    { value: 'all', label: 'All Destination Ports' },
+                    ...availablePorts.map((p) => ({ value: p, label: p })),
+                  ]}
+                  className="!w-auto font-mono font-bold cursor-pointer"
+                />
               </div>
             )}
           </div>
@@ -1007,15 +1029,16 @@ export default function OperationsBoardPage() {
                     Ready Vehicles Pool ({readyShipmentsPool.length})
                   </span>
                 </div>
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="!h-auto !px-0 !text-[11px] !font-semibold !text-[var(--text-secondary)] hover:!text-[var(--accent-gold-text)]"
                   onClick={selectAllPool}
-                  className="text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-gold-text)]"
                 >
                   {selectedShipmentIds.length === readyShipmentsPool.length && readyShipmentsPool.length > 0
                     ? 'Deselect All'
                     : 'Select All'}
-                </button>
+                </Button>
               </div>
 
               {/* Vehicle Cards List */}
@@ -1044,17 +1067,18 @@ export default function OperationsBoardPage() {
                       >
                         <div className="flex items-start gap-2.5">
                           {/* Selection Checkbox */}
-                          <button
-                            type="button"
-                            onClick={(e) => toggleSelectShipment(s.id, e)}
-                            className="mt-0.5 text-[var(--text-secondary)] hover:text-[var(--accent-gold-text)] shrink-0"
-                          >
-                            {isSelected ? (
+                          <IconButton
+                            icon={isSelected ? (
                               <CheckSquare className="w-4 h-4 text-[var(--accent-gold-text)]" />
                             ) : (
                               <Square className="w-4 h-4" />
                             )}
-                          </button>
+                            ariaLabel={isSelected ? 'Deselect vehicle' : 'Select vehicle'}
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => toggleSelectShipment(s.id, e)}
+                            className="!mt-0.5 !h-auto !w-auto !min-w-0 !p-0 !text-[var(--text-secondary)] hover:!text-[var(--accent-gold-text)] shrink-0"
+                          />
 
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between gap-1">
@@ -1114,33 +1138,35 @@ export default function OperationsBoardPage() {
 
                             {/* 1-Tap Quick Assign Button (Mobile / Non-Drag) */}
                             <div className="mt-2 pt-2 border-t border-[var(--border)] flex items-center justify-between">
-                              <button
-                                type="button"
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="!h-auto !px-0 !text-[11px] !font-bold !text-blue-500 hover:!text-blue-400"
                                 onClick={() => {
                                   setSingleAssignShipment(s);
                                   setAssignTargetType('dispatch');
                                 }}
-                                className="text-[11px] font-bold text-blue-500 hover:text-blue-400 flex items-center gap-1"
                               >
                                 <Truck className="w-3 h-3" />
                                 <span>Assign to Dispatch →</span>
-                              </button>
+                              </Button>
 
                               <div className="flex items-center gap-2">
-                                <button
-                                  type="button"
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  className="!h-auto !px-0 !text-[11px] !font-semibold !text-[var(--accent-gold-text)] hover:!brightness-110"
+                                  title="Inspect 2D damage blueprint & yard intake"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     setInspectingShipment(s);
                                   }}
-                                  className="text-[11px] font-semibold text-[var(--accent-gold-text)] hover:brightness-110 flex items-center gap-1"
-                                  title="Inspect 2D damage blueprint & yard intake"
                                 >
                                   <Car className="w-3 h-3" />
                                   <span>Inspect</span>
-                                </button>
+                                </Button>
 
-                                <Link href={`/dashboard/shipments/${s.id}`} style={{ textDecoration: 'none' }}>
+                                <Link href={`/dashboard/shipments/${s.id}`} aria-label="View shipment details" style={{ textDecoration: 'none' }}>
                                   <Eye className="w-3.5 h-3.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]" />
                                 </Link>
                               </div>
@@ -1203,23 +1229,24 @@ export default function OperationsBoardPage() {
                           </div>
 
                           <div className="flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => openDispatchManifest(dispatch)}
-                              className="p-1 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--background)] transition-colors"
+                            <IconButton
+                              icon={<Printer className="w-4 h-4" />}
+                              ariaLabel="Print Load Order & Gatepass"
                               title="Print Load Order & Gatepass"
-                            >
-                              <Printer className="w-4 h-4" />
-                            </button>
-                            <Link href={`/dashboard/dispatches/${dispatch.id}`} style={{ textDecoration: 'none' }}>
-                              <button
-                                type="button"
-                                className="p-1 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--background)] transition-colors"
-                                title="View Dispatch Details"
-                              >
-                                <ArrowUpRight className="w-4 h-4" />
-                              </button>
-                            </Link>
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => openDispatchManifest(dispatch)}
+                              className="!h-auto !w-auto !min-w-0 !p-1 !rounded-lg !text-[var(--text-secondary)] hover:!text-[var(--text-primary)] hover:!bg-[var(--background)]"
+                            />
+                            <IconButton
+                              icon={<ArrowUpRight className="w-4 h-4" />}
+                              ariaLabel="View Dispatch Details"
+                              title="View Dispatch Details"
+                              variant="ghost"
+                              size="sm"
+                              href={`/dashboard/dispatches/${dispatch.id}`}
+                              className="!h-auto !w-auto !min-w-0 !p-1 !rounded-lg !text-[var(--text-secondary)] hover:!text-[var(--text-primary)] hover:!bg-[var(--background)]"
+                            />
                           </div>
                         </div>
 
@@ -1262,21 +1289,22 @@ export default function OperationsBoardPage() {
                                     </span>
                                   )}
                                 </div>
-                                <button
-                                  type="button"
-                                  onClick={() => handleUnassignFromDispatch(item.id)}
-                                  className="p-1 text-[var(--text-secondary)] hover:text-[var(--error)] transition-colors"
+                                <IconButton
+                                  icon={<X className="w-3.5 h-3.5" />}
+                                  ariaLabel="Unassign vehicle from dispatch"
                                   title="Unassign vehicle from dispatch"
-                                >
-                                  <X className="w-3.5 h-3.5" />
-                                </button>
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => handleUnassignFromDispatch(item.id)}
+                                  className="!h-auto !w-auto !min-w-0 !p-1 !text-[var(--text-secondary)] hover:!text-[var(--error)]"
+                                />
                               </div>
                             ))
                           ) : (
                             <div
                               className={`p-4 rounded-xl border-2 border-dashed text-center transition-colors ${
                                 isDropActive
-                                  ? 'border-[var(--accent-gold)] bg-[var(--accent-gold)]/20 text-[var(--accent-gold)] font-bold'
+                                  ? 'border-[var(--accent-gold)] bg-[var(--accent-gold)]/20 text-[var(--accent-gold-text)] font-bold'
                                   : 'border-[var(--border)] text-[var(--text-secondary)]'
                               }`}
                             >
@@ -1295,31 +1323,31 @@ export default function OperationsBoardPage() {
                         </span>
                         <div className="flex items-center gap-1">
                           {dispatch.status === 'PENDING' && (
-                            <button
-                              type="button"
+                            <Button
+                              size="sm"
+                              className="!h-auto !rounded-lg !bg-blue-500 !px-2.5 !py-1 !text-[10px] !font-bold !text-white hover:!bg-blue-600"
                               onClick={() => handleUpdateDispatchStatus(dispatch.id, 'DISPATCHED')}
-                              className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-blue-500 text-white hover:bg-blue-600 transition-colors"
                             >
                               Dispatch Now
-                            </button>
+                            </Button>
                           )}
                           {dispatch.status === 'DISPATCHED' && (
-                            <button
-                              type="button"
+                            <Button
+                              size="sm"
+                              className="!h-auto !rounded-lg !bg-indigo-500 !px-2.5 !py-1 !text-[10px] !font-bold !text-white hover:!bg-indigo-600"
                               onClick={() => handleUpdateDispatchStatus(dispatch.id, 'IN_TRANSIT')}
-                              className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-indigo-500 text-white hover:bg-indigo-600 transition-colors"
                             >
                               Mark In Transit
-                            </button>
+                            </Button>
                           )}
                           {dispatch.status === 'IN_TRANSIT' && (
-                            <button
-                              type="button"
+                            <Button
+                              size="sm"
+                              className="!h-auto !rounded-lg !bg-emerald-500 !px-2.5 !py-1 !text-[10px] !font-bold !text-white hover:!bg-emerald-600"
                               onClick={() => handleUpdateDispatchStatus(dispatch.id, 'COMPLETED')}
-                              className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-500 text-white hover:bg-emerald-600 transition-colors"
                             >
                               Mark Arrived
-                            </button>
+                            </Button>
                           )}
                         </div>
                       </div>
@@ -1343,15 +1371,16 @@ export default function OperationsBoardPage() {
                     Ready to Stow ({readyShipmentsPool.length})
                   </span>
                 </div>
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="!h-auto !px-0 !text-[11px] !font-semibold !text-[var(--text-secondary)] hover:!text-[var(--accent-gold-text)]"
                   onClick={selectAllPool}
-                  className="text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--accent-gold-text)]"
                 >
                   {selectedShipmentIds.length === readyShipmentsPool.length && readyShipmentsPool.length > 0
                     ? 'Deselect All'
                     : 'Select All'}
-                </button>
+                </Button>
               </div>
 
               <div className="space-y-2.5 max-h-[calc(100vh-280px)] overflow-y-auto pr-1">
@@ -1371,17 +1400,18 @@ export default function OperationsBoardPage() {
                       }`}
                     >
                       <div className="flex items-start gap-2.5">
-                        <button
-                          type="button"
-                          onClick={(e) => toggleSelectShipment(s.id, e)}
-                          className="mt-0.5 text-[var(--text-secondary)] hover:text-[var(--accent-gold-text)] shrink-0"
-                        >
-                          {isSelected ? (
+                        <IconButton
+                          icon={isSelected ? (
                             <CheckSquare className="w-4 h-4 text-[var(--accent-gold-text)]" />
                           ) : (
                             <Square className="w-4 h-4" />
                           )}
-                        </button>
+                          ariaLabel={isSelected ? 'Deselect vehicle' : 'Select vehicle'}
+                          variant="ghost"
+                          size="sm"
+                          onClick={(e) => toggleSelectShipment(s.id, e)}
+                          className="!mt-0.5 !h-auto !w-auto !min-w-0 !p-0 !text-[var(--text-secondary)] hover:!text-[var(--accent-gold-text)] shrink-0"
+                        />
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-1">
                             <h4 className="text-xs font-bold text-[var(--text-primary)] truncate">
@@ -1398,7 +1428,7 @@ export default function OperationsBoardPage() {
 
                           <div className="mt-1 flex items-center gap-1.5 flex-wrap">
                             {s.destinationPort && (
-                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--accent-gold)]/10 text-[var(--accent-gold)]">
+                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[var(--accent-gold)]/10 text-[var(--accent-gold-text)]">
                                 Port: {s.destinationPort}
                               </span>
                             )}
@@ -1411,33 +1441,35 @@ export default function OperationsBoardPage() {
 
                           {/* 1-Tap Quick Stow Button */}
                           <div className="mt-2 pt-2 border-t border-[var(--border)] flex items-center justify-between">
-                            <button
-                              type="button"
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="!h-auto !px-0 !text-[11px] !font-bold !text-indigo-500 hover:!text-indigo-400"
                               onClick={() => {
                                 setSingleAssignShipment(s);
                                 setAssignTargetType('container');
                               }}
-                              className="text-[11px] font-bold text-indigo-500 hover:text-indigo-400 flex items-center gap-1"
                             >
                               <Ship className="w-3 h-3" />
                               <span>Stow into Container →</span>
-                            </button>
+                            </Button>
 
                             <div className="flex items-center gap-2">
-                              <button
-                                type="button"
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="!h-auto !px-0 !text-[11px] !font-semibold !text-[var(--accent-gold-text)] hover:!brightness-110"
+                                title="Inspect 2D damage blueprint & yard intake"
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   setInspectingShipment(s);
                                 }}
-                                className="text-[11px] font-semibold text-[var(--accent-gold-text)] hover:brightness-110 flex items-center gap-1"
-                                title="Inspect 2D damage blueprint & yard intake"
                               >
                                 <Car className="w-3 h-3" />
                                 <span>Inspect</span>
-                              </button>
+                              </Button>
 
-                              <Link href={`/dashboard/shipments/${s.id}`} style={{ textDecoration: 'none' }}>
+                              <Link href={`/dashboard/shipments/${s.id}`} aria-label="View shipment details" style={{ textDecoration: 'none' }}>
                                 <Eye className="w-3.5 h-3.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]" />
                               </Link>
                             </div>
@@ -1499,23 +1531,24 @@ export default function OperationsBoardPage() {
                           </div>
 
                           <div className="flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => openContainerManifest(c)}
-                              className="p-1 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--background)] transition-colors"
+                            <IconButton
+                              icon={<Printer className="w-4 h-4" />}
+                              ariaLabel="Print Container Load Order"
                               title="Print Container Load Order"
-                            >
-                              <Printer className="w-4 h-4" />
-                            </button>
-                            <Link href={`/dashboard/containers/${c.id}`} style={{ textDecoration: 'none' }}>
-                              <button
-                                type="button"
-                                className="p-1 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--background)] transition-colors"
-                                title="View Container Details"
-                              >
-                                <ArrowUpRight className="w-4 h-4" />
-                              </button>
-                            </Link>
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => openContainerManifest(c)}
+                              className="!h-auto !w-auto !min-w-0 !p-1 !rounded-lg !text-[var(--text-secondary)] hover:!text-[var(--text-primary)] hover:!bg-[var(--background)]"
+                            />
+                            <IconButton
+                              icon={<ArrowUpRight className="w-4 h-4" />}
+                              ariaLabel="View Container Details"
+                              title="View Container Details"
+                              variant="ghost"
+                              size="sm"
+                              href={`/dashboard/containers/${c.id}`}
+                              className="!h-auto !w-auto !min-w-0 !p-1 !rounded-lg !text-[var(--text-secondary)] hover:!text-[var(--text-primary)] hover:!bg-[var(--background)]"
+                            />
                           </div>
                         </div>
 
@@ -1582,21 +1615,22 @@ export default function OperationsBoardPage() {
                                     {item.vehicleYear || ''} {item.vehicleMake || ''} {item.vehicleModel || ''}
                                   </span>
                                 </div>
-                                <button
-                                  type="button"
-                                  onClick={() => handleUnassignFromContainer(item.id)}
-                                  className="p-1 text-[var(--text-secondary)] hover:text-[var(--error)] transition-colors"
+                                <IconButton
+                                  icon={<X className="w-3.5 h-3.5" />}
+                                  ariaLabel="Remove from container"
                                   title="Remove from container"
-                                >
-                                  <X className="w-3.5 h-3.5" />
-                                </button>
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => handleUnassignFromContainer(item.id)}
+                                  className="!h-auto !w-auto !min-w-0 !p-1 !text-[var(--text-secondary)] hover:!text-[var(--error)]"
+                                />
                               </div>
                             ))
                           ) : (
                             <div
                               className={`p-3 rounded-xl border-2 border-dashed text-center transition-colors ${
                                 isDropActive
-                                  ? 'border-[var(--accent-gold)] bg-[var(--accent-gold)]/20 text-[var(--accent-gold)] font-bold'
+                                  ? 'border-[var(--accent-gold)] bg-[var(--accent-gold)]/20 text-[var(--accent-gold-text)] font-bold'
                                   : 'border-[var(--border)] text-[var(--text-secondary)]'
                               }`}
                             >
@@ -1671,7 +1705,7 @@ export default function OperationsBoardPage() {
                             <h4 className="text-xs font-bold text-[var(--text-primary)] truncate">
                               {s.vehicleYear || ''} {s.vehicleMake || 'Vehicle'} {s.vehicleModel || ''}
                             </h4>
-                            <Link href={`/dashboard/shipments/${s.id}`} style={{ textDecoration: 'none' }}>
+                            <Link href={`/dashboard/shipments/${s.id}`} aria-label="View shipment details" style={{ textDecoration: 'none' }}>
                               <Eye className="w-3.5 h-3.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] opacity-0 group-hover:opacity-100 transition-opacity" />
                             </Link>
                           </div>
@@ -1758,46 +1792,47 @@ export default function OperationsBoardPage() {
               </span>
             </div>
 
-            <button
-              type="button"
+            <Button
+              size="sm"
+              className="!h-auto !rounded-xl !bg-blue-600 !px-3 !py-1.5 !text-xs !font-bold hover:!bg-blue-500"
               onClick={() => setAssignTargetType('dispatch')}
-              className="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold flex items-center gap-1.5 transition-colors"
             >
               <Truck className="w-3.5 h-3.5" />
               <span>Assign to Dispatch</span>
-            </button>
+            </Button>
 
-            <button
-              type="button"
+            <Button
+              size="sm"
+              className="!h-auto !rounded-xl !bg-indigo-600 !px-3 !py-1.5 !text-xs !font-bold hover:!bg-indigo-500"
               onClick={() => setAssignTargetType('container')}
-              className="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold flex items-center gap-1.5 transition-colors"
             >
               <Ship className="w-3.5 h-3.5" />
               <span>Stow into Container</span>
-            </button>
+            </Button>
 
             {selectedShipmentIds.length === 1 && (
-              <button
-                type="button"
+              <Button
+                size="sm"
+                className="!h-auto !rounded-xl !bg-amber-600 !px-3 !py-1.5 !text-xs !font-bold hover:!bg-amber-500"
                 onClick={() => {
                   const s = shipments.find((u) => u.id === selectedShipmentIds[0]);
                   if (s) setInspectingShipment(s);
                 }}
-                className="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs font-bold flex items-center gap-1.5 transition-colors"
               >
                 <Car className="w-3.5 h-3.5" />
                 <span>Damage Blueprint</span>
-              </button>
+              </Button>
             )}
 
-            <button
-              type="button"
-              onClick={() => setSelectedShipmentIds([])}
-              className="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            <IconButton
+              icon={<X className="w-4 h-4" />}
+              ariaLabel="Clear selection"
               title="Clear selection"
-            >
-              <X className="w-4 h-4" />
-            </button>
+              variant="ghost"
+              size="sm"
+              onClick={() => setSelectedShipmentIds([])}
+              className="!h-auto !w-auto !min-w-0 !rounded-xl !p-1.5 !text-slate-400 hover:!text-white hover:!bg-slate-800"
+            />
           </div>
         )}
 
@@ -1822,9 +1857,9 @@ export default function OperationsBoardPage() {
             <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
               {assignTargetType === 'dispatch' ? (
                 dispatches.map((d) => (
-                  <button
+                  <Button
                     key={d.id}
-                    type="button"
+                    variant="outline"
                     onClick={() => {
                       if (singleAssignShipment) {
                         setDraggedShipmentIds([singleAssignShipment.id]);
@@ -1833,7 +1868,7 @@ export default function OperationsBoardPage() {
                       setAssignTargetType(null);
                       setSingleAssignShipment(null);
                     }}
-                    className="w-full p-3 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--accent-gold)] flex items-center justify-between text-left transition-all hover:bg-[var(--panel)]"
+                    className="!h-auto !w-full !justify-between !rounded-xl !border-[var(--border)] !bg-[var(--background)] !p-3 !text-left hover:!border-[var(--accent-gold)] hover:!bg-[var(--panel)]"
                   >
                     <div>
                       <div className="flex items-center gap-2">
@@ -1843,15 +1878,15 @@ export default function OperationsBoardPage() {
                       <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">{d.origin} → {d.destination}</p>
                     </div>
                     <span className="text-xs font-bold text-blue-500">Assign →</span>
-                  </button>
+                  </Button>
                 ))
               ) : (
                 containers.map((c) => {
                   const isFull = (c.shipments?.length || 0) >= c.maxCapacity;
                   return (
-                    <button
+                    <Button
                       key={c.id}
-                      type="button"
+                      variant="outline"
                       disabled={isFull}
                       onClick={() => {
                         if (singleAssignShipment) {
@@ -1861,10 +1896,10 @@ export default function OperationsBoardPage() {
                         setAssignTargetType(null);
                         setSingleAssignShipment(null);
                       }}
-                      className={`w-full p-3 rounded-xl border flex items-center justify-between text-left transition-all ${
+                      className={`!h-auto !w-full !justify-between !rounded-xl !border-[var(--border)] !bg-[var(--background)] !p-3 !text-left ${
                         isFull
-                          ? 'border-[var(--border)] bg-[var(--background)] opacity-50 cursor-not-allowed'
-                          : 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--accent-gold)] hover:bg-[var(--panel)]'
+                          ? '!opacity-50 !cursor-not-allowed'
+                          : 'hover:!border-[var(--accent-gold)] hover:!bg-[var(--panel)]'
                       }`}
                     >
                       <div>
@@ -1879,7 +1914,7 @@ export default function OperationsBoardPage() {
                       <span className={`text-xs font-bold ${isFull ? 'text-neutral-500' : 'text-indigo-500'}`}>
                         {isFull ? 'Full' : 'Stow →'}
                       </span>
-                    </button>
+                    </Button>
                   );
                 })
               )}

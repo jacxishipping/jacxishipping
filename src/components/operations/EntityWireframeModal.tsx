@@ -28,7 +28,7 @@ import {
   ShieldCheck,
   Navigation,
 } from 'lucide-react';
-import { Button, Modal } from '@/components/design-system';
+import { Button, IconButton, Modal } from '@/components/design-system';
 import { FlowShipment, FlowDispatch, FlowContainer } from './OperationsFlowCanvas';
 
 export interface EntityWireframeModalProps {
@@ -153,60 +153,65 @@ export default function EntityWireframeModal({
             <span className="text-[10px] uppercase font-bold text-[var(--text-secondary)] mr-1">
               Active Wireframe:
             </span>
-            <button
-              type="button"
+            <Button
+              size="sm"
+              aria-pressed={activeTab === 'diagram'}
               onClick={() => setActiveTab('diagram')}
-              className={`px-2.5 py-1 rounded-lg font-bold transition-all ${
+              className={`!h-auto !min-w-0 !rounded-lg !px-2.5 !py-1 !text-xs !font-bold ${
                 activeTab === 'diagram'
-                  ? 'bg-[var(--accent-gold)] text-white shadow-sm'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  ? '!bg-[var(--accent-gold)] !text-[var(--accent-gold-foreground)] !shadow-sm'
+                  : '!bg-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'
               }`}
             >
               🗺️ Node Flow Diagram
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              size="sm"
+              aria-pressed={activeTab === 'transit'}
               onClick={() => setActiveTab('transit')}
-              className={`px-2.5 py-1 rounded-lg font-bold transition-all ${
+              className={`!h-auto !min-w-0 !rounded-lg !px-2.5 !py-1 !text-xs !font-bold ${
                 activeTab === 'transit'
-                  ? 'bg-[var(--accent-gold)] text-white shadow-sm'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  ? '!bg-[var(--accent-gold)] !text-[var(--accent-gold-foreground)] !shadow-sm'
+                  : '!bg-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'
               }`}
             >
               📍 Transit Checkpoints
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              size="sm"
+              aria-pressed={activeTab === 'cargo'}
               onClick={() => setActiveTab('cargo')}
-              className={`px-2.5 py-1 rounded-lg font-bold transition-all ${
+              className={`!h-auto !min-w-0 !rounded-lg !px-2.5 !py-1 !text-xs !font-bold ${
                 activeTab === 'cargo'
-                  ? 'bg-[var(--accent-gold)] text-white shadow-sm'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  ? '!bg-[var(--accent-gold)] !text-[var(--accent-gold-foreground)] !shadow-sm'
+                  : '!bg-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'
               }`}
             >
-              📦 Vehicles & Cargo ({connectedShipments.length})
-            </button>
+              📦 Vehicles &amp; Cargo ({connectedShipments.length})
+            </Button>
           </div>
 
           <div className="flex items-center gap-1">
             {activeShipment?.vehicleVIN && (
-              <button
-                type="button"
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={copiedVin ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
                 onClick={() => handleCopy(activeShipment.vehicleVIN!)}
-                className="flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--panel)] border text-[11px] font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                className="!h-auto !min-w-0 !rounded-lg !px-2 !py-1 !font-mono !text-[11px] !font-normal"
               >
-                {copiedVin ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
-                <span>VIN</span>
-              </button>
+                VIN
+              </Button>
             )}
-            <button
-              type="button"
+            <IconButton
+              icon={<Printer className="w-4 h-4" />}
+              ariaLabel="Print blueprint"
+              variant="ghost"
+              size="sm"
               onClick={() => window.print()}
-              className="p-1 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--panel)]"
               title="Print Blueprint"
-            >
-              <Printer className="w-4 h-4" />
-            </button>
+              className="!h-7 !w-7 !min-w-0 !rounded-lg !p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            />
           </div>
         </div>
 
@@ -258,16 +263,17 @@ export default function EntityWireframeModal({
                       {activeShipment?.hasTitle ? '✓ Title Ready' : '⚠️ Title Pending'}
                     </span>
                     {onInspectDamage && activeShipment && (
-                      <button
-                        type="button"
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={(e) => {
                           e.stopPropagation();
                           onInspectDamage(activeShipment);
                         }}
-                        className="text-[var(--accent-gold-text)] font-bold hover:underline"
+                        className="!h-auto !min-w-0 !p-0 !text-[9px] !font-bold !text-[var(--accent-gold-text)] hover:!underline"
                       >
                         Inspect 2D
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>
@@ -602,23 +608,24 @@ export default function EntityWireframeModal({
 
                     <div className="flex items-center gap-2">
                       {onInspectDamage && (
-                        <button
-                          type="button"
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          icon={<Car className="w-3 h-3" />}
                           onClick={() => onInspectDamage(s)}
-                          className="px-2 py-1 rounded-lg text-xs font-bold bg-[var(--panel)] border text-[var(--accent-gold-text)] hover:brightness-110 flex items-center gap-1"
+                          className="!h-auto !min-w-0 !rounded-lg !px-2 !py-1 !text-xs !font-bold !text-[var(--accent-gold-text)] hover:!brightness-110"
                         >
-                          <Car className="w-3 h-3" />
-                          <span>Blueprint</span>
-                        </button>
+                          Blueprint
+                        </Button>
                       )}
-                      <button
-                        type="button"
+                      <Button
+                        size="sm"
+                        icon={<Eye className="w-3 h-3" />}
                         onClick={() => handleJumpTo('shipment', s.id)}
-                        className="px-2 py-1 rounded-lg text-xs font-bold bg-blue-500 text-white hover:bg-blue-600 flex items-center gap-1"
+                        className="!h-auto !min-w-0 !rounded-lg !bg-blue-500 !px-2 !py-1 !text-xs !font-bold !text-white hover:!bg-blue-600"
                       >
-                        <Eye className="w-3 h-3" />
-                        <span>Wireframe</span>
-                      </button>
+                        Wireframe
+                      </Button>
                     </div>
                   </div>
                 ))

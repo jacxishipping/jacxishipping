@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { DashboardSurface, DashboardPanel, DashboardGrid, DashboardHeader } from '@/components/dashboard/DashboardSurface';
 import { Button, EmptyState, toast } from '@/components/design-system';
@@ -129,12 +128,12 @@ export default function PortalHomePage() {
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'flex-start' }}>
                   <div>
-                    <p style={{ fontWeight: 800, fontSize: '1.08rem', letterSpacing: '-0.02em' }}>{portal.name}</p>
-                    <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
+                    <p className="text-[1.08rem]" style={{ fontWeight: 800, letterSpacing: '-0.02em' }}>{portal.name}</p>
+                    <p className="text-[0.85rem]" style={{ color: 'var(--text-secondary)' }}>
                       {portal.code || 'No workspace code'}
                     </p>
                   </div>
-                  <div style={{ paddingLeft: 9.6, paddingRight: 9.6, paddingTop: 3.6, paddingBottom: 3.6, borderRadius: 7992, backgroundColor: portal.isActive ? 'rgba(var(--portal-accent-rgb),0.12)' : 'rgba(15,23,42,0.06)', color: portal.isActive ? 'var(--portal-accent)' : 'var(--text-secondary)', fontSize: '0.72rem', fontWeight: 700 }}>
+                  <div className="text-[0.72rem]" style={{ paddingLeft: 9.6, paddingRight: 9.6, paddingTop: 3.6, paddingBottom: 3.6, borderRadius: 7992, backgroundColor: portal.isActive ? 'rgba(var(--portal-accent-rgb),0.12)' : 'rgba(15,23,42,0.06)', color: portal.isActive ? 'var(--portal-accent)' : 'var(--text-secondary)', fontWeight: 700 }}>
                     {portal.isActive ? 'Active' : 'Inactive'}
                   </div>
                 </div>
@@ -142,28 +141,28 @@ export default function PortalHomePage() {
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
                   <div style={{ padding: 11.2, borderRadius: 20, backgroundColor: 'rgba(var(--portal-accent-rgb),0.08)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                      <p style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text-secondary)' }}>Shipments</p>
+                      <p className="text-[0.72rem] uppercase tracking-[0.12em]" style={{ color: 'var(--text-secondary)' }}>Shipments</p>
                       <Inventory2OutlinedIcon size={16} style={{ color: 'var(--text-secondary)' }} />
                     </div>
-                    <p style={{ fontSize: '1.25rem', fontWeight: 800 }}>{portal._count?.shipmentAssignments || 0}</p>
+                    <p className="text-[1.25rem]" style={{ fontWeight: 800 }}>{portal._count?.shipmentAssignments || 0}</p>
                   </div>
                   <div style={{ padding: 11.2, borderRadius: 20, backgroundColor: 'rgba(var(--accent-gold-rgb),0.10)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                      <p style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text-secondary)' }}>Customers</p>
+                      <p className="text-[0.72rem] uppercase tracking-[0.12em]" style={{ color: 'var(--text-secondary)' }}>Customers</p>
                       <PeopleAltOutlinedIcon size={16} style={{ color: 'var(--text-secondary)' }} />
                     </div>
-                    <p style={{ fontSize: '1.25rem', fontWeight: 800 }}>{portal._count?.customers || 0}</p>
+                    <p className="text-[1.25rem]" style={{ fontWeight: 800 }}>{portal._count?.customers || 0}</p>
                   </div>
                   <div style={{ padding: 11.2, borderRadius: 20, backgroundColor: 'rgba(15,23,42,0.05)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
-                      <p style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text-secondary)' }}>Role</p>
+                      <p className="text-[0.72rem] uppercase tracking-[0.12em]" style={{ color: 'var(--text-secondary)' }}>Role</p>
                       <GroupOutlinedIcon size={16} style={{ color: 'var(--text-secondary)' }} />
                     </div>
-                    <p style={{ fontSize: '1rem', fontWeight: 800 }}>{portal.memberships?.[0]?.role || 'Member'}</p>
+                    <p className="text-[1rem]" style={{ fontWeight: 800 }}>{portal.memberships?.[0]?.role || 'Member'}</p>
                   </div>
                 </div>
 
-                <p style={{ color: 'var(--text-secondary)', fontSize: '0.88rem' }}>
+                <p className="text-[0.88rem]" style={{ color: 'var(--text-secondary)' }}>
                   Use this workspace as the partner-facing operating layer for assigned vehicles, customer handoffs, and shared member access.
                 </p>
 
@@ -176,7 +175,7 @@ export default function PortalHomePage() {
                   <Button href={`/portal/${portal.id}/customers`} variant="outline" size="sm">Customers</Button>
                 </div>
 
-                <div style={{ display: 'flex', gap: 16, color: 'var(--text-secondary)', fontSize: '0.8rem', flexWrap: 'wrap' }}>
+                <div className="text-[0.8rem]" style={{ display: 'flex', gap: 16, color: 'var(--text-secondary)', flexWrap: 'wrap' }}>
                   <span>{portal.isActive ? 'Workspace is live for partner operations' : 'Workspace is currently inactive'}</span>
                   <span>{portal.memberships?.[0]?.role === 'ADMIN' ? 'You can manage members and activity' : 'You have member-level access'}</span>
                 </div>

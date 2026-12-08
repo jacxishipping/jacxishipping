@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { Bot, RefreshCw, Sparkles } from 'lucide-react';
-import { Button, toast } from '@/components/design-system';
+import { Button, FormField, toast } from '@/components/design-system';
 import { DashboardPanel } from '@/components/dashboard/DashboardSurface';
 import type { DashboardAssistantMode } from '@/lib/ai/dashboard-assistant';
 
@@ -159,32 +159,36 @@ export default function DashboardAiBrief({ aiEnabled, payload }: DashboardAiBrie
         <div className="rounded-xl border border-border bg-background/60 p-3">
           <div className="flex flex-wrap gap-2">
             {modes.map((item) => (
-              <button
+              <Button
                 key={item.value}
                 type="button"
+                variant="outline"
+                aria-pressed={mode === item.value}
                 onClick={() => setMode(item.value)}
-                className={`rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
+                className={`!h-auto !justify-start !rounded-lg !border !px-3 !py-2 !text-left !text-sm !font-normal ${
                   mode === item.value
-                    ? 'border-[var(--accent-gold)] bg-[rgba(var(--accent-gold-rgb),0.12)] text-primary'
-                    : 'border-[var(--border)] bg-transparent text-muted-foreground hover:bg-background/80 hover:text-primary'
+                    ? '!border-[var(--accent-gold)] !bg-[rgba(var(--accent-gold-rgb),0.12)] !text-primary'
+                    : '!border-[var(--border)] !bg-transparent !text-muted-foreground hover:!bg-background/80 hover:!text-primary'
                 }`}
               >
-                <span className="block font-medium">{item.label}</span>
-                <span className="block text-xs opacity-80">{item.description}</span>
-              </button>
+                <span className="flex flex-col items-start">
+                  <span className="block font-medium">{item.label}</span>
+                  <span className="block text-xs opacity-80">{item.description}</span>
+                </span>
+              </Button>
             ))}
           </div>
           <div className="mt-3 space-y-2">
             <label className="block text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground" htmlFor="dashboard-ai-focus">
               Focus Prompt
             </label>
-            <textarea
+            <FormField
               id="dashboard-ai-focus"
+              multiline
+              rows={3}
               value={focus}
               onChange={(event) => setFocus(event.target.value)}
-              rows={3}
               placeholder="Example: Which delays are most likely to trigger customer escalation this week?"
-              className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-primary outline-none transition-colors placeholder:text-muted-foreground focus:border-[var(--accent-gold)]"
             />
             <p className="text-xs text-muted-foreground">
               {aiEnabled

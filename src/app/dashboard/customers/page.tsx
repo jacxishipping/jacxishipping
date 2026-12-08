@@ -4,8 +4,7 @@ import { useSession } from 'next-auth/react';
 import { JXBox } from '@/components/design-system/JxCompat';
 import { useRouter } from 'next/navigation';
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import Link from 'next/link';
-import { User, UserPlus, Eye, EyeOff, Copy, Check, Download, Package, Key } from 'lucide-react';
+import { User, UserPlus, Eye, EyeOff, Download, Package, Key } from 'lucide-react';
 import ResetPasswordModal from '@/components/users/ResetPasswordModal';
 import { Button, CompactSkeleton, CopyButton, IconButton, PageHeader, SkeletonCard, Tooltip, toast } from '@/components/design-system';
 import { exportToCSVWithHeaders } from '@/lib/export';
@@ -121,7 +120,7 @@ export default function CustomersPage() {
     return `${username.substring(0, 3)}***@${domain}`;
   };
 
-  const handleDeleteCustomer = async (userId: string) => {
+  const handleDeleteCustomer = useCallback(async (userId: string) => {
     if (!canManageCustomers) return;
 
     if (!(await confirmAction({
@@ -145,7 +144,7 @@ export default function CustomersPage() {
       console.error('Error deleting customer:', error);
       toast.error('Error deleting customer');
     }
-  };
+  }, [canManageCustomers, confirmAction, fetchCustomers, currentPage]);
 
   const customerColumns = useMemo<Column<UserData>[]>(() => [
     {
@@ -154,10 +153,10 @@ export default function CustomersPage() {
       sortable: true,
       render: (_, row) => (
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', minWidth: '0px'}}>
-          <p className="text-sm leading-relaxed" style={{fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)'}}>
+          <p className="text-sm leading-relaxed font-bold text-[var(--text-primary)]">
             {row.name || 'Unnamed Customer'}
           </p>
-          <span className="text-xs text-[var(--text-secondary)] text-[var(--text-secondary)]">
+          <span className="text-xs text-[var(--text-secondary)]">
             {formatRole(row.role)}
           </span>
         </JXBox>
@@ -169,7 +168,7 @@ export default function CustomersPage() {
       sortable: true,
       render: (_, row) => (
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-          <p className="text-sm leading-relaxed" style={{fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', fontSize: '0.8125rem'}}>
+          <p className="text-[0.8125rem] leading-relaxed font-mono">
             {showEmailsFor.has(row.id) ? row.email : maskEmail(row.email)}
           </p>
           <Tooltip title={showEmailsFor.has(row.id) ? 'Hide email' : 'Show email'} arrow={false}>
@@ -188,7 +187,7 @@ export default function CustomersPage() {
       header: 'Shipments',
       sortable: true,
       render: (_, row) => (
-        <JXBox padding="none" border={false} style={{display: 'inline-flex', alignItems: 'center', gap: '6px', paddingLeft: '12px', paddingRight: '12px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '999px', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.1)', color: 'var(--accent-gold)', fontWeight: 700, fontSize: '0.75rem'}}>
+        <JXBox padding="none" border={false} style={{display: 'inline-flex', alignItems: 'center', gap: '6px', paddingLeft: '12px', paddingRight: '12px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '999px', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.1)', color: 'var(--accent-gold-text)'}} className="font-bold text-xs">
           <Package className="w-3.5 h-3.5" />
           <span>{row._count?.shipments ?? 0}</span>
         </JXBox>
@@ -199,7 +198,7 @@ export default function CustomersPage() {
       header: 'Created',
       sortable: true,
       render: (_, row) => (
-        <span className="text-xs text-[var(--text-secondary)] text-[var(--text-secondary)]">
+        <span className="text-xs text-[var(--text-secondary)]">
           {row.createdAt ? new Date(row.createdAt).toLocaleDateString() : '-'}
         </span>
       ),
@@ -240,7 +239,7 @@ export default function CustomersPage() {
         </JXBox>
       ),
     },
-  ], [showEmailsFor, canManageCustomers]);
+  ], [showEmailsFor, canManageCustomers, handleDeleteCustomer]);
 
   const handleExportCustomerVinCsv = useCallback(async () => {
     try {
@@ -335,7 +334,7 @@ export default function CustomersPage() {
         ) : customers.length === 0 ? (
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, minHeight: '240px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '8px'}}>
             <User style={{ width: 48, height: 48, color: 'var(--text-secondary)' }} />
-            <p className="text-sm leading-relaxed" style={{color: 'var(--text-secondary)'}}>No customers found</p>
+            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">No customers found</p>
             {canManageCustomers && (
               <Button href="/dashboard/customers/new" variant="primary" size="sm" icon={<UserPlus className="w-4 h-4" />}>
                   Create Customer
@@ -379,7 +378,7 @@ export default function CustomersPage() {
                 >
                   Previous
                 </Button>
-                <p className="text-sm leading-relaxed" style={{color: 'var(--text-secondary)', fontSize: '0.875rem'}}>
+                <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
                   Page {currentPage} of {totalPages}
                 </p>
                 <Button 

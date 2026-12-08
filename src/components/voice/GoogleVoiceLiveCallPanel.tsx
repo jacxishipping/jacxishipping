@@ -21,7 +21,7 @@ import {
   PhoneIncoming,
   PhoneOutgoing,
 } from 'lucide-react';
-import { toast } from '@/components/design-system';
+import { FormField, IconButton, toast } from '@/components/design-system';
 
 export interface LiveVoiceCallContext {
   shipmentId?: string;
@@ -455,16 +455,16 @@ export function GoogleVoiceLiveCallPanel({
             <Webhook className="w-3 h-3 text-[var(--accent-gold-text)]" />
             {showWebhooks ? 'Hide Webhooks' : 'Twilio Webhooks'}
           </button>
-          {[
+          {([
             { id: 'en', label: 'EN' },
             { id: 'ps', label: 'پښتو' },
             { id: 'fa', label: 'دری' },
             { id: 'ar', label: 'العربية' },
-          ].map((l) => (
+          ] as const).map((l) => (
             <button
               key={l.id}
               type="button"
-              onClick={() => setLanguage(l.id as any)}
+              onClick={() => setLanguage(l.id)}
               className={`px-2 py-1 rounded-lg text-[10px] font-bold border transition-all ${
                 language === l.id
                   ? 'bg-blue-600 text-white border-blue-600'
@@ -493,12 +493,13 @@ export function GoogleVoiceLiveCallPanel({
           </div>
 
           <div className="flex flex-col sm:flex-row gap-2">
-            <input
+            <FormField
               type="text"
               value={phoneInput}
               onChange={(e) => setPhoneInput(e.target.value)}
               placeholder="+1 (555) 019-2834 or +93 70 411 7413"
-              className="flex-1 px-3 py-2 text-xs font-mono rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)] focus:outline-none focus:border-blue-500"
+              aria-label="Phone number to call"
+              className="flex-1 font-mono text-xs"
             />
             <button
               type="button"
@@ -567,23 +568,24 @@ export function GoogleVoiceLiveCallPanel({
                     {isListening ? 'Listening...' : 'Speak (Mic)'}
                   </button>
 
-                  <button
-                    type="button"
+                  <IconButton
+                    icon={mutedSpeaker ? (
+                      <VolumeX className="w-4 h-4 text-red-500" />
+                    ) : (
+                      <Volume2 className="w-4 h-4 text-emerald-500" />
+                    )}
+                    ariaLabel={mutedSpeaker ? 'Unmute voice output' : 'Mute voice output'}
+                    variant="outline"
+                    size="sm"
                     onClick={() => {
                       setMutedSpeaker((m) => !m);
                       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
                         window.speechSynthesis.cancel();
                       }
                     }}
-                    className="p-1.5 rounded-xl border border-[var(--border)] bg-[var(--panel)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     title={mutedSpeaker ? 'Unmute Voice Output' : 'Mute Voice Output'}
-                  >
-                    {mutedSpeaker ? (
-                      <VolumeX className="w-4 h-4 text-red-500" />
-                    ) : (
-                      <Volume2 className="w-4 h-4 text-emerald-500" />
-                    )}
-                  </button>
+                    className="!rounded-xl text-[var(--text-secondary)] hover:!text-[var(--text-primary)]"
+                  />
 
                   <button
                     type="button"
@@ -675,7 +677,7 @@ export function GoogleVoiceLiveCallPanel({
 
           {/* Voice / Text Input Bar */}
           <div className="flex gap-2">
-            <input
+            <FormField
               type="text"
               value={manualInput}
               onChange={(e) => setManualInput(e.target.value)}
@@ -689,7 +691,8 @@ export function GoogleVoiceLiveCallPanel({
                 }
               }}
               placeholder="Speak with mic or type a question (e.g. Check VIN status or container ETA)..."
-              className="flex-1 px-3 py-2 text-xs rounded-xl border border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] focus:outline-none focus:border-blue-500"
+              aria-label="Voice or text question"
+              className="flex-1 text-xs"
             />
             <button
               type="button"

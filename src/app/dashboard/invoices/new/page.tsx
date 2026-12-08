@@ -5,9 +5,8 @@ import { JXBox } from '@/components/design-system/JxCompat';
 import { hasPermission } from '@/lib/rbac';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
-import { Button, Breadcrumbs, PageHeader, toast, FormPageSkeleton } from '@/components/design-system';
+import { Button, Breadcrumbs, PageHeader, toast, FormPageSkeleton, FormField, Select } from '@/components/design-system';
 import { DashboardSurface, DashboardPanel } from '@/components/dashboard/DashboardSurface';
 
 type ShipmentItem = {
@@ -242,29 +241,23 @@ function NewInvoicePageContent() {
 				<DashboardPanel title="Invoice Details" description="Set the due date and any notes">
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 						<div>
-							<label htmlFor="dueDate" className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-								Due Date
-							</label>
-							<input
+							<FormField
+								label="Due Date"
 								type="date"
 								id="dueDate"
 								value={dueDate}
 								onChange={(e) => setDueDate(e.target.value)}
-								className="w-full px-4 py-2.5 bg-[var(--panel)] border border-[var(--border)] rounded-lg text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.25)] focus:border-[var(--accent-gold)]"
+								helperText="Leave blank to use the configured payment terms."
 							/>
-							<p className="mt-1 text-xs text-[var(--text-secondary)]">Leave blank to use the configured payment terms.</p>
 						</div>
 						<div>
-							<label htmlFor="notes" className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-								Notes
-							</label>
-							<input
+							<FormField
+								label="Notes"
 								type="text"
 								id="notes"
 								value={notes}
 								onChange={(e) => setNotes(e.target.value)}
 								placeholder="Optional note shown on the invoice"
-								className="w-full px-4 py-2.5 bg-[var(--panel)] border border-[var(--border)] rounded-lg text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.25)] focus:border-[var(--accent-gold)]"
 							/>
 						</div>
 					</div>
@@ -276,21 +269,23 @@ function NewInvoicePageContent() {
 					actions={
 						availableShipments.length > 0 && (
 							<div className="flex gap-2">
-								<button
-									type="button"
+								<Button
+									variant="ghost"
+									size="sm"
+									className="!h-auto !min-w-0 !p-0 text-xs font-medium !text-[var(--accent-gold-text)] hover:!text-[var(--accent-gold-text)] hover:underline"
 									onClick={() => setSelectedShipmentIds(availableShipments.map((shipment) => shipment.id))}
-									className="text-xs text-[var(--accent-gold-text)] hover:underline font-medium"
 								>
 									Select All
-								</button>
+								</Button>
 								<span className="text-xs text-[var(--text-secondary)]">|</span>
-								<button
-									type="button"
+								<Button
+									variant="ghost"
+									size="sm"
+									className="!h-auto !min-w-0 !p-0 text-xs font-medium !text-[var(--text-secondary)] hover:!text-[var(--text-secondary)] hover:underline"
 									onClick={() => setSelectedShipmentIds([])}
-									className="text-xs text-[var(--text-secondary)] hover:underline font-medium"
 								>
 									Deselect All
-								</button>
+								</Button>
 							</div>
 						)
 					}
@@ -351,17 +346,13 @@ function NewInvoicePageContent() {
 
 				{customers.length > 0 && selectedShipments.length === 0 && (
 					<DashboardPanel title="Customer" description="Invoice a customer directly (no shipment selected)">
-						<select
-							value={selectedUserId}
-							onChange={(e) => setSelectedUserId(e.target.value)}
-							className="w-full px-4 py-2.5 bg-[var(--panel)] border border-[var(--border)] rounded-lg text-[var(--text-primary)]"
-						>
-							{customers.map((customer) => (
-								<option key={customer.id} value={customer.id}>
-									{customer.label}
-								</option>
-							))}
-						</select>
+						<div role="group" aria-label="Customer">
+							<Select
+								value={selectedUserId}
+								onChange={(value) => setSelectedUserId(String(value))}
+								options={customers.map((customer) => ({ value: customer.id, label: customer.label }))}
+							/>
+						</div>
 					</DashboardPanel>
 				)}
 
@@ -391,7 +382,7 @@ function NewInvoicePageContent() {
 					<Button
 						onClick={handleCreateInvoice}
 						disabled={isCreating || (selectedShipments.length === 0 && !selectedUserId)}
-						className="w-full sm:w-auto bg-[var(--accent-gold)] text-white hover:bg-[var(--accent-gold)] shadow-sm font-semibold"
+						className="w-full sm:w-auto bg-[var(--accent-gold)] text-[var(--accent-gold-foreground)] hover:bg-[var(--accent-gold)] shadow-sm font-semibold"
 					>
 						{isCreating ? 'Creating...' : 'Create Draft Invoice'}
 					</Button>

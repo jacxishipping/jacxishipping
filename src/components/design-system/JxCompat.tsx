@@ -46,7 +46,7 @@ export type JXAvatarProps = {
 
 export function JXAvatar({ name = 'User', src, shape = 'circle', size = 'md', gradientClass = '', className = '' }: JXAvatarProps) {
   const initial = name.trim().charAt(0).toUpperCase() || 'U';
-  const sizeClass = size === 'sm' ? 'h-8 w-8 text-[12px]' : size === 'lg' ? 'h-20 w-20 text-[20px]' : 'h-10 w-10 text-[14px]';
+  const sizeClass = size === 'sm' ? 'h-8 w-8 text-xs' : size === 'lg' ? 'h-20 w-20 text-xl' : 'h-10 w-10 text-sm';
   const shapeClass = shape === 'circle' ? 'rounded-full' : 'rounded-lg';
 
   return src ? (
@@ -54,7 +54,7 @@ export function JXAvatar({ name = 'User', src, shape = 'circle', size = 'md', gr
     <img src={src} alt={name} className={`object-cover ${sizeClass} ${shapeClass} ${className}`} />
   ) : (
     <span
-      className={`inline-flex shrink-0 items-center justify-center font-semibold ${gradientClass ? `bg-gradient-to-br ${gradientClass} text-[var(--accent-gold-foreground)]` : 'bg-[var(--background)] text-[var(--text-primary)]'} ${sizeClass} ${shapeClass} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center font-semibold ${gradientClass ? `bg-linear-to-br ${gradientClass} text-[var(--accent-gold-foreground)]` : 'bg-[var(--background)] text-[var(--text-primary)]'} ${sizeClass} ${shapeClass} ${className}`}
       aria-label={name}
     >
       {initial}

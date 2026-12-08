@@ -14,10 +14,22 @@ import {
     normalizeShippingRateConfig,
 } from '@/lib/shipping-rate-calculator';
 
+type TransitConfig = {
+    name?: string;
+    destinationLabel?: string;
+    origin?: string;
+    destination?: string;
+    rates?: { sedan?: number; suv?: number };
+    terms?: string[];
+    effectiveFrom?: string;
+    effectiveTo?: string;
+    company?: { name?: string; brand?: string; phone?: string; slogan?: string; website?: string };
+};
+
 type CompanyRateOption = {
     id: string;
     name: string;
-    priceListConfig?: ShippingRateCalculatorConfig | null;
+    priceListConfig?: (ShippingRateCalculatorConfig & { transit?: TransitConfig }) | null;
     priceLists?: Array<{
         id: string;
         name: string;
@@ -191,7 +203,7 @@ export default function ShipmentCalculator() {
         const oceanCost = Math.round(baseRate * multiplier);
 
         // Transit lookup: Check company active transit configuration
-        const activeTransit = (selectedCompany?.priceListConfig as any)?.transit;
+        const activeTransit = selectedCompany?.priceListConfig?.transit;
         const portName = (effectiveConfig.destinationLabel?.toLowerCase().includes('uae') || effectiveConfig.destinationLabel?.toLowerCase().includes('jebel'))
             ? 'Jebel Ali / Dubai, UAE'
             : 'Mersin Port, Turkey';
@@ -233,13 +245,13 @@ export default function ShipmentCalculator() {
     return (
         <div style={{padding: '0px', borderRadius: '24px', overflow: 'hidden', border: '1px solid var(--border)', background: 'linear-gradient(145deg, var(--panel), var(--background))', height: '100%', display: 'flex', flexDirection: 'column'}} className="rounded-xl border border-[var(--border)] bg-[var(--panel)]">
             <div style={{padding: '24px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: '16px', backgroundColor: 'var(--panel)'}}>
-                <div style={{padding: '12px', borderRadius: '16px', backgroundColor: 'var(--accent-gold)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(218, 165, 32, 0.3)'}}>
+                <div style={{padding: '12px', borderRadius: '16px', backgroundColor: 'var(--accent-gold)', color: 'var(--accent-gold-foreground)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 4px 12px rgba(218, 165, 32, 0.3)'}}>
                     <Calculator size={24} />
                 </div>
                 <div>
-                    <h6 style={{fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.2}} className="text-[1rem] font-semibold leading-tight">
+                    <h4 style={{fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.2}} className="text-[1rem] font-semibold leading-tight">
                         Quick Rate Calculator
-                    </h6>
+                    </h4>
                     <p style={{color: 'var(--text-secondary)'}} className="text-[0.875rem]">
                         Exact location shipping quotes to {effectiveConfig.destinationLabel}
                     </p>
@@ -311,7 +323,7 @@ export default function ShipmentCalculator() {
                                 setPickupBranch('');
                                 setEstimatedCost(null);
                                 setCalculationTrace(null);
-                            }} options={[{ value: "", label: 'All Companies (Exact Location Rates)' }, ...companies.map((company) => { const hasTransit = Boolean((company.priceListConfig as any)?.transit || company.priceLists?.some((p) => p.destinationLabel?.toLowerCase().includes('islam'))); const activeList = company.priceLists?.[0]; const rowCount = activeList ? activeList.importedAuctionRateCount || activeList.importedStateRateCount : company.priceListConfig?.auctionRates?.length || 0; return ({ value: company.id, label: `${company.name}${rowCount ? ` (${rowCount} ocean lanes)` : ''}${hasTransit ? ' • Overland Transit Active' : ''}` }); })]} /></div>
+                            }} options={[{ value: "", label: 'All Companies (Exact Location Rates)' }, ...companies.map((company) => { const hasTransit = Boolean(company.priceListConfig?.transit || company.priceLists?.some((p) => p.destinationLabel?.toLowerCase().includes('islam'))); const activeList = company.priceLists?.[0]; const rowCount = activeList ? activeList.importedAuctionRateCount || activeList.importedStateRateCount : company.priceListConfig?.auctionRates?.length || 0; return ({ value: company.id, label: `${company.name}${rowCount ? ` (${rowCount} ocean lanes)` : ''}${hasTransit ? ' • Overland Transit Active' : ''}` }); })]} /></div>
 
                     <div style={{backgroundColor: 'var(--background)'}}><Select label="Pickup State" value={origin} onChange={(val) => {
                                 setOrigin(String(val));
@@ -382,14 +394,14 @@ export default function ShipmentCalculator() {
                             exit={{ opacity: 0, y: 10 }}
                         >
                             <div style={{marginTop: '16px', padding: '20px', borderRadius: '20px', backgroundColor: visibleCalculationTrace?.isExactLocation ? 'rgba(34, 197, 94, 0.08)' : 'rgba(var(--accent-gold-rgb), 0.1)', border: visibleCalculationTrace?.isExactLocation ? '1px solid rgba(34, 197, 94, 0.4)' : '1px solid rgba(var(--accent-gold-rgb), 0.5)', textAlign: 'center'}}>
-                                <div style={{display: 'inline-flex', alignItems: 'center', gap: '6px', paddingLeft: '10px', paddingRight: '10px', paddingTop: '2.8px', paddingBottom: '2.8px', borderRadius: '12px', backgroundColor: visibleCalculationTrace?.destinationScope === 'door_islam_qala' ? 'rgba(16, 185, 129, 0.18)' : 'rgba(59, 130, 246, 0.18)', color: visibleCalculationTrace?.destinationScope === 'door_islam_qala' ? '#047857' : '#1d4ed8', fontWeight: 800, fontSize: '0.75rem', marginBottom: '8px', letterSpacing: '0.05em'}}>
+                                <div style={{display: 'inline-flex', alignItems: 'center', gap: '6px', paddingLeft: '10px', paddingRight: '10px', paddingTop: '2.8px', paddingBottom: '2.8px', borderRadius: '12px', backgroundColor: visibleCalculationTrace?.destinationScope === 'door_islam_qala' ? 'rgba(16, 185, 129, 0.18)' : 'rgba(59, 130, 246, 0.18)', color: visibleCalculationTrace?.destinationScope === 'door_islam_qala' ? '#047857' : '#1d4ed8', fontWeight: 800, marginBottom: '8px', letterSpacing: '0.05em'}} className="text-xs">
                                     {visibleCalculationTrace?.destinationScope === 'door_islam_qala' ? <Truck size={14} /> : <Ship size={14} />}
                                     {visibleCalculationTrace?.destinationScope === 'door_islam_qala' ? 'DOOR-TO-ISLAM QALA, HERAT (2-LEG QUOTE)' : 'PORT OCEAN FREIGHT'}
                                 </div>
 
-                                <h3 style={{fontWeight: 850, color: 'var(--text-primary)', marginTop: '4px', marginBottom: '4px'}} className="text-[1.25rem] font-semibold leading-tight">
+                                <h4 style={{fontWeight: 850, color: 'var(--text-primary)', marginTop: '4px', marginBottom: '4px'}} className="text-[1.25rem] font-semibold leading-tight">
                                     {formatCurrency(visibleEstimatedCost)}
-                                </h3>
+                                </h4>
 
                                 <p style={{color: 'var(--text-secondary)', fontWeight: 600}} className="text-[0.875rem]">
                                     {visibleCalculationTrace?.destinationScope === 'door_islam_qala'
@@ -402,34 +414,34 @@ export default function ShipmentCalculator() {
                                     <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '16px', textAlign: 'left'}}>
                                         {/* Leg 1 Breakdown */}
                                         <div style={{padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--panel)'}}>
-                                            <div style={{display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', fontWeight: 800, color: 'var(--text-secondary)', textTransform: 'uppercase'}}>
+                                            <div className="text-xs" style={{display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 800, color: 'var(--text-secondary)', textTransform: 'uppercase'}}>
                                                 <Ship size={14} className="text-blue-600" />
                                                 Leg 1: Ocean Freight
                                             </div>
-                                            <div style={{fontSize: '1.25rem', fontWeight: 850, color: 'var(--text-primary)', marginTop: '4px'}}>
+                                            <div className="text-xl" style={{fontWeight: 850, color: 'var(--text-primary)', marginTop: '4px'}}>
                                                 {formatCurrency(visibleCalculationTrace.oceanCost)}
                                             </div>
-                                            <div style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '2px'}}>
+                                            <div className="text-xs" style={{color: 'var(--text-secondary)', marginTop: '2px'}}>
                                                 US Auction Yard ➔ {visibleCalculationTrace.portName}
                                             </div>
-                                            <div style={{fontSize: '0.6875rem', color: 'var(--text-secondary)', marginTop: '2px'}}>
+                                            <div className="text-xs" style={{color: 'var(--text-secondary)', marginTop: '2px'}}>
                                                 Base {formatCurrency(visibleCalculationTrace.baseRate)} × {visibleCalculationTrace.multiplier} ({visibleCalculationTrace.rowSource})
                                             </div>
                                         </div>
 
                                         {/* Leg 2 Breakdown */}
                                         <div style={{padding: '12px', borderRadius: '16px', border: '1px solid rgba(16, 185, 129, 0.4)', backgroundColor: 'rgba(16, 185, 129, 0.06)'}}>
-                                            <div style={{display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', fontWeight: 800, color: '#047857', textTransform: 'uppercase'}}>
+                                            <div className="text-xs" style={{display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 800, color: '#047857', textTransform: 'uppercase'}}>
                                                 <Truck size={14} className="text-emerald-600" />
                                                 Leg 2: Overland Transit
                                             </div>
-                                            <div style={{fontSize: '1.25rem', fontWeight: 850, color: 'var(--text-primary)', marginTop: '4px'}}>
+                                            <div className="text-xl" style={{fontWeight: 850, color: 'var(--text-primary)', marginTop: '4px'}}>
                                                 {formatCurrency(visibleCalculationTrace.transitCost)}
                                             </div>
-                                            <div style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '2px'}}>
+                                            <div className="text-xs" style={{color: 'var(--text-secondary)', marginTop: '2px'}}>
                                                 {visibleCalculationTrace.portName} ➔ Islam Qala Border
                                             </div>
-                                            <div style={{fontSize: '0.6875rem', color: '#15803d', marginTop: '2px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px'}}>
+                                            <div className="text-[0.6875rem]" style={{color: '#15803d', marginTop: '2px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px'}}>
                                                 <ShieldCheck size={12} />
                                                 Customs clearance included
                                             </div>
@@ -456,7 +468,7 @@ export default function ShipmentCalculator() {
                                             icon={<Printer size={14} />}
                                             onClick={() => {
                                                 const matchedCompany = companies.find((c) => c.name === visibleCalculationTrace.companyName);
-                                                const transitData = (matchedCompany?.priceListConfig as any)?.transit;
+                                                const transitData = matchedCompany?.priceListConfig?.transit;
                                                 printTransitPriceList({
                                                     companyName: visibleCalculationTrace.companyName || 'JACXI SHIPPING',
                                                     companyType: 'Shipping Carrier',
@@ -466,7 +478,7 @@ export default function ShipmentCalculator() {
                                                     destinationLabel: 'Islam Qala, Herat',
                                                     effectiveFrom: transitData?.effectiveFrom || 'Current Active Tariff',
                                                     effectiveTo: transitData?.effectiveTo,
-                                                    rates: transitData?.rates || { sedan: 2300, suv: 2400 },
+                                                    rates: { sedan: transitData?.rates?.sedan ?? 2300, suv: transitData?.rates?.suv ?? 2400 },
                                                     terms: transitData?.terms,
                                                     carrierInfo: transitData?.company,
                                                 });

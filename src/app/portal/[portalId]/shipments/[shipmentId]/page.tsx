@@ -243,7 +243,7 @@ export default function PortalShipmentDetailPage() {
                       </div>
                       <p style={{ color: 'var(--text-secondary)', marginTop: 4 }}>{milestone.description}</p>
                       {milestone.timestamp ? (
-                        <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginTop: 8 }}>
+                        <p className="text-[0.85rem] mt-2" style={{ color: 'var(--text-secondary)' }}>
                           {new Date(milestone.timestamp).toLocaleString()}
                         </p>
                       ) : null}
@@ -262,9 +262,9 @@ export default function PortalShipmentDetailPage() {
                     <div key={item.id} style={{ border: '1px solid var(--border)', borderRadius: 16, padding: 16 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
                         <p style={{ fontWeight: 600 }}>{item.title}</p>
-                        <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>{new Date(item.occurredAt).toLocaleString()}</p>
+                        <p className="text-[0.85rem] text-[var(--text-secondary)]">{new Date(item.occurredAt).toLocaleString()}</p>
                       </div>
-                      <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginTop: 4 }}>{item.source}</p>
+                      <p className="text-[0.85rem] text-[var(--text-secondary)] mt-1">{item.source}</p>
                       {item.location ? <p style={{ marginTop: 8 }}>Location: {item.location}</p> : null}
                       {item.description ? <p style={{ color: 'var(--text-secondary)', marginTop: 4 }}>{item.description}</p> : null}
                     </div>
@@ -280,7 +280,7 @@ export default function PortalShipmentDetailPage() {
                     <div key={event.id} style={{ border: '1px solid var(--border)', borderRadius: 16, padding: 16 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
                         <p style={{ fontWeight: 600 }}>{event.status}</p>
-                        <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>{new Date(event.eventDate).toLocaleString()}</p>
+                        <p className="text-[0.85rem] text-[var(--text-secondary)]">{new Date(event.eventDate).toLocaleString()}</p>
                       </div>
                       {event.location ? <p style={{ marginTop: 4 }}><LocationOnOutlinedIcon size={14} style={{ marginRight: 4.0, color: 'var(--text-secondary)' }}/>{event.location}</p> : null}
                       {event.description ? <p style={{ color: 'var(--text-secondary)', marginTop: 4 }}>{event.description}</p> : null}
@@ -297,14 +297,14 @@ export default function PortalShipmentDetailPage() {
                     <div key={event.id} style={{ border: '1px solid var(--border)', borderRadius: 16, padding: 16, display: 'flex', gap: 16, alignItems: 'flex-start' }}>
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: 48 }}>
                         <div style={{ width: 10, height: 10, borderRadius: '50%', backgroundColor: event.completed ? 'var(--success)' : 'var(--accent-gold)' }} />
-                        <p style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', marginTop: 4, textTransform: 'uppercase' }}>
+                        <p className="text-[0.7rem] uppercase mt-1" style={{ color: 'var(--text-secondary)' }}>
                           {event.completed ? 'Done' : 'Pending'}
                         </p>
                       </div>
                       <div style={{ flex: 1 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}>
                           <p style={{ fontWeight: 600 }}>{event.status}</p>
-                          <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>{new Date(event.eventDate).toLocaleString()}</p>
+                          <p className="text-[0.85rem] text-[var(--text-secondary)]">{new Date(event.eventDate).toLocaleString()}</p>
                         </div>
                         {event.location ? <p style={{ marginTop: 4 }}><LocationOnOutlinedIcon size={14} style={{ marginRight: 4.0, color: 'var(--text-secondary)' }}/>{event.location}</p> : null}
                         {event.description ? <p style={{ color: 'var(--text-secondary)', marginTop: 4 }}>{event.description}</p> : null}
@@ -324,12 +324,12 @@ export default function PortalShipmentDetailPage() {
                     <div key={document.id} style={{ border: '1px solid var(--border)', borderRadius: 16, padding: 16, display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'center' }}>
                       <div>
                         <p style={{ fontWeight: 600 }}>{document.name}</p>
-                        <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
+                        <p className="text-[0.85rem] text-[var(--text-secondary)]">
                           {document.category} • {document.description || 'Shared file'}
                         </p>
                       </div>
-                      <a href={document.fileUrl} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>
-                        <Button variant="outline" size="sm">Open</Button>
+                      <a href={document.fileUrl} target="_blank" rel="noreferrer" className="inline-flex h-8 shrink-0 items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-transparent px-4 text-[0.75rem] font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-gold)] hover:bg-black/[0.04]">
+                        Open
                       </a>
                     </div>
                   ))}
@@ -416,12 +416,12 @@ export default function PortalShipmentDetailPage() {
                 </p>
                 {data.portalFinance.recentPayments.length > 0 ? (
                   <div style={{ display: 'grid', gap: 6, paddingTop: 6 }}>
-                    <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Recent Portal Payments</p>
+                    <p className="text-[0.76rem] uppercase tracking-[0.12em]" style={{ color: 'var(--text-secondary)' }}>Recent Portal Payments</p>
                     {data.portalFinance.recentPayments.slice(0, 3).map((payment) => (
                       <div key={payment.id} style={{ border: '1px solid var(--border)', borderRadius: 16, padding: 10, backgroundColor: 'rgba(34,197,94,0.05)' }}>
                         <p style={{ fontWeight: 700 }}>{formatCurrency(payment.amount)}</p>
-                        <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{new Date(payment.paymentDate).toLocaleDateString()} • {payment.paymentMethod}</p>
-                        {payment.reference ? <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>Ref: {payment.reference}</p> : null}
+                        <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>{new Date(payment.paymentDate).toLocaleDateString()} • {payment.paymentMethod}</p>
+                        {payment.reference ? <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>Ref: {payment.reference}</p> : null}
                       </div>
                     ))}
                   </div>
@@ -437,11 +437,11 @@ export default function PortalShipmentDetailPage() {
                       <LocalShippingOutlinedIcon size={16} style={{ color: 'var(--text-secondary)' }} />
                       Dispatch: {shipment.dispatch.referenceNumber}
                     </div>
-                    <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                    <p className="text-[0.85rem] text-[var(--text-secondary)]">
                       {shipment.dispatch.origin} → {shipment.dispatch.destination}
                     </p>
                     {shipment.dispatch.dispatchDate ? (
-                      <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                      <p className="text-[0.82rem] text-[var(--text-secondary)]">
                         <ScheduleOutlinedIcon size={12} style={{ marginRight: 4.0 }} />
                         Dispatched: {new Date(shipment.dispatch.dispatchDate).toLocaleString()}
                       </p>
@@ -454,11 +454,11 @@ export default function PortalShipmentDetailPage() {
                       <Inventory2OutlinedIcon size={16} style={{ color: 'var(--text-secondary)' }} />
                       Container: {shipment.container.containerNumber}
                     </div>
-                    {shipment.container.vesselName ? <p style={{ fontSize: '0.85rem' }}>Vessel: {shipment.container.vesselName} ({shipment.container.voyageNumber || '—'})</p> : null}
-                    {shipment.container.trackingNumber ? <p style={{ fontSize: '0.85rem' }}>Tracking: {shipment.container.trackingNumber}</p> : null}
-                    {shipment.container.currentLocation ? <p style={{ fontSize: '0.85rem' }}><LocationOnOutlinedIcon size={14} style={{ marginRight: 4.0, color: 'var(--text-secondary)' }}/>{shipment.container.currentLocation}</p> : null}
-                    {shipment.container.estimatedArrival ? <p style={{ fontSize: '0.85rem' }}>ETA: {new Date(shipment.container.estimatedArrival).toLocaleDateString()}</p> : null}
-                    {shipment.container.actualArrival ? <p style={{ fontSize: '0.85rem' }}>Arrived: {new Date(shipment.container.actualArrival).toLocaleDateString()}</p> : null}
+                    {shipment.container.vesselName ? <p className="text-[0.85rem]">Vessel: {shipment.container.vesselName} ({shipment.container.voyageNumber || '—'})</p> : null}
+                    {shipment.container.trackingNumber ? <p className="text-[0.85rem]">Tracking: {shipment.container.trackingNumber}</p> : null}
+                    {shipment.container.currentLocation ? <p className="text-[0.85rem]"><LocationOnOutlinedIcon size={14} style={{ marginRight: 4.0, color: 'var(--text-secondary)' }}/>{shipment.container.currentLocation}</p> : null}
+                    {shipment.container.estimatedArrival ? <p className="text-[0.85rem]">ETA: {new Date(shipment.container.estimatedArrival).toLocaleDateString()}</p> : null}
+                    {shipment.container.actualArrival ? <p className="text-[0.85rem]">Arrived: {new Date(shipment.container.actualArrival).toLocaleDateString()}</p> : null}
                   </div>
                 ) : null}
                 {shipment.transit ? (
@@ -467,9 +467,9 @@ export default function PortalShipmentDetailPage() {
                       <AccountBalanceWalletOutlinedIcon size={16} style={{ color: 'var(--text-secondary)' }} />
                       Final Transit
                     </div>
-                    <p style={{ fontSize: '0.85rem' }}>{shipment.transit.origin} → {shipment.transit.destination}</p>
-                    {shipment.transit.estimatedDelivery ? <p style={{ fontSize: '0.85rem' }}>Estimated Delivery: {new Date(shipment.transit.estimatedDelivery).toLocaleDateString()}</p> : null}
-                    {shipment.transit.actualDelivery ? <p style={{ fontSize: '0.85rem', color: 'var(--success)' }}>Delivered: {new Date(shipment.transit.actualDelivery).toLocaleDateString()}</p> : null}
+                    <p className="text-[0.85rem]">{shipment.transit.origin} → {shipment.transit.destination}</p>
+                    {shipment.transit.estimatedDelivery ? <p className="text-[0.85rem]">Estimated Delivery: {new Date(shipment.transit.estimatedDelivery).toLocaleDateString()}</p> : null}
+                    {shipment.transit.actualDelivery ? <p className="text-[0.85rem] text-[var(--success)]">Delivered: {new Date(shipment.transit.actualDelivery).toLocaleDateString()}</p> : null}
                   </div>
                 ) : null}
               </div>

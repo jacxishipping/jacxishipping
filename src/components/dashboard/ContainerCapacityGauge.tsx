@@ -51,7 +51,7 @@ export function ContainerCapacityGauge({
       {/* Header */}
       <div className="flex justify-between items-center mb-4">
         <div className="flex items-center gap-2">
-          <BoxIcon size={18} style={{ color: 'var(--accent-gold)' }} />
+          <BoxIcon size={18} style={{ color: 'var(--accent-gold-text)' }} />
           <span className="font-bold text-[0.875rem] text-[var(--text-primary)]">
             Stowing &amp; Capacity Utilization
           </span>

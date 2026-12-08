@@ -45,7 +45,7 @@ export function AutomationSettingsTab() {
           setSettings(data.settings);
           setInitialSettings(data.settings);
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         if (!cancelled) {
           console.error(err);
           toast.error('Could not load automation settings');
@@ -81,9 +81,9 @@ export function AutomationSettingsTab() {
       setSettings(data.settings);
       setInitialSettings(data.settings);
       toast.success('Automation and invoicing settings saved successfully!');
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      toast.error(err.message || 'Failed to save automation settings');
+      toast.error(err instanceof Error ? err.message : 'Failed to save automation settings');
     } finally {
       setIsSaving(false);
     }
@@ -140,6 +140,7 @@ export function AutomationSettingsTab() {
                 type="checkbox"
                 checked={settings.autoInvoicingEnabled}
                 onChange={() => handleToggle('autoInvoicingEnabled')}
+                aria-label="Enable automated lifecycle invoicing"
                 className="sr-only peer"
               />
               <div className="w-14 h-7 bg-zinc-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-[var(--accent-gold)]"></div>
@@ -173,6 +174,7 @@ export function AutomationSettingsTab() {
                 disabled={!settings.autoInvoicingEnabled}
                 checked={settings.autoInvoiceOnShipmentCreation && settings.autoInvoicingEnabled}
                 onChange={() => handleToggle('autoInvoiceOnShipmentCreation')}
+                aria-label="Auto-invoice on shipment creation"
                 className="mt-1 h-4 w-4 rounded accent-[var(--accent-gold)] cursor-pointer disabled:opacity-40"
               />
             </div>
@@ -195,6 +197,7 @@ export function AutomationSettingsTab() {
                 disabled={!settings.autoInvoicingEnabled}
                 checked={settings.autoInvoiceOnContainerCompletion && settings.autoInvoicingEnabled}
                 onChange={() => handleToggle('autoInvoiceOnContainerCompletion')}
+                aria-label="Consolidate invoices on container completion"
                 className="mt-1 h-4 w-4 rounded accent-[var(--accent-gold)] cursor-pointer disabled:opacity-40"
               />
             </div>
@@ -217,6 +220,7 @@ export function AutomationSettingsTab() {
                 disabled={!settings.autoInvoicingEnabled}
                 checked={settings.autoInvoiceCronBatchEnabled && settings.autoInvoicingEnabled}
                 onChange={() => handleToggle('autoInvoiceCronBatchEnabled')}
+                aria-label="Enable scheduled midnight batch invoicing"
                 className="mt-1 h-4 w-4 rounded accent-[var(--accent-gold)] cursor-pointer disabled:opacity-40"
               />
             </div>
@@ -244,23 +248,21 @@ export function AutomationSettingsTab() {
                   { label: 'Net 30', days: 30 },
                   { label: 'Net 60', days: 60 },
                 ].map((term) => (
-                  <button
+                  <Button
                     key={term.days}
                     type="button"
+                    size="sm"
+                    variant={settings.autoInvoicePaymentTermsDays === term.days ? 'primary' : 'outline'}
                     onClick={() =>
                       setSettings((prev) => ({
                         ...prev,
                         autoInvoicePaymentTermsDays: term.days,
                       }))
                     }
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
-                      settings.autoInvoicePaymentTermsDays === term.days
-                        ? 'bg-[var(--accent-gold)] text-white border-[var(--accent-gold)] font-bold'
-                        : 'bg-[var(--panel)] text-[var(--text-secondary)] border-[var(--border)] hover:text-[var(--text-primary)]'
-                    }`}
+                    className="!h-auto !rounded-lg !px-2.5 !py-1.5"
                   >
                     {term.label}
-                  </button>
+                  </Button>
                 ))}
               </div>
             </div>
@@ -283,6 +285,7 @@ export function AutomationSettingsTab() {
                 disabled={!settings.autoInvoicingEnabled}
                 checked={settings.autoInvoiceSendEmail && settings.autoInvoicingEnabled}
                 onChange={() => handleToggle('autoInvoiceSendEmail')}
+                aria-label="Auto-send branded invoice PDFs via email"
                 className="mt-1 h-4 w-4 rounded accent-[var(--accent-gold)] cursor-pointer disabled:opacity-40"
               />
             </div>
@@ -313,6 +316,7 @@ export function AutomationSettingsTab() {
               type="checkbox"
               checked={settings.milestoneWhatsAppEnabled}
               onChange={() => handleToggle('milestoneWhatsAppEnabled')}
+              aria-label="Send WhatsApp milestone notifications"
               className="mt-1 h-4 w-4 rounded accent-[var(--accent-gold)] cursor-pointer"
             />
           </div>
@@ -334,6 +338,7 @@ export function AutomationSettingsTab() {
               type="checkbox"
               checked={settings.autoMarkOverdueInvoices}
               onChange={() => handleToggle('autoMarkOverdueInvoices')}
+              aria-label="Automatically mark overdue invoices"
               className="mt-1 h-4 w-4 rounded accent-[var(--accent-gold)] cursor-pointer"
             />
           </div>
@@ -355,6 +360,7 @@ export function AutomationSettingsTab() {
               type="checkbox"
               checked={settings.autoApplyAiDamageInspection}
               onChange={() => handleToggle('autoApplyAiDamageInspection')}
+              aria-label="Auto-apply AI damage inspection findings"
               className="mt-1 h-4 w-4 rounded accent-[var(--accent-gold)] cursor-pointer"
             />
           </div>
@@ -363,14 +369,15 @@ export function AutomationSettingsTab() {
 
       {/* Save Toolbar */}
       <div className="flex items-center justify-between border-t border-[var(--border)] pt-4">
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           onClick={handleReset}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--panel)] transition-all"
+          icon={<RotateCcw className="w-3.5 h-3.5" />}
         >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>Reset to Defaults</span>
-        </button>
+          Reset to Defaults
+        </Button>
 
         <div className="flex items-center gap-3">
           {hasChanges && (

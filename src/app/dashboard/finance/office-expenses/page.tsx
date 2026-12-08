@@ -411,60 +411,55 @@ export default function OfficeExpensesPage() {
 
         {/* View Tabs */}
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, borderBottom: 1, borderColor: 'var(--border)', marginBottom: '24px'}}>
-          <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-[var(--border)]">
-            <button
-              key={"list"}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "list"}
-              onClick={() => { const val = "list"; setActiveTab(val); }}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === "list" ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
-            >
-              {<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-                  <Layers className="w-4 h-4" />
-                  <span>Expense Ledger ({loading ? '…' : (summary?.totalCount || expenses.length)})</span>
-                </JXBox>}
-            </button>
-            <button
-              key={"analytics"}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "analytics"}
-              onClick={() => { const val = "analytics"; setActiveTab(val); }}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === "analytics" ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
-            >
-              {<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-                  <PieIcon className="w-4 h-4" />
-                  <span>Category Breakdown & Trends</span>
-                </JXBox>}
-            </button>
-            <button
-              key={"recurring"}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "recurring"}
-              onClick={() => { const val = "recurring"; setActiveTab(val); }}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === "recurring" ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
-            >
-              {<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-                  <Repeat className="w-4 h-4" />
-                  <span>Recurring Schedules</span>
-                </JXBox>}
-            </button>
-            <button
-              key={"budgets"}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "budgets"}
-              onClick={() => { const val = "budgets"; setActiveTab(val); }}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === "budgets" ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
-            >
-              {<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-                  <Sliders className="w-4 h-4" />
-                  <span>Budgets & Caps</span>
-                </JXBox>}
-            </button>
-          
+          <div role="tablist" aria-label="Office expense views" className="flex gap-1 overflow-x-auto border-b border-[var(--border)]">
+              <Button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "list"}
+                variant="ghost"
+                size="sm"
+                onClick={() => { const val = "list"; setActiveTab(val); }}
+                className={`shrink-0 whitespace-nowrap !h-auto !rounded-none !border-b-2 !px-3 !py-2.5 !text-sm font-medium ${activeTab === "list" ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
+              >
+                <Layers className="w-4 h-4" />
+                <span>Expense Ledger ({loading ? '…' : (summary?.totalCount || expenses.length)})</span>
+              </Button>
+              <Button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "analytics"}
+                variant="ghost"
+                size="sm"
+                onClick={() => { const val = "analytics"; setActiveTab(val); }}
+                className={`shrink-0 whitespace-nowrap !h-auto !rounded-none !border-b-2 !px-3 !py-2.5 !text-sm font-medium ${activeTab === "analytics" ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
+              >
+                <PieIcon className="w-4 h-4" />
+                <span>Category Breakdown & Trends</span>
+              </Button>
+              <Button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "recurring"}
+                variant="ghost"
+                size="sm"
+                onClick={() => { const val = "recurring"; setActiveTab(val); }}
+                className={`shrink-0 whitespace-nowrap !h-auto !rounded-none !border-b-2 !px-3 !py-2.5 !text-sm font-medium ${activeTab === "recurring" ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
+              >
+                <Repeat className="w-4 h-4" />
+                <span>Recurring Schedules</span>
+              </Button>
+              <Button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "budgets"}
+                variant="ghost"
+                size="sm"
+                onClick={() => { const val = "budgets"; setActiveTab(val); }}
+                className={`shrink-0 whitespace-nowrap !h-auto !rounded-none !border-b-2 !px-3 !py-2.5 !text-sm font-medium ${activeTab === "budgets" ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
+              >
+                <Sliders className="w-4 h-4" />
+                <span>Budgets & Caps</span>
+              </Button>
           </div>
         </JXBox>
 
@@ -474,7 +469,7 @@ export default function OfficeExpensesPage() {
             <div className="mb-4 flex flex-wrap items-end gap-3">
               {/* Search Bar */}
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, flex: '1 1 260px', minWidth: '220px'}}>
-                <div className="min-w-0 flex-1"><FormField placeholder="Search title, vendor, check #, notes..." value={searchQuery} onChange={(e) => {
+                <div className="min-w-0 flex-1"><FormField aria-label="Search expenses" placeholder="Search title, vendor, check #, notes..." value={searchQuery} onChange={(e) => {
                     setSearchQuery(e.target.value);
                     setPage(1);
                   }} leftIcon={<Search className="w-4 h-4 text-[var(--text-secondary)]" />} size="small" /></div>
@@ -534,9 +529,9 @@ export default function OfficeExpensesPage() {
             ) : expenses.length === 0 ? (
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingTop: '80px', paddingBottom: '80px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center'}}>
                 <Building2 className="w-12 h-12 text-[var(--text-secondary)] mb-3 opacity-60" />
-                <h6 className="text-sm font-semibold font-semibold text-[var(--text-primary)]">
+                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                   No office expenses found
-                </h6>
+                </h2>
                 <p className="text-sm leading-relaxed text-[var(--text-secondary)] mt-1 max-w-sm">
                   {searchQuery || categoryFilter !== 'ALL' || statusFilter !== 'ALL'
                     ? 'Try adjusting your search query or filters.'
@@ -573,17 +568,19 @@ export default function OfficeExpensesPage() {
                             <span>{expense.title}</span>
                             {expense.receiptUrl && (
                               <Tooltip title="Receipt Attached" arrow={false}>
-                                <button
+                                <IconButton
+                                  icon={<Receipt className="h-3.5 w-3.5" />}
+                                  ariaLabel={`Preview receipt for ${expense.title}`}
+                                  variant="ghost"
+                                  size="sm"
                                   onClick={() =>
                                     setReceiptPreviewUrl({
                                       url: expense.receiptUrl!,
                                       name: expense.receiptName || 'Receipt Attachment',
                                     })
                                   }
-                                  className="text-[var(--accent-gold-text)] hover:text-[var(--accent-gold)]"
-                                >
-                                  <Receipt className="h-3.5 w-3.5" />
-                                </button>
+                                  className="!text-[var(--accent-gold-text)] hover:!text-[var(--accent-gold)]"
+                                />
                               </Tooltip>
                             )}
                           </div>
@@ -607,8 +604,8 @@ export default function OfficeExpensesPage() {
                         const meta = CATEGORY_METADATA[expense.category] || CATEGORY_METADATA.OTHER;
                         return (
                           <span
-                            className="inline-flex items-center gap-1 rounded-full px-2 py-0.5"
-                            style={{ backgroundColor: meta.bg, color: meta.color, border: `1px solid ${meta.color}33`, fontWeight: 600, fontSize: '0.75rem' }}
+                            className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs"
+                            style={{ backgroundColor: meta.bg, color: meta.color, border: `1px solid ${meta.color}33`, fontWeight: 600 }}
                           >
                             <span>{meta.icon}</span>
                             <span>{meta.label}</span>
@@ -844,87 +841,87 @@ export default function OfficeExpensesPage() {
           <form onSubmit={handleSaveExpense} className="space-y-4">
             {/* Title */}
             <div>
-              <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">
+              <label htmlFor="expense-title" className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">
                 Expense Title *
               </label>
-              <div className="min-w-0 flex-1"><FormField required placeholder="e.g. Office Rent (September)" value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })} size="small" /></div>
+              <div className="min-w-0 flex-1"><FormField id="expense-title" required placeholder="e.g. Office Rent (September)" value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })} size="small" /></div>
             </div>
 
             {/* Category & Amount */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">
+                <label htmlFor="expense-category" className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">
                   Category *
                 </label>
-                <div className="min-w-0 flex-1"><BareSelect options={Object.entries(CATEGORY_METADATA).map(([catKey, meta]) => ({ value: catKey, label: meta.label }))} value={formData.category} size="small" onChange={(e) =>
+                <div className="min-w-0 flex-1"><BareSelect id="expense-category" options={Object.entries(CATEGORY_METADATA).map(([catKey, meta]) => ({ value: catKey, label: meta.label }))} value={formData.category} size="small" onChange={(e) =>
                       setFormData({ ...formData, category: e.target.value as OfficeExpenseCategory })
                     } style={{backgroundColor: 'var(--background)', borderRadius: '16px'}} /></div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">
+                <label htmlFor="expense-amount" className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">
                   Amount (USD) *
                 </label>
-                <div className="min-w-0 flex-1"><FormField type="number" required placeholder="0.00" inputProps={{ step: '0.01', min: '0.01' }} value={formData.amount} onChange={(e) => setFormData({ ...formData, amount: e.target.value })} leftIcon="$" size="small" /></div>
+                <div className="min-w-0 flex-1"><FormField id="expense-amount" type="number" required placeholder="0.00" inputProps={{ step: '0.01', min: '0.01' }} value={formData.amount} onChange={(e) => setFormData({ ...formData, amount: e.target.value })} leftIcon="$" size="small" /></div>
               </div>
             </div>
 
             {/* Date & Payment Method */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">
+                <label htmlFor="expense-date" className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">
                   Expense Date *
                 </label>
-                <div className="min-w-0 flex-1"><FormField type="date" required value={formData.expenseDate} onChange={(e) => setFormData({ ...formData, expenseDate: e.target.value })} size="small" /></div>
+                <div className="min-w-0 flex-1"><FormField id="expense-date" type="date" required value={formData.expenseDate} onChange={(e) => setFormData({ ...formData, expenseDate: e.target.value })} size="small" /></div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">
+                <label htmlFor="expense-payment-method" className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">
                   Payment Method
                 </label>
-                <div className="min-w-0 flex-1"><BareSelect options={PAYMENT_METHODS.map((pm) => ({ value: pm.value, label: pm.label }))} value={formData.paymentMethod} size="small" onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value })} style={{backgroundColor: 'var(--background)', borderRadius: '16px'}} /></div>
+                <div className="min-w-0 flex-1"><BareSelect id="expense-payment-method" options={PAYMENT_METHODS.map((pm) => ({ value: pm.value, label: pm.label }))} value={formData.paymentMethod} size="small" onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value })} style={{backgroundColor: 'var(--background)', borderRadius: '16px'}} /></div>
               </div>
             </div>
 
             {/* Vendor / Payee & Reference # */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">
+                <label htmlFor="expense-vendor" className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">
                   Vendor / Payee
                 </label>
-                <div className="min-w-0 flex-1"><FormField placeholder="e.g. Landlord Name, Verizon, Staples" value={formData.vendor} onChange={(e) => setFormData({ ...formData, vendor: e.target.value })} size="small" /></div>
+                <div className="min-w-0 flex-1"><FormField id="expense-vendor" placeholder="e.g. Landlord Name, Verizon, Staples" value={formData.vendor} onChange={(e) => setFormData({ ...formData, vendor: e.target.value })} size="small" /></div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">
+                <label htmlFor="expense-reference" className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">
                   Reference # (Invoice / Check)
                 </label>
-                <div className="min-w-0 flex-1"><FormField placeholder="e.g. INV-9042, Check #1042" value={formData.referenceNumber} onChange={(e) => setFormData({ ...formData, referenceNumber: e.target.value })} size="small" /></div>
+                <div className="min-w-0 flex-1"><FormField id="expense-reference" placeholder="e.g. INV-9042, Check #1042" value={formData.referenceNumber} onChange={(e) => setFormData({ ...formData, referenceNumber: e.target.value })} size="small" /></div>
               </div>
             </div>
 
             {/* Receipt URL / Attachment Link */}
             <div>
-              <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">
+              <label htmlFor="expense-receipt-url" className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">
                 Receipt / Document Link
               </label>
-              <div className="min-w-0 flex-1"><FormField placeholder="https://... (Receipt image or PDF link)" value={formData.receiptUrl} onChange={(e) => setFormData({ ...formData, receiptUrl: e.target.value })} leftIcon={<Receipt className="w-4 h-4 text-[var(--text-secondary)]" />} size="small" /></div>
+              <div className="min-w-0 flex-1"><FormField id="expense-receipt-url" placeholder="https://... (Receipt image or PDF link)" value={formData.receiptUrl} onChange={(e) => setFormData({ ...formData, receiptUrl: e.target.value })} leftIcon={<Receipt className="w-4 h-4 text-[var(--text-secondary)]" />} size="small" /></div>
             </div>
 
             {/* Notes & Status */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="sm:col-span-2">
-                <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">
+                <label htmlFor="expense-notes" className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">
                   Internal Notes
                 </label>
-                <div className="min-w-0 flex-1"><FormField placeholder="Additional context or notes..." value={formData.notes} onChange={(e) => setFormData({ ...formData, notes: e.target.value })} size="small" /></div>
+                <div className="min-w-0 flex-1"><FormField id="expense-notes" placeholder="Additional context or notes..." value={formData.notes} onChange={(e) => setFormData({ ...formData, notes: e.target.value })} size="small" /></div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">
+                <label htmlFor="expense-status" className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-1.5">
                   Status
                 </label>
-                <div className="min-w-0 flex-1"><BareSelect options={[{ value: "PAID", label: 'Paid' }, { value: "PENDING", label: 'Pending' }, { value: "CANCELLED", label: 'Cancelled' }]} value={formData.status} size="small" onChange={(e) =>
+                <div className="min-w-0 flex-1"><BareSelect id="expense-status" options={[{ value: "PAID", label: 'Paid' }, { value: "PENDING", label: 'Pending' }, { value: "CANCELLED", label: 'Cancelled' }]} value={formData.status} size="small" onChange={(e) =>
                       setFormData({ ...formData, status: e.target.value as ExpensePaymentStatus })
                     } style={{backgroundColor: 'var(--background)', borderRadius: '16px'}} /></div>
               </div>

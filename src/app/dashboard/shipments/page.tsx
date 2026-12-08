@@ -6,7 +6,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { SearchFilters } from '@/components/dashboard/SmartSearch';
 import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
-import { toast, StatusBadge, ConfirmDialog, StatusFilterPills, PageHeader, Button } from '@/components/design-system';
+import { toast, StatusBadge, ConfirmDialog, StatusFilterPills, PageHeader, Button, IconButton } from '@/components/design-system';
 import ShipmentsResultsPanel from '@/components/shipments/ShipmentsResultsPanel';
 import ShipmentsSearchPanel from '@/components/shipments/ShipmentsSearchPanel';
 import { formatShipmentVehicle, formatShipmentWorkflow, shipmentBalance, type Shipment, type ShipmentTableRow } from '@/components/shipments/shipment-list-types';
@@ -244,13 +244,13 @@ export default function ShipmentsListPage() {
 					<div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
 						<StatusBadge status={String(value)} size="sm" />
 						{row.yardReceived && (
-							<JXBox padding="none" border={false} style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '8px', paddingRight: '8px', paddingTop: '2.8px', paddingBottom: '2.8px', borderRadius: '7992px', fontSize: '0.75rem', fontWeight: 700, backgroundColor: 'rgba(34, 197, 94, 0.12)', color: 'rgb(21, 128, 61)', border: '1px solid rgba(34, 197, 94, 0.28)'}}>
+							<JXBox padding="none" border={false} className="text-xs" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '8px', paddingRight: '8px', paddingTop: '2.8px', paddingBottom: '2.8px', borderRadius: '7992px', fontWeight: 700, backgroundColor: 'rgba(34, 197, 94, 0.12)', color: 'rgb(21, 128, 61)', border: '1px solid rgba(34, 197, 94, 0.28)'}}>
 								Yard Received
 							</JXBox>
 						)}
 					</div>
 					{row.transitEvent && (
-						<div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', color: 'rgb(99, 102, 241)', fontWeight: 600 }}>
+						<div className="text-xs" style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'rgb(99, 102, 241)', fontWeight: 600 }}>
 							<span style={{ opacity: 0.7 }}>↳ Event:</span>
 							<span>{row.transitEvent.status}</span>
 							{row.transitEvent.location && (
@@ -300,15 +300,15 @@ export default function ShipmentsListPage() {
 			align: 'right' as const,
 			render: (_: unknown, row: ShipmentTableRow) => (
 				<div className="inline-flex items-center gap-1 justify-end whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
-					<button
-						type="button"
+					<IconButton
+						icon={<PanelRightOpen className="w-4 h-4" />}
+						ariaLabel="Quick peek shipment"
+						variant="ghost"
+						size="sm"
 						onClick={() => setQuickPeekShipmentId(row.id)}
-						className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[rgba(var(--text-primary-rgb),0.06)] transition-colors min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center"
 						title="Quick peek shipment"
-						aria-label="Quick peek shipment"
-					>
-						<PanelRightOpen className="w-4 h-4" />
-					</button>
+						className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0"
+					/>
 					<Link
 						href={`/dashboard/shipments/${row.id}`}
 						className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[rgba(var(--text-primary-rgb),0.06)] transition-colors min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center"
@@ -317,25 +317,27 @@ export default function ShipmentsListPage() {
 					>
 						<Eye className="w-4 h-4" />
 					</Link>
-					<button
-						type="button"
+					<IconButton
+						icon={<QrCode className="w-4 h-4" />}
+						ariaLabel="Print Yard QR Sticker"
+						variant="ghost"
+						size="sm"
 						onClick={(e) => handleOpenQR(row, e)}
-						className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--accent-gold-text)] hover:bg-[rgba(var(--accent-gold-rgb),0.12)] transition-colors min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center"
 						title="Print Yard QR Sticker"
-						aria-label="Print Yard QR Sticker"
-					>
-						<QrCode className="w-4 h-4" />
-					</button>
+						style={{ color: 'var(--accent-gold-text)' }}
+						className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0"
+					/>
 					{canManageShipments && (
-						<button
-							type="button"
+						<IconButton
+							icon={<Trash2 className="w-4 h-4" />}
+							ariaLabel="Delete shipment"
+							variant="ghost"
+							size="sm"
+							color="error"
 							onClick={() => void handleBulkDelete([row.id])}
-							className="p-1.5 rounded-lg text-[var(--error)] hover:bg-red-500/10 transition-colors min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center"
 							title="Delete shipment"
-							aria-label="Delete shipment"
-						>
-							<Trash2 className="w-4 h-4" />
-						</button>
+							className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0"
+						/>
 					)}
 				</div>
 			),
@@ -447,7 +449,7 @@ export default function ShipmentsListPage() {
 							className="min-w-0 flex-1"
 							options={[
 								{ value: '', label: 'All Statuses' },
-								{ value: 'ON_HAND', label: 'On Hand', color: 'var(--accent-gold)' },
+								{ value: 'ON_HAND', label: 'On Hand', color: 'var(--accent-gold-text)' },
 								{ value: 'DISPATCHING', label: 'Dispatching', color: 'var(--warning)' },
 								{ value: 'IN_TRANSIT', label: 'In Transit', color: 'var(--info)' },
 								{ value: 'ARRIVED_AT_PORT', label: 'Port Arrival', color: '#8B5CF6' },

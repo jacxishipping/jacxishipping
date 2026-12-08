@@ -14,7 +14,7 @@ import {
   Download
 } from 'lucide-react';
 import { JXBox } from "@/components/design-system/JxCompat";
-import { JacxiButton } from '@/components/design-system/JacxiButton';
+import { Button, JacxiButton } from '@/components/design-system';
 import { openUniversalShipmentExport } from '@/components/shipments/UniversalShipmentExportModal';
 
 export interface WorkspaceItem {
@@ -206,28 +206,28 @@ export function WorkspaceTray() {
     >
       {!expanded ? (
         <div className="flex items-center rounded-lg border border-[var(--border)] bg-[var(--panel)] shadow-sm">
-          <button
-            type="button"
+          <Button
+            variant="ghost"
             onClick={toggleExpanded}
             aria-label={`Expand recent workspace, ${items.length} item${items.length === 1 ? '' : 's'}`}
             aria-expanded={false}
             title="Show recent workspace"
-            className="flex h-9 items-center gap-1.5 rounded-lg pl-3 pr-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[rgba(var(--border-rgb),0.4)]"
+            className="!h-9 !gap-1.5 !rounded-lg !border-0 !bg-transparent !pl-3 !pr-1.5 !text-xs !font-medium !text-[var(--text-primary)] hover:!bg-[rgba(var(--border-rgb),0.4)]"
           >
             <History className="w-4 h-4 text-[var(--text-secondary)]" />
             <span>Recent ({items.length})</span>
             <ChevronUp className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
-          </button>
+          </Button>
           <span aria-hidden="true" className="h-4 w-px bg-[var(--border)]" />
-          <button
-            type="button"
+          <Button
+            variant="ghost"
             onClick={dismissTray}
             aria-label="Dismiss recent workspace tray"
             title="Hide recent workspace (it reappears when you open something new)"
-            className="flex h-9 w-8 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[rgba(var(--border-rgb),0.4)] hover:text-[var(--text-primary)]"
+            className="!h-9 !w-8 !min-w-0 !rounded-lg !border-0 !bg-transparent !p-0 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--border-rgb),0.4)] hover:!text-[var(--text-primary)]"
           >
             <X className="w-3.5 h-3.5" />
-          </button>
+          </Button>
         </div>
       ) : (
       <JXBox
@@ -238,19 +238,19 @@ export function WorkspaceTray() {
       >
         {/* Header Bar */}
         <div className="flex items-center justify-between px-3 py-2 bg-[var(--background)]">
-          <button
-            type="button"
+          <Button
+            variant="ghost"
             onClick={toggleExpanded}
             aria-label="Collapse workspace tray"
             aria-expanded={true}
-            className="flex min-w-0 items-center gap-2 rounded-md py-0.5 pr-1 text-left"
+            className="!h-auto !min-w-0 !justify-start !gap-2 !rounded-md !border-0 !bg-transparent !py-0.5 !pl-0 !pr-1 !text-left"
           >
             <History className="w-4 h-4 shrink-0 text-[var(--text-secondary)]" />
             <span className="text-xs font-semibold text-[var(--text-primary)] truncate">
               Recent Workspace ({items.length})
             </span>
             <ChevronDown className="w-3.5 h-3.5 shrink-0 text-[var(--text-secondary)]" />
-          </button>
+          </Button>
 
           <div className="flex shrink-0 items-center gap-1">
             <JacxiButton
@@ -260,15 +260,15 @@ export function WorkspaceTray() {
             >
               Clear
             </JacxiButton>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
               onClick={dismissTray}
               aria-label="Dismiss recent workspace tray"
               title="Hide recent workspace (it reappears when you open something new)"
-              className="p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-md transition-colors"
+              className="!h-auto !w-auto !min-w-0 !rounded-md !border-0 !bg-transparent !p-1 !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]"
             >
               <X className="w-3.5 h-3.5" />
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -307,13 +307,14 @@ export function WorkspaceTray() {
                   </div>
 
                   <div className="flex items-center gap-1">
-                    <button
+                    <Button
+                      variant="ghost"
                       onClick={(e) => removeItem(e, item.id, item.type)}
                       aria-label={`Remove ${item.title} from recent workspace`}
-                      className="p-1 text-[var(--text-secondary)] hover:text-[var(--error)] rounded-md transition-colors"
+                      className="!h-auto !w-auto !min-w-0 !rounded-md !border-0 !bg-transparent !p-1 !text-[var(--text-secondary)] hover:!text-[var(--error)]"
                     >
                       <X className="w-3 h-3" />
-                    </button>
+                    </Button>
                   </div>
                 </div>
               );
@@ -330,7 +331,7 @@ export function WorkspaceTray() {
                 openUniversalShipmentExport(shipmentIds.length > 0 ? { shipmentIds, title: 'Export Recent Shipments' } : {});
               }}
               style={{ fontFamily: 'inherit' }}
-              className="flex items-center gap-1.5 !h-auto !min-h-0 !px-3 !py-1.5 !text-xs !font-semibold !rounded-lg !border-0 !bg-[var(--accent-gold)] !text-white hover:brightness-105 w-full justify-center shadow-xs"
+              className="flex items-center gap-1.5 !h-auto !min-h-0 !px-3 !py-1.5 !text-xs !font-semibold !rounded-lg !border-0 !bg-[var(--accent-gold)] !text-[var(--accent-gold-foreground)] hover:brightness-105 w-full justify-center shadow-xs"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export Shipments (Excel / CSV)</span>

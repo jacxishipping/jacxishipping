@@ -26,7 +26,7 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { DashboardGrid, DashboardPanel } from '@/components/dashboard/DashboardSurface';
-import { Button, Modal, StatusBadge, toast } from '@/components/design-system';
+import { Button, IconButton, Modal, StatusBadge, toast } from '@/components/design-system';
 import { DataTable } from '@/components/ui/DataTable';
 import { motion } from 'framer-motion';
 
@@ -519,28 +519,22 @@ export function BackupDatabaseTab() {
           description="Generate full or custom snapshots and download immediately."
           actions={
             <div className="flex items-center gap-1.5 bg-[var(--background)] p-1 rounded-lg border border-[var(--border)]">
-              <button
+              <Button
                 type="button"
+                size="sm"
+                variant={backupMode === 'full' ? 'primary' : 'ghost'}
                 onClick={() => setBackupMode('full')}
-                className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${
-                  backupMode === 'full'
-                    ? 'bg-[var(--accent-gold)] text-white shadow-sm'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
               >
                 Full Backup
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                size="sm"
+                variant={backupMode === 'custom' ? 'primary' : 'ghost'}
                 onClick={() => setBackupMode('custom')}
-                className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors ${
-                  backupMode === 'custom'
-                    ? 'bg-[var(--accent-gold)] text-white shadow-sm'
-                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                }`}
               >
                 Custom Selection
-              </button>
+              </Button>
             </div>
           }
         >
@@ -561,22 +555,24 @@ export function BackupDatabaseTab() {
                   <span className="text-[var(--text-secondary)] font-medium text-[0.75rem]">
                     Select categories to include in custom backup:
                   </span>
-                  <div className="flex gap-2">
-                    <button
+                  <div className="flex items-center gap-2">
+                    <Button
                       type="button"
+                      size="sm"
+                      variant="ghost"
                       onClick={handleSelectAllBackupCats}
-                      className="text-xs text-[var(--accent-gold-text)] hover:underline"
                     >
                       Select All
-                    </button>
+                    </Button>
                     <span className="text-[var(--text-secondary)]">|</span>
-                    <button
+                    <Button
                       type="button"
+                      size="sm"
+                      variant="ghost"
                       onClick={handleDeselectAllBackupCats}
-                      className="text-xs text-[var(--text-secondary)] hover:underline"
                     >
                       Clear
-                    </button>
+                    </Button>
                   </div>
                 </div>
 
@@ -593,7 +589,7 @@ export function BackupDatabaseTab() {
                             : 'border-[var(--border)] hover:border-[var(--accent-gold)] bg-[var(--background)]'
                         }`}
                       >
-                        <input type="checkbox" checked={isChecked} className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-50" />
+                        <input type="checkbox" checked={isChecked} aria-label={cat.name} className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-50" />
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5 font-semibold text-xs text-[var(--text-primary)]">
                             {getCategoryIcon(cat.id)}
@@ -645,6 +641,7 @@ export function BackupDatabaseTab() {
               onChange={handleFileSelected}
               className="hidden"
               id="upload-backup-file"
+              aria-label="Upload backup JSON file"
             />
 
             <div
@@ -719,8 +716,8 @@ export function BackupDatabaseTab() {
                   header: 'Scope',
                   render: (_, b) => (
                     <span
-                      className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--background)] px-2 py-0.5 text-[0.6875rem] font-medium"
-                      style={{ height: 20, fontSize: '10px', backgroundColor: b.scope === 'full' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(245, 158, 11, 0.1)', color: b.scope === 'full' ? '#10B981' : '#F59E0B', fontWeight: 600 }}
+                      className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--background)] px-2 py-0.5 text-[10px] font-medium"
+                      style={{ height: 20, backgroundColor: b.scope === 'full' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(245, 158, 11, 0.1)', color: b.scope === 'full' ? '#10B981' : '#F59E0B', fontWeight: 600 }}
                     >
                       {b.scope === 'full' ? 'Full Backup' : 'Custom'}
                     </span>
@@ -746,15 +743,17 @@ export function BackupDatabaseTab() {
                   >
                     Restore
                   </Button>
-                  <button
+                  <IconButton
                     type="button"
+                    variant="ghost"
+                    size="sm"
+                    color="error"
                     onClick={() => handleDeleteBackup(b.filename)}
                     disabled={deletingFilename === b.filename}
                     title="Delete backup"
-                    className="rounded p-1.5 text-[var(--text-secondary)] transition-colors hover:bg-red-500/10 hover:text-red-500"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+                    ariaLabel="Delete backup"
+                    icon={<Trash2 className="h-3.5 w-3.5" />}
+                  />
                 </div>
               )}
             />
@@ -835,7 +834,7 @@ export function BackupDatabaseTab() {
                             : 'border-[var(--border)] bg-[var(--background)] cursor-pointer hover:border-[var(--accent-gold)]'
                         }`}
                       >
-                        <input type="checkbox" checked={isChecked} disabled={!isAvailable} className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-50" />
+                        <input type="checkbox" checked={isChecked} disabled={!isAvailable} aria-label={cat.name} className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-50" />
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-1.5 font-semibold text-xs text-[var(--text-primary)]">

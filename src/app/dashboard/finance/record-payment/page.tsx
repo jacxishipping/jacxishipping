@@ -356,7 +356,7 @@ export default function RecordPaymentPage() {
               <p className="mb-4 text-sm text-[var(--text-secondary)]">Choose the customer who made the payment.</p>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
                 {/* Search field */}
-                <div className="min-w-0 flex-1"><FormField placeholder="Search by name or email..." value={customerSearch} onChange={(e) => {
+                <div className="min-w-0 flex-1"><FormField aria-label="Search by name or email..." placeholder="Search by name or email..." value={customerSearch} onChange={(e) => {
                     setCustomerSearch(e.target.value);
                     if (selectedUserId) setSelectedUserId('');
                   }} autoComplete="off" leftIcon={<Search className="mr-2 h-[20px] w-[20px]" style={{color: 'var(--text-secondary)'}} />} size="small" /></div>
@@ -368,11 +368,11 @@ export default function RecordPaymentPage() {
                     <>
                       <JXBox padding="none" border={false} style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '16px', borderRadius: '16px', border: '2px solid var(--accent-gold)', backgroundColor: 'rgba(201,155,47,0.08)'}}>
                         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                          <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, fontSize: '1rem', color: 'var(--text-primary)'}}>
+                          <JXBox padding="none" border={false} className="text-base" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
                             {sel.name || sel.email}
                           </JXBox>
                           {sel.name && (
-                            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>{sel.email}</JXBox>
+                            <JXBox padding="none" border={false} className="text-[0.8125rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>{sel.email}</JXBox>
                           )}
                         </JXBox>
                         <Button
@@ -386,7 +386,7 @@ export default function RecordPaymentPage() {
 
                       {/* Account balance status */}
                       {loadingBalance ? (
-                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)', paddingTop: '8px', paddingBottom: '8px'}}>Checking account balance...</JXBox>
+                        <JXBox padding="none" border={false} className="text-sm" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', paddingTop: '8px', paddingBottom: '8px'}}>Checking account balance...</JXBox>
                       ) : customerBalance !== null && (
                         <Alert severity={customerBalance > 0 ? 'warning' : 'info'} variant="subtle" className="font-medium">
                           {customerBalance > 0
@@ -410,7 +410,7 @@ export default function RecordPaymentPage() {
                   return (
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', border: '1px solid var(--border)', borderRadius: '16px', overflow: 'hidden', maxHeight: '280px', overflowY: 'auto'}}>
                       {results.length === 0 ? (
-                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, padding: '16px', textAlign: 'center', color: 'var(--text-secondary)', fontSize: '0.875rem'}}>
+                        <JXBox padding="none" border={false} className="text-sm" style={{backgroundColor: 'transparent', borderRadius: 0, padding: '16px', textAlign: 'center', color: 'var(--text-secondary)'}}>
                           No customers found
                         </JXBox>
                       ) : (
@@ -421,11 +421,11 @@ export default function RecordPaymentPage() {
                             }} style={{borderRadius: 0, display: 'flex', alignItems: 'center', gap: '12px', paddingLeft: '16px', paddingRight: '16px', paddingTop: '12px', paddingBottom: '12px', cursor: 'pointer', borderTop: idx > 0 ? '1px solid var(--border)' : 'none', backgroundColor: 'var(--panel)', transition: 'background 0.15s'}}>
                             <User className="w-4 h-4" style={{ color: 'var(--text-secondary)', flexShrink: 0 }} />
                             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 500, fontSize: '0.875rem', color: 'var(--text-primary)'}}>
+                              <JXBox padding="none" border={false} className="text-sm" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 500, color: 'var(--text-primary)'}}>
                                 {user.name || user.email}
                               </JXBox>
                               {user.name && (
-                                <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>{user.email}</JXBox>
+                                <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>{user.email}</JXBox>
                               )}
                             </JXBox>
                           </JXBox>
@@ -487,10 +487,10 @@ export default function RecordPaymentPage() {
                           Enter VIN or Lot Number to find the vehicle. The list shows shipments with outstanding {paymentCategoryLabels[paymentCategory].toLowerCase()} balances.
                         </Alert>
 
-                        <div className="min-w-0 flex-1"><FormField placeholder="Enter VIN or Lot Number..." value={shipmentSearch} onChange={(e) => setShipmentSearch(e.target.value)} autoComplete="off" leftIcon={<Search className="mr-2 h-[20px] w-[20px]" style={{color: 'var(--text-secondary)'}} />} size="small" /></div>
+                        <div className="min-w-0 flex-1"><FormField aria-label="Enter VIN or Lot Number..." placeholder="Enter VIN or Lot Number..." value={shipmentSearch} onChange={(e) => setShipmentSearch(e.target.value)} autoComplete="off" leftIcon={<Search className="mr-2 h-[20px] w-[20px]" style={{color: 'var(--text-secondary)'}} />} size="small" /></div>
 
                         {filtered.length === 0 ? (
-                          <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingTop: '24px', paddingBottom: '24px', textAlign: 'center', color: 'var(--text-secondary)', fontSize: '0.875rem'}}>
+                          <JXBox padding="none" border={false} className="text-sm" style={{backgroundColor: 'transparent', borderRadius: 0, paddingTop: '24px', paddingBottom: '24px', textAlign: 'center', color: 'var(--text-secondary)'}}>
                             {q ? 'No shipment matches this VIN or Lot Number for this payment category' : `No shipments have outstanding ${paymentCategoryLabels[paymentCategory].toLowerCase()} balances`}
                           </JXBox>
                         ) : filtered.map((shipment) => (
@@ -500,44 +500,44 @@ export default function RecordPaymentPage() {
                           ? 'rgba(201, 155, 47, 0.08)' 
                           : 'transparent', cursor: 'pointer', transition: 'all 0.2s'}} onClick={() => handleShipmentToggle(shipment.id)}>
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '16px'}}>
-                        <input type="checkbox" onChange={() => handleShipmentToggle(shipment.id)} checked={selectedShipmentIds.includes(shipment.id)} style={{color: 'var(--accent-gold)'}} className="h-5 w-5 shrink-0 cursor-pointer accent-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-50" />
+                        <input type="checkbox" aria-label={`Select shipment ${shipment.trackingNumber}`} onChange={() => handleShipmentToggle(shipment.id)} checked={selectedShipmentIds.includes(shipment.id)} style={{color: 'var(--accent-gold-text)'}} className="h-5 w-5 shrink-0 cursor-pointer accent-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-50" />
                         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, flex: 1}}>
                           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '8px'}}>
-                            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '1rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+                            <JXBox padding="none" border={false} className="text-base" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
                               {shipment.trackingNumber}
                             </JXBox>
-                            <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{fontSize: '0.6875rem', backgroundColor: shipment.paymentStatus === 'FAILED' ? 'rgba(var(--error-rgb), 0.1)' : 'rgba(var(--warning-rgb), 0.1)', color: shipment.paymentStatus === 'FAILED' ? 'var(--error)' : 'var(--warning)'}}>{shipment.paymentStatus}</span>
+                            <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.6875rem]" style={{ backgroundColor: shipment.paymentStatus === 'FAILED' ? 'rgba(var(--error-rgb), 0.1)' : 'rgba(var(--warning-rgb), 0.1)', color: shipment.paymentStatus === 'FAILED' ? 'var(--error)' : 'var(--warning)'}}>{shipment.paymentStatus}</span>
                           </JXBox>
-                          <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
+                          <JXBox padding="none" border={false} className="text-sm" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
                             {shipment.vehicleMake} {shipment.vehicleModel}
                           </JXBox>
                           {shipment.vehicleVIN && (
-                            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
+                            <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginTop: '4px'}}>
                               VIN: {shipment.vehicleVIN}
                             </JXBox>
                           )}
                           {shipment.lotNumber && (
-                            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
+                            <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginTop: '4px'}}>
                               Lot: {shipment.lotNumber}
                             </JXBox>
                           )}
                         </JXBox>
                         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, textAlign: 'right'}}>
                           <>
-                            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+                            <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginBottom: '4px'}}>
                               {paymentCategoryLabels[paymentCategory]} Due
                             </JXBox>
-                            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '1.125rem', fontWeight: 700, color: 'var(--accent-gold)'}}>
+                            <JXBox padding="none" border={false} className="text-lg" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700, color: 'var(--accent-gold-text)'}}>
                               {formatCurrency(getShipmentDueForCategory(shipment))}
                             </JXBox>
                             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '6px', display: 'flex', flexDirection: 'column', gap: '2.8px'}}>
-                              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: paymentCategory === 'PURCHASE_PRICE' ? 'var(--accent-gold)' : 'var(--text-secondary)', fontWeight: paymentCategory === 'PURCHASE_PRICE' ? 700 : 500}}>
+                              <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: paymentCategory === 'PURCHASE_PRICE' ? 'var(--accent-gold-text)' : 'var(--text-secondary)', fontWeight: paymentCategory === 'PURCHASE_PRICE' ? 700 : 500}}>
                                 Purchase due: {formatCurrency(shipment.purchaseAmountDue || 0)}
                               </JXBox>
-                              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: paymentCategory === 'EXPENSES' ? 'var(--accent-gold)' : 'var(--text-secondary)', fontWeight: paymentCategory === 'EXPENSES' ? 700 : 500}}>
+                              <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: paymentCategory === 'EXPENSES' ? 'var(--accent-gold-text)' : 'var(--text-secondary)', fontWeight: paymentCategory === 'EXPENSES' ? 700 : 500}}>
                                 Expense due: {formatCurrency(shipment.expenseAmountDue || 0)}
                               </JXBox>
-                              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+                              <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
                                 Total shipment due: {formatCurrency(shipment.amountDue || 0)}
                               </JXBox>
                             </JXBox>
@@ -556,14 +556,14 @@ export default function RecordPaymentPage() {
                       <JXBox padding="none" border={false} style={{padding: '24px', borderRadius: '16px', backgroundColor: 'rgba(201, 155, 47, 0.12)', border: '2px solid var(--accent-gold)'}}>
                         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
                           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+                            <JXBox padding="none" border={false} className="text-sm" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginBottom: '4px'}}>
                               {paymentCategoryLabels[paymentCategory]} Remaining Due
                             </JXBox>
-                            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-primary)'}}>
+                            <JXBox padding="none" border={false} className="text-sm" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)'}}>
                               {selectedShipmentIds.length} shipment{selectedShipmentIds.length !== 1 ? 's' : ''} selected
                             </JXBox>
                           </JXBox>
-                          <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '1.5rem', fontWeight: 700, color: 'var(--accent-gold)'}}>
+                          <JXBox padding="none" border={false} className="text-2xl" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700, color: 'var(--accent-gold-text)'}}>
                             {formatCurrency(totalSelectedAmount)}
                           </JXBox>
                         </JXBox>
@@ -601,18 +601,18 @@ export default function RecordPaymentPage() {
                 {/* Payment Summary */}
                 <JXBox padding="none" border={false} style={{padding: '20px', borderRadius: '16px', backgroundColor: 'rgba(201, 155, 47, 0.08)', border: '1px solid var(--accent-gold)'}}>
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px'}}>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+                    <JXBox padding="none" border={false} className="text-sm" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
                       {paymentCategoryLabels[paymentCategory]} Payment Summary
                     </JXBox>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
+                    <JXBox padding="none" border={false} className="text-sm" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
                       {selectedShipmentIds.length} shipment{selectedShipmentIds.length !== 1 ? 's' : ''}
                     </JXBox>
                   </JXBox>
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '1rem', color: 'var(--text-secondary)'}}>
+                    <JXBox padding="none" border={false} className="text-base" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
                       {paymentCategoryLabels[paymentCategory]} Outstanding:
                     </JXBox>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '1.5rem', fontWeight: 700, color: 'var(--accent-gold)'}}>
+                    <JXBox padding="none" border={false} className="text-2xl" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700, color: 'var(--accent-gold-text)'}}>
                       {formatCurrency(totalSelectedAmount)}
                     </JXBox>
                   </JXBox>
@@ -624,10 +624,10 @@ export default function RecordPaymentPage() {
 
                     return (
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '4px'}}>
-                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+                        <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
                           Purchase due: {formatCurrency(selectedShipment.purchaseAmountDue || 0)}
                         </JXBox>
-                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+                        <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
                           Expense due: {formatCurrency(selectedShipment.expenseAmountDue || 0)}
                         </JXBox>
                       </JXBox>
@@ -675,10 +675,10 @@ export default function RecordPaymentPage() {
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '24px'}}>
                 {/* Customer Info */}
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                  <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '8px'}}>
+                  <JXBox padding="none" border={false} className="text-sm" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '8px'}}>
                     Customer
                   </JXBox>
-                  <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '1.125rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+                  <JXBox padding="none" border={false} className="text-lg" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
                     {selectedUser?.name || selectedUser?.email}
                   </JXBox>
                 </JXBox>
@@ -687,31 +687,31 @@ export default function RecordPaymentPage() {
 
                 {/* Payment Details Summary */}
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                  <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '16px'}}>
+                  <JXBox padding="none" border={false} className="text-sm" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '16px'}}>
                     Payment Details
                   </JXBox>
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px'}}>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+                      <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginBottom: '4px'}}>
                         Payment Amount
                       </JXBox>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '1.25rem', fontWeight: 700, color: 'var(--accent-gold)'}}>
+                      <JXBox padding="none" border={false} className="text-xl" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700, color: 'var(--accent-gold-text)'}}>
                         {formatCurrency(paymentAmount)}
                       </JXBox>
                     </JXBox>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+                      <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginBottom: '4px'}}>
                         Payment Method
                       </JXBox>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '1rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+                      <JXBox padding="none" border={false} className="text-base" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
                         {paymentMethod.replace('_', ' ')}
                       </JXBox>
                     </JXBox>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+                      <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginBottom: '4px'}}>
                         Payment Category
                       </JXBox>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '1rem', fontWeight: 600, color: 'var(--accent-gold)'}}>
+                      <JXBox padding="none" border={false} className="text-base" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--accent-gold-text)'}}>
                         {paymentCategoryLabels[paymentCategory]}
                       </JXBox>
                     </JXBox>
@@ -722,7 +722,7 @@ export default function RecordPaymentPage() {
 
                 {/* Payment Allocation */}
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                  <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '16px'}}>
+                  <JXBox padding="none" border={false} className="text-sm" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '16px'}}>
                     Payment Allocation
                   </JXBox>
                   
@@ -752,8 +752,7 @@ export default function RecordPaymentPage() {
                           align: 'right',
                           render: (_, a) => (
                             <span
-                              className="inline-flex items-center gap-1 rounded-full px-2 py-0.5"
-                              style={{ fontSize: '0.6875rem', fontWeight: 600, backgroundColor: a.amountToPay >= a.amountDue ? 'rgba(var(--success-rgb), 0.1)' : 'rgba(var(--warning-rgb), 0.1)', color: a.amountToPay >= a.amountDue ? 'var(--success)' : 'var(--warning)' }}
+                              className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.6875rem]" style={{ fontWeight: 600, backgroundColor: a.amountToPay >= a.amountDue ? 'rgba(var(--success-rgb), 0.1)' : 'rgba(var(--warning-rgb), 0.1)', color: a.amountToPay >= a.amountDue ? 'var(--success)' : 'var(--warning)' }}
                             >
                               {a.amountToPay >= a.amountDue ? 'PAID' : 'PARTIAL'}
                             </span>
@@ -766,8 +765,8 @@ export default function RecordPaymentPage() {
                   {/* Summary Row */}
                   <JXBox padding="none" border={false} style={{marginTop: '16px', padding: '16px', backgroundColor: 'rgba(201, 155, 47, 0.08)', borderRadius: '8px'}}>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600}}>Total Payment:</JXBox>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '1.25rem', fontWeight: 700, color: 'var(--accent-gold)'}}>
+                      <JXBox padding="none" border={false} className="text-sm" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600}}>Total Payment:</JXBox>
+                      <JXBox padding="none" border={false} className="text-xl" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700, color: 'var(--accent-gold-text)'}}>
                         {formatCurrency(paymentAmount)}
                       </JXBox>
                     </JXBox>
@@ -784,10 +783,10 @@ export default function RecordPaymentPage() {
 
                 {notes && (
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '8px'}}>
+                    <JXBox padding="none" border={false} className="text-sm" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '8px'}}>
                       Notes
                     </JXBox>
-                    <JXBox padding="none" border={false} style={{padding: '16px', backgroundColor: 'var(--panel)', borderRadius: '8px', fontSize: '0.875rem', color: 'var(--text-primary)'}}>
+                    <JXBox padding="none" border={false} className="text-sm" style={{padding: '16px', backgroundColor: 'var(--panel)', borderRadius: '8px', color: 'var(--text-primary)'}}>
                       {notes}
                     </JXBox>
                   </JXBox>
@@ -848,7 +847,7 @@ export default function RecordPaymentPage() {
               You are about to record a payment of <strong>{formatCurrency(paymentAmount)}</strong> from{' '}
               <strong>{selectedUser?.name || selectedUser?.email}</strong>.
             </Alert>
-            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
+            <JXBox padding="none" border={false} className="text-sm" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
               This action will:
               <ul style={{ marginTop: 8, paddingLeft: 20 }}>
                 <li>Create a {paymentCategoryLabels[paymentCategory].toLowerCase()} payment ledger entry</li>

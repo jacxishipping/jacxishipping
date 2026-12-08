@@ -25,6 +25,8 @@ import {
 } from 'lucide-react';
 import {
   Button,
+  IconButton,
+  BareSelect,
   toast,
   PageHeader,
   Modal,
@@ -393,42 +395,44 @@ export default function LedgerTransfersPage() {
               leftIcon={<Search className="w-4 h-4" />}
             />
             <div className="flex flex-wrap items-center gap-2">
-              <select
+              <BareSelect
                 value={selectedType}
                 onChange={(e) => setSelectedType(e.target.value)}
                 aria-label="Filter by transfer type"
-                className="h-11 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-base text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none lg:h-9 lg:text-sm"
-              >
-                <option value="ALL">All Types</option>
-                <option value="USER_TO_USER">Customer to Customer</option>
-                <option value="USER_TO_COMPANY">Customer to Company</option>
-                <option value="COMPANY_TO_USER">Company to Customer</option>
-                <option value="COMPANY_TO_COMPANY">Company to Company</option>
-              </select>
-              <select
+                className="h-11 lg:h-9"
+                options={[
+                  { value: 'ALL', label: 'All Types' },
+                  { value: 'USER_TO_USER', label: 'Customer to Customer' },
+                  { value: 'USER_TO_COMPANY', label: 'Customer to Company' },
+                  { value: 'COMPANY_TO_USER', label: 'Company to Customer' },
+                  { value: 'COMPANY_TO_COMPANY', label: 'Company to Company' },
+                ]}
+              />
+              <BareSelect
                 value={selectedStatus}
                 onChange={(e) => setSelectedStatus(e.target.value)}
                 aria-label="Filter by transfer status"
-                className="h-11 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-base text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none lg:h-9 lg:text-sm"
-              >
-                <option value="ALL">All Statuses</option>
-                <option value="COMPLETED">Completed</option>
-                <option value="CANCELLED">Cancelled</option>
-              </select>
-              <input
+                className="h-11 lg:h-9"
+                options={[
+                  { value: 'ALL', label: 'All Statuses' },
+                  { value: 'COMPLETED', label: 'Completed' },
+                  { value: 'CANCELLED', label: 'Cancelled' },
+                ]}
+              />
+              <FormField
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
                 aria-label="Transfer start date filter"
-                className="h-11 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-base text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none lg:h-9 lg:text-sm"
+                className="h-11 lg:h-9"
               />
               <span className="text-xs text-[var(--text-secondary)]">to</span>
-              <input
+              <FormField
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
                 aria-label="Transfer end date filter"
-                className="h-11 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-base text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none lg:h-9 lg:text-sm"
+                className="h-11 lg:h-9"
               />
             </div>
           </div>
@@ -514,27 +518,31 @@ export default function LedgerTransfersPage() {
                 ]}
                 renderRowActions={(t) => (
                   <div className="flex items-center justify-end gap-1.5">
-                    <button
+                    <IconButton
+                      icon={<Eye className="h-3.5 w-3.5" />}
+                      ariaLabel="View Transfer Details"
+                      title="View Transfer Details"
+                      variant="outline"
+                      size="sm"
+                      className="!border-[var(--border)] !text-[var(--text-secondary)] hover:!bg-[var(--background)] hover:!text-[var(--text-primary)]"
                       onClick={() => {
                         setSelectedTransfer(t);
                         setIsDetailsOpen(true);
                       }}
-                      className="rounded-lg border border-[var(--border)] p-1.5 text-[var(--text-secondary)] transition-colors hover:bg-[var(--background)] hover:text-[var(--text-primary)]"
-                      title="View Transfer Details"
-                    >
-                      <Eye className="h-3.5 w-3.5" />
-                    </button>
+                    />
                     {t.status === 'COMPLETED' && hasPermission(session?.user?.role, 'finance:manage') && (
-                      <button
+                      <IconButton
+                        icon={<RotateCcw className="h-3.5 w-3.5" />}
+                        ariaLabel="Reverse / Cancel Transfer"
+                        title="Reverse / Cancel Transfer"
+                        variant="outline"
+                        size="sm"
+                        className="!border-red-500/30 !text-red-400 hover:!bg-red-500/10"
                         onClick={() => {
                           setSelectedTransfer(t);
                           setIsCancelConfirmOpen(true);
                         }}
-                        className="rounded-lg border border-red-500/30 p-1.5 text-red-400 transition-colors hover:bg-red-500/10"
-                        title="Reverse / Cancel Transfer"
-                      >
-                        <RotateCcw className="h-3.5 w-3.5" />
-                      </button>
+                      />
                     )}
                   </div>
                 )}
@@ -586,26 +594,30 @@ export default function LedgerTransfersPage() {
                   const Icon = item.icon;
                   const isSelected = formTransferType === item.type;
                   return (
-                    <button
+                    <Button
                       key={item.type}
                       type="button"
+                      variant="outline"
+                      aria-pressed={isSelected}
                       onClick={() => {
                         setFormTransferType(item.type);
                         setFormSourceId('');
                         setFormDestId('');
                       }}
-                      className={`p-3 rounded-xl text-left border transition-all ${
+                      className={`!h-auto !w-full !justify-start !rounded-xl !px-3 !py-3 !text-[0.875rem] !font-normal transition-all ${
                         isSelected
-                          ? 'border-[var(--accent-gold)] bg-[rgba(var(--accent-gold-rgb),0.08)] ring-1 ring-[var(--accent-gold)]'
-                          : 'border-border bg-background hover:bg-muted/50'
+                          ? '!border-[var(--accent-gold)] !bg-[rgba(var(--accent-gold-rgb),0.08)] ring-1 ring-[var(--accent-gold)] hover:!bg-[rgba(var(--accent-gold-rgb),0.08)]'
+                          : '!border-border !bg-background hover:!bg-muted/50'
                       }`}
                     >
-                      <div className="flex items-center gap-2 font-semibold text-sm text-foreground mb-1">
-                        <Icon className="w-4 h-4 text-[var(--accent-gold-text)]" />
-                        {item.label}
+                      <div className="flex flex-col items-start gap-1 text-left">
+                        <div className="flex items-center gap-2 font-semibold text-sm text-foreground">
+                          <Icon className="w-4 h-4 text-[var(--accent-gold-text)]" />
+                          {item.label}
+                        </div>
+                        <p className="text-xs text-muted-foreground">{item.desc}</p>
                       </div>
-                      <p className="text-xs text-muted-foreground">{item.desc}</p>
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -614,22 +626,21 @@ export default function LedgerTransfersPage() {
             {/* Step 2: Source & Destination */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
               <div>
-                <label className="block text-xs font-semibold text-muted-foreground uppercase mb-1">
+                <label htmlFor="transfer-source" className="block text-xs font-semibold text-muted-foreground uppercase mb-1">
                   From (Source Account) *
                 </label>
-                <select
+                <BareSelect
+                  id="transfer-source"
                   required
                   value={formSourceId}
                   onChange={(e) => setFormSourceId(e.target.value)}
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm text-foreground focus:outline-none focus:border-[var(--accent-gold)]"
-                >
-                  <option value="">Select source account...</option>
-                  {sourceOptions.map((opt) => (
-                    <option key={opt.id} value={opt.id}>
-                      {opt.name} ({opt.type === 'USER' ? opt.email : opt.code || 'Company'}) — Balance: {formatCurrency(opt.balance)}
-                    </option>
-                  ))}
-                </select>
+                  placeholder="Select source account..."
+                  className="w-full"
+                  options={sourceOptions.map((opt) => ({
+                    value: opt.id,
+                    label: `${opt.name} (${opt.type === 'USER' ? opt.email : opt.code || 'Company'}) — Balance: ${formatCurrency(opt.balance)}`,
+                  }))}
+                />
                 {selectedSourceParty && (
                   <div className="mt-1 text-xs text-muted-foreground flex items-center justify-between">
                     <span>Current Balance:</span>
@@ -641,22 +652,21 @@ export default function LedgerTransfersPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-muted-foreground uppercase mb-1">
+                <label htmlFor="transfer-destination" className="block text-xs font-semibold text-muted-foreground uppercase mb-1">
                   To (Destination Account) *
                 </label>
-                <select
+                <BareSelect
+                  id="transfer-destination"
                   required
                   value={formDestId}
                   onChange={(e) => setFormDestId(e.target.value)}
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm text-foreground focus:outline-none focus:border-[var(--accent-gold)]"
-                >
-                  <option value="">Select destination account...</option>
-                  {destOptions.map((opt) => (
-                    <option key={opt.id} value={opt.id}>
-                      {opt.name} ({opt.type === 'USER' ? opt.email : opt.code || 'Company'}) — Balance: {formatCurrency(opt.balance)}
-                    </option>
-                  ))}
-                </select>
+                  placeholder="Select destination account..."
+                  className="w-full"
+                  options={destOptions.map((opt) => ({
+                    value: opt.id,
+                    label: `${opt.name} (${opt.type === 'USER' ? opt.email : opt.code || 'Company'}) — Balance: ${formatCurrency(opt.balance)}`,
+                  }))}
+                />
                 {selectedDestParty && (
                   <div className="mt-1 text-xs text-muted-foreground flex items-center justify-between">
                     <span>Current Balance:</span>
@@ -671,62 +681,66 @@ export default function LedgerTransfersPage() {
             {/* Step 3: Amount, Date, Reference */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
               <div>
-                <label className="block text-xs font-semibold text-muted-foreground uppercase mb-1">
+                <label htmlFor="transfer-amount" className="block text-xs font-semibold text-muted-foreground uppercase mb-1">
                   Transfer Amount ($ USD) *
                 </label>
-                <div className="relative">
-                  <DollarSign className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0.01"
-                    required
-                    value={formAmount}
-                    onChange={(e) => setFormAmount(e.target.value)}
-                    placeholder="0.00"
-                    className="w-full pl-8 pr-3 py-2 bg-background border border-border rounded-lg text-sm text-foreground font-semibold focus:outline-none focus:border-[var(--accent-gold)]"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-muted-foreground uppercase mb-1">
-                  Transfer Date *
-                </label>
-                <input
-                  type="date"
+                <FormField
+                  id="transfer-amount"
+                  type="number"
+                  step="0.01"
+                  min="0.01"
                   required
-                  value={formDate}
-                  onChange={(e) => setFormDate(e.target.value)}
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm text-foreground focus:outline-none focus:border-[var(--accent-gold)]"
+                  value={formAmount}
+                  onChange={(e) => setFormAmount(e.target.value)}
+                  placeholder="0.00"
+                  aria-label="Transfer amount in USD"
+                  className="!font-semibold"
+                  leftIcon={<DollarSign className="w-4 h-4" />}
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-muted-foreground uppercase mb-1">
+                <label htmlFor="transfer-date" className="block text-xs font-semibold text-muted-foreground uppercase mb-1">
+                  Transfer Date *
+                </label>
+                <FormField
+                  id="transfer-date"
+                  type="date"
+                  required
+                  value={formDate}
+                  onChange={(e) => setFormDate(e.target.value)}
+                  aria-label="Transfer date"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="transfer-reference" className="block text-xs font-semibold text-muted-foreground uppercase mb-1">
                   Reference # (Optional)
                 </label>
-                <input
+                <FormField
+                  id="transfer-reference"
                   type="text"
                   value={formReference}
                   onChange={(e) => setFormReference(e.target.value)}
                   placeholder="Check #, Wire #, Invoice #"
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm text-foreground focus:outline-none focus:border-[var(--accent-gold)]"
+                  aria-label="Reference number"
                 />
               </div>
             </div>
 
             {/* Notes / Reason */}
             <div>
-              <label className="block text-xs font-semibold text-muted-foreground uppercase mb-1">
+              <label htmlFor="transfer-notes" className="block text-xs font-semibold text-muted-foreground uppercase mb-1">
                 Reason / Internal Notes (Optional)
               </label>
-              <textarea
+              <FormField
+                id="transfer-notes"
+                multiline
                 rows={2}
                 value={formNotes}
                 onChange={(e) => setFormNotes(e.target.value)}
                 placeholder="Explain the reason or agreement behind this transfer..."
-                className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm text-foreground focus:outline-none focus:border-[var(--accent-gold)]"
+                aria-label="Reason or internal notes"
               />
             </div>
 
@@ -882,15 +896,17 @@ export default function LedgerTransfersPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-muted-foreground uppercase mb-1">
+                <label htmlFor="cancel-reason" className="block text-xs font-semibold text-muted-foreground uppercase mb-1">
                   Reason for Cancellation (Optional)
                 </label>
-                <input
+                <FormField
+                  id="cancel-reason"
                   type="text"
                   value={cancelReason}
                   onChange={(e) => setCancelReason(e.target.value)}
                   placeholder="e.g. Duplicate entry, client requested reversal..."
-                  className="w-full px-3 py-2 bg-background border border-border rounded-lg text-sm text-foreground focus:outline-none focus:border-red-500"
+                  aria-label="Reason for cancellation"
+                  className="focus:!border-red-500"
                 />
               </div>
 

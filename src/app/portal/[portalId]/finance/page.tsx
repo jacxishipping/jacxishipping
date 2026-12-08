@@ -1,7 +1,6 @@
 'use client';
 import { formatMoney as formatCurrency } from '@/lib/format';
 
-import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { DashboardSurface, DashboardPanel, DashboardGrid, DashboardHeader } from '@/components/dashboard/DashboardSurface';
@@ -191,8 +190,8 @@ export default function PortalFinancePage() {
       header: 'Customer',
       render: (_, row) => (
         <div style={{ display: 'grid', gap: 3.2 }}>
-          <p style={{ fontSize: '0.92rem', fontWeight: 700 }}>{row.name}</p>
-          <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>{row.email || row.phone || 'No direct contact saved'}</p>
+          <p className="text-sm" style={{ fontWeight: 700 }}>{row.name}</p>
+          <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{row.email || row.phone || 'No direct contact saved'}</p>
         </div>
       ),
     },
@@ -269,8 +268,8 @@ export default function PortalFinancePage() {
       header: 'Invoice',
       render: (_, row) => (
         <div style={{ display: 'grid', gap: 3.2 }}>
-          <p style={{ fontSize: '0.92rem', fontWeight: 700 }}>{row.invoiceNumber}</p>
-          <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Issued {formatDate(row.issueDate)}</p>
+          <p className="text-sm" style={{ fontWeight: 700 }}>{row.invoiceNumber}</p>
+          <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>Issued {formatDate(row.issueDate)}</p>
         </div>
       ),
     },
@@ -309,12 +308,8 @@ export default function PortalFinancePage() {
               <OpenInNewOutlinedIcon size={16} />
               Shipment
             </Button>
-          <a href={`/api/partner-portals/${portalId}/finance/invoices/${row.id}/pdf`} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>
-            <Button variant="outline" size="sm">View PDF</Button>
-          </a>
-          <a href={`/api/partner-portals/${portalId}/finance/invoices/${row.id}/pdf?download=1`} style={{ textDecoration: 'none' }}>
-            <Button variant="outline" size="sm">Download</Button>
-          </a>
+          <Button href={`/api/partner-portals/${portalId}/finance/invoices/${row.id}/pdf`} target="_blank" rel="noreferrer" variant="outline" size="sm">View PDF</Button>
+          <Button href={`/api/partner-portals/${portalId}/finance/invoices/${row.id}/pdf?download=1`} variant="outline" size="sm">Download</Button>
         </div>
       ),
     },
@@ -333,9 +328,7 @@ export default function PortalFinancePage() {
         ] : undefined}
         actions={
           <>
-            <a href={exportHref} style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm">Export Portal-Only CSV</Button>
-            </a>
+            <Button href={exportHref} variant="outline" size="sm">Export Portal-Only CSV</Button>
             <Button href={`/portal/${portalId}/customers`} variant="outline" size="sm">Customers</Button>
             <Button href={`/portal/${portalId}/shipments`} variant="outline" size="sm">Shipments</Button>
           </>
@@ -354,38 +347,38 @@ export default function PortalFinancePage() {
         <>
           <DashboardGrid className="grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-7">
             <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--portal-accent-rgb),0.08)', display: 'grid', gap: 6 }}>
-              <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Linked Customers</p>
-              <p style={{ fontSize: '1.55rem', fontWeight: 800 }}>{data.summary.linkedCustomerCount}</p>
+              <p className="text-xs" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Linked Customers</p>
+              <p className="text-2xl" style={{ fontWeight: 800 }}>{data.summary.linkedCustomerCount}</p>
               <GroupsOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
             <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--accent-gold-rgb),0.08)', display: 'grid', gap: 6 }}>
-              <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Invoice Register</p>
-              <p style={{ fontSize: '1.55rem', fontWeight: 800 }}>{data.summary.invoiceCount}</p>
+              <p className="text-xs" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Invoice Register</p>
+              <p className="text-2xl" style={{ fontWeight: 800 }}>{data.summary.invoiceCount}</p>
               <ReceiptLongOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
             <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(245,158,11,0.08)', display: 'grid', gap: 6 }}>
-              <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Overdue Exposure</p>
-              <p style={{ fontSize: '1.55rem', fontWeight: 800 }}>{formatCurrency(data.summary.overdueAmount)}</p>
+              <p className="text-xs" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Overdue Exposure</p>
+              <p className="text-2xl" style={{ fontWeight: 800 }}>{formatCurrency(data.summary.overdueAmount)}</p>
               <WarningAmberOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
             <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(15,23,42,0.05)', display: 'grid', gap: 6 }}>
-              <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Portal-Only Balance</p>
-              <p style={{ fontSize: '1.55rem', fontWeight: 800 }}>{formatCurrency(data.summary.portalBalance)}</p>
+              <p className="text-xs" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Portal-Only Balance</p>
+              <p className="text-2xl" style={{ fontWeight: 800 }}>{formatCurrency(data.summary.portalBalance)}</p>
               <AccountBalanceWalletOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
             <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(245,158,11,0.12)', display: 'grid', gap: 6 }}>
-              <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Portal-Only Debits</p>
-              <p style={{ fontSize: '1.55rem', fontWeight: 800 }}>{formatCurrency(data.summary.portalDebitAmount)}</p>
+              <p className="text-xs" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Portal-Only Debits</p>
+              <p className="text-2xl" style={{ fontWeight: 800 }}>{formatCurrency(data.summary.portalDebitAmount)}</p>
               <ReceiptLongOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
             <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(34,197,94,0.12)', display: 'grid', gap: 6 }}>
-              <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Portal-Only Credits</p>
-              <p style={{ fontSize: '1.55rem', fontWeight: 800 }}>{formatCurrency(data.summary.portalCreditAmount)}</p>
+              <p className="text-xs" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Portal-Only Credits</p>
+              <p className="text-2xl" style={{ fontWeight: 800 }}>{formatCurrency(data.summary.portalCreditAmount)}</p>
               <PaidOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
             <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(34,197,94,0.08)', display: 'grid', gap: 6 }}>
-              <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Portal-Only Payments</p>
-              <p style={{ fontSize: '1.55rem', fontWeight: 800 }}>{data.summary.portalPaymentRecordCount}</p>
+              <p className="text-xs" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Portal-Only Payments</p>
+              <p className="text-2xl" style={{ fontWeight: 800 }}>{data.summary.portalPaymentRecordCount}</p>
               <PaidOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
           </DashboardGrid>
@@ -400,9 +393,9 @@ export default function PortalFinancePage() {
                 { label: '90+ Days', bucket: data.aging.days90plus, tone: 'rgba(239,68,68,0.08)' },
               ].map(({ label, bucket, tone }) => (
                 <div key={label} style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: tone, display: 'grid', gap: 5.2 }}>
-                  <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>{label}</p>
-                  <p style={{ fontSize: '1.3rem', fontWeight: 800 }}>{formatCurrency(bucket.amount)}</p>
-                  <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{bucket.count} open invoices</p>
+                  <p className="text-xs" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>{label}</p>
+                  <p className="text-xl" style={{ fontWeight: 800 }}>{formatCurrency(bucket.amount)}</p>
+                  <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{bucket.count} open invoices</p>
                 </div>
               ))}
             </DashboardGrid>
@@ -425,8 +418,8 @@ export default function PortalFinancePage() {
               <div style={{ display: 'grid', gap: 16 }}>
                 <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1.2fr)_repeat(2,minmax(180px,0.4fr))]" style={{ display: 'grid', gap: 12 }}>
                   <FormField label="Search invoices" placeholder="Invoice, shipment, customer, payment reference" value={query} onChange={(event) => setQuery(event.target.value)} />
-                  <Select label="Customer" value={customerFilter} onChange={(val) => setCustomerFilter(val as string)} options={[{ value: 'all', label: 'All customers' }, ...data.customers.map((customer) => ({ value: customer.id, label: customer.name }))]} />
-                  <Select label="Status" value={statusFilter} onChange={(val) => setStatusFilter(val as string)} options={[{ value: 'all', label: 'All statuses' }, { value: 'PENDING', label: 'Pending' }, { value: 'SENT', label: 'Sent' }, { value: 'PAID', label: 'Paid' }, { value: 'OVERDUE', label: 'Overdue' }, { value: 'DRAFT', label: 'Draft' }]} />
+                  <Select label="Customer" value={customerFilter} onChange={(val) => setCustomerFilter(String(val))} options={[{ value: 'all', label: 'All customers' }, ...data.customers.map((customer) => ({ value: customer.id, label: customer.name }))]} />
+                  <Select label="Status" value={statusFilter} onChange={(val) => setStatusFilter(String(val))} options={[{ value: 'all', label: 'All statuses' }, { value: 'PENDING', label: 'Pending' }, { value: 'SENT', label: 'Sent' }, { value: 'PAID', label: 'Paid' }, { value: 'OVERDUE', label: 'Overdue' }, { value: 'DRAFT', label: 'Draft' }]} />
                 </div>
 
                 {filteredInvoices.length === 0 ? (

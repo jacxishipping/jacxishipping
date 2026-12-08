@@ -187,51 +187,51 @@ export default function DashboardTodayWork({
       : null,
   ].filter(Boolean) as Array<{ label: string; href: string; icon: ReactNode }>;
 
-  const baseFocusCards = [
-    {
-      label: 'Urgent Work',
-      value: displayedWorkItems.length,
-      detail: displayedWorkItems.length > 0 ? 'Open exceptions in view' : 'No operational exceptions',
-      tone: displayedWorkItems.length > 0
-        ? 'bg-[var(--warning-light)] text-[var(--warning-dark)]'
-        : 'bg-[var(--success-light)] text-[var(--success-dark)]',
-      href: '#top-exceptions-list',
-    },
-    {
-      label: 'Overdue Invoices',
-      value: overdueInvoicesCount,
-      detail: overdueInvoicesCount > 0 ? 'Payment follow-up needed' : 'No overdue invoices',
-      tone: overdueInvoicesCount > 0
-        ? 'bg-[var(--error-light)] text-[var(--error-dark)]'
-        : 'bg-[var(--success-light)] text-[var(--success-dark)]',
-      href: '/dashboard/invoices?status=OVERDUE',
-    },
-    {
-      label: 'Pending Invoices',
-      value: pendingInvoicesCount,
-      detail: pendingInvoicesCount > 0 ? 'Awaiting payment or review' : 'No pending invoices',
-      tone: pendingInvoicesCount > 0
-        ? 'bg-[var(--warning-light)] text-[var(--warning-dark)]'
-        : 'bg-[var(--success-light)] text-[var(--success-dark)]',
-      href: '/dashboard/invoices?status=PENDING',
-    },
-    {
-      label: 'AI Failures',
-      value: failedAiJobsCount,
-      detail: failedAiJobsCount > 0 ? 'Check AI logs/settings' : 'AI jobs healthy',
-      tone: failedAiJobsCount > 0
-        ? 'bg-[var(--error-light)] text-[var(--error-dark)]'
-        : 'bg-[var(--success-light)] text-[var(--success-dark)]',
-      href: '/dashboard/ai-logs',
-    },
-  ];
-
   const focusCards = useMemo(() => {
+    const cards = [
+      {
+        label: 'Urgent Work',
+        value: displayedWorkItems.length,
+        detail: displayedWorkItems.length > 0 ? 'Open exceptions in view' : 'No operational exceptions',
+        tone: displayedWorkItems.length > 0
+          ? 'bg-[var(--warning-light)] text-[var(--warning-dark)]'
+          : 'bg-[var(--success-light)] text-[var(--success-dark)]',
+        href: '#top-exceptions-list',
+      },
+      {
+        label: 'Overdue Invoices',
+        value: overdueInvoicesCount,
+        detail: overdueInvoicesCount > 0 ? 'Payment follow-up needed' : 'No overdue invoices',
+        tone: overdueInvoicesCount > 0
+          ? 'bg-[var(--error-light)] text-[var(--error-dark)]'
+          : 'bg-[var(--success-light)] text-[var(--success-dark)]',
+        href: '/dashboard/invoices?status=OVERDUE',
+      },
+      {
+        label: 'Pending Invoices',
+        value: pendingInvoicesCount,
+        detail: pendingInvoicesCount > 0 ? 'Awaiting payment or review' : 'No pending invoices',
+        tone: pendingInvoicesCount > 0
+          ? 'bg-[var(--warning-light)] text-[var(--warning-dark)]'
+          : 'bg-[var(--success-light)] text-[var(--success-dark)]',
+        href: '/dashboard/invoices?status=PENDING',
+      },
+      {
+        label: 'AI Failures',
+        value: failedAiJobsCount,
+        detail: failedAiJobsCount > 0 ? 'Check AI logs/settings' : 'AI jobs healthy',
+        tone: failedAiJobsCount > 0
+          ? 'bg-[var(--error-light)] text-[var(--error-dark)]'
+          : 'bg-[var(--success-light)] text-[var(--success-dark)]',
+        href: '/dashboard/ai-logs',
+      },
+    ];
+
     if (perspective === 'finance') {
-      return [baseFocusCards[1], baseFocusCards[2], baseFocusCards[0], baseFocusCards[3]];
+      return [cards[1], cards[2], cards[0], cards[3]];
     }
-    return baseFocusCards;
-  }, [baseFocusCards, perspective]);
+    return cards;
+  }, [displayedWorkItems.length, overdueInvoicesCount, pendingInvoicesCount, failedAiJobsCount, perspective]);
 
   const handleOpenNotification = (e: React.MouseEvent, item: TodayWorkItem) => {
     e.preventDefault();
@@ -449,7 +449,7 @@ export default function DashboardTodayWork({
                       {item.type === 'released' && item.shipmentId && (
                         <Link
                           href={`/dashboard/transits/new?shipmentId=${item.shipmentId}`}
-                          className="flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg bg-[var(--accent-gold)] text-white font-semibold hover:opacity-90 transition-all shadow-xs"
+                          className="flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg bg-[var(--accent-gold)] text-[var(--accent-gold-foreground)] font-semibold hover:opacity-90 transition-all shadow-xs"
                           title="Assign to final transit leg"
                         >
                           <Route className="h-3.5 w-3.5" />

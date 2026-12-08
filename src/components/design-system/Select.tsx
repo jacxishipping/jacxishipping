@@ -77,10 +77,8 @@ export default function Select({
       {label ? (
         <label
           htmlFor={controlId}
-          className="block font-medium"
+          className={`block font-medium ${isCompact ? 'text-[0.775rem]' : 'text-[0.875rem]'} ${error ? 'text-[var(--error)]' : 'text-[var(--text-primary)]'}`}
           style={{
-            fontSize: isCompact ? '0.775rem' : '0.875rem',
-            color: error ? 'var(--error)' : 'var(--text-primary)',
             marginBottom: isCompact ? '0.175rem' : '0.5rem',
           }}
         >

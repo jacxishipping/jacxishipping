@@ -36,6 +36,7 @@ import {
 } from '@/lib/maritime/sea-routes';
 import { aisProviderService, type UnifiedAISPosition } from '@/lib/services/ais-provider';
 import { weatherRoutingService, type WeatherRouteOverlay, type OceanWeatherPoint, type StormWarning } from '@/lib/services/weather-routing';
+import { BareSelect, Button, IconButton } from '@/components/design-system';
 
 // Dynamic Leaflet imports to avoid SSR issues
 const MapContainer = dynamic(
@@ -581,34 +582,35 @@ export function LiveSeaRouteMap({
           {containersList && containersList.length > 0 && onSelectContainer && (
             <div className="hidden md:flex items-center gap-2 bg-[var(--background)] px-3 py-1.5 rounded-xl border border-[var(--border)]">
               <Navigation className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
-              <select
+              <BareSelect
+                aria-label="Select tracked container"
                 value={selectedContainerId || containersList.find(c => c.containerNumber === containerNumber)?.id || ''}
                 onChange={(e) => onSelectContainer(e.target.value)}
-                className="bg-transparent text-xs font-mono font-bold text-[var(--text-primary)] outline-none cursor-pointer pr-1 py-0.5"
-              >
-                {containersList.map((c) => (
-                  <option key={c.id} value={c.id} className="bg-[var(--panel)] text-[var(--text-primary)] font-mono">
-                    {c.containerNumber} — {c.progress}% ({c.destinationPort || 'In Transit'})
-                  </option>
-                ))}
-              </select>
+                options={containersList.map((c) => ({
+                  value: c.id,
+                  label: `${c.containerNumber} — ${c.progress}% (${c.destinationPort || 'In Transit'})`,
+                }))}
+                className="w-auto flex-1 border-0 bg-transparent pr-6 text-xs font-mono font-bold text-[var(--text-primary)] outline-none cursor-pointer py-0.5"
+              />
             </div>
           )}
 
           {/* AIS Provider Selector */}
           <div className="hidden md:flex items-center gap-1.5 bg-[var(--background)] px-2.5 py-1.5 rounded-xl border border-[var(--border)]">
             <Radio className={`w-3 h-3 shrink-0 ${aisProviderStatus === 'active' ? 'text-emerald-500 animate-pulse' : 'text-[var(--text-secondary)]'}`} />
-            <select
+            <BareSelect
+              aria-label="AIS data source"
+              title="AIS Data Source"
               value={selectedAISProvider}
               onChange={(e) => setSelectedAISProvider(e.target.value as AISProviderType)}
-              className="bg-transparent text-[10px] font-mono font-bold text-[var(--text-primary)] outline-none cursor-pointer pr-1 py-0.5"
-              title="AIS Data Source"
-            >
-              <option value="simulated" className="bg-[var(--panel)] text-[var(--text-primary)]">Simulated AIS</option>
-              <option value="marinetraffic" className="bg-[var(--panel)] text-[var(--text-primary)]">MarineTraffic</option>
-              <option value="vesselfinder" className="bg-[var(--panel)] text-[var(--text-primary)]">VesselFinder</option>
-              <option value="aishub" className="bg-[var(--panel)] text-[var(--text-primary)]">AISHub</option>
-            </select>
+              options={[
+                { value: 'simulated', label: 'Simulated AIS' },
+                { value: 'marinetraffic', label: 'MarineTraffic' },
+                { value: 'vesselfinder', label: 'VesselFinder' },
+                { value: 'aishub', label: 'AISHub' },
+              ]}
+              className="w-auto flex-1 border-0 bg-transparent pr-6 text-[10px] font-mono font-bold text-[var(--text-primary)] outline-none cursor-pointer py-0.5"
+            />
             {aisProviderStatus === 'loading' && (
               <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" title="Connecting..." />
             )}
@@ -653,67 +655,74 @@ export function LiveSeaRouteMap({
           {/* Map Controls Group */}
           <div className="flex items-center gap-1.5 bg-[var(--background)] p-1 rounded-xl border border-[var(--border)]">
             {/* Center on vessel button */}
-            <button
-              type="button"
-              onClick={handleCenterOnVessel}
-              className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-cyan-600 dark:hover:text-cyan-400 hover:bg-[var(--border)] transition-colors"
+            <IconButton
+              icon={<Crosshair className="w-4 h-4" />}
+              ariaLabel="Center Map on Vessel"
               title="Center Map on Vessel"
-            >
-              <Crosshair className="w-4 h-4" />
-            </button>
+              variant="ghost"
+              size="sm"
+              onClick={handleCenterOnVessel}
+              className="!h-auto !w-auto !min-w-0 !p-1.5 !text-[var(--text-secondary)] hover:!text-cyan-600 dark:hover:!text-cyan-400 hover:!bg-[var(--border)]"
+            />
 
             {/* Weather Overlay Toggle */}
-            <button
-              type="button"
-              onClick={() => setShowWeatherOverlay(prev => !prev)}
-              className={`p-1.5 rounded-lg transition-colors ${
-                showWeatherOverlay
-                  ? 'text-cyan-600 dark:text-cyan-400 bg-cyan-500/10'
-                  : 'text-[var(--text-secondary)] hover:text-cyan-600 dark:hover:text-cyan-400 hover:bg-[var(--border)]'
-              }`}
+            <IconButton
+              icon={<Wind className="w-4 h-4" />}
+              ariaLabel={showWeatherOverlay ? 'Hide Weather Overlay' : 'Show Weather Overlay'}
               title={showWeatherOverlay ? 'Hide Weather Overlay' : 'Show Weather Overlay'}
-            >
-              <Wind className="w-4 h-4" />
-            </button>
+              variant="ghost"
+              size="sm"
+              aria-pressed={showWeatherOverlay}
+              onClick={() => setShowWeatherOverlay(prev => !prev)}
+              className={`!h-auto !w-auto !min-w-0 !p-1.5 ${
+                showWeatherOverlay
+                  ? '!text-cyan-600 dark:!text-cyan-400 !bg-cyan-500/10'
+                  : '!text-[var(--text-secondary)] hover:!text-cyan-600 dark:hover:!text-cyan-400 hover:!bg-[var(--border)]'
+              }`}
+            />
 
             {/* Historical Playback Toggle */}
-            <button
-              type="button"
-              onClick={isHistoricalPlayback ? stopHistoricalPlayback : startHistoricalPlayback}
-              className={`p-1.5 rounded-lg transition-colors ${
-                isHistoricalPlayback
-                  ? 'text-amber-600 dark:text-amber-400 bg-amber-500/10'
-                  : 'text-[var(--text-secondary)] hover:text-amber-600 dark:hover:text-amber-400 hover:bg-[var(--border)]'
-              }`}
+            <IconButton
+              icon={<Clock className="w-4 h-4" />}
+              ariaLabel={isHistoricalPlayback ? 'Stop Historical Playback' : 'Start Historical Track Playback'}
               title={isHistoricalPlayback ? 'Stop Historical Playback' : 'Start Historical Track Playback'}
-            >
-              <Clock className="w-4 h-4" />
-            </button>
+              variant="ghost"
+              size="sm"
+              aria-pressed={isHistoricalPlayback}
+              onClick={isHistoricalPlayback ? stopHistoricalPlayback : startHistoricalPlayback}
+              className={`!h-auto !w-auto !min-w-0 !p-1.5 ${
+                isHistoricalPlayback
+                  ? '!text-amber-600 dark:!text-amber-400 !bg-amber-500/10'
+                  : '!text-[var(--text-secondary)] hover:!text-amber-600 dark:hover:!text-amber-400 hover:!bg-[var(--border)]'
+              }`}
+            />
 
             {/* Map Theme Toggle */}
-            <button
-              type="button"
+            <IconButton
+              icon={<Layers className="w-4 h-4" />}
+              ariaLabel={`Switch Map Theme (Current: ${mapTheme})`}
+              title={`Switch Map Theme (Current: ${mapTheme})`}
+              variant="ghost"
+              size="sm"
               onClick={() => {
-                setMapTheme(prev => 
-                  prev === 'ocean-light' ? 'satellite' : 
+                setMapTheme(prev =>
+                  prev === 'ocean-light' ? 'satellite' :
                   prev === 'satellite' ? 'nautical-dark' : 'ocean-light'
                 );
               }}
-              className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-cyan-600 dark:hover:text-cyan-400 hover:bg-[var(--border)] transition-colors"
-              title={`Switch Map Theme (Current: ${mapTheme})`}
-            >
-              <Layers className="w-4 h-4" />
-            </button>
+              className="!h-auto !w-auto !min-w-0 !p-1.5 !text-[var(--text-secondary)] hover:!text-cyan-600 dark:hover:!text-cyan-400 hover:!bg-[var(--border)]"
+            />
 
             {/* Fullscreen Button */}
-            <button
-              type="button"
-              onClick={toggleFullscreen}
-              className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-cyan-600 dark:hover:text-cyan-400 hover:bg-[var(--border)] transition-colors"
+            <IconButton
+              icon={isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+              ariaLabel={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
               title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
-            >
-              {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
-            </button>
+              variant="ghost"
+              size="sm"
+              onClick={toggleFullscreen}
+              className="!h-auto !w-auto !min-w-0 !p-1.5 !text-[var(--text-secondary)] hover:!text-cyan-600 dark:hover:!text-cyan-400 hover:!bg-[var(--border)]"
+            />
           </div>
         </div>
       </div>
@@ -1156,12 +1165,14 @@ export function LiveSeaRouteMap({
         {!isLiveAIS && !isHistoricalPlayback && (
           <div className="absolute top-4 right-4 z-[400] bg-amber-500/95 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-full shadow-lg flex items-center gap-2">
             <span>Simulating Voyage ({Math.round(scrubberProgress)}%)</span>
-            <button
+            <Button
+              icon={<RotateCcw className="w-3 h-3" />}
+              title="Reset to Live AIS"
+              variant="outline"
+              size="sm"
               onClick={handleResetToLive}
-              className="bg-slate-950/20 hover:bg-slate-950/40 px-2 py-0.5 rounded text-[11px] font-semibold"
-            >
-              Reset to Live AIS
-            </button>
+              className="!h-auto !gap-1 !rounded !border-0 !bg-slate-950/20 !px-2 !py-0.5 !text-[11px] !font-semibold !text-slate-950 hover:!bg-slate-950/40"
+            >Reset to Live AIS</Button>
           </div>
         )}
 
@@ -1170,12 +1181,14 @@ export function LiveSeaRouteMap({
           <div className="absolute top-4 right-4 z-[400] bg-amber-500/95 text-slate-950 font-bold text-xs px-3 py-1.5 rounded-full shadow-lg flex items-center gap-2">
             <Clock className="w-3 h-3" />
             <span>Historical Playback — {historicalPlaybackDate.toLocaleDateString()}</span>
-            <button
+            <Button
+              icon={<Pause className="w-3 h-3" />}
+              title="Stop Historical Playback"
+              variant="outline"
+              size="sm"
               onClick={stopHistoricalPlayback}
-              className="bg-slate-950/20 hover:bg-slate-950/40 px-2 py-0.5 rounded text-[11px] font-semibold"
-            >
-              Stop
-            </button>
+              className="!h-auto !gap-1 !rounded !border-0 !bg-slate-950/20 !px-2 !py-0.5 !text-[11px] !font-semibold !text-slate-950 hover:!bg-slate-950/40"
+            >Stop</Button>
           </div>
         )}
       </div>
@@ -1192,29 +1205,29 @@ export function LiveSeaRouteMap({
         {/* Scrubber Control Row */}
         <div className="flex items-center gap-4">
           {/* Play/Pause Button */}
-          <button
-            type="button"
-            onClick={() => setIsPlaying(!isPlaying)}
-            className="p-2 rounded-xl bg-cyan-500 text-slate-950 hover:bg-cyan-400 transition-colors shadow-sm shrink-0"
+          <IconButton
+            icon={isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
+            ariaLabel={isPlaying ? 'Pause Simulation' : 'Play Voyage Simulation'}
             title={isPlaying ? 'Pause Simulation' : 'Play Voyage Simulation'}
-          >
-            {isPlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
-          </button>
+            size="sm"
+            onClick={() => setIsPlaying(!isPlaying)}
+            className="!h-auto !w-auto !min-w-0 !rounded-xl !bg-cyan-500 !p-2 !text-slate-950 shadow-sm shrink-0 hover:!bg-cyan-400"
+          />
 
           {/* Speed Toggle */}
-          <button
-            type="button"
-            onClick={() => setPlaybackSpeed(s => (s === 1 ? 2 : s === 2 ? 5 : 1))}
-            className="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-[var(--background)] hover:bg-[var(--border)] text-cyan-600 dark:text-cyan-300 border border-[var(--border)] shrink-0"
+          <Button
             title="Simulation Speed"
-          >
-            {playbackSpeed}x
-          </button>
+            variant="outline"
+            size="sm"
+            onClick={() => setPlaybackSpeed(s => (s === 1 ? 2 : s === 2 ? 5 : 1))}
+            className="!h-auto !rounded-lg !px-2.5 !py-1 !font-mono !font-bold !text-xs !text-cyan-600 dark:!text-cyan-300 shrink-0"
+          >{playbackSpeed}x</Button>
 
           {/* Interactive Progress Slider */}
           <div className="flex-1 relative flex items-center">
             <input
               type="range"
+              aria-label="Voyage progress"
               min="0"
               max="100"
               step="0.5"
@@ -1229,19 +1242,20 @@ export function LiveSeaRouteMap({
           </div>
 
           {/* Live AIS Snapback Button */}
-          <button
-            type="button"
-            onClick={handleResetToLive}
+          <Button
+            icon={<Radio className={`w-3.5 h-3.5 ${isLiveAIS ? 'animate-pulse' : ''}`} />}
+            title={isLiveAIS ? 'Live AIS Active' : 'Snap to Live AIS'}
+            variant="ghost"
+            size="sm"
             disabled={isLiveAIS}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0 ${
+            aria-pressed={isLiveAIS}
+            onClick={handleResetToLive}
+            className={`!h-auto !gap-1.5 !rounded-xl !px-3 !py-1.5 !text-xs !font-semibold shrink-0 ${
               isLiveAIS
-                ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
-                : 'bg-[var(--background)] hover:bg-[var(--border)] text-[var(--text-secondary)] border border-[var(--border)]'
+                ? 'aria-pressed:!bg-emerald-500/10 aria-pressed:!text-emerald-600 aria-pressed:dark:!text-emerald-400 !border !border-emerald-500/30'
+                : '!bg-[var(--background)] !text-[var(--text-secondary)] !border !border-[var(--border)] hover:!bg-[var(--border)]'
             }`}
-          >
-            <Radio className={`w-3.5 h-3.5 ${isLiveAIS ? 'animate-pulse' : ''}`} />
-            <span>{isLiveAIS ? 'Live AIS Active' : 'Snap to Live'}</span>
-          </button>
+          >{isLiveAIS ? 'Live AIS Active' : 'Snap to Live'}</Button>
         </div>
 
         {/* Voyage Distance & Waypoints Row */}

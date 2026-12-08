@@ -242,10 +242,13 @@ export default function AgingReportPage() {
         {/* Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Current (0-30 days) */}
-          <button
+          <Button
+            type="button"
+            variant="outline"
+            aria-pressed={selectedBucket === 'current'}
             onClick={() => setSelectedBucket('current')}
-            className={`text-left p-4 rounded-xl border-2 transition-all ${
-              selectedBucket === 'current' ? 'border-[var(--success)] bg-[rgba(var(--success-rgb),0.08)]' : 'border-[var(--border)] bg-[var(--panel)] hover:border-[rgba(var(--success-rgb),0.5)]'
+            className={`!h-auto !justify-start !rounded-xl !border-2 !p-4 !text-left !text-sm !font-normal !shadow-none !transition-all ${
+              selectedBucket === 'current' ? '!border-[var(--success)] !bg-[rgba(var(--success-rgb),0.08)]' : '!border-[var(--border)] !bg-[var(--panel)] hover:!border-[rgba(var(--success-rgb),0.5)]'
             }`}
           >
             <div className="flex items-center justify-between mb-2">
@@ -263,13 +266,16 @@ export default function AgingReportPage() {
             <p className="text-xs text-[var(--text-secondary)] mt-1">
               {report.summary.buckets.current.count} shipments
             </p>
-          </button>
+          </Button>
 
           {/* Aging 31-60 days */}
-          <button
+          <Button
+            type="button"
+            variant="outline"
+            aria-pressed={selectedBucket === 'aging30'}
             onClick={() => setSelectedBucket('aging30')}
-            className={`text-left p-4 rounded-xl border-2 transition-all ${
-              selectedBucket === 'aging30' ? 'border-[var(--warning)] bg-[rgba(var(--warning-rgb),0.08)]' : 'border-[var(--border)] bg-[var(--panel)] hover:border-[rgba(var(--warning-rgb),0.5)]'
+            className={`!h-auto !justify-start !rounded-xl !border-2 !p-4 !text-left !text-sm !font-normal !shadow-none !transition-all ${
+              selectedBucket === 'aging30' ? '!border-[var(--warning)] !bg-[rgba(var(--warning-rgb),0.08)]' : '!border-[var(--border)] !bg-[var(--panel)] hover:!border-[rgba(var(--warning-rgb),0.5)]'
             }`}
           >
             <div className="flex items-center justify-between mb-2">
@@ -287,13 +293,16 @@ export default function AgingReportPage() {
             <p className="text-xs text-[var(--text-secondary)] mt-1">
               {report.summary.buckets.aging30.count} shipments
             </p>
-          </button>
+          </Button>
 
           {/* Aging 61-90 days */}
-          <button
+          <Button
+            type="button"
+            variant="outline"
+            aria-pressed={selectedBucket === 'aging60'}
             onClick={() => setSelectedBucket('aging60')}
-            className={`text-left p-4 rounded-xl border-2 transition-all ${
-              selectedBucket === 'aging60' ? 'border-[var(--warning)] bg-[rgba(var(--warning-rgb),0.08)]' : 'border-[var(--border)] bg-[var(--panel)] hover:border-[rgba(var(--warning-rgb),0.5)]'
+            className={`!h-auto !justify-start !rounded-xl !border-2 !p-4 !text-left !text-sm !font-normal !shadow-none !transition-all ${
+              selectedBucket === 'aging60' ? '!border-[var(--warning)] !bg-[rgba(var(--warning-rgb),0.08)]' : '!border-[var(--border)] !bg-[var(--panel)] hover:!border-[rgba(var(--warning-rgb),0.5)]'
             }`}
           >
             <div className="flex items-center justify-between mb-2">
@@ -311,13 +320,16 @@ export default function AgingReportPage() {
             <p className="text-xs text-[var(--text-secondary)] mt-1">
               {report.summary.buckets.aging60.count} shipments
             </p>
-          </button>
+          </Button>
 
           {/* Aging 90+ days */}
-          <button
+          <Button
+            type="button"
+            variant="outline"
+            aria-pressed={selectedBucket === 'aging90'}
             onClick={() => setSelectedBucket('aging90')}
-            className={`text-left p-4 rounded-xl border-2 transition-all ${
-              selectedBucket === 'aging90' ? 'border-[var(--error)] bg-[rgba(var(--error-rgb),0.08)]' : 'border-[var(--border)] bg-[var(--panel)] hover:border-[rgba(var(--error-rgb),0.5)]'
+            className={`!h-auto !justify-start !rounded-xl !border-2 !p-4 !text-left !text-sm !font-normal !shadow-none !transition-all ${
+              selectedBucket === 'aging90' ? '!border-[var(--error)] !bg-[rgba(var(--error-rgb),0.08)]' : '!border-[var(--border)] !bg-[var(--panel)] hover:!border-[rgba(var(--error-rgb),0.5)]'
             }`}
           >
             <div className="flex items-center justify-between mb-2">
@@ -335,7 +347,7 @@ export default function AgingReportPage() {
             <p className="text-xs text-[var(--text-secondary)] mt-1">
               {report.summary.buckets.aging90.count} shipments
             </p>
-          </button>
+          </Button>
         </div>
 
         {/* Total Summary Panel */}

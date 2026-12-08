@@ -40,6 +40,8 @@ import {
 import {
   PageHeader,
   Button,
+  FormField,
+  Select,
   DetailPageSkeleton,
   EmptyState,
   StatsCard,
@@ -418,51 +420,55 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
       {/* Standardized Tab Navigation Bar */}
       <JXBox padding="none" border={false} style={{border: '1px solid var(--border)', borderRadius: '14px', backgroundColor: 'var(--panel)', boxShadow: '0 4px 20px rgba(0,0,0,0.04)', overflow: 'hidden', marginBottom: '24px'}}>
         <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-[var(--border)]">
-          <button
+          <Button
             key={0}
-            type="button"
+            variant="ghost"
             role="tab"
             aria-selected={activeTab === 0}
             onClick={() => setActiveTab(0)}
-            className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 0 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+            icon={<User className="w-4 h-4" />}
+            className={`!h-auto shrink-0 whitespace-nowrap rounded-none border-b-2 px-3 py-2.5 !text-sm font-medium transition-colors ${activeTab === 0 ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
           >
-            {<User className="w-4 h-4" />} {"Overview & Profile"}
-          </button>
-          <button
+            Overview & Profile
+          </Button>
+          <Button
             key={1}
-            type="button"
+            variant="ghost"
             role="tab"
             aria-selected={activeTab === 1}
             onClick={() => setActiveTab(1)}
-            className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 1 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+            icon={<Package className="w-4 h-4" />}
+            className={`!h-auto shrink-0 whitespace-nowrap rounded-none border-b-2 px-3 py-2.5 !text-sm font-medium transition-colors ${activeTab === 1 ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
           >
-            {<Package className="w-4 h-4" />} {`Shipments (${user.shipments.length})`}
-          </button>
+            {`Shipments (${user.shipments.length})`}
+          </Button>
           {isCustomer && statement && (
-            <button
+            <Button
               key={2}
-              type="button"
+              variant="ghost"
               role="tab"
               aria-selected={activeTab === 2}
               onClick={() => setActiveTab(2)}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 2 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+              icon={<Receipt className="w-4 h-4" />}
+              className={`!h-auto shrink-0 whitespace-nowrap rounded-none border-b-2 px-3 py-2.5 !text-sm font-medium transition-colors ${activeTab === 2 ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
             >
-              {<Receipt className="w-4 h-4" />} {"Statement & Aging"}
-            </button>
+              Statement & Aging
+            </Button>
           )}
           {canNotifyCustomer && (
-            <button
+            <Button
               key={3}
-              type="button"
+              variant="ghost"
               role="tab"
               aria-selected={activeTab === 3}
               onClick={() => setActiveTab(3)}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 3 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+              icon={<Send className="w-4 h-4" />}
+              className={`!h-auto shrink-0 whitespace-nowrap rounded-none border-b-2 px-3 py-2.5 !text-sm font-medium transition-colors ${activeTab === 3 ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
             >
-              {<Send className="w-4 h-4" />} {"Direct Notifications"}
-            </button>
+              Direct Notifications
+            </Button>
           )}
-        
+
         </div>
       </JXBox>
 
@@ -517,9 +523,9 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
                     {(user.name || user.email).slice(0, 2).toUpperCase()}
                   </div>
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, minWidth: '0px'}}>
-                    <h6 className="text-sm font-bold">
+                    <p className="text-sm font-bold">
                       {user.name || 'No Name'}
-                    </h6>
+                    </p>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px'}}>
                       <StatusBadge
                         status={user.role}
@@ -594,7 +600,7 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
 
                 <div className="p-4 rounded-xl border border-[var(--border)] bg-[var(--background)] flex items-center justify-between">
                   <div>
-                    <h4 className="text-sm font-bold text-[var(--text-primary)]">Quick Actions</h4>
+                    <h2 className="text-sm font-bold text-[var(--text-primary)]">Quick Actions</h2>
                     <p className="text-xs text-[var(--text-secondary)]">Jump to specific workflow tools for this customer</p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -690,53 +696,45 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
               </div>
 
               <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
-                <label className="block text-sm text-[var(--text-primary)]">
-                  <span className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">Collection Status</span>
-                  <select
-                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--panel)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none"
-                    value={collectionForm.status}
-                    disabled={!canManageCollections || savingCollections}
-                    onChange={(event) => setCollectionForm((current) => ({ ...current, status: event.target.value }))}
-                  >
-                    {['CURRENT', 'FOLLOW_UP', 'PROMISED_TO_PAY', 'IN_COLLECTIONS', 'ESCALATED', 'ON_HOLD'].map((value) => (
-                      <option key={value} value={value}>{formatLabel(value)}</option>
-                    ))}
-                  </select>
-                </label>
+                <Select
+                  label="Collection Status"
+                  value={collectionForm.status}
+                  disabled={!canManageCollections || savingCollections}
+                  onChange={(value) => setCollectionForm((current) => ({ ...current, status: String(value) }))}
+                  options={['CURRENT', 'FOLLOW_UP', 'PROMISED_TO_PAY', 'IN_COLLECTIONS', 'ESCALATED', 'ON_HOLD'].map((value) => ({
+                    value,
+                    label: formatLabel(value),
+                  }))}
+                />
 
-                <label className="block text-sm text-[var(--text-primary)]">
-                  <span className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">Promise To Pay Date</span>
-                  <input
-                    type="date"
-                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--panel)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none"
-                    value={collectionForm.promiseToPayDate}
-                    disabled={!canManageCollections || savingCollections}
-                    onChange={(event) => setCollectionForm((current) => ({ ...current, promiseToPayDate: event.target.value }))}
-                  />
-                </label>
+                <FormField
+                  label="Promise To Pay Date"
+                  type="date"
+                  value={collectionForm.promiseToPayDate}
+                  disabled={!canManageCollections || savingCollections}
+                  onChange={(event) => setCollectionForm((current) => ({ ...current, promiseToPayDate: event.target.value }))}
+                />
 
-                <label className="block text-sm text-[var(--text-primary)]">
-                  <span className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">Next Follow-Up Date</span>
-                  <input
-                    type="date"
-                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--panel)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none"
-                    value={collectionForm.followUpDate}
-                    disabled={!canManageCollections || savingCollections}
-                    onChange={(event) => setCollectionForm((current) => ({ ...current, followUpDate: event.target.value }))}
-                  />
-                </label>
+                <FormField
+                  label="Next Follow-Up Date"
+                  type="date"
+                  value={collectionForm.followUpDate}
+                  disabled={!canManageCollections || savingCollections}
+                  onChange={(event) => setCollectionForm((current) => ({ ...current, followUpDate: event.target.value }))}
+                />
               </div>
 
-              <label className="mt-3 block text-sm text-[var(--text-primary)]">
-                <span className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">Collections Notes</span>
-                <textarea
-                  className="min-h-[80px] w-full rounded-lg border border-[var(--border)] bg-[var(--panel)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none"
-                  value={collectionForm.notes}
-                  disabled={!canManageCollections || savingCollections}
-                  onChange={(event) => setCollectionForm((current) => ({ ...current, notes: event.target.value }))}
-                  placeholder="Promise-to-pay details, callback outcomes, or collection instructions..."
-                />
-              </label>
+              <FormField
+                className="mt-3"
+                label="Collections Notes"
+                multiline
+                minRows={3}
+                value={collectionForm.notes}
+                disabled={!canManageCollections || savingCollections}
+                onChange={(event) => setCollectionForm((current) => ({ ...current, notes: event.target.value }))}
+                placeholder="Promise-to-pay details, callback outcomes, or collection instructions..."
+                aria-label="Collections Notes"
+              />
             </div>
 
             {/* Invoice Timeline Table */}

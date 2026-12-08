@@ -250,6 +250,21 @@ interface CompanyReport {
   }>;
 }
 
+// Overland transit config is stored inside price list JSON, outside the
+// typed ocean config shape.
+interface TransitConfigShape {
+  name?: string;
+  origin?: string;
+  destination?: string;
+  destinationLabel?: string;
+  rates?: { sedan?: number; suv?: number; pickup?: number; motorcycle?: number; van?: number };
+  transitRates?: { sedan?: number; suv?: number; terms?: string[] };
+  terms?: string[];
+  effectiveFrom?: string;
+  effectiveTo?: string;
+  company?: Record<string, unknown>;
+}
+
 function summarizePreviewRowSources(rows: AuctionRateEntry[]) {
   return rows.reduce<Record<string, number>>((summary, row) => {
     const source = row.source || 'unknown';
@@ -462,11 +477,11 @@ function CompanyLedgerDetailPageContent() {
   const activePriceList = activeOceanPriceList || activeTransitPriceList;
 
   // Overland transit data structured
-  const activeTransitData = useMemo(() => {
-    const cfgTransit = (company?.priceListConfig as any)?.transit;
+  const activeTransitData = useMemo((): TransitConfigShape | null => {
+    const cfgTransit = (company?.priceListConfig as ShippingRateCalculatorConfig & { transit?: TransitConfigShape | null })?.transit;
     if (cfgTransit) return cfgTransit;
     if (activeTransitPriceList) {
-      const cfg = activeTransitPriceList.config as any;
+      const cfg = activeTransitPriceList.config as TransitConfigShape | null;
       return {
         name: activeTransitPriceList.name,
         origin: cfg?.origin || (activeTransitPriceList.name.toLowerCase().includes('uae') ? 'Dubai / Jebel Ali, UAE' : 'Mersin, Turkey'),
@@ -547,7 +562,7 @@ function CompanyLedgerDetailPageContent() {
       sourceFileName: activeTransitPriceList?.sourceFileName,
       effectiveFrom: transitConfig.effectiveFrom,
       effectiveTo: transitConfig.effectiveTo,
-      rates: transitConfig.rates,
+      rates: transitConfig.rates ? { sedan: transitConfig.rates.sedan ?? 2300, suv: transitConfig.rates.suv ?? 2400, pickup: transitConfig.rates.pickup, motorcycle: transitConfig.rates.motorcycle, van: transitConfig.rates.van } : { sedan: 2300, suv: 2400 },
       terms: transitConfig.terms,
       carrierInfo: transitConfig.company,
     });
@@ -564,7 +579,7 @@ function CompanyLedgerDetailPageContent() {
     });
 
     if (corridor.leg === 'TRANSIT') {
-      const cfg = list.config as any;
+      const cfg = list.config as (TransitConfigShape & { transit?: TransitConfigShape | null }) | null;
       const transitObj = cfg?.transit || cfg;
       const rates = transitObj?.rates || { sedan: 2300, suv: 2400 };
       printTransitPriceList({
@@ -576,7 +591,7 @@ function CompanyLedgerDetailPageContent() {
         destinationLabel: list.destinationLabel || corridor.destination,
         sourceFileName: list.sourceFileName,
         effectiveFrom: list.effectiveFrom ? new Date(list.effectiveFrom).toLocaleDateString() : undefined,
-        rates,
+        rates: { sedan: rates.sedan ?? 2300, suv: rates.suv ?? 2400, pickup: rates.pickup, motorcycle: rates.motorcycle, van: rates.van },
         terms: transitObj?.terms || [
           'Rates include port customs clearance, transit declarations, and overland transportation from port to Islam Qala border terminal.',
           'Rate Validity: Rates are applicable based on the date the vehicle departs from origin port.',
@@ -661,7 +676,7 @@ function CompanyLedgerDetailPageContent() {
     setSummary(data.summary);
   };
 
-  const fetchLedger = async () => {
+  const fetchLedger = useCallback(async () => {
     const params = new URLSearchParams();
     if (filters.search) params.append('search', filters.search);
     if (filters.type) params.append('type', filters.type);
@@ -679,11 +694,11 @@ function CompanyLedgerDetailPageContent() {
 
     setEntries(data.entries || []);
     setSummary(data.summary || { totalDebit: 0, totalCredit: 0, totalExpenseCharges: 0, currentBalance: 0 });
-  };
+  }, [companyId, filters.search, filters.type, filters.source, filters.shipmentId, filters.startDate, filters.endDate]);
 
   const canEditEntry = useCallback((row: LedgerEntry) => getDisplayType(row) === 'CREDIT' && !isExpenseRecoveryEntry(row), [getDisplayType, isExpenseRecoveryEntry]);
 
-  const fetchReport = async () => {
+  const fetchReport = useCallback(async () => {
     const response = await fetch(`/api/finance/companies/${companyId}/reports`);
     const data = await response.json();
 
@@ -692,7 +707,7 @@ function CompanyLedgerDetailPageContent() {
     }
 
     setReport(data);
-  };
+  }, [companyId]);
 
   const fetchAll = async () => {
     try {
@@ -885,7 +900,7 @@ function CompanyLedgerDetailPageContent() {
       console.error(error);
       toast.error(error instanceof Error ? error.message : 'Failed to delete transaction');
     }
-  }, []);
+  }, [fetchLedger, fetchReport]);
 
   const handleImportFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     setImportFile(event.target.files?.[0] || null);
@@ -1267,21 +1282,27 @@ function CompanyLedgerDetailPageContent() {
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap'}}>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 500}}>{row.description}</JXBox>
                 {isBankImportedEntry(row) && (
-                  <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.625rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(59, 130, 246, 0.12)', color: '#2563eb', border: '1px solid rgba(59, 130, 246, 0.22)', textTransform: 'uppercase'}}>
+                  <JXBox className="text-[0.625rem]" padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(59, 130, 246, 0.12)', color: '#2563eb', border: '1px solid rgba(59, 130, 246, 0.22)', textTransform: 'uppercase'}}>
                     Bank Import
                   </JXBox>
                 )}
                 {priceListName && (
-                  <button type="button" onClick={(e) => {
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    icon={<ReceiptText className="w-3 h-3" />}
+                    onClick={(e) => {
                       e.stopPropagation();
                       setOpenPriceListDrawer(true);
-                    }} style={{display: 'inline-flex', alignItems: 'center', gap: '4px', paddingLeft: '6px', paddingRight: '6px', paddingTop: '1.6px', paddingBottom: '1.6px', borderRadius: '8px', fontSize: '0.625rem', fontWeight: 700, backgroundColor: 'rgba(var(--accent-gold-rgb), 0.12)', color: 'var(--accent-gold)', border: '1px solid rgba(var(--accent-gold-rgb), 0.28)', cursor: 'pointer'}}>
-                    <ReceiptText className="w-3 h-3" />
+                    }}
+                    className="!h-auto !rounded-[8px] !border !border-[rgba(var(--accent-gold-rgb),0.28)] !bg-[rgba(var(--accent-gold-rgb),0.12)] !px-1.5 !py-[1.6px] !text-[0.625rem] !font-bold !text-[var(--accent-gold-text)]"
+                  >
                     {priceListName}
-                  </button>
+                  </Button>
                 )}
               </JXBox>
-              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+              <JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
                 {row.category || 'General'}{row.reference ? ` • Ref: ${row.reference}` : ''}
               </JXBox>
               {typeof metadata.attachmentUrl === 'string' && (
@@ -1319,7 +1340,7 @@ function CompanyLedgerDetailPageContent() {
                     style={{ textDecoration: 'none' }}
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', gap: '4px', paddingLeft: '8px', paddingRight: '8px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.6875rem', fontWeight: 600, backgroundColor: 'rgba(var(--accent-gold-rgb), 0.12)', color: 'var(--accent-gold)', border: '1px solid rgba(var(--accent-gold-rgb), 0.28)', transition: 'all 0.15s ease'}}>
+                    <JXBox className="text-[0.6875rem]" padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', gap: '4px', paddingLeft: '8px', paddingRight: '8px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontWeight: 600, backgroundColor: 'rgba(var(--accent-gold-rgb), 0.12)', color: 'var(--accent-gold-text)', border: '1px solid rgba(var(--accent-gold-rgb), 0.28)', transition: 'all 0.15s ease'}}>
                       <Car className="w-3 h-3" />
                       <span>{label}</span>
                     </JXBox>
@@ -1403,7 +1424,7 @@ function CompanyLedgerDetailPageContent() {
                 </span>
               )}
             </JXBox>
-            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8125rem', color: 'var(--text-secondary)', marginTop: '2px'}}>
+            <JXBox className="text-[0.8125rem]" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginTop: '2px'}}>
               {[row.vehicleYear, row.vehicleMake, row.vehicleModel].filter(Boolean).join(' ') || 'Unknown Vehicle'}
             </JXBox>
           </JXBox>
@@ -1454,7 +1475,7 @@ function CompanyLedgerDetailPageContent() {
         key: 'operations',
         header: 'Operations Link',
         render: (_, row) => (
-          <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '4px', fontSize: '0.75rem'}}>
+          <JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '4px'}}>
             {row.dispatch && (
               <Link
                 href={`/dashboard/dispatches/${row.dispatch.id}`}
@@ -1495,10 +1516,10 @@ function CompanyLedgerDetailPageContent() {
         key: 'customer',
         header: 'Customer',
         render: (_, row) => (
-          <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8125rem'}}>
+          <JXBox className="text-[0.8125rem]" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 500}}>{row.customer?.name || 'N/A'}</JXBox>
             {row.customer?.email && (
-              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>{row.customer.email}</JXBox>
+              <JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>{row.customer.email}</JXBox>
             )}
           </JXBox>
         ),
@@ -1651,10 +1672,12 @@ function CompanyLedgerDetailPageContent() {
         <JXBox padding="none" border={false} style={{position: 'sticky', top: '0px', zIndex: 15, border: '1px solid var(--border)', borderRadius: '12px', backgroundColor: 'var(--panel)', boxShadow: '0 12px 28px rgba(var(--text-primary-rgb),0.08)', overflow: 'hidden'}}>
           <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-[var(--border)]">
             {companyTabs.map((tab, index) => (
-              <button
+              <Button
                 key={tab.label}
                 type="button"
                 role="tab"
+                variant="ghost"
+                size="sm"
                 id={`company-tab-${index}`}
                 aria-selected={activeTab === index}
                 aria-controls={`company-tabpanel-${index}`}
@@ -1662,10 +1685,10 @@ function CompanyLedgerDetailPageContent() {
               const nextParams = new URLSearchParams(searchParams.toString());
               nextParams.set('tab', companyTabSlugs[newValue] || companyTabSlugs[0]);
               router.replace(`?${nextParams.toString()}`, { scroll: false }); }}
-                className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === index ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+                className={`shrink-0 whitespace-nowrap !h-auto !rounded-none !border-b-2 !px-3 !py-2.5 !text-sm font-medium ${activeTab === index ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
               >
                 {tab.icon} {tab.label}
-              </button>
+              </Button>
             ))}
           
           </div>
@@ -1726,25 +1749,25 @@ function CompanyLedgerDetailPageContent() {
                 : 'var(--panel)', boxShadow: '0 2px 10px rgba(0,0,0,0.03)'}}>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap'}} className="items-start sm:items-center">
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '10px'}}>
-                <JXBox padding="none" border={false} style={{width: '36px', height: '36px', borderRadius: '16px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: activePriceList ? 'rgba(var(--accent-gold-rgb), 0.15)' : 'var(--background)', color: activePriceList ? 'var(--accent-gold)' : 'var(--text-secondary)', border: '1px solid var(--border)'}}>
+                <JXBox padding="none" border={false} style={{width: '36px', height: '36px', borderRadius: '16px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: activePriceList ? 'rgba(var(--accent-gold-rgb), 0.15)' : 'var(--background)', color: activePriceList ? 'var(--accent-gold-text)' : 'var(--text-secondary)', border: '1px solid var(--border)'}}>
                   <ReceiptText className="w-5 h-5" />
                 </JXBox>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap'}}>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 800, fontSize: '1rem', color: 'var(--text-primary)'}}>
+                    <JXBox className="text-base" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 800, color: 'var(--text-primary)'}}>
                       Company Price Lists
                     </JXBox>
                     {activeOceanPriceList && (
-                      <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{fontWeight: 750, fontSize: '0.75rem', backgroundColor: 'rgba(59, 130, 246, 0.12)', color: '#1d4ed8', border: '1px solid rgba(59, 130, 246, 0.3)'}}>{<Ship className="w-3 h-3 text-blue-600" />} {`Ocean: USA ➔ ${activeOceanPriceList.destinationLabel || 'Port'} (${activePriceListLaneCount} rates)`}</span>
+                      <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs" style={{fontWeight: 750, backgroundColor: 'rgba(59, 130, 246, 0.12)', color: '#1d4ed8', border: '1px solid rgba(59, 130, 246, 0.3)'}}>{<Ship className="w-3 h-3 text-blue-600" />} {`Ocean: USA ➔ ${activeOceanPriceList.destinationLabel || 'Port'} (${activePriceListLaneCount} rates)`}</span>
                     )}
                     {(activeTransitPriceList || activeTransitData) && (
-                      <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{fontWeight: 750, fontSize: '0.75rem', backgroundColor: 'rgba(34, 197, 94, 0.12)', color: '#15803d', border: '1px solid rgba(34, 197, 94, 0.3)'}}>{<Truck className="w-3 h-3 text-emerald-600" />} {`Transit: ${activeTransitData ? `${activeTransitData.origin.split(',')[0]} ➔ Islam Qala ($${activeTransitData.rates?.sedan}/$${activeTransitData.rates?.suv})` : 'Overland Transit Active'}`}</span>
+                      <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs" style={{fontWeight: 750, backgroundColor: 'rgba(34, 197, 94, 0.12)', color: '#15803d', border: '1px solid rgba(34, 197, 94, 0.3)'}}>{<Truck className="w-3 h-3 text-emerald-600" />} {`Transit: ${activeTransitData ? `${(activeTransitData.origin || '').split(',')[0]} ➔ Islam Qala ($${activeTransitData.rates?.sedan}/$${activeTransitData.rates?.suv})` : 'Overland Transit Active'}`}</span>
                     )}
                     {!activeOceanPriceList && !activeTransitPriceList && (
-                      <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{fontWeight: 750, fontSize: '0.75rem', backgroundColor: 'rgba(234, 179, 8, 0.1)', color: 'var(--warning)', border: '1px solid rgba(234, 179, 8, 0.3)'}}>{<AlertTriangle className="w-3 h-3 text-amber-500" />} {"No Active Price Lists"}</span>
+                      <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs" style={{fontWeight: 750, backgroundColor: 'rgba(234, 179, 8, 0.1)', color: 'var(--warning)', border: '1px solid rgba(234, 179, 8, 0.3)'}}>{<AlertTriangle className="w-3 h-3 text-amber-500" />} {"No Active Price Lists"}</span>
                     )}
                   </JXBox>
-                  <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8125rem', color: 'var(--text-secondary)', marginTop: '2px'}}>
+                  <JXBox className="text-[0.8125rem]" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginTop: '2px'}}>
                     {activeOceanPriceList || activeTransitPriceList
                       ? [
                           activeOceanPriceList ? `🌊 Leg 1 Ocean: USA to ${activeOceanPriceList.destinationLabel} (${activePriceListLaneCount} lanes)` : null,
@@ -1802,7 +1825,7 @@ function CompanyLedgerDetailPageContent() {
             {activePriceList && showInlineRateLookup && (
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '16px', paddingTop: '16px', borderTop: '1px solid var(--border)', display: 'grid', gap: '12px'}}>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-                  <div className="min-w-0 flex-1"><FormField placeholder="Look up rate by state, branch, or city (e.g. TX, Dallas, Atlanta, Copart)..." value={inlineRateSearch} onChange={(e) => setInlineRateSearch(e.target.value)} leftIcon={<Search className="w-4 h-4 mr-2 text-[var(--text-secondary)]" />} size="small" /></div>
+                  <div className="min-w-0 flex-1"><FormField aria-label="Look up rate by state, branch, or city" placeholder="Look up rate by state, branch, or city (e.g. TX, Dallas, Atlanta, Copart)..." value={inlineRateSearch} onChange={(e) => setInlineRateSearch(e.target.value)} leftIcon={<Search className="w-4 h-4 mr-2 text-[var(--text-secondary)]" />} size="small" /></div>
                   {inlineRateSearch && (
                     <Button variant="ghost" size="sm" onClick={() => setInlineRateSearch('')}>
                       Clear
@@ -1831,7 +1854,7 @@ function CompanyLedgerDetailPageContent() {
                       ]}
                     />
                     {totalInlineMatches > 6 && (
-                      <JXBox padding="none" border={false} style={{borderRadius: 0, padding: '8px', textAlign: 'center', background: 'var(--panel)', fontSize: '0.75rem', color: 'var(--text-secondary)', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px'}}>
+                      <JXBox className="text-xs" padding="none" border={false} style={{borderRadius: 0, padding: '8px', textAlign: 'center', background: 'var(--panel)', color: 'var(--text-secondary)', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '8px'}}>
                         <span>Showing 6 of {totalInlineMatches} matching rates.</span>
                         <Button
                           variant="ghost"
@@ -1844,7 +1867,7 @@ function CompanyLedgerDetailPageContent() {
                     )}
                   </JXBox>
                 ) : inlineRateSearch ? (
-                  <JXBox padding="none" border={false} style={{padding: '12px', textAlign: 'center', fontSize: '0.8125rem', color: 'var(--text-secondary)', borderRadius: '12px', background: 'var(--panel)'}}>
+                  <JXBox className="text-[0.8125rem]" padding="none" border={false} style={{padding: '12px', textAlign: 'center', color: 'var(--text-secondary)', borderRadius: '12px', background: 'var(--panel)'}}>
                     No rates matching &quot;{inlineRateSearch}&quot; in this company&apos;s active price list.
                   </JXBox>
                 ) : null}
@@ -1853,7 +1876,7 @@ function CompanyLedgerDetailPageContent() {
           </JXBox>
 
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '12px', marginBottom: '16px'}} className="grid-cols-1 grid md:grid-cols-[minmax(0,_1fr)_160px_160px_220px_150px_150px]">
-            <FormField placeholder="Search description / category / notes" value={filters.search} onChange={(event) => setFilters((prev) => ({ ...prev, search: event.target.value }))} size="small" />
+            <FormField aria-label="Search ledger entries" placeholder="Search description / category / notes" value={filters.search} onChange={(event) => setFilters((prev) => ({ ...prev, search: event.target.value }))} size="small" />
             <BareSelect options={[{ value: "", label: 'All Types' }, { value: "DEBIT", label: 'DEBIT' }, { value: "CREDIT", label: 'CREDIT' }]} value={filters.type} size="small" onChange={(event) => setFilters((prev) => ({ ...prev, type: event.target.value }))} />
             <BareSelect options={[{ value: "", label: 'All Sources' }, { value: "BANK_IMPORT", label: 'Bank Imports' }, { value: "MANUAL", label: 'Manual Entries' }]} value={filters.source} size="small" onChange={(event) => setFilters((prev) => ({ ...prev, source: event.target.value }))} />
             <BareSelect options={[{ value: "", label: `All Shipments (${company.shipments?.length || 0})` }, ...(company.shipments || []).map((s) => ({ value: s.id, label: `${s.vehicleVIN ? `${s.vehicleVIN.slice(-8)} • ` : ''}${[s.vehicleMake, s.vehicleModel].filter(Boolean).join(' ') || 'Shipment'}` }))]} value={filters.shipmentId} size="small" onChange={(event) => setFilters((prev) => ({ ...prev, shipmentId: event.target.value }))} />
@@ -1876,13 +1899,14 @@ function CompanyLedgerDetailPageContent() {
                   const s = (company.shipments || []).find((c) => c.id === filters.shipmentId);
                   return s ? `${s.vehicleVIN || 'Shipment'} • ${[s.vehicleMake, s.vehicleModel].filter(Boolean).join(' ')}` : `Shipment #${filters.shipmentId.slice(-6)}`;
                 })()}
-                <button
-                  type="button"
+                <IconButton
+                  icon={<span aria-hidden="true">×</span>}
+                  ariaLabel="Clear shipment filter"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => setFilters((prev) => ({ ...prev, shipmentId: '' }))}
-                  className="ml-1 hover:opacity-75 font-bold cursor-pointer bg-transparent border-0 text-inherit p-0"
-                >
-                  ×
-                </button>
+                  className="ml-1 !h-auto !w-auto !p-0 font-bold text-inherit hover:opacity-75"
+                />
               </span>
             </JXBox>
           )}
@@ -1891,7 +1915,7 @@ function CompanyLedgerDetailPageContent() {
             <JXBox padding="none" border={false} style={{marginBottom: '16px', border: '1px solid rgba(var(--accent-gold-rgb), 0.32)', background: 'rgba(var(--accent-gold-rgb), 0.08)', borderRadius: '16px', padding: '16px'}}>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'start', gap: '16px', flexWrap: 'wrap'}}>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                  <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text-secondary)', fontWeight: 700}}>
+                  <JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text-secondary)', fontWeight: 700}}>
                     Focused Ledger Entry
                   </JXBox>
                   {focusedEntryLoading ? (
@@ -1899,14 +1923,14 @@ function CompanyLedgerDetailPageContent() {
                   ) : focusedEntry ? (
                     <>
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '8px', fontWeight: 700, color: 'var(--text-primary)'}}>{focusedEntry.description}</JXBox>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '6px', fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
+                      <JXBox className="text-sm" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '6px', color: 'var(--text-secondary)'}}>
                         {new Date(focusedEntry.transactionDate).toLocaleString()} • {getDisplayType(focusedEntry)} • {formatCurrency(focusedEntry.amount)}
                       </JXBox>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '6px', fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>
+                      <JXBox className="text-[0.8125rem]" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '6px', color: 'var(--text-secondary)'}}>
                         {focusedEntry.category || 'General'}{focusedEntry.reference ? ` • Ref: ${focusedEntry.reference}` : ''}
                       </JXBox>
                       {focusedEntry.notes && (
-                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '6px', fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>{focusedEntry.notes}</JXBox>
+                        <JXBox className="text-[0.8125rem]" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '6px', color: 'var(--text-secondary)'}}>{focusedEntry.notes}</JXBox>
                       )}
                     </>
                   ) : (
@@ -1996,8 +2020,8 @@ function CompanyLedgerDetailPageContent() {
             </DashboardGrid>
 
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '12px', marginBottom: '16px'}} className="grid-cols-1 grid md:grid-cols-[minmax(0,_1fr)_200px_180px]">
-              <FormField placeholder="Search VIN / vehicle / customer / reference" value={shipmentSearch} onChange={(e) => setShipmentSearch(e.target.value)} size="small" />
-              <BareSelect options={[{ value: "ALL", label: `All Roles (${company.shipments?.length || 0})` }, { value: "DISPATCH", label: `Dispatched (${(company.shipments || []).filter((s) => s.isDispatched).length})` }, { value: "SHIPPING", label: `Shipped (${(company.shipments || []).filter((s) => s.isShipped).length})` }, { value: "TRANSIT", label: `Transited (${(company.shipments || []).filter((s) => s.isTransited).length})` }]} value={shipmentRoleFilter} size="small" onChange={(e) => setShipmentRoleFilter(e.target.value as any)} />
+              <FormField aria-label="Search shipments by VIN, vehicle, customer or reference" placeholder="Search VIN / vehicle / customer / reference" value={shipmentSearch} onChange={(e) => setShipmentSearch(e.target.value)} size="small" />
+              <BareSelect options={[{ value: "ALL", label: `All Roles (${company.shipments?.length || 0})` }, { value: "DISPATCH", label: `Dispatched (${(company.shipments || []).filter((s) => s.isDispatched).length})` }, { value: "SHIPPING", label: `Shipped (${(company.shipments || []).filter((s) => s.isShipped).length})` }, { value: "TRANSIT", label: `Transited (${(company.shipments || []).filter((s) => s.isTransited).length})` }]} value={shipmentRoleFilter} size="small" onChange={(e) => setShipmentRoleFilter(e.target.value as 'ALL' | 'DISPATCH' | 'SHIPPING' | 'TRANSIT')} />
               <BareSelect options={[{ value: "ALL", label: 'All Statuses' }, ...Array.from(new Set((company.shipments || []).map((s) => s.status))).filter(Boolean).map((st) => ({ value: st, label: st.replace(/_/g, ' ') }))]} value={shipmentStatusFilter} size="small" onChange={(e) => setShipmentStatusFilter(e.target.value)} />
             </JXBox>
 
@@ -2051,19 +2075,19 @@ function CompanyLedgerDetailPageContent() {
                     </JXBox>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 800, letterSpacing: '0.08em'}}>
+                        <JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 800, letterSpacing: '0.08em'}}>
                           Leg 1: Ocean Freight
                         </JXBox>
                         {activeOceanPriceList ? (
-                          <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{fontWeight: 800, height: '18px', fontSize: '0.625rem', backgroundColor: 'rgba(59, 130, 246, 0.15)', color: '#1d4ed8'}}>{"Active"}</span>
+                          <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.625rem]" style={{fontWeight: 800, height: '18px', backgroundColor: 'rgba(59, 130, 246, 0.15)', color: '#1d4ed8'}}>{"Active"}</span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{fontWeight: 800, height: '18px', fontSize: '0.625rem', backgroundColor: 'rgba(234, 179, 8, 0.15)', color: 'var(--warning)'}}>{"Not Active"}</span>
+                          <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.625rem]" style={{fontWeight: 800, height: '18px', backgroundColor: 'rgba(234, 179, 8, 0.15)', color: 'var(--warning)'}}>{"Not Active"}</span>
                         )}
                       </JXBox>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '2.8px', fontWeight: 800, fontSize: '1rem', color: 'var(--text-primary)'}}>
+                      <JXBox className="text-base" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '2.8px', fontWeight: 800, color: 'var(--text-primary)'}}>
                         {activeOceanPriceList ? activeOceanPriceList.name : 'USA to Mersin / Jebel Ali Ocean Sheet'}
                       </JXBox>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '2.8px', fontSize: '0.8125rem', color: 'var(--text-secondary)', lineHeight: 1.5}}>
+                      <JXBox className="text-[0.8125rem]" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '2.8px', color: 'var(--text-secondary)', lineHeight: 1.5}}>
                         {activeOceanPriceList
                           ? `Destination: ${activeOceanPriceList.destinationLabel} • ${activePriceListLaneCount} Auction Lanes • ${activePriceListStateCount} States • ${activeOceanPriceList.sourceFileName}`
                           : 'Upload a USA auction rate sheet (Copart/IAAI) to activate Leg 1 port shipping rates.'}
@@ -2092,19 +2116,19 @@ function CompanyLedgerDetailPageContent() {
                     </JXBox>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 800, letterSpacing: '0.08em'}}>
+                        <JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 800, letterSpacing: '0.08em'}}>
                           Leg 2: Overland Transit
                         </JXBox>
                         {(activeTransitPriceList || activeTransitData) ? (
-                          <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{fontWeight: 800, height: '18px', fontSize: '0.625rem', backgroundColor: 'rgba(16, 185, 129, 0.15)', color: '#047857'}}>{"Active"}</span>
+                          <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.625rem]" style={{fontWeight: 800, height: '18px', backgroundColor: 'rgba(16, 185, 129, 0.15)', color: '#047857'}}>{"Active"}</span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{fontWeight: 800, height: '18px', fontSize: '0.625rem', backgroundColor: 'rgba(234, 179, 8, 0.15)', color: 'var(--warning)'}}>{"Not Active"}</span>
+                          <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.625rem]" style={{fontWeight: 800, height: '18px', backgroundColor: 'rgba(234, 179, 8, 0.15)', color: 'var(--warning)'}}>{"Not Active"}</span>
                         )}
                       </JXBox>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '2.8px', fontWeight: 800, fontSize: '1rem', color: 'var(--text-primary)'}}>
+                      <JXBox className="text-base" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '2.8px', fontWeight: 800, color: 'var(--text-primary)'}}>
                         {activeTransitData ? `${activeTransitData.origin} ➔ ${activeTransitData.destination}` : 'Port to Islam Qala Transit Tariff'}
                       </JXBox>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '2.8px', fontSize: '0.8125rem', color: 'var(--text-secondary)', lineHeight: 1.5}}>
+                      <JXBox className="text-[0.8125rem]" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '2.8px', color: 'var(--text-secondary)', lineHeight: 1.5}}>
                         {activeTransitData
                           ? `Sedan: ${formatCurrency(activeTransitData.rates?.sedan || 2300)} • SUV: ${formatCurrency(activeTransitData.rates?.suv || 2400)} • Customs clearance included • ${activeTransitPriceList?.name || 'Overland Tariff'}`
                           : 'Upload a Mersin or UAE to Islam Qala rate sheet to activate overland delivery tariffs.'}
@@ -2137,8 +2161,8 @@ function CompanyLedgerDetailPageContent() {
                 { label: 'Transit SUV', value: activeTransitData ? formatCurrency(activeTransitData.rates?.suv || 2400) : 'None' },
               ].map((item) => (
                 <JXBox padding="none" border={false} key={item.label} style={{padding: '10px', borderRadius: '12px', border: '1px solid var(--border)', background: 'var(--background)'}}>
-                  <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.625rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 800}}>{item.label}</JXBox>
-                  <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '2px', fontSize: '1.125rem', fontWeight: 800, color: 'var(--text-primary)'}}>{item.value}</JXBox>
+                  <JXBox className="text-[0.625rem]" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 800}}>{item.label}</JXBox>
+                  <JXBox className="text-lg" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '2px', fontWeight: 800, color: 'var(--text-primary)'}}>{item.value}</JXBox>
                 </JXBox>
               ))}
             </JXBox>
@@ -2177,7 +2201,7 @@ function CompanyLedgerDetailPageContent() {
                 <Navigation className="w-4 h-4 text-[var(--accent-gold-text)]" />
                 Dual-Leg Pricing Architecture (USA ➔ Port ➔ Islam Qala)
               </JXBox>
-              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '6px', fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.7}}>
+              <JXBox className="text-sm" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '6px', color: 'var(--text-secondary)', lineHeight: 1.7}}>
                 Jacxi supports <strong>two concurrent price lists</strong> for every shipping company:
                 <br />
                 • <strong>Leg 1 (Ocean Freight)</strong>: USA auction yards (Copart & IAAI across 50 states) to Mersin, Turkey or Jebel Ali, UAE.
@@ -2196,25 +2220,25 @@ function CompanyLedgerDetailPageContent() {
               ].map(([step, title, detail]) => (
                 <JXBox padding="none" border={false} key={step} style={{padding: '10px', borderRadius: '12px', border: '1px solid var(--border)', background: 'var(--background)', display: 'grid', gap: '4px'}}>
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '6px'}}>
-                    <JXBox padding="none" border={false} style={{width: '22px', height: '22px', borderRadius: '7992px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 800, background: 'rgba(var(--accent-gold-rgb), 0.14)', color: 'var(--accent-gold)'}}>{step}</JXBox>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700, fontSize: '0.875rem'}}>{title}</JXBox>
+                    <JXBox className="text-xs" padding="none" border={false} style={{width: '22px', height: '22px', borderRadius: '7992px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, background: 'rgba(var(--accent-gold-rgb), 0.14)', color: 'var(--accent-gold-text)'}}>{step}</JXBox>
+                    <JXBox className="text-sm" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700}}>{title}</JXBox>
                   </JXBox>
-                  <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>{detail}</JXBox>
+                  <JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>{detail}</JXBox>
                 </JXBox>
               ))}
             </JXBox>
 
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '12px'}} className="grid-cols-1 md:grid-cols-3">
               <JXBox padding="none" border={false} style={{padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)'}}>
-                <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>Destination</JXBox>
+                <JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>Destination</JXBox>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px', fontWeight: 700}}>{company.priceListConfig?.destinationLabel || 'Not imported'}</JXBox>
               </JXBox>
               <JXBox padding="none" border={false} style={{padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)'}}>
-                <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>State Rates</JXBox>
+                <JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>State Rates</JXBox>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px', fontWeight: 700}}>{Object.keys(company.priceListConfig?.stateRates || {}).length}</JXBox>
               </JXBox>
               <JXBox padding="none" border={false} style={{padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)'}}>
-                <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>Auction Rows</JXBox>
+                <JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>Auction Rows</JXBox>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px', fontWeight: 700}}>{company.priceListConfig?.auctionRates?.length || 0}</JXBox>
               </JXBox>
             </JXBox>
@@ -2223,7 +2247,7 @@ function CompanyLedgerDetailPageContent() {
               <JXBox padding="none" border={false} id="price-list-warnings" style={{scrollMarginTop: 96, padding: '12px', borderRadius: '16px', border: '1px solid rgba(234, 179, 8, 0.35)', background: 'rgba(234, 179, 8, 0.08)', color: 'var(--text-primary)'}}>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700, marginBottom: '6px'}}>Import Warnings</JXBox>
                 {activePriceListWarnings.map((warning) => (
-                  <JXBox padding="none" border={false} key={warning} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>{warning}</JXBox>
+                  <JXBox className="text-[0.8125rem]" padding="none" border={false} key={warning} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>{warning}</JXBox>
                 ))}
               </JXBox>
             )}
@@ -2265,23 +2289,23 @@ function CompanyLedgerDetailPageContent() {
             {priceListPreview && (
               <JXBox padding="none" border={false} style={{display: 'grid', gap: '12px', padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--background)'}}>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '12px'}} className="grid-cols-1 md:grid-cols-4">
-                  <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}><JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 700}}>States Found</JXBox><JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700}}>{priceListPreview.importedCount}</JXBox></JXBox>
-                  <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}><JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 700}}>Auction Rows Found</JXBox><JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700}}>{priceListPreview.importedAuctionRateCount}</JXBox></JXBox>
-                  <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}><JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 700}}>After Import Rows</JXBox><JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700}}>{priceListPreview.totalAuctionRateCount}</JXBox></JXBox>
-                  <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}><JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 700}}>Mode</JXBox><JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700}}>{priceListPreview.mode}</JXBox></JXBox>
+                  <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}><JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', fontWeight: 700}}>States Found</JXBox><JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700}}>{priceListPreview.importedCount}</JXBox></JXBox>
+                  <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}><JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', fontWeight: 700}}>Auction Rows Found</JXBox><JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700}}>{priceListPreview.importedAuctionRateCount}</JXBox></JXBox>
+                  <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}><JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', fontWeight: 700}}>After Import Rows</JXBox><JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700}}>{priceListPreview.totalAuctionRateCount}</JXBox></JXBox>
+                  <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}><JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', fontWeight: 700}}>Mode</JXBox><JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700}}>{priceListPreview.mode}</JXBox></JXBox>
                 </JXBox>
                 {priceListPreview.parserStats && (
                   <JXBox padding="none" border={false} style={{display: 'grid', gap: '8px', padding: '10px', borderRadius: '16px', background: 'rgba(59, 130, 246, 0.08)', border: '1px solid rgba(59, 130, 246, 0.22)'}}>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', alignItems: 'center'}}>
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700}}>Parser confidence: {priceListPreview.parserStats.confidence}</JXBox>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>
+                      <JXBox className="text-[0.8125rem]" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
                         Direct {priceListPreview.parserStats.directRows} / Flexible {priceListPreview.parserStats.flexibleRows} / Guessed {priceListPreview.parserStats.guessedRows} / AI {priceListPreview.parserStats.aiRows}
                       </JXBox>
                     </JXBox>
                     {priceListPreview.rowSourceSummary && (
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '6px', flexWrap: 'wrap'}}>
                         {Object.entries(priceListPreview.rowSourceSummary).map(([source, count]) => (
-                          <JXBox padding="none" border={false} key={source} style={{backgroundColor: 'transparent', paddingLeft: '8px', paddingRight: '8px', paddingTop: '2.8px', paddingBottom: '2.8px', borderRadius: '8px', border: '1px solid rgba(59, 130, 246, 0.24)', fontSize: '0.75rem', fontWeight: 700}}>
+                          <JXBox className="text-xs" padding="none" border={false} key={source} style={{backgroundColor: 'transparent', paddingLeft: '8px', paddingRight: '8px', paddingTop: '2.8px', paddingBottom: '2.8px', borderRadius: '8px', border: '1px solid rgba(59, 130, 246, 0.24)', fontWeight: 700}}>
                             {source}: {count}
                           </JXBox>
                         ))}
@@ -2290,7 +2314,7 @@ function CompanyLedgerDetailPageContent() {
                     {priceListPreview.parserStats.notes.length > 0 && (
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '2px'}}>
                         {priceListPreview.parserStats.notes.map((note) => (
-                          <JXBox padding="none" border={false} key={note} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>{note}</JXBox>
+                          <JXBox className="text-[0.8125rem]" padding="none" border={false} key={note} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>{note}</JXBox>
                         ))}
                       </JXBox>
                     )}
@@ -2299,14 +2323,14 @@ function CompanyLedgerDetailPageContent() {
                 {priceListPreview.warnings.length > 0 && (
                   <JXBox padding="none" border={false} style={{padding: '10px', borderRadius: '16px', background: 'rgba(234, 179, 8, 0.08)', border: '1px solid rgba(234, 179, 8, 0.3)'}}>
                     {priceListPreview.warnings.map((warning) => (
-                      <JXBox padding="none" border={false} key={warning} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>{warning}</JXBox>
+                      <JXBox className="text-[0.8125rem]" padding="none" border={false} key={warning} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>{warning}</JXBox>
                     ))}
                   </JXBox>
                 )}
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', gap: '12px', alignItems: 'center', flexWrap: 'wrap'}}>
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700}}>Preview Rows</JXBox>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>Edit state, branch, city, loading point, or total before importing this version.</JXBox>
+                    <JXBox className="text-[0.8125rem]" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>Edit state, branch, city, loading point, or total before importing this version.</JXBox>
                   </JXBox>
                   <Button variant="outline" size="sm" onClick={downloadPriceListImportReport}>
                     Download Report
@@ -2419,7 +2443,7 @@ function CompanyLedgerDetailPageContent() {
                         {priceListSearch.trim() ? `Print Filtered (${activePriceListRows.length})` : 'Print Ocean Rates'}
                       </Button>
                     )}
-                    <FormField placeholder="Search state, branch, city" value={priceListSearch} onChange={(event) => setPriceListSearch(event.target.value)} size="small" />
+                    <FormField aria-label="Search price list by state, branch or city" placeholder="Search state, branch, city" value={priceListSearch} onChange={(event) => setPriceListSearch(event.target.value)} size="small" />
                   </JXBox>
                 )}
 
@@ -2468,13 +2492,13 @@ function CompanyLedgerDetailPageContent() {
                 <JXBox padding="none" border={false} style={{display: 'grid', gap: '16px', padding: '16px', border: '1px solid rgba(16, 185, 129, 0.3)', borderRadius: '16px', background: 'rgba(16, 185, 129, 0.04)'}}>
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px'}}>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-secondary)'}}>
+                      <JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 800, textTransform: 'uppercase', color: 'var(--text-secondary)'}}>
                         Overland Transit Corridor (Second Leg)
                       </JXBox>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 800, fontSize: '1.125rem', color: 'var(--text-primary)'}}>
+                      <JXBox className="text-lg" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 800, color: 'var(--text-primary)'}}>
                         {activeTransitData ? `${activeTransitData.origin} ➔ ${activeTransitData.destination}` : 'Mersin/UAE Port ➔ Islam Qala, Herat (Afghanistan)'}
                       </JXBox>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8125rem', color: 'var(--text-secondary)', marginTop: '2px'}}>
+                      <JXBox className="text-[0.8125rem]" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginTop: '2px'}}>
                         Car-carrier / container transit with port customs clearance and border transport included.
                       </JXBox>
                     </JXBox>
@@ -2493,28 +2517,28 @@ function CompanyLedgerDetailPageContent() {
 
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}} className="grid-cols-1 grid sm:grid-cols-[1fr_1fr]">
                     <JXBox padding="none" border={false} style={{padding: '16px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)', display: 'grid', gap: '4px'}}>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: 800, color: 'var(--text-secondary)'}}>Sedan / Saloon</JXBox>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '1.5rem', fontWeight: 850, color: 'var(--text-primary)'}}>
+                      <JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, textTransform: 'uppercase', fontWeight: 800, color: 'var(--text-secondary)'}}>Sedan / Saloon</JXBox>
+                      <JXBox className="text-2xl" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 850, color: 'var(--text-primary)'}}>
                         {formatCurrency(activeTransitData?.rates?.sedan || 2300)}
                       </JXBox>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>Standard passenger car to Islam Qala border</JXBox>
+                      <JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>Standard passenger car to Islam Qala border</JXBox>
                     </JXBox>
 
                     <JXBox padding="none" border={false} style={{padding: '16px', borderRadius: '16px', border: '1px solid rgba(var(--accent-gold-rgb), 0.4)', background: 'linear-gradient(145deg, rgba(var(--accent-gold-rgb), 0.08), var(--panel))', display: 'grid', gap: '4px'}}>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', textTransform: 'uppercase', fontWeight: 800, color: 'var(--accent-gold)'}}>SUV / 4X4 / Truck</JXBox>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '1.5rem', fontWeight: 850, color: 'var(--accent-gold)'}}>
+                      <JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, textTransform: 'uppercase', fontWeight: 800, color: 'var(--accent-gold-text)'}}>SUV / 4X4 / Truck</JXBox>
+                      <JXBox className="text-2xl" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 850, color: 'var(--accent-gold-text)'}}>
                         {formatCurrency(activeTransitData?.rates?.suv || 2400)}
                       </JXBox>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>Large / heavy vehicle to Islam Qala border</JXBox>
+                      <JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>Large / heavy vehicle to Islam Qala border</JXBox>
                     </JXBox>
                   </JXBox>
 
                   {activeTransitData?.terms && activeTransitData.terms.length > 0 && (
                     <JXBox padding="none" border={false} style={{padding: '12px', borderRadius: '12px', border: '1px solid var(--border)', background: 'var(--panel)'}}>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 800, fontSize: '0.8125rem', marginBottom: '6px'}}>Transit Terms & Policy:</JXBox>
+                      <JXBox className="text-[0.8125rem]" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 800, marginBottom: '6px'}}>Transit Terms & Policy:</JXBox>
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '4px'}}>
                         {activeTransitData.terms.map((term: string, idx: number) => (
-                          <JXBox padding="none" border={false} key={idx} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8125rem', color: 'var(--text-secondary)', display: 'flex', alignItems: 'flex-start', gap: '6px'}}>
+                          <JXBox className="text-[0.8125rem]" padding="none" border={false} key={idx} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', display: 'flex', alignItems: 'flex-start', gap: '6px'}}>
                             <JXBox padding="none" border={false} style={{width: '5px', height: '5px', borderRadius: '50%', backgroundColor: 'var(--accent-gold)', marginTop: '6px', flexShrink: 0}} />
                             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>{term}</JXBox>
                           </JXBox>
@@ -2542,13 +2566,13 @@ function CompanyLedgerDetailPageContent() {
                     <JXBox padding="none" border={false} key={list.id} style={{display: 'grid', gap: '12px', alignItems: 'center', padding: '12px', border: '1px solid var(--border)', borderRadius: '16px', background: list.isActive ? (isTransit ? 'rgba(16, 185, 129, 0.08)' : 'rgba(59, 130, 246, 0.08)') : 'var(--panel)'}} className="grid-cols-1 grid md:grid-cols-[minmax(0,_1fr)_auto]">
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
                         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap'}}>
-                          <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{fontWeight: 800, height: '20px', fontSize: '0.6875rem', backgroundColor: isTransit ? 'rgba(16, 185, 129, 0.15)' : 'rgba(59, 130, 246, 0.15)', color: isTransit ? '#047857' : '#1d4ed8'}}>{isTransit ? <Truck className="w-3 h-3 text-emerald-600" /> : <Ship className="w-3 h-3 text-blue-600" />} {corridor.shortLabel}</span>
+                          <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.6875rem]" style={{fontWeight: 800, height: '20px', backgroundColor: isTransit ? 'rgba(16, 185, 129, 0.15)' : 'rgba(59, 130, 246, 0.15)', color: isTransit ? '#047857' : '#1d4ed8'}}>{isTransit ? <Truck className="w-3 h-3 text-emerald-600" /> : <Ship className="w-3 h-3 text-blue-600" />} {corridor.shortLabel}</span>
                           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700}}>{list.name}</JXBox>
                           {list.isActive && (
-                            <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{fontWeight: 800, height: '18px', fontSize: '0.625rem', backgroundColor: 'rgba(34, 197, 94, 0.2)', color: '#15803d'}}>{"Active"}</span>
+                            <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.625rem]" style={{fontWeight: 800, height: '18px', backgroundColor: 'rgba(34, 197, 94, 0.2)', color: '#15803d'}}>{"Active"}</span>
                           )}
                         </JXBox>
-                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8125rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
+                        <JXBox className="text-[0.8125rem]" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginTop: '4px'}}>
                           {list.sourceFileName} • {list.destinationLabel} • {isTransit ? 'Overland Tariff' : `${list.importedAuctionRateCount || list.importedStateRateCount} rows`} • {new Date(list.createdAt).toLocaleString()}
                         </JXBox>
                       </JXBox>
@@ -2960,10 +2984,10 @@ function CompanyLedgerDetailPageContent() {
           </>}
         >
 
-            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
+            <JXBox className="text-sm" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
               Import a Bank of America CSV statement into this company ledger. Use a dedicated company record per bank account so the running balance stays meaningful.
             </JXBox>
-            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
+            <JXBox className="text-sm" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
               Money in is imported as <strong>DEBIT</strong>. Money out is imported as <strong>CREDIT</strong>. Previously imported rows are skipped automatically.
             </JXBox>
             <div className="min-w-0 flex-1"><FormField label="Ledger Category" value={importForm.category} onChange={(event) => {
@@ -2975,12 +2999,12 @@ function CompanyLedgerDetailPageContent() {
                 setImportPreview(null);
               }} placeholder="0.00" helperText="Optional, but recommended for reconciliation against the statement total" /></div>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8125rem', color: 'var(--text-secondary)', marginBottom: '8px'}}>
+              <JXBox className="text-[0.8125rem]" padding="none" border={false} component="label" htmlFor="company-bank-import-csv" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginBottom: '8px'}}>
                 CSV file
               </JXBox>
-              <input type="file" accept=".csv,text/csv" onChange={handleImportFileChange} />
+              <input id="company-bank-import-csv" type="file" accept=".csv,text/csv" onChange={handleImportFileChange} className="block w-full text-sm text-[var(--text-secondary)] file:mr-3 file:rounded-lg file:border file:border-[var(--border)] file:bg-[var(--panel)] file:px-3 file:py-1.5 file:text-sm file:font-semibold file:text-[var(--text-primary)] hover:file:border-[var(--accent-gold)]" />
               {importFile && (
-                <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '8px', fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>
+                <JXBox className="text-[0.8125rem]" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '8px', color: 'var(--text-secondary)'}}>
                   Selected: {importFile.name}
                 </JXBox>
               )}
@@ -2989,24 +3013,24 @@ function CompanyLedgerDetailPageContent() {
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}}>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '12px'}} className="grid-cols-1 md:grid-cols-4">
                   <JXBox padding="none" border={false} style={{padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)'}}>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>Rows</JXBox>
+                    <JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>Rows</JXBox>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px', fontWeight: 700}}>{importPreview.totalCount}</JXBox>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>{importPreview.importableCount} ready to import</JXBox>
+                    <JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>{importPreview.importableCount} ready to import</JXBox>
                   </JXBox>
                   <JXBox padding="none" border={false} style={{padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)'}}>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>Duplicates</JXBox>
+                    <JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>Duplicates</JXBox>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px', fontWeight: 700}}>{importPreview.duplicateCount}</JXBox>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>Already imported or repeated in file</JXBox>
+                    <JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>Already imported or repeated in file</JXBox>
                   </JXBox>
                   <JXBox padding="none" border={false} style={{padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)'}}>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>Net Change</JXBox>
+                    <JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>Net Change</JXBox>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px', fontWeight: 700}}>{formatCurrency(importPreview.importableNetChange)}</JXBox>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>Current {formatCurrency(importPreview.currentBalance)}</JXBox>
+                    <JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>Current {formatCurrency(importPreview.currentBalance)}</JXBox>
                   </JXBox>
                   <JXBox padding="none" border={false} style={{padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)'}}>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>Projected Ending</JXBox>
+                    <JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>Projected Ending</JXBox>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px', fontWeight: 700}}>{formatCurrency(importPreview.projectedEndingBalance)}</JXBox>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: importPreview.reconciliationStatus === 'MATCH' ? '#16a34a' : importPreview.reconciliationStatus === 'VARIANCE' ? '#dc2626' : 'var(--text-secondary)'}}>
+                    <JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: importPreview.reconciliationStatus === 'MATCH' ? '#16a34a' : importPreview.reconciliationStatus === 'VARIANCE' ? '#dc2626' : 'var(--text-secondary)'}}>
                       {importPreview.reconciliationStatus === 'NOT_PROVIDED'
                         ? 'Add statement ending balance to reconcile'
                         : `${importPreview.reconciliationStatus === 'MATCH' ? 'Matches statement' : 'Difference'} ${formatCurrency(Math.abs(importPreview.reconciliationDifference || 0))}`}
@@ -3019,7 +3043,7 @@ function CompanyLedgerDetailPageContent() {
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700, color: 'var(--text-primary)'}}>
                       Statement ending balance: {formatCurrency(importPreview.statementEndingBalance)}
                     </JXBox>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8125rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
+                    <JXBox className="text-[0.8125rem]" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginTop: '4px'}}>
                       {importPreview.reconciliationStatus === 'MATCH'
                         ? 'Projected ledger ending balance matches the statement total.'
                         : `Projected ledger ending balance differs by ${formatCurrency(Math.abs(importPreview.reconciliationDifference || 0))}. Review duplicates and source data before importing.`}
@@ -3122,11 +3146,11 @@ function CompanyLedgerDetailPageContent() {
               <>
                 <JXBox padding="none" border={false} style={{padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)'}}>
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700}}>{priceListVersionReview.name}</JXBox>
-                  <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px', fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>
+                  <JXBox className="text-[0.8125rem]" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px', color: 'var(--text-secondary)'}}>
                     {priceListVersionReview.sourceFileName} - {priceListVersionReview.destinationLabel} - Imported {new Date(priceListVersionReview.createdAt).toLocaleString()}
                   </JXBox>
                   {!priceListVersionReview.isActive && activePriceList && (
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '8px', fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>
+                    <JXBox className="text-[0.8125rem]" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '8px', color: 'var(--text-secondary)'}}>
                       Restoring this version will replace the active version: <strong>{activePriceList.name}</strong>.
                     </JXBox>
                   )}
@@ -3140,8 +3164,8 @@ function CompanyLedgerDetailPageContent() {
                     { label: 'Changed lanes', value: priceListVersionComparison.changedLanes.length },
                   ].map((item) => (
                     <JXBox padding="none" border={false} key={item.label} style={{padding: '10px', borderRadius: '12px', border: '1px solid var(--border)', background: 'var(--background)'}}>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 700, textTransform: 'uppercase'}}>{item.label}</JXBox>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '2.8px', fontWeight: 800, fontSize: '1.125rem'}}>{item.value}</JXBox>
+                      <JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', fontWeight: 700, textTransform: 'uppercase'}}>{item.label}</JXBox>
+                      <JXBox className="text-lg" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '2.8px', fontWeight: 800}}>{item.value}</JXBox>
                     </JXBox>
                   ))}
                 </JXBox>
@@ -3160,7 +3184,7 @@ function CompanyLedgerDetailPageContent() {
                     <JXBox padding="none" border={false} key={priceListLaneKey(target)} style={{backgroundColor: 'transparent', display: 'flex', justifyContent: 'space-between', gap: '8px', padding: '8px', borderRadius: '12px', border: '1px solid var(--border)'}}>
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
                         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700}}>{target.stateCode} {target.branch || target.city}</JXBox>
-                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>{target.city || '-'}{target.loadingPoint ? ` - ${target.loadingPoint}` : ''}</JXBox>
+                        <JXBox className="text-xs" padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>{target.city || '-'}{target.loadingPoint ? ` - ${target.loadingPoint}` : ''}</JXBox>
                       </JXBox>
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', whiteSpace: 'nowrap'}}>{formatCurrency(current.total)} -&gt; {formatCurrency(target.total)}</JXBox>
                     </JXBox>

@@ -138,7 +138,7 @@ export default function Button({
         href={href}
         target={target}
         rel={rel}
-        onClick={onClick as unknown as React.MouseEventHandler<HTMLAnchorElement>}
+        onClick={onClick}
         aria-disabled={disabled || loading ? true : undefined}
         className={classes}
         style={mergedStyle}
@@ -151,7 +151,7 @@ export default function Button({
   if (component === 'span') {
     return (
       <span
-        onClick={onClick as unknown as React.MouseEventHandler<HTMLSpanElement>}
+        onClick={onClick}
         className={classes}
         style={mergedStyle}
       >
@@ -188,7 +188,7 @@ export default function Button({
       fullWidth={fullWidth}
       startIcon={!loading && icon && iconPosition === 'start' ? icon : undefined}
       endIcon={!loading && icon && iconPosition === 'end' ? icon : undefined}
-      onClick={onClick as unknown as React.MouseEventHandler<HTMLButtonElement>}
+      onClick={onClick}
       title={title}
       id={id}
       name={name}

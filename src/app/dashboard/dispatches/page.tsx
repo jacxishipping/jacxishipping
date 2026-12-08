@@ -1,13 +1,12 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { JXBox } from '@/components/design-system/JxCompat';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { Eye, Pencil, Plus, Search, Trash2, Layers } from 'lucide-react';
 import PermissionRoute from '@/components/auth/PermissionRoute';
 import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
-import { PageHeader, Button, toast, CopyButton, StatusFilterPills, StatusBadge, Modal, FormField, Select } from '@/components/design-system';
+import { PageHeader, Button, toast, CopyButton, StatusFilterPills, StatusBadge, Modal, FormField, Select, BareSelect } from '@/components/design-system';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { useConfirmAction } from '@/components/ui/ConfirmActionProvider';
 import { DISPATCH_STATUS_OPTIONS, DISPATCH_STATUS_LABELS } from '@/lib/dispatch-workflow';
@@ -92,7 +91,7 @@ export default function DispatchesPage() {
     notes: '',
   });
 
-  const fetchDispatches = async (targetPage = page, targetPageSize = pageSize) => {
+  const fetchDispatches = useCallback(async (targetPage = page, targetPageSize = pageSize) => {
     try {
       setLoading(true);
       const params = new URLSearchParams();
@@ -117,7 +116,7 @@ export default function DispatchesPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, pageSize, search, statusFilter]);
 
   const fetchCompanies = async () => {
     try {
@@ -134,7 +133,7 @@ export default function DispatchesPage() {
       await fetchDispatches(page, pageSize);
     };
     void loadDispatches();
-  }, [page, pageSize, search, statusFilter]);
+  }, [fetchDispatches, page, pageSize]);
 
   useEffect(() => {
     const loadCompanies = async () => {
@@ -233,7 +232,7 @@ export default function DispatchesPage() {
     }
   };
 
-  const handleDeleteDispatch = async (dispatch: Dispatch) => {
+  const handleDeleteDispatch = useCallback(async (dispatch: Dispatch) => {
     const confirmed = await confirmAction({
       title: 'Delete Dispatch',
       message: `Delete dispatch ${dispatch.referenceNumber}? This action cannot be undone.`,
@@ -255,7 +254,7 @@ export default function DispatchesPage() {
     } finally {
       setDeletingDispatchId(null);
     }
-  };
+  }, [confirmAction, fetchDispatches]);
 
   const stats = useMemo(() => {
     if (serverStats) return serverStats;
@@ -292,7 +291,7 @@ export default function DispatchesPage() {
             <span style={{ fontWeight: 600, fontFamily: 'monospace' }}>{row.referenceNumber}</span>
             <CopyButton value={row.referenceNumber} label="Dispatch #" />
           </JXBox>
-          <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>{row.company.name}</JXBox>
+          <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>{row.company.name}</JXBox>
         </JXBox>
       ),
     },
@@ -300,7 +299,7 @@ export default function DispatchesPage() {
       key: 'origin',
       header: 'Route',
       render: (_, row) => (
-        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8125rem'}}>
+        <JXBox padding="none" border={false} className="text-[0.8125rem]" style={{backgroundColor: 'transparent', borderRadius: 0}}>
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>{row.origin}</JXBox>
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>→ {row.destination}</JXBox>
         </JXBox>
@@ -369,7 +368,7 @@ export default function DispatchesPage() {
         </JXBox>
       ),
     },
-  ], [deletingDispatchId, router]);
+  ], [deletingDispatchId, router, handleDeleteDispatch]);
 
   return (
     <PermissionRoute permission="dispatches:manage">
@@ -402,6 +401,7 @@ export default function DispatchesPage() {
               <div className="min-w-0 flex-1">
                 <FormField
                   label=""
+                  aria-label="Search dispatches"
                   placeholder="Reference #, company, route"
                   value={search}
                   onChange={(e) => {
@@ -448,26 +448,28 @@ export default function DispatchesPage() {
               {/* Pagination Controls */}
               {totalCount > 0 && (
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--border)'}} className="flex-col sm:flex-row">
-                  <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '12px', color: 'var(--text-secondary)', fontSize: '0.875rem'}}>
+                  <JXBox padding="none" border={false} className="text-sm" style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '12px', color: 'var(--text-secondary)'}}>
                     <span>
                       Showing {Math.min((page - 1) * pageSize + 1, totalCount)}–{Math.min(page * pageSize, totalCount)} of {totalCount}
                     </span>
                     <span>•</span>
                     <div className="flex items-center gap-1.5">
                       <span className="text-xs">Per page:</span>
-                      <select
+                      <BareSelect
+                        aria-label="Dispatches per page"
                         value={pageSize}
                         onChange={(e) => {
                           setPageSize(Number(e.target.value));
                           setPage(1);
                         }}
-                        className="rounded border border-[var(--border)] bg-[var(--background)] px-2 py-1 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-gold)]"
-                      >
-                        <option value={10}>10</option>
-                        <option value={20}>20</option>
-                        <option value={50}>50</option>
-                        <option value={100}>100</option>
-                      </select>
+                        options={[
+                          { value: 10, label: '10' },
+                          { value: 20, label: '20' },
+                          { value: 50, label: '50' },
+                          { value: 100, label: '100' },
+                        ]}
+                        className="w-auto px-2 py-1 text-xs"
+                      />
                     </div>
                   </JXBox>
 
@@ -480,7 +482,7 @@ export default function DispatchesPage() {
                     >
                       Previous
                     </Button>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingLeft: '12px', paddingRight: '12px', fontSize: '0.875rem', color: 'var(--text-secondary)', fontWeight: 500}}>
+                    <JXBox padding="none" border={false} className="text-sm" style={{backgroundColor: 'transparent', borderRadius: 0, paddingLeft: '12px', paddingRight: '12px', color: 'var(--text-secondary)', fontWeight: 500}}>
                       Page {page} of {totalPages}
                     </JXBox>
                     <Button

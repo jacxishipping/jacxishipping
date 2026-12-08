@@ -23,8 +23,12 @@ import {
   KeyRound,
   MessageSquare,
   ShieldAlert,
+  BarChart3,
+  Ship,
+  AlertTriangle,
+  type LucideIcon,
 } from 'lucide-react';
-import { toast } from '@/components/design-system';
+import { Button, FormField, IconButton, toast } from '@/components/design-system';
 import { useDialogFocus } from '@/components/design-system/useDialogFocus';
 import type { ActionCard } from '@/lib/ai/admin-copilot';
 
@@ -51,60 +55,71 @@ function createChatMessage(
   };
 }
 
-const CATEGORIES = [
-  { id: 'all', label: 'All Actions' },
-  { id: 'overview', label: '📊 Overview' },
-  { id: 'shipments', label: '🚗 Shipments' },
-  { id: 'containers', label: '🚢 Containers' },
-  { id: 'dispatches', label: '🚚 Dispatches' },
-  { id: 'carriers', label: '🏢 Carriers' },
-  { id: 'whatsapp', label: '📱 WhatsApp' },
-  { id: 'damage', label: '⚠️ Damage' },
+type Category = {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+};
+
+const CATEGORIES: Category[] = [
+  { id: 'all', label: 'All Actions', icon: Sparkles },
+  { id: 'overview', label: 'Overview', icon: BarChart3 },
+  { id: 'shipments', label: 'Shipments', icon: Car },
+  { id: 'containers', label: 'Containers', icon: Ship },
+  { id: 'dispatches', label: 'Dispatches', icon: Truck },
+  { id: 'carriers', label: 'Carriers', icon: Building2 },
+  { id: 'whatsapp', label: 'WhatsApp', icon: MessageSquare },
+  { id: 'damage', label: 'Damage', icon: AlertTriangle },
 ];
 
-const PROMPTS_BY_CATEGORY: Record<string, string[]> = {
+type Prompt = {
+  label: string;
+  icon: LucideIcon;
+};
+
+const PROMPTS_BY_CATEGORY: Record<string, Prompt[]> = {
   all: [
-    '📊 System Overview',
-    '🚢 Active Containers',
-    '🚗 Search VIN',
-    '🏢 List Carriers',
-    '📱 Draft WhatsApp',
-    '📋 Unpaid Invoices',
+    { label: 'System Overview', icon: BarChart3 },
+    { label: 'Active Containers', icon: Ship },
+    { label: 'Search VIN', icon: Car },
+    { label: 'List Carriers', icon: Building2 },
+    { label: 'Draft WhatsApp', icon: MessageSquare },
+    { label: 'Unpaid Invoices', icon: FileText },
   ],
   overview: [
-    '📊 Real-Time Operations Overview',
-    '💵 Outstanding Customer Balances',
-    '📈 Total Vehicles In-Transit',
+    { label: 'Real-Time Operations Overview', icon: BarChart3 },
+    { label: 'Outstanding Customer Balances', icon: DollarSign },
+    { label: 'Total Vehicles In-Transit', icon: Truck },
   ],
   shipments: [
-    '🚗 Search on-hand vehicles',
-    '🔍 Look up VIN status',
-    '📍 Find vehicles at yard',
+    { label: 'Search on-hand vehicles', icon: Car },
+    { label: 'Look up VIN status', icon: Car },
+    { label: 'Find vehicles at yard', icon: Car },
   ],
   containers: [
-    '🚢 List active ocean containers',
-    '📦 Waiting for loading containers',
-    '🌊 Vessel schedules & ETA',
+    { label: 'List active ocean containers', icon: Ship },
+    { label: 'Waiting for loading containers', icon: Package },
+    { label: 'Vessel schedules & ETA', icon: Ship },
   ],
   dispatches: [
-    '🚚 Active towing dispatches',
-    '🚛 Overland transit runs',
-    '📍 Pending vehicle pickups',
+    { label: 'Active towing dispatches', icon: Truck },
+    { label: 'Overland transit runs', icon: Truck },
+    { label: 'Pending vehicle pickups', icon: Truck },
   ],
   carriers: [
-    '🏢 List all active carrier partners',
-    '🚛 Find towing companies',
-    '🚢 Ocean shipping line partners',
+    { label: 'List all active carrier partners', icon: Building2 },
+    { label: 'Find towing companies', icon: Truck },
+    { label: 'Ocean shipping line partners', icon: Ship },
   ],
   whatsapp: [
-    '📱 Draft WhatsApp arrival notification',
-    '💬 Compose customs release message',
-    '🚗 Send ocean sailing update',
+    { label: 'Draft WhatsApp arrival notification', icon: MessageSquare },
+    { label: 'Compose customs release message', icon: MessageSquare },
+    { label: 'Send ocean sailing update', icon: Ship },
   ],
   damage: [
-    '⚠️ Show vehicles with damage cost',
-    '📸 Inspect damage photos',
-    '🔍 Yard intake condition reports',
+    { label: 'Show vehicles with damage cost', icon: AlertTriangle },
+    { label: 'Inspect damage photos', icon: AlertTriangle },
+    { label: 'Yard intake condition reports', icon: AlertTriangle },
   ],
 };
 
@@ -198,7 +213,7 @@ export function AdminCopilotDrawer() {
   const initializeMessages = useCallback(() => {
     const welcomeMsg = createChatMessage(
       'assistant',
-      '👋 Welcome to the **JACXI Admin Copilot**! I can search and update shipments, check container manifests, query customer ledgers, draft WhatsApp milestone alerts, manage dispatches, and check damage reports across the entire platform.\n\nType a command or pick a quick action below:',
+      'Welcome to the **JACXI Admin Copilot**! I can search and update shipments, check container manifests, query customer ledgers, draft WhatsApp milestone alerts, manage dispatches, and check damage reports across the entire platform.\n\nType a command or pick a quick action below:',
       { id: 'welcome' },
     );
     setMessages((previous) => previous.length > 0 ? previous : [welcomeMsg]);
@@ -294,7 +309,7 @@ export function AdminCopilotDrawer() {
       console.error('Admin Copilot error:', err);
       const message = err instanceof Error ? err.message : '';
       toast.error(message || 'Error executing admin copilot action');
-      const errorMsg = createChatMessage('assistant', `⚠️ ${message || 'An error occurred while executing the task.'}`);
+      const errorMsg = createChatMessage('assistant', message || 'An error occurred while executing the task.');
       setMessages((prev) => [...prev, errorMsg]);
     } finally {
       setIsLoading(false);
@@ -374,7 +389,7 @@ export function AdminCopilotDrawer() {
 
   const handleResetChat = () => {
     setMessages([
-      createChatMessage('assistant', '🔄 Chat session cleared. How can I assist you with platform operations?', { id: 'welcome' }),
+      createChatMessage('assistant', 'Chat session cleared. How can I assist you with platform operations?', { id: 'welcome' }),
     ]);
   };
 
@@ -424,66 +439,75 @@ export function AdminCopilotDrawer() {
           </div>
 
           <div className="flex items-center gap-1 text-[var(--text-secondary)]">
-            <button
-              type="button"
+            <IconButton
+              icon={<RotateCcw className="h-4 w-4" />}
+              ariaLabel="Reset chat"
+              variant="ghost"
+              size="sm"
               onClick={handleResetChat}
               title="Reset Chat"
-              aria-label="Reset chat"
-              className="rounded-lg p-1.5 hover:bg-[var(--background)] hover:text-[var(--text-primary)] transition-colors"
-            >
-              <RotateCcw className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
+              className="!h-auto !w-auto !min-w-0 !rounded-lg !p-1.5 !text-[var(--text-secondary)] hover:!bg-[var(--background)] hover:!text-[var(--text-primary)]"
+            />
+            <IconButton
+              icon={isExpanded ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+              ariaLabel={isExpanded ? 'Collapse Copilot width' : 'Expand Copilot width'}
+              variant="ghost"
+              size="sm"
               onClick={() => setIsExpanded(!isExpanded)}
               title={isExpanded ? 'Collapse' : 'Expand width'}
-              aria-label={isExpanded ? 'Collapse Copilot width' : 'Expand Copilot width'}
-              className="hidden md:inline-flex rounded-lg p-1.5 hover:bg-[var(--background)] hover:text-[var(--text-primary)] transition-colors"
-            >
-              {isExpanded ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
-            </button>
-            <button
-              type="button"
+              className="!hidden md:!inline-flex !h-auto !w-auto !min-w-0 !rounded-lg !p-1.5 !text-[var(--text-secondary)] hover:!bg-[var(--background)] hover:!text-[var(--text-primary)]"
+            />
+            <IconButton
+              icon={<X className="h-5 w-5" />}
+              ariaLabel="Close Copilot"
+              variant="ghost"
+              size="sm"
               onClick={() => setIsOpen(false)}
               title="Close Copilot (Esc)"
-              aria-label="Close Copilot"
-              className="rounded-lg p-1.5 hover:bg-[var(--background)] hover:text-[var(--text-primary)] transition-colors"
-            >
-              <X className="h-5 w-5" />
-            </button>
+              className="!h-auto !w-auto !min-w-0 !rounded-lg !p-1.5 !text-[var(--text-secondary)] hover:!bg-[var(--background)] hover:!text-[var(--text-primary)]"
+            />
           </div>
         </div>
 
         {/* Category Selector Tabs */}
         <div className="flex items-center gap-1 overflow-x-auto border-b border-[var(--border)] bg-[var(--panel)]/60 px-3 py-1.5 text-xs no-scrollbar">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setActiveCategory(cat.id)}
-              className={`shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all ${
-                activeCategory === cat.id
-                  ? 'bg-[var(--accent-gold)] text-white shadow-xs font-bold'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--background)]'
-              }`}
-            >
-              {cat.label}
-            </button>
-          ))}
+          {CATEGORIES.map((cat) => {
+            const CategoryIcon = cat.icon;
+            return (
+              <Button
+                key={cat.id}
+                variant={activeCategory === cat.id ? 'primary' : 'ghost'}
+                aria-pressed={activeCategory === cat.id}
+                onClick={() => setActiveCategory(cat.id)}
+                className={`!h-auto !min-w-0 !gap-1.5 !rounded-lg !px-2.5 !py-1 !text-[11px] !font-semibold ${
+                  activeCategory === cat.id
+                    ? 'shadow-xs !font-bold'
+                    : '!text-[var(--text-secondary)] hover:!text-[var(--text-primary)] hover:!bg-[var(--background)]'
+                }`}
+              >
+                <CategoryIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
+                {cat.label}
+              </Button>
+            );
+          })}
         </div>
 
         {/* Quick Suggestion Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto border-b border-[var(--border)] bg-[var(--background)] px-4 py-2 text-xs no-scrollbar">
-          {currentPrompts.map((prompt) => (
-            <button
-              key={prompt}
-              type="button"
-              onClick={() => handleSendMessage(prompt.replace(/^[^\w\s]+\s*/, ''))}
-              className="shrink-0 rounded-full border border-[var(--border)] bg-[var(--panel)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent-gold)]/60 hover:text-[var(--text-primary)] transition-all shadow-xs"
-            >
-              {prompt}
-            </button>
-          ))}
+          {currentPrompts.map((prompt) => {
+            const PromptIcon = prompt.icon;
+            return (
+              <Button
+                key={prompt.label}
+                variant="ghost"
+                onClick={() => handleSendMessage(prompt.label)}
+                className="!h-auto !min-w-0 !gap-1.5 !rounded-full !border !border-[var(--border)] !bg-[var(--panel)] !px-2.5 !py-1 !text-[11px] !font-medium !text-[var(--text-secondary)] hover:!border-[var(--accent-gold)]/60 hover:!text-[var(--text-primary)] shadow-xs"
+              >
+                <PromptIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
+                {prompt.label}
+              </Button>
+            );
+          })}
         </div>
 
         {/* Message Stream */}
@@ -511,15 +535,15 @@ export function AdminCopilotDrawer() {
                     )}
                     <span>·</span>
                     <span>{m.timestamp}</span>
-                    <button
-                      type="button"
+                    <IconButton
+                      icon={copiedId === m.id ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+                      ariaLabel="Copy response"
+                      variant="ghost"
+                      size="sm"
                       onClick={() => handleCopyMessage(m.id, m.content)}
                       title="Copy response"
-                      aria-label="Copy response"
-                      className="ml-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                    >
-                      {copiedId === m.id ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
-                    </button>
+                      className="!ml-1 !h-auto !w-auto !min-w-0 !p-0 !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]"
+                    />
                   </>
                 )}
               </div>
@@ -593,23 +617,23 @@ export function AdminCopilotDrawer() {
 
                         <div className="flex items-center gap-2 pt-1 border-t border-[var(--border)]/50">
                           {card.primaryAction && (
-                            <button
-                              type="button"
+                            <Button
+                              variant="primary"
                               onClick={() => handleCardAction(card, true)}
-                              className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent-gold)] px-2.5 py-1 text-[10px] font-bold text-white hover:brightness-110 transition-all shadow-xs"
+                              className="!h-auto !min-w-0 !gap-1 !rounded-lg !px-2.5 !py-1 !text-[10px] !font-bold shadow-xs"
                             >
                               <span>{card.primaryAction.label}</span>
                               <ChevronRight className="h-3 w-3" />
-                            </button>
+                            </Button>
                           )}
                           {card.secondaryAction && (
-                            <button
-                              type="button"
+                            <Button
+                              variant="secondary"
                               onClick={() => handleCardAction(card, false)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--panel)] px-2.5 py-1 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--background)] transition-all"
+                              className="!h-auto !min-w-0 !gap-1 !rounded-lg !px-2.5 !py-1 !text-[10px] !font-semibold !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]"
                             >
                               <span>{card.secondaryAction.label}</span>
-                            </button>
+                            </Button>
                           )}
                         </div>
                       </div>
@@ -643,23 +667,22 @@ export function AdminCopilotDrawer() {
             }}
             className="flex items-center gap-2"
           >
-            <input
+            <FormField
               ref={inputRef}
               type="text"
               aria-label="Message Admin Copilot"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask anything or execute tasks (e.g. search VIN, draft WhatsApp, active containers, carriers...)"
-              className="flex-1 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3.5 py-2.5 text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)]/70 focus:border-[var(--accent-gold)] focus:outline-none focus:ring-1 focus:ring-[var(--accent-gold)] transition-all"
+              className="flex-1 !rounded-xl !bg-[var(--background)] !px-3.5 !py-2.5 !text-xs placeholder:!text-[var(--text-secondary)]/70"
             />
-            <button
+            <IconButton
+              icon={isLoading ? <Loader2 className="h-4 w-4 animate-spin text-white" /> : <Send className="h-4 w-4 text-white" />}
+              ariaLabel="Send message"
               type="submit"
-              aria-label="Send message"
               disabled={isLoading || !input.trim()}
-              className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 text-white hover:brightness-110 disabled:opacity-40 transition-all shadow-md shadow-amber-500/20 shrink-0"
-            >
-              {isLoading ? <Loader2 className="h-4 w-4 animate-spin text-white" /> : <Send className="h-4 w-4 text-white" />}
-            </button>
+              className="!h-9 !w-9 !min-w-0 !rounded-xl !border-transparent !bg-gradient-to-r !from-amber-400 !to-amber-600 !p-0 !text-white hover:!brightness-110 disabled:!opacity-40 shadow-md shadow-amber-500/20 shrink-0"
+            />
           </form>
           <div className="mt-1.5 flex items-center justify-between text-[10px] text-[var(--text-secondary)] px-1">
             <span>Powered by JACXI AI Operations Engine</span>

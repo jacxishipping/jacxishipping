@@ -212,7 +212,7 @@ export function TrackingMap({ origin, destination, currentLocation, currentCoord
         <div style={{textAlign: 'center', padding: '16px'}}>
             <Navigation className="w-10 h-10 text-gray-300 mx-auto mb-2" />
             <p style={{color: 'var(--text-secondary)', fontWeight: 500}}>Location data not available</p>
-            <div style={{marginTop: '16px', padding: '8px', backgroundColor: '#f1f5f9', borderRadius: '8px', fontSize: '0.75rem', color: 'text.secondary', fontFamily: 'monospace', textAlign: 'left'}}>
+            <div className="text-xs text-[var(--text-secondary)]" style={{marginTop: '16px', padding: '8px', backgroundColor: '#f1f5f9', borderRadius: '8px', fontFamily: 'monospace', textAlign: 'left'}}>
                <div style={{ marginBottom: 4 }}><strong>Debug Info:</strong></div>
                <div>Origin: {origin || 'N/A'} {coords.origin ? '✅' : '❌'}</div>
                <div>Dest: {destination || 'N/A'} {coords.destination ? '✅' : '❌'}</div>

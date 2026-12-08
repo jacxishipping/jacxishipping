@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useRef } from 'react';
 
 /**
  * Keyboard Shortcuts System
@@ -62,7 +62,16 @@ export function useKeyboardShortcut(
     preventDefault = true,
   } = options;
 
-  const shortcuts = Array.isArray(shortcut) ? shortcut : [shortcut];
+  // `shortcut` and `callback` are often inline literals, so they change identity
+  // on every render. Keep them in refs so the keydown listener is registered
+  // once (per enabled/preventDefault change) instead of on every render, while
+  // still always seeing the latest values.
+  const shortcutRef = useRef(shortcut);
+  const callbackRef = useRef(callback);
+  useEffect(() => {
+    shortcutRef.current = shortcut;
+    callbackRef.current = callback;
+  }, [shortcut, callback]);
 
   const handleKeyDown = useCallback(
     (event: KeyboardEvent) => {
@@ -72,20 +81,22 @@ export function useKeyboardShortcut(
       const target = event.target as HTMLElement;
       const isInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
       const isContentEditable = target.isContentEditable;
-      
+
       if (isInput || isContentEditable) return;
 
       // Check if any shortcut matches
+      const currentShortcut = shortcutRef.current;
+      const shortcuts = Array.isArray(currentShortcut) ? currentShortcut : [currentShortcut];
       const match = shortcuts.some(config => matchesShortcut(event, config));
 
       if (match) {
         if (preventDefault) {
           event.preventDefault();
         }
-        callback(event);
+        callbackRef.current(event);
       }
     },
-    [shortcuts, callback, enabled, preventDefault]
+    [enabled, preventDefault]
   );
 
   useEffect(() => {

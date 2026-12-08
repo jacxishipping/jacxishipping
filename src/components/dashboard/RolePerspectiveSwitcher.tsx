@@ -31,7 +31,7 @@ export const DASHBOARD_PERSPECTIVES: PerspectiveConfig[] = [
     shortLabel: 'Overview',
     icon: LayoutGrid,
     description: 'Executive cross-functional operational visibility across all pipelines',
-    color: 'var(--accent-gold)',
+    color: 'var(--accent-gold-text)',
     badgeBg: 'rgba(var(--accent-gold-rgb), 0.12)',
   },
   {
@@ -40,8 +40,8 @@ export const DASHBOARD_PERSPECTIVES: PerspectiveConfig[] = [
     shortLabel: 'Dispatch',
     icon: Truck,
     description: 'Spotlights inland tow carriers, yard pickups, and dispatch route aging',
-    color: '#F59E0B',
-    badgeBg: 'rgba(245, 158, 11, 0.12)',
+    color: 'var(--warning)',
+    badgeBg: 'rgba(var(--warning-rgb), 0.12)',
   },
   {
     id: 'port_yard',
@@ -49,8 +49,8 @@ export const DASHBOARD_PERSPECTIVES: PerspectiveConfig[] = [
     shortLabel: 'Port & Yard',
     icon: Anchor,
     description: 'Spotlights container stuffing, port intake, gate passes & demurrage risk',
-    color: '#06B6D4',
-    badgeBg: 'rgba(6, 182, 212, 0.12)',
+    color: 'var(--info)',
+    badgeBg: 'rgba(var(--info-rgb), 0.12)',
   },
   {
     id: 'finance',
@@ -58,8 +58,8 @@ export const DASHBOARD_PERSPECTIVES: PerspectiveConfig[] = [
     shortLabel: 'Finance',
     icon: DollarSign,
     description: 'Spotlights unpaid purchase prices, overdue invoices & ledger balancing',
-    color: '#10B981',
-    badgeBg: 'rgba(16, 185, 129, 0.12)',
+    color: 'var(--success)',
+    badgeBg: 'rgba(var(--success-rgb), 0.12)',
   },
 ];
 

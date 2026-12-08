@@ -218,7 +218,7 @@ export default function AddTransitExpenseModal({
 			size="md"
 			title={
 				<div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-					<DollarSign style={{ fontSize: 24, color: 'var(--accent-gold)' }} />
+					<DollarSign className="text-2xl text-[var(--accent-gold-text)]" />
 					<span>{isEditing ? 'Edit Transit Expense' : 'Add Transit Expense'}</span>
 				</div>
 			}
@@ -283,11 +283,11 @@ export default function AddTransitExpenseModal({
 						}}
 					>
 						<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-							<div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+							<div className="text-[0.85rem] font-semibold text-[var(--text-primary)]" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
 								<ArrowRightLeft className="w-4 h-4 text-[var(--accent-gold-text)]" />
 								<span>Multi-Currency Conversion</span>
 							</div>
-							<div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
+							<div className="text-[0.8125rem] text-[var(--text-secondary)]">
 								1 USD = {formData.fxRate} {formData.currency}
 							</div>
 						</div>
@@ -304,8 +304,8 @@ export default function AddTransitExpenseModal({
 								size="small"
 							/>
 							<div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column' }}>
-								<span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Ledger Base (USD)</span>
-								<span style={{ fontSize: '1.125rem', fontWeight: 700, color: 'var(--accent-gold)' }}>
+								<span className="text-xs text-[var(--text-secondary)]">Ledger Base (USD)</span>
+								<span className="text-lg font-bold text-[var(--accent-gold-text)]">
 									${convertedUSD.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD
 								</span>
 							</div>

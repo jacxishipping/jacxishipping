@@ -55,6 +55,21 @@ type ExtractionReview = {
   isCompanyDocument: boolean;
 };
 
+/** Metadata returned by /api/ai/document-extract (fields are optional: the
+ * endpoint may fall back to a plain error body or a different mode's shape). */
+type ExtractedDocumentMetadata = {
+  suggestedName?: string;
+  suggestedCategory?: string;
+  description?: string;
+  tags?: string[];
+  summary?: string;
+  extractedTextPreview?: string;
+  failureReason?: string | null;
+  extractionMethod?: string;
+  ocrAttempted?: boolean;
+  aiInteractionLogId?: string;
+};
+
 type EditingStatusDocument = {
   id: string;
   name: string;
@@ -123,7 +138,7 @@ export function DocumentManager({
       const { url } = await uploadRes.json();
 
       // 2. AI metadata extraction (non-blocking: falls back to manual review if AI is unavailable or extraction fails)
-      let extracted: any = {};
+      let extracted: ExtractedDocumentMetadata = {};
       try {
         const extractRes = await fetch('/api/ai/document-extract', {
           method: 'POST',
@@ -167,7 +182,7 @@ export function DocumentManager({
       setReviewTags(Array.isArray(extracted.tags) ? extracted.tags.join(', ') : '');
       setIsUploadOpen(false);
 
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('Upload error:', error);
       throw error; // Re-throw so FileUpload shows error state
     }
@@ -331,9 +346,9 @@ export function DocumentManager({
   return (
     <div>
       <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px'}}>
-        <h6 style={{fontWeight: 600}} className="text-[1rem] font-semibold leading-tight">
+        <h2 style={{fontWeight: 600}} className="text-[1rem] font-semibold leading-tight">
           Documents
-        </h6>
+        </h2>
         {!readOnly && (
           <Button onClick={() => setIsUploadOpen(true)} style={{backgroundColor: 'var(--accent-gold)', color: 'var(--background)'}} variant="primary" size="md" icon={<Upload size={18} />} iconPosition="start">
             Upload
@@ -361,9 +376,9 @@ export function DocumentManager({
                         <p style={{fontWeight: 500}} className="text-[0.875rem] font-medium">
                             {doc.name}
                         </p>
-                        <span style={{fontSize: '0.625rem', height: 20}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{doc.category.replace('_', ' ')}</span>
+                        <span style={{height: 20}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.625rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{doc.category.replace('_', ' ')}</span>
                         {doc.isPublic === false ? (
-                          <span style={{fontSize: '0.625rem', height: 20}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[rgba(var(--warning-rgb),0.4)] bg-[rgba(var(--warning-rgb),0.12)] text-[var(--warning-dark)]">"Company Only"</span>
+                          <span style={{height: 20}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.625rem] px-2 py-0.5 border border-[rgba(var(--warning-rgb),0.4)] bg-[rgba(var(--warning-rgb),0.12)] text-[var(--warning-dark)]">&quot;Company Only&quot;</span>
                         ) : null}
                     </div>
                   }</span><span className="block text-[0.75rem] text-[var(--text-secondary)]">{
@@ -377,7 +392,7 @@ export function DocumentManager({
                         Edit Status
                       </span>}></IconButton>
                   )}
-                  <IconButton  style={{marginRight: '8px', color: 'var(--accent-gold)'}} onClick={() => setPreviewDoc(doc)} title="Preview document" variant="ghost" size="md" ariaLabel="preview" icon={<Eye className="w-4 h-4" />}></IconButton>
+                  <IconButton  style={{marginRight: '8px', color: 'var(--accent-gold-text)'}} onClick={() => setPreviewDoc(doc)} title="Preview document" variant="ghost" size="md" ariaLabel="preview" icon={<Eye className="w-4 h-4" />}></IconButton>
                   <IconButton  style={{marginRight: '8px'}} href={doc.fileUrl} target="_blank" variant="ghost" size="md" ariaLabel="download" icon={<Download className="w-4 h-4" />}></IconButton>
                   {!readOnly && (
                     <IconButton  onClick={() => handleDelete(doc.id)} variant="ghost" size="md" ariaLabel="delete" className="!text-[var(--error)]" icon={<Trash2 className="w-4 h-4" />}></IconButton>
@@ -438,7 +453,7 @@ export function DocumentManager({
 
             {entityType === 'shipment' && (
               <div>
-                <label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--text-primary)]"><input type="checkbox" checked={isCompanyDocument} onChange={(event) => setIsCompanyDocument(event.target.checked)} className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-50" /><span>Company document (hide from customer)</span></label>
+                <label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--text-primary)]"><input type="checkbox" checked={isCompanyDocument} onChange={(event) => setIsCompanyDocument(event.target.checked)} aria-label="Company document (hide from customer)" className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-50" /><span>Company document (hide from customer)</span></label>
                 <span style={{color: 'var(--text-secondary)'}} className="text-[0.75rem]">
                   Checked documents are visible to internal users only.
                 </span>
@@ -531,7 +546,7 @@ export function DocumentManager({
                   <span className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{`Extraction: ${review.extractionMethod}`}</span>
                 )}
                 {review.ocrAttempted && (
-                  <span className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[rgba(var(--warning-rgb),0.4)] bg-[rgba(var(--warning-rgb),0.12)] text-[var(--warning-dark)]">"OCR attempted"</span>
+                  <span className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[rgba(var(--warning-rgb),0.4)] bg-[rgba(var(--warning-rgb),0.12)] text-[var(--warning-dark)]">&quot;OCR attempted&quot;</span>
                 )}
               </div>
               <p style={{color: 'var(--text-secondary)', marginBottom: '12px'}} className="text-[0.875rem]">
@@ -580,7 +595,7 @@ export function DocumentManager({
               <>
                 <FormField label="Tags" value={reviewTags} onChange={(event) => setReviewTags(event.target.value)} helperText="Comma-separated tags" size="small" />
                 <div>
-                  <label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--text-primary)]"><input type="checkbox" checked={review.isCompanyDocument} onChange={(event) =>
+                  <label className="flex cursor-pointer items-center gap-2 text-sm text-[var(--text-primary)]"><input type="checkbox" checked={review.isCompanyDocument} aria-label="Company document (hide from customer)" onChange={(event) =>
                           setReview((prev) => (prev ? { ...prev, isCompanyDocument: event.target.checked } : prev))
                         } className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-50" /><span>Company document (hide from customer)</span></label>
                   <span style={{color: 'var(--text-secondary)'}} className="text-[0.75rem]">

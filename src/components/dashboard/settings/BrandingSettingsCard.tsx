@@ -18,7 +18,7 @@ import {
   Image as ImageIcon
 } from 'lucide-react';
 import { DashboardPanel } from '@/components/dashboard/DashboardSurface';
-import { Button, toast } from '@/components/design-system';
+import { Button, FormField, toast } from '@/components/design-system';
 import { useSiteBranding } from '@/hooks/useSiteBranding';
 
 interface BrandingSettingsCardProps {
@@ -192,7 +192,7 @@ export function BrandingSettingsCard({ canEdit = true }: BrandingSettingsCardPro
                     <span className="hidden sm:inline-block px-2 py-1 rounded-md bg-white/5 border border-white/10 text-slate-300 font-mono text-[11px]">
                       /dashboard
                     </span>
-                    <div className="w-7 h-7 rounded-full bg-[var(--accent-gold)]/20 border border-[var(--accent-gold)] flex items-center justify-center text-[var(--accent-gold)] text-xs font-bold">
+                    <div className="w-7 h-7 rounded-full bg-[var(--accent-gold)]/20 border border-[var(--accent-gold)] flex items-center justify-center text-[var(--accent-gold-text)] text-xs font-bold">
                       {(form.companyName || 'J').charAt(0)}
                     </div>
                   </div>
@@ -323,28 +323,40 @@ export function BrandingSettingsCard({ canEdit = true }: BrandingSettingsCardPro
           {/* Form Fields: Logo URL, Company Name, Tagline */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="md:col-span-1">
-              <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
-                Company Display Name
-              </label>
-              <input value={form.companyName} onChange={(e) => setForm((prev) => ({ ...prev, companyName: e.target.value }))} placeholder="e.g. JACXI SHIPPING" disabled={!canEdit || saving} className="ds-form-field-control w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] px-2.5 py-1.5 text-[0.8125rem] border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]" />
+              <FormField
+                label="Company Display Name"
+                value={form.companyName}
+                onChange={(e) => setForm((prev) => ({ ...prev, companyName: e.target.value }))}
+                placeholder="e.g. JACXI SHIPPING"
+                disabled={!canEdit || saving}
+                size="small"
+              />
             </div>
 
             <div className="md:col-span-1">
-              <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
-                Tagline / Caption
-              </label>
-              <input value={form.companyTagline} onChange={(e) => setForm((prev) => ({ ...prev, companyTagline: e.target.value }))} placeholder="e.g. Vehicle Logistics" disabled={!canEdit || saving} className="ds-form-field-control w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] px-2.5 py-1.5 text-[0.8125rem] border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]" />
+              <FormField
+                label="Tagline / Caption"
+                value={form.companyTagline}
+                onChange={(e) => setForm((prev) => ({ ...prev, companyTagline: e.target.value }))}
+                placeholder="e.g. Vehicle Logistics"
+                disabled={!canEdit || saving}
+                size="small"
+              />
             </div>
 
             <div className="md:col-span-1">
-              <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
-                Logo Public Path / URL
-              </label>
-              <input value={form.logoUrl} onChange={(e) => {
+              <FormField
+                label="Logo Public Path / URL"
+                value={form.logoUrl}
+                onChange={(e) => {
                   setPendingFile(null);
                   setLocalPreviewUrl(null);
                   setForm((prev) => ({ ...prev, logoUrl: e.target.value }));
-                }} placeholder="/main-logo.png or https://..." disabled={!canEdit || saving} className="ds-form-field-control w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] px-2.5 py-1.5 text-[0.8125rem] border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]" />
+                }}
+                placeholder="/main-logo.png or https://..."
+                disabled={!canEdit || saving}
+                size="small"
+              />
             </div>
           </div>
 

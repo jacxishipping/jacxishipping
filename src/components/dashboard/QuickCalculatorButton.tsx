@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Calculator } from 'lucide-react';
 import Modal from '@/components/design-system/Modal';
 import ShipmentCalculator from '@/components/dashboard/ShipmentCalculator';
-import { Button } from '@/components/design-system';
+import { Button, IconButton } from '@/components/design-system';
 
 export default function QuickCalculatorButton({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -12,14 +12,14 @@ export default function QuickCalculatorButton({ compact = false }: { compact?: b
   return (
     <>
       {compact ? (
-        <button
-          type="button"
+        <IconButton
+          icon={<Calculator className="h-5 w-5" />}
+          ariaLabel="Rate calculator"
+          variant="ghost"
+          size="md"
           onClick={() => setOpen(true)}
-          aria-label="Rate calculator"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[rgba(var(--border-rgb),0.4)] hover:text-[var(--text-primary)]"
-        >
-          <Calculator className="h-5 w-5" />
-        </button>
+          className="!h-9 !w-9 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--border-rgb),0.4)] hover:!text-[var(--text-primary)]"
+        />
       ) : (
         <Button
           variant="outline"

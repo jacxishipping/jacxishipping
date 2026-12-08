@@ -166,12 +166,12 @@ export default function InvoiceQuickPeek({
       ) : invoice ? (
         <div style={{display: 'flex', flexDirection: 'column', gap: '20px'}}>
           {/* Summary Financials Banner */}
-          <div style={{padding: '20px', borderRadius: '16px', backgroundColor: 'var(--background, #F9FAFB)', border: '1px solid var(--border, #E5E7EB)', display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
+          <div style={{padding: '20px', borderRadius: '16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
             <div>
-              <span style={{fontWeight: 600, color: 'var(--text-secondary, #6B7280)', textTransform: 'uppercase', letterSpacing: '0.05em'}} className="text-[0.75rem]">
+              <span style={{fontWeight: 600, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em'}} className="text-[0.75rem]">
                 Total Invoiced Amount
               </span>
-              <p style={{fontWeight: 800, fontSize: '1.5rem', color: 'var(--text-primary, #111827)', marginTop: '2px'}}>
+              <p style={{fontWeight: 800, color: 'var(--text-primary)', marginTop: '2px'}} className="text-[1.5rem]">
                 {formatCurrency(invoice.total || 0)}
               </p>
             </div>
@@ -181,31 +181,31 @@ export default function InvoiceQuickPeek({
           {/* Key Metadata Cards */}
           <div style={{display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px'}}>
             {/* Customer */}
-            <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background, #F9FAFB)', border: '1px solid var(--border, #E5E7EB)'}}>
-              <div style={{display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary, #6B7280)', marginBottom: '4px'}}>
+            <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)'}}>
+              <div style={{display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary)', marginBottom: '4px'}}>
                 <User className="w-4 h-4 text-blue-600" />
                 <span style={{fontWeight: 600}} className="text-[0.75rem]">Billed To</span>
               </div>
-              <p style={{whiteSpace: 'nowrap', fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary, #111827)'}} className="truncate">
+              <p style={{whiteSpace: 'nowrap', fontWeight: 700, color: 'var(--text-primary)'}} className="truncate text-sm">
                 {invoice.user?.name || invoice.user?.email || 'Client'}
               </p>
             </div>
 
             {/* Due Date */}
-            <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background, #F9FAFB)', border: '1px solid var(--border, #E5E7EB)'}}>
-              <div style={{display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary, #6B7280)', marginBottom: '4px'}}>
+            <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)'}}>
+              <div style={{display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary)', marginBottom: '4px'}}>
                 <Calendar className="w-4 h-4 text-amber-600" />
                 <span style={{fontWeight: 600}} className="text-[0.75rem]">Payment Due</span>
               </div>
-              <p style={{whiteSpace: 'nowrap', fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary, #111827)'}} className="truncate">
+              <p style={{whiteSpace: 'nowrap', fontWeight: 700, color: 'var(--text-primary)'}} className="truncate text-sm">
                 {invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString() : 'Upon Receipt'}
               </p>
             </div>
 
             {/* Linked Container */}
             {invoice.container && (
-              <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background, #F9FAFB)', border: '1px solid var(--border, #E5E7EB)'}}>
-                <div style={{display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary, #6B7280)', marginBottom: '4px'}}>
+              <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)'}}>
+                <div style={{display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary)', marginBottom: '4px'}}>
                   <Package className="w-4 h-4 text-emerald-600" />
                   <span style={{fontWeight: 600}} className="text-[0.75rem]">Container</span>
                 </div>
@@ -214,7 +214,7 @@ export default function InvoiceQuickPeek({
                   onClick={onClose}
                   style={{ textDecoration: 'none' }}
                 >
-                  <p style={{whiteSpace: 'nowrap', fontWeight: 700, fontSize: '0.875rem', color: 'var(--accent-gold-text, #8D7A1F)', fontFamily: 'monospace', textDecoration: 'underline', textDecorationColor: 'var(--accent-gold)'}} className="truncate">
+                  <p style={{whiteSpace: 'nowrap', fontWeight: 700, color: 'var(--accent-gold-text)', fontFamily: 'monospace', textDecoration: 'underline', textDecorationColor: 'var(--accent-gold)'}} className="truncate text-sm">
                     {invoice.container.containerNumber}
                   </p>
                 </Link>
@@ -223,8 +223,8 @@ export default function InvoiceQuickPeek({
 
             {/* Linked Shipment */}
             {invoice.shipment && (
-              <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background, #F9FAFB)', border: '1px solid var(--border, #E5E7EB)'}}>
-                <div style={{display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary, #6B7280)', marginBottom: '4px'}}>
+              <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)'}}>
+                <div style={{display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary)', marginBottom: '4px'}}>
                   <FileText className="w-4 h-4 text-purple-600" />
                   <span style={{fontWeight: 600}} className="text-[0.75rem]">Cargo Vehicle</span>
                 </div>
@@ -233,7 +233,7 @@ export default function InvoiceQuickPeek({
                   onClick={onClose}
                   style={{ textDecoration: 'none' }}
                 >
-                  <p style={{whiteSpace: 'nowrap', fontWeight: 700, fontSize: '0.875rem', color: 'var(--accent-gold-text, #8D7A1F)', textDecoration: 'underline', textDecorationColor: 'var(--accent-gold)'}} className="truncate">
+                  <p style={{whiteSpace: 'nowrap', fontWeight: 700, color: 'var(--accent-gold-text)', textDecoration: 'underline', textDecorationColor: 'var(--accent-gold)'}} className="truncate text-sm">
                     {[invoice.shipment.vehicleYear, invoice.shipment.vehicleMake, invoice.shipment.vehicleModel].filter(Boolean).join(' ') || 'Vehicle'}
                   </p>
                 </Link>
@@ -243,27 +243,27 @@ export default function InvoiceQuickPeek({
 
           {/* Line Items List */}
           <div style={{display: 'flex', flexDirection: 'column', gap: '12px'}}>
-            <p style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary, #111827)'}}>
+            <p style={{fontWeight: 700, color: 'var(--text-primary)'}} className="text-sm">
               Itemized Line Items ({invoice.items?.length || 0})
             </p>
 
             {invoice.items && invoice.items.length > 0 ? (
-              <div style={{border: '1px solid var(--border, #E5E7EB)', borderRadius: '16px', overflow: 'hidden', backgroundColor: 'var(--panel, #FFFFFF)'}}>
-                <div className="grid grid-cols-12 bg-[var(--background,#F9FAFB)] px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary,#6B7280)] border-b border-[var(--border,#E5E7EB)]">
+              <div style={{border: '1px solid var(--border)', borderRadius: '16px', overflow: 'hidden', backgroundColor: 'var(--panel)'}}>
+                <div className="grid grid-cols-12 bg-[var(--background)] px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)] border-b border-[var(--border)]">
                   <div className="col-span-7">Description</div>
                   <div className="col-span-2 text-center">Qty</div>
                   <div className="col-span-3 text-right">Amount</div>
                 </div>
-                <div className="divide-y divide-[var(--border,#E5E7EB)] max-h-[220px] overflow-y-auto">
+                <div className="divide-y divide-[var(--border)] max-h-[220px] overflow-y-auto">
                   {invoice.items.map((item) => (
                     <div key={item.id} className="grid grid-cols-12 items-center px-3 py-2 text-xs">
-                      <div className="col-span-7 font-medium text-[var(--text-primary,#111827)] truncate">
+                      <div className="col-span-7 font-medium text-[var(--text-primary)] truncate">
                         {item.description}
                       </div>
                       <div className="col-span-2 text-center text-gray-500">
                         {item.quantity}
                       </div>
-                      <div className="col-span-3 text-right font-semibold text-[var(--text-primary,#111827)]">
+                      <div className="col-span-3 text-right font-semibold text-[var(--text-primary)]">
                         {formatCurrency(item.total)}
                       </div>
                     </div>
@@ -271,7 +271,7 @@ export default function InvoiceQuickPeek({
                 </div>
               </div>
             ) : (
-              <div style={{padding: '24px', border: '1px dashed var(--border, #E5E7EB)', borderRadius: '16px', textAlign: 'center', color: 'var(--text-secondary, #6B7280)'}}>
+              <div style={{padding: '24px', border: '1px dashed var(--border)', borderRadius: '16px', textAlign: 'center', color: 'var(--text-secondary)'}}>
                 <p className="text-[0.875rem]">No individual line items specified.</p>
               </div>
             )}

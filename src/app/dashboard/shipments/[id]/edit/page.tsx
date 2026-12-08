@@ -11,7 +11,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft, Upload, X, Loader2, Package, User, CheckCircle, Save, AlertCircle, Zap } from 'lucide-react';
 
 import { DashboardSurface, DashboardPanel } from '@/components/dashboard/DashboardSurface';
-import { Autocomplete, PageHeader, Button, FormField, toast, EmptyState, FormPageSkeleton } from '@/components/design-system';
+import { Autocomplete, PageHeader, Button, FormField, toast, EmptyState, FormPageSkeleton, IconButton, BareSelect } from '@/components/design-system';
 import ShipmentWorkflowStrip from '@/components/shipments/ShipmentWorkflowStrip';
 import AuctionSmartFillModal from '@/components/shipments/AuctionSmartFillModal';
 import type { ParsedAuctionData } from '@/lib/auction-smart-parser';
@@ -740,27 +740,21 @@ export default function EditShipmentPage() {
                 </JXBox>
 
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                  <label className="text-sm leading-relaxed" htmlFor="serviceType" style={{display: 'block', fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>
+                  <label className="text-sm leading-relaxed" htmlFor="serviceType" style={{display: 'block', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>
                     Service Type *
                   </label>
-                  <select
+                  <BareSelect
                     id="serviceType"
                     {...register('serviceType')}
-                    style={{
-                      width: '100%',
-                      padding: '10px 12px',
-                      borderRadius: '16px',
-                      border: errors.serviceType ? '2px solid var(--error)' : '1px solid rgba(var(--border-rgb), 0.9)',
-                      backgroundColor: 'var(--background)',
-                      color: 'var(--text-primary)',
-                      fontSize: '0.875rem',
-                    }}
-                  >
-                    <option value="SHIPPING_ONLY">Shipping Only</option>
-                    <option value="PURCHASE_AND_SHIPPING">Purchase + Shipping</option>
-                  </select>
+                    size="medium"
+                    error={!!errors.serviceType}
+                    options={[
+                      { value: 'SHIPPING_ONLY', label: 'Shipping Only' },
+                      { value: 'PURCHASE_AND_SHIPPING', label: 'Purchase + Shipping' },
+                    ]}
+                  />
                   {errors.serviceType && (
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--error)', marginTop: '4px'}}>
+                    <p className="text-xs leading-relaxed" style={{ color: 'var(--error)', marginTop: '4px' }}>
                       {errors.serviceType.message}
                     </p>
                   )}
@@ -779,35 +773,29 @@ export default function EditShipmentPage() {
                 )}
 
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                  <label className="text-sm leading-relaxed" htmlFor="vehicleType" style={{display: 'block', fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>
+                  <label className="text-sm leading-relaxed" htmlFor="vehicleType" style={{display: 'block', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>
                     Vehicle Type *
                   </label>
-                  <select
+                  <BareSelect
                     id="vehicleType"
                     {...register('vehicleType')}
-                    style={{
-                      width: '100%',
-                      padding: '10px 12px',
-                      borderRadius: '16px',
-                      border: errors.vehicleType ? '2px solid var(--error)' : '1px solid rgba(var(--border-rgb), 0.9)',
-                      backgroundColor: 'var(--background)',
-                      color: 'var(--text-primary)',
-                      fontSize: '0.875rem',
-                    }}
-                  >
-                    <option value="">Select type</option>
-                    <option value="sedan">Sedan</option>
-                    <option value="suv">SUV</option>
-                    <option value="truck">Truck</option>
-                    <option value="motorcycle">Motorcycle</option>
-                    <option value="van">Van</option>
-                    <option value="coupe">Coupe</option>
-                    <option value="convertible">Convertible</option>
-                    <option value="wagon">Wagon</option>
-                    <option value="other">Other</option>
-                  </select>
+                    size="medium"
+                    error={!!errors.vehicleType}
+                    options={[
+                      { value: '', label: 'Select type' },
+                      { value: 'sedan', label: 'Sedan' },
+                      { value: 'suv', label: 'SUV' },
+                      { value: 'truck', label: 'Truck' },
+                      { value: 'motorcycle', label: 'Motorcycle' },
+                      { value: 'van', label: 'Van' },
+                      { value: 'coupe', label: 'Coupe' },
+                      { value: 'convertible', label: 'Convertible' },
+                      { value: 'wagon', label: 'Wagon' },
+                      { value: 'other', label: 'Other' },
+                    ]}
+                  />
                   {errors.vehicleType && (
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--error)', marginTop: '4px'}}>
+                    <p className="text-xs leading-relaxed" style={{ color: 'var(--error)', marginTop: '4px' }}>
                       {errors.vehicleType.message}
                     </p>
                   )}
@@ -857,7 +845,7 @@ export default function EditShipmentPage() {
                         </Button>
                       </JXBox>
                     </JXBox>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '6px'}}>
+                    <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)', marginTop: '6px' }}>
                       Use <strong className="text-amber-400 font-semibold">Smart Paste</strong> for instant proxy-free fill, or enter a lot number.
                     </p>
                   </JXBox>
@@ -870,16 +858,16 @@ export default function EditShipmentPage() {
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '10px'}}>
                         <Loader2 className="w-4 h-4 text-amber-400 animate-spin" />
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+                        <p className="text-sm leading-relaxed" style={{fontWeight: 600, color: 'var(--text-primary)'}}>
                           {lotFetchStage || `Fetching ${watch('auctionName') || 'Auction'} Lot Data...`}
                         </p>
                       </JXBox>
-                      <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--accent-gold)'}}>
+                      <p className="text-sm leading-relaxed" style={{fontWeight: 700, color: 'var(--accent-gold-text)'}}>
                         {lotFetchProgress}%
                       </p>
                     </JXBox>
                     <div role="progressbar" aria-valuenow={lotFetchProgress} aria-valuemin={0} aria-valuemax={100} className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--border)]" style={{height: '8px', borderRadius: '32px', backgroundColor: 'rgba(var(--border-rgb), 0.25)'}}><div className="h-full rounded-full transition-all duration-300" style={{ width: `${lotFetchProgress}%`, backgroundColor: 'var(--accent-gold)' }} /></div>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+                    <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
                       Retrieving vehicle specifications, color, keys, damage, and high-resolution photo gallery
                     </p>
                   </JXBox>
@@ -918,7 +906,7 @@ export default function EditShipmentPage() {
                                 cursor: 'pointer',
                             }}
                         />
-                        <label className="text-sm leading-relaxed" htmlFor="hasKey" style={{fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)', cursor: 'pointer'}}>
+                        <label className="text-sm leading-relaxed" htmlFor="hasKey" style={{fontWeight: 500, color: 'var(--text-primary)', cursor: 'pointer'}}>
                             Has Key
                         </label>
                     </JXBox>
@@ -935,7 +923,7 @@ export default function EditShipmentPage() {
                                 cursor: 'pointer',
                             }}
                         />
-                        <label className="text-sm leading-relaxed" htmlFor="hasTitle" style={{fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)', cursor: 'pointer'}}>
+                        <label className="text-sm leading-relaxed" htmlFor="hasTitle" style={{fontWeight: 500, color: 'var(--text-primary)', cursor: 'pointer'}}>
                             Has Title
                         </label>
                     </JXBox>
@@ -943,26 +931,19 @@ export default function EditShipmentPage() {
 
                 {watch('hasTitle') && (
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                        <label className="text-sm leading-relaxed" htmlFor="titleStatus" style={{display: 'block', fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>
+                        <label className="text-sm leading-relaxed" htmlFor="titleStatus" style={{display: 'block', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>
                             Title Status
                         </label>
-                        <select
+                        <BareSelect
                             id="titleStatus"
                             {...register('titleStatus')}
-                            style={{
-                                width: '100%',
-                                padding: '10px 12px',
-                                borderRadius: '16px',
-                                border: '1px solid rgba(var(--border-rgb), 0.9)',
-                                backgroundColor: 'var(--background)',
-                                color: 'var(--text-primary)',
-                                fontSize: '0.875rem',
-                            }}
-                        >
-                            <option value="">Select status</option>
-                            <option value="PENDING">Pending</option>
-                            <option value="DELIVERED">Delivered</option>
-                        </select>
+                            size="medium"
+                            options={[
+                                { value: '', label: 'Select status' },
+                                { value: 'PENDING', label: 'Pending' },
+                                { value: 'DELIVERED', label: 'Delivered' },
+                            ]}
+                        />
                     </JXBox>
                 )}
               </JXBox>
@@ -983,34 +964,34 @@ export default function EditShipmentPage() {
 
                 {isDispatchManaged && dispatchWorkflowContext && (
                   <JXBox padding="none" border={false} style={{borderRadius: '16px', border: '1px solid rgba(234, 179, 8, 0.3)', backgroundColor: 'rgba(234, 179, 8, 0.08)', padding: '16px'}}>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px'}}>
+                    <p className="text-sm leading-relaxed" style={{fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px'}}>
                       Workflow Controlled By Dispatch
                     </p>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)', marginBottom: '12px'}}>
+                    <p className="text-[0.8125rem] leading-relaxed" style={{ color: 'var(--text-secondary)', marginBottom: '12px' }}>
                       This shipment is currently assigned to dispatch, so status and container assignment are read-only here until the port handoff is completed.
                     </p>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}} className="grid-cols-1 sm:grid-cols-3">
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
+                        <p className="text-xs leading-relaxed" style={{textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
                           Shipment Status
                         </p>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+                        <p className="text-sm leading-relaxed" style={{fontWeight: 600, color: 'var(--text-primary)'}}>
                           {formatWorkflowStatus(dispatchWorkflowContext.shipmentStatus)}
                         </p>
                       </JXBox>
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
+                        <p className="text-xs leading-relaxed" style={{textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
                           Dispatch Reference
                         </p>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+                        <p className="text-sm leading-relaxed" style={{fontWeight: 600, color: 'var(--text-primary)'}}>
                           {dispatchWorkflowContext.dispatchReference || dispatchWorkflowContext.dispatchId}
                         </p>
                       </JXBox>
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
+                        <p className="text-xs leading-relaxed" style={{textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
                           Dispatch Status
                         </p>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+                        <p className="text-sm leading-relaxed" style={{fontWeight: 600, color: 'var(--text-primary)'}}>
                           {formatWorkflowStatus(dispatchWorkflowContext.dispatchStatus)}
                         </p>
                       </JXBox>
@@ -1020,34 +1001,34 @@ export default function EditShipmentPage() {
 
                 {isTransitManaged && transitWorkflowContext && (
                   <JXBox padding="none" border={false} style={{borderRadius: '16px', border: '1px solid rgba(99, 102, 241, 0.28)', backgroundColor: 'rgba(99, 102, 241, 0.08)', padding: '16px'}}>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px'}}>
+                    <p className="text-sm leading-relaxed" style={{fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px'}}>
                       Workflow Controlled By Transit
                     </p>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)', marginBottom: '12px'}}>
+                    <p className="text-[0.8125rem] leading-relaxed" style={{ color: 'var(--text-secondary)', marginBottom: '12px' }}>
                       This shipment is already assigned to a transit, so status and container assignment are read-only here.
                     </p>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}} className="grid-cols-1 sm:grid-cols-3">
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
+                        <p className="text-xs leading-relaxed" style={{textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
                           Shipment Status
                         </p>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+                        <p className="text-sm leading-relaxed" style={{fontWeight: 600, color: 'var(--text-primary)'}}>
                           {formatWorkflowStatus(transitWorkflowContext.shipmentStatus)}
                         </p>
                       </JXBox>
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
+                        <p className="text-xs leading-relaxed" style={{textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
                           Transit Reference
                         </p>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+                        <p className="text-sm leading-relaxed" style={{fontWeight: 600, color: 'var(--text-primary)'}}>
                           {transitWorkflowContext.transitReference || transitWorkflowContext.transitId}
                         </p>
                       </JXBox>
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
+                        <p className="text-xs leading-relaxed" style={{textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
                           Transit Status
                         </p>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+                        <p className="text-sm leading-relaxed" style={{fontWeight: 600, color: 'var(--text-primary)'}}>
                           {formatWorkflowStatus(transitWorkflowContext.transitStatus)}
                         </p>
                       </JXBox>
@@ -1056,7 +1037,7 @@ export default function EditShipmentPage() {
                 )}
 
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                  <label className="text-sm leading-relaxed" htmlFor="userId" style={{display: 'block', fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>
+                  <label className="text-sm leading-relaxed" htmlFor="userId" style={{display: 'block', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>
                     Select Customer *
                   </label>
                   {loadingUsers ? (
@@ -1078,28 +1059,22 @@ export default function EditShipmentPage() {
 
                 {!isTransitManaged && !isDispatchManaged && (
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                    <label className="text-sm leading-relaxed" htmlFor="status" style={{display: 'block', fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>
+                    <label className="text-sm leading-relaxed" htmlFor="status" style={{display: 'block', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>
                       Shipment Status *
                     </label>
-                    <select
+                    <BareSelect
                       id="status"
                       {...register('status')}
-                      style={{
-                        width: '100%',
-                        padding: '10px 12px',
-                        borderRadius: '16px',
-                        border: errors.status ? '2px solid var(--error)' : '1px solid rgba(var(--border-rgb), 0.9)',
-                        backgroundColor: 'var(--background)',
-                        color: 'var(--text-primary)',
-                        fontSize: '0.875rem',
-                      }}
-                    >
-                      <option value="ON_HAND">On Hand</option>
-                      <option value="IN_TRANSIT">In Transit</option>
-                      <option value="RELEASED">Released</option>
-                    </select>
+                      size="medium"
+                      error={!!errors.status}
+                      options={[
+                        { value: 'ON_HAND', label: 'On Hand' },
+                        { value: 'IN_TRANSIT', label: 'In Transit' },
+                        { value: 'RELEASED', label: 'Released' },
+                      ]}
+                    />
                     {errors.status && (
-                      <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--error)', marginTop: '4px'}}>
+                      <p className="text-xs leading-relaxed" style={{ color: 'var(--error)', marginTop: '4px' }}>
                         {errors.status.message}
                       </p>
                     )}
@@ -1108,7 +1083,7 @@ export default function EditShipmentPage() {
 
                 {!isTransitManaged && !isDispatchManaged && statusValue === 'IN_TRANSIT' && (
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                    <label className="text-sm leading-relaxed" htmlFor="containerId" style={{display: 'block', fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>
+                    <label className="text-sm leading-relaxed" htmlFor="containerId" style={{display: 'block', fontWeight: 500, color: 'var(--text-primary)', marginBottom: '8px'}}>
                       Container *
                     </label>
                                         <Autocomplete
@@ -1178,7 +1153,7 @@ export default function EditShipmentPage() {
                                             <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
                                                 Click to upload vehicle photos
                                             </p>
-                                            <span className="text-xs text-[var(--text-secondary)] text-[var(--text-secondary)]" style={{fontSize: '0.6875rem'}}>
+                                            <span className="text-[0.6875rem] text-[var(--text-secondary)] text-[var(--text-secondary)]">
                                                 PNG, JPG, WebP up to 10MB (Multiple files supported, auto-compressed)
                                             </span>
                                         </>
@@ -1190,10 +1165,10 @@ export default function EditShipmentPage() {
                             {Object.keys(uploadProgress).filter(id => !id.includes('arrival')).length > 0 && (
                                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px'}}>
                                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px'}}>
-                                        <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)'}}>
+                                        <p className="text-sm leading-relaxed" style={{fontWeight: 500, color: 'var(--text-primary)'}}>
                                             Uploading {Object.keys(uploadProgress).filter(id => !id.includes('arrival')).length} photo{Object.keys(uploadProgress).filter(id => !id.includes('arrival')).length !== 1 ? 's' : ''}...
                                         </p>
-                                        <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 500, color: 'var(--accent-gold)'}}>
+                                        <p className="text-sm leading-relaxed" style={{fontWeight: 500, color: 'var(--accent-gold-text)'}}>
                                             {vehiclePhotosProgress}%
                                         </p>
                                     </JXBox>
@@ -1206,13 +1181,14 @@ export default function EditShipmentPage() {
                                     {vehiclePhotos.map((photo, index) => (
                                         <JXBox padding="none" border={false} key={index} style={{backgroundColor: 'transparent', position: 'relative', aspectRatio: '1', borderRadius: '16px', overflow: 'hidden', border: '1px solid var(--border)'}}>
                                             <Image src={photo} alt={`Vehicle ${index + 1}`} fill className="object-cover" unoptimized />
-                                            <button
-                                                type="button"
+                                            <IconButton
+                                                ariaLabel={`Remove vehicle photo ${index + 1}`}
+                                                icon={<X className="w-3 h-3" />}
+                                                variant="danger"
+                                                size="sm"
                                                 onClick={() => removePhoto(index, false)}
-                                                className="absolute top-2 right-2 bg-red-500 rounded-full p-1 hover:bg-red-600 transition-colors z-10"
-                                            >
-                                                <X className="w-3 h-3 text-white" />
-                                            </button>
+                                                className="absolute top-2 right-2 !h-5 !w-5 !min-w-0 !rounded-full !p-1 z-10"
+                                            />
                                         </JXBox>
                                     ))}
                                 </JXBox>
@@ -1263,7 +1239,7 @@ export default function EditShipmentPage() {
                                             <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
                                                 Click to upload arrival photos
                                             </p>
-                                            <span className="text-xs text-[var(--text-secondary)] text-[var(--text-secondary)]" style={{fontSize: '0.6875rem'}}>
+                                            <span className="text-[0.6875rem] text-[var(--text-secondary)] text-[var(--text-secondary)]">
                                                 PNG, JPG, WebP up to 10MB (Multiple files supported, auto-compressed)
                                             </span>
                                         </>
@@ -1275,10 +1251,10 @@ export default function EditShipmentPage() {
                             {Object.keys(uploadProgress).filter(id => id.includes('arrival')).length > 0 && (
                                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px'}}>
                                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px'}}>
-                                        <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)'}}>
+                                        <p className="text-sm leading-relaxed" style={{fontWeight: 500, color: 'var(--text-primary)'}}>
                                             Uploading {Object.keys(uploadProgress).filter(id => id.includes('arrival')).length} photo{Object.keys(uploadProgress).filter(id => id.includes('arrival')).length !== 1 ? 's' : ''}...
                                         </p>
-                                        <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 500, color: 'var(--accent-gold)'}}>
+                                        <p className="text-sm leading-relaxed" style={{fontWeight: 500, color: 'var(--accent-gold-text)'}}>
                                             {arrivalPhotosProgress}%
                                         </p>
                                     </JXBox>
@@ -1291,13 +1267,14 @@ export default function EditShipmentPage() {
                                     {arrivalPhotos.map((photo, index) => (
                                         <JXBox padding="none" border={false} key={index} style={{backgroundColor: 'transparent', position: 'relative', aspectRatio: '1', borderRadius: '16px', overflow: 'hidden', border: '1px solid var(--border)'}}>
                                             <Image src={photo} alt={`Arrival ${index + 1}`} fill className="object-cover" unoptimized />
-                                            <button
-                                                type="button"
+                                            <IconButton
+                                                ariaLabel={`Remove arrival photo ${index + 1}`}
+                                                icon={<X className="w-3 h-3" />}
+                                                variant="danger"
+                                                size="sm"
                                                 onClick={() => removePhoto(index, true)}
-                                                className="absolute top-2 right-2 bg-red-500 rounded-full p-1 hover:bg-red-600 transition-colors z-10"
-                                            >
-                                                <X className="w-3 h-3 text-white" />
-                                            </button>
+                                                className="absolute top-2 right-2 !h-5 !w-5 !min-w-0 !rounded-full !p-1 z-10"
+                                            />
                                         </JXBox>
                                     ))}
                                 </JXBox>
