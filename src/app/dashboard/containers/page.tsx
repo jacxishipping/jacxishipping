@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import { JXBox } from '@/components/design-system/JxCompat';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
@@ -21,6 +21,19 @@ import { useConfirmAction } from '@/components/ui/ConfirmActionProvider';
 import { getContainerDemurrageInfo } from '@/lib/container-demurrage';
 import { TrackingSourceBadge } from '@/components/tracking/TrackingSourceBadge';
 
+function subscribeToHydration() {
+  return () => {};
+}
+
+function readBulkViewPreference() {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem('jacxi.containers_view_mode') === 'bulk';
+  } catch {
+    return false;
+  }
+}
+
 function AnchoredMenu({
   anchorEl,
   onClose,
@@ -31,19 +44,30 @@ function AnchoredMenu({
   children: React.ReactNode;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState({ top: 0, left: 0 });
-  useEffect(() => {
-    if (!anchorEl) return;
+  const [viewportSize, setViewportSize] = useState({ width: 0, height: 0 });
+
+  // Measure the anchor during render so the menu is placed correctly on its
+  // first paint; re-measure when the viewport changes size.
+  const pos = (() => {
+    if (!anchorEl || typeof window === 'undefined') return { top: 0, left: 0 };
     const r = anchorEl.getBoundingClientRect();
     const width = 200;
-    const left = Math.max(8, Math.min(window.innerWidth - width - 8, r.right - width));
+    const viewportWidth = viewportSize.width || window.innerWidth;
+    const viewportHeight = viewportSize.height || window.innerHeight;
+    const left = Math.max(8, Math.min(viewportWidth - width - 8, r.right - width));
     const estHeight = 380;
     const top =
-      r.bottom + 4 + estHeight > window.innerHeight && r.top - estHeight > 8
+      r.bottom + 4 + estHeight > viewportHeight && r.top - estHeight > 8
         ? Math.max(8, r.top - estHeight - 4)
         : r.bottom + 4;
-    setPos({ top, left });
-  }, [anchorEl]);
+    return { top, left };
+  })();
+
+  useEffect(() => {
+    const handleResize = () => setViewportSize({ width: window.innerWidth, height: window.innerHeight });
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
   useEffect(() => {
     if (!anchorEl) return;
     const handleDown = (e: MouseEvent) => {
@@ -149,7 +173,10 @@ export default function ContainersPage() {
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
-  const [showBulkTable, setShowBulkTable] = useState(false);
+  const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
+  const [showBulkTablePreference, setShowBulkTablePreference] = useState(readBulkViewPreference);
+  // Match the server's card layout until hydration can apply the saved preference.
+  const showBulkTable = hydrated && showBulkTablePreference;
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [selectedContainer, setSelectedContainer] = useState<Container | null>(null);
   const [quickPeekContainerId, setQuickPeekContainerId] = useState<string | null>(null);
@@ -158,23 +185,18 @@ export default function ContainersPage() {
   const [showOceanTracker, setShowOceanTracker] = useState(false);
   const [activeOceanContainerId, setActiveOceanContainerId] = useState<string | null>(null);
   const [refreshingTracking, setRefreshingTracking] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
   const router = useRouter();
   const { data: session } = useSession();
   const isAdmin = session?.user?.role === 'admin';
 
   useEffect(() => {
-    try {
-      const savedMode = window.localStorage.getItem('jacxi.containers_view_mode');
-      if (savedMode === 'bulk') {
-        setShowBulkTable(true);
-      }
-    } catch {
-      // ignore storage errors
-    }
+    const intervalId = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(intervalId);
   }, []);
 
   const handleToggleViewMode = () => {
-    setShowBulkTable((prev) => {
+    setShowBulkTablePreference((prev) => {
       const next = !prev;
       try {
         window.localStorage.setItem('jacxi.containers_view_mode', next ? 'bulk' : 'cards');
@@ -206,14 +228,8 @@ export default function ContainersPage() {
     });
   };
 
-  useEffect(() => {
-    fetchContainers();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [statusFilter, searchQuery]);
-
-  const fetchContainers = async () => {
+  const fetchContainers = async (options: { silent?: boolean } = {}) => {
     try {
-      setLoading(true);
       const params = new URLSearchParams({ all: 'true' });
 
       if (statusFilter !== 'all' && statusFilter !== 'demurrage_risk') {
@@ -233,9 +249,16 @@ export default function ContainersPage() {
     } catch (error) {
       console.error('Error fetching containers:', error);
     } finally {
-      setLoading(false);
+      if (!options.silent) setLoading(false);
     }
   };
+
+  useEffect(() => {
+    (async () => {
+      await fetchContainers({ silent: true });
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [statusFilter, searchQuery]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -707,7 +730,7 @@ export default function ContainersPage() {
           if (!activeContainer) return null;
 
           const etaDays = activeContainer.estimatedArrival 
-            ? Math.max(1, Math.ceil((new Date(activeContainer.estimatedArrival).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+            ? Math.max(1, Math.ceil((new Date(activeContainer.estimatedArrival).getTime() - now) / (1000 * 60 * 60 * 24)))
             : 9;
 
           return (

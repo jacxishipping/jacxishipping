@@ -188,6 +188,36 @@ export default function OperationsFlowCanvas({
 
   const canvasRef = useRef<HTMLDivElement>(null);
   const nodeRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  // Measured node sizes live in state so render never reads refs. They are
+  // filled in by a ResizeObserver after the node elements mount.
+  const [nodeSizes, setNodeSizes] = useState<Map<string, { width: number; height: number }>>(new Map());
+  const nodeSizeObserverRef = useRef<ResizeObserver | null>(null);
+
+  useEffect(() => {
+    const observer = new ResizeObserver((entries) => {
+      setNodeSizes((prev) => {
+        let changed = false;
+        const next = new Map(prev);
+        for (const entry of entries) {
+          const id = (entry.target as HTMLElement).dataset.nodeId;
+          if (!id) continue;
+          const { width, height } = entry.contentRect;
+          const existing = next.get(id);
+          if (!existing || existing.width !== width || existing.height !== height) {
+            next.set(id, { width, height });
+            changed = true;
+          }
+        }
+        return changed ? next : prev;
+      });
+    });
+    nodeSizeObserverRef.current = observer;
+    nodeRefs.current.forEach((el) => observer.observe(el));
+    return () => {
+      observer.disconnect();
+      nodeSizeObserverRef.current = null;
+    };
+  }, []);
 
   // Auto layout on initial load if no nodes exist
   const initAutoLayout = useCallback(() => {
@@ -260,7 +290,10 @@ export default function OperationsFlowCanvas({
   // Initial layout if canvas is empty
   useEffect(() => {
     if (nodes.length === 0 && (shipments.length > 0 || dispatches.length > 0 || containers.length > 0)) {
-      initAutoLayout();
+      // Defer so the layout's state updates are not applied synchronously
+      // from within the effect body.
+      const handle = setTimeout(initAutoLayout, 0);
+      return () => clearTimeout(handle);
     }
   }, [shipments.length, dispatches.length, containers.length, nodes.length, initAutoLayout]);
 
@@ -385,9 +418,9 @@ export default function OperationsFlowCanvas({
       const node = nodes.find((n) => n.id === nodeId);
       if (!node) return { x: 0, y: 0 };
 
-      const el = nodeRefs.current.get(nodeId);
-      const width = el?.offsetWidth || 280;
-      const height = el?.offsetHeight || 140;
+      const size = nodeSizes.get(nodeId);
+      const width = size?.width || 280;
+      const height = size?.height || 140;
 
       if (side === 'input') {
         return { x: node.x, y: node.y + height / 2 };
@@ -395,7 +428,7 @@ export default function OperationsFlowCanvas({
         return { x: node.x + width, y: node.y + height / 2 };
       }
     },
-    [nodes]
+    [nodes, nodeSizes]
   );
 
   // Mouse move handler for canvas & wiring
@@ -982,9 +1015,11 @@ export default function OperationsFlowCanvas({
               return (
                 <div
                   key={node.id}
+                  data-node-id={node.id}
                   ref={(el) => {
                     if (el) nodeRefs.current.set(node.id, el);
                     else nodeRefs.current.delete(node.id);
+                    if (el) nodeSizeObserverRef.current?.observe(el);
                   }}
                   style={{
                     left: `${node.x}px`,

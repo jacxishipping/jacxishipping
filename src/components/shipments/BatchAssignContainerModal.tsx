@@ -34,17 +34,8 @@ export function BatchAssignContainerModal({
   const [selectedContainerId, setSelectedContainerId] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState('');
 
-  useEffect(() => {
-    if (open) {
-      fetchActiveContainers();
-      setSelectedContainerId('');
-      setSearchQuery('');
-    }
-  }, [open]);
-
   const fetchActiveContainers = async () => {
     try {
-      setLoading(true);
       const res = await fetch('/api/containers?status=active&limit=50', { cache: 'no-store' });
       const data = await res.json();
       if (res.ok) {
@@ -58,6 +49,25 @@ export function BatchAssignContainerModal({
       setLoading(false);
     }
   };
+
+  // Reset the dialog's inputs as it opens (during render, like the effect did)
+  // and load the container list.
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) {
+      setSelectedContainerId('');
+      setSearchQuery('');
+      setLoading(true);
+    }
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    (async () => {
+      await fetchActiveContainers();
+    })();
+  }, [open]);
 
   const handleConfirmAssignment = async () => {
     if (!selectedContainerId) {

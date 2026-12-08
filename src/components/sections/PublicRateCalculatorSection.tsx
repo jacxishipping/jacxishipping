@@ -27,22 +27,29 @@ export default function PublicRateCalculatorSection() {
   const [origin, setOrigin] = useState(origins[0]);
   const [dest, setDest] = useState(destinations[0]);
   const [vType, setVType] = useState(vehicleTypes[1]);
-  const [originRate, setOriginRate] = useState<number | null>(null);
-  const [rateStatus, setRateStatus] = useState<'loading' | 'available' | 'unavailable'>('loading');
+
+  // Corridors without an origin state are priced directly by dispatch, so no
+  // rate lookup runs for them. The fetch state is tagged with the origin it
+  // belongs to and the displayed status is derived: a result for another
+  // origin reads as "loading", so switching origins never shows a stale rate.
+  const [rateFetch, setRateFetch] = useState<{
+    originState: string | null;
+    rate: number | null;
+    status: 'loading' | 'available' | 'unavailable';
+  }>({ originState: origins[0].stateCode, rate: null, status: 'loading' });
 
   useEffect(() => {
-    if (!origin.stateCode) {
-      setOriginRate(null);
-      setRateStatus('unavailable');
-      return;
-    }
+    if (!origin.stateCode) return;
 
+    const stateCode = origin.stateCode;
     const controller = new AbortController();
-    setRateStatus('loading');
     const timeout = setTimeout(() => {
       controller.abort();
-      setOriginRate(null);
-      setRateStatus('unavailable');
+      // Yield first so the abort/unavailable update is not applied
+      // synchronously from within the effect's timeout callback.
+      queueMicrotask(() =>
+        setRateFetch({ originState: stateCode, rate: null, status: 'unavailable' })
+      );
     }, 10000);
 
     fetch(`/api/public/shipping-rate-estimate?originState=${origin.stateCode}`, { signal: controller.signal })
@@ -53,13 +60,11 @@ export default function PublicRateCalculatorSection() {
       .then((data) => {
         const rate = data?.estimate?.averageBaseRate;
         if (typeof rate !== 'number' || rate <= 0) throw new Error('Rate unavailable');
-        setOriginRate(rate);
-        setRateStatus('available');
+        setRateFetch({ originState: stateCode, rate, status: 'available' });
       })
       .catch((error: unknown) => {
         if ((error as { name?: string }).name !== 'AbortError') {
-          setOriginRate(null);
-          setRateStatus('unavailable');
+          setRateFetch({ originState: stateCode, rate: null, status: 'unavailable' });
         }
       });
 
@@ -69,7 +74,17 @@ export default function PublicRateCalculatorSection() {
     };
   }, [origin.stateCode]);
 
-  const basePrice = originRate === null ? null : (originRate + dest.price) * vType.multiplier;
+  const rateStatus = origin.stateCode
+    ? rateFetch.originState === origin.stateCode
+      ? rateFetch.status
+      : 'loading'
+    : 'unavailable';
+  const currentOriginRate =
+    rateFetch.originState === origin.stateCode && rateFetch.status === 'available'
+      ? rateFetch.rate
+      : null;
+
+  const basePrice = currentOriginRate === null ? null : (currentOriginRate + dest.price) * vType.multiplier;
 
   const handleRequestQuote = () => {
     window.dispatchEvent(
@@ -211,13 +226,13 @@ export default function PublicRateCalculatorSection() {
               <div className="flex items-center justify-between gap-4">
                 <dt className="text-[#5F6368]">Origin transport</dt>
                 <dd className="font-medium text-[#1C1C1E] tabular-nums">
-                  {originRate === null ? 'Custom quote' : `$${(originRate * vType.multiplier).toLocaleString()}`}
+                  {currentOriginRate === null ? 'Custom quote' : `$${(currentOriginRate * vType.multiplier).toLocaleString()}`}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-4">
                 <dt className="text-[#5F6368]">Ocean & export transit</dt>
                 <dd className="font-medium text-[#1C1C1E] tabular-nums">
-                  {originRate === null ? 'Included in firm quote' : `$${(dest.price * vType.multiplier).toLocaleString()}`}
+                  {currentOriginRate === null ? 'Included in firm quote' : `$${(dest.price * vType.multiplier).toLocaleString()}`}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-4">

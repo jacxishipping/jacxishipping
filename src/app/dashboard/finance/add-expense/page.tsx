@@ -52,15 +52,6 @@ function AddExpensePageContent() {
   const [success, setSuccess] = useState('');
   const [loadingShipments, setLoadingShipments] = useState(true);
 
-  useEffect(() => {
-    if (status === 'loading') return;
-    if (!session || session.user?.role !== 'admin') {
-      router.replace('/dashboard');
-      return;
-    }
-    fetchShipments();
-  }, [session, status, router]);
-
   const fetchShipments = async () => {
     try {
       setLoadingShipments(true);
@@ -75,6 +66,18 @@ function AddExpensePageContent() {
       setLoadingShipments(false);
     }
   };
+
+  useEffect(() => {
+    if (status === 'loading') return;
+    if (!session || session.user?.role !== 'admin') {
+      router.replace('/dashboard');
+      return;
+    }
+    const timer = setTimeout(() => {
+      void fetchShipments();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [session, status, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

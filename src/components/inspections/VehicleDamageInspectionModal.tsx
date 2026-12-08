@@ -121,19 +121,15 @@ export default function VehicleDamageInspectionModal({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Initialize inspector name from session
-  useEffect(() => {
-    if (session?.user?.name && !inspectorName) {
-      setInspectorName(session.user.name);
-    }
-  }, [session, inspectorName]);
+  // Initialize inspector name from session (applied during render so no state sync effect is needed)
+  const effectiveInspectorName = inspectorName || session?.user?.name || '';
 
   // Load existing inspection data if available
   useEffect(() => {
     if (!isOpen || !shipment.id) return;
 
     let isMounted = true;
-    setIsLoadingInspection(true);
+    const timer = setTimeout(() => setIsLoadingInspection(true), 0);
 
     fetch(`/api/shipments/${shipment.id}/inspection`)
       .then((res) => (res.ok ? res.json() : null))
@@ -166,10 +162,9 @@ export default function VehicleDamageInspectionModal({
 
     return () => {
       isMounted = false;
+      clearTimeout(timer);
     };
   }, [isOpen, shipment.id]);
-
-  if (!isOpen) return null;
 
   // Handler when user clicks on blueprint to add pin
   const handleAddPinFromBlueprint = (
@@ -334,7 +329,7 @@ export default function VehicleDamageInspectionModal({
     return {
       shipmentId: shipment.id,
       reportNumber: reportNum,
-      inspectorName: inspectorName || 'Yard Inspector',
+      inspectorName: effectiveInspectorName || 'Yard Inspector',
       yardLocation: yardLocation || 'Savannah Terminal',
       inspectedAt: new Date().toISOString(),
       odometerReading: odometerReading ? parseInt(odometerReading, 10) : null,
@@ -360,7 +355,7 @@ export default function VehicleDamageInspectionModal({
     shipment.id,
     shipment.vehicleVIN,
     lastSavedInspection?.reportNumber,
-    inspectorName,
+    effectiveInspectorName,
     yardLocation,
     odometerReading,
     odometerUnit,
@@ -409,6 +404,8 @@ export default function VehicleDamageInspectionModal({
   const vehicleTitle = [shipment.vehicleYear, shipment.vehicleMake, shipment.vehicleModel]
     .filter(Boolean)
     .join(' ') || 'Vehicle';
+
+  if (!isOpen) return null;
 
   return (
     <>
@@ -985,7 +982,7 @@ export default function VehicleDamageInspectionModal({
                     </label>
                     <input
                       type="text"
-                      value={inspectorName}
+                      value={effectiveInspectorName}
                       onChange={(e) => setInspectorName(e.target.value)}
                       placeholder="Inspector name"
                       className="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text-primary)]"

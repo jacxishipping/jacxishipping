@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { JXBox } from '@/components/design-system/JxCompat';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
@@ -108,7 +108,7 @@ export default function DocumentsPage() {
     const [category, setCategory] = useState('OTHER');
     const [isProcessing, setIsProcessing] = useState(false);
 
-	const fetchDocuments = async () => {
+	const fetchDocuments = useCallback(async () => {
         setLoading(true);
         try {
             const params = new URLSearchParams({
@@ -130,9 +130,9 @@ export default function DocumentsPage() {
         } finally {
             setLoading(false);
         }
-    };
+    }, [page, search]);
 
-    const fetchInvoices = async () => {
+    const fetchInvoices = useCallback(async () => {
         setLoadingInvoices(true);
         try {
             const response = await fetch('/api/invoices?limit=40');
@@ -145,15 +145,17 @@ export default function DocumentsPage() {
         } finally {
             setLoadingInvoices(false);
         }
-    };
+    }, []);
 
 	useEffect(() => {
 		if (status === 'authenticated') {
-			fetchDocuments();
-            fetchInvoices();
+			const load = async () => {
+				await fetchDocuments();
+				await fetchInvoices();
+			};
+			void load();
 		}
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [status, page, search]); // Debounce search in real app
+	}, [status, fetchDocuments, fetchInvoices]); // Debounce search in real app
 
     const currentDocIndex = useMemo(() => {
         if (!previewDocument) return -1;

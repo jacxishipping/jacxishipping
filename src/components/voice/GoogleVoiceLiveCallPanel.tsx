@@ -61,9 +61,22 @@ export function GoogleVoiceLiveCallPanel({
   const [isThinking, setIsThinking] = useState(false);
   const [dispatchingTwilioCall, setDispatchingTwilioCall] = useState(false);
   const [mutedSpeaker, setMutedSpeaker] = useState(false);
-  const [language, setLanguage] = useState<'en' | 'ps' | 'fa' | 'ar'>(defaultLanguage);
   const [callSeconds, setCallSeconds] = useState(0);
-  const [phoneInput, setPhoneInput] = useState(context.customerPhone || '+93704117413');
+  const [phoneDraft, setPhoneDraft] = useState<{ value: string; source: string | undefined }>({
+    value: context.customerPhone || '+93704117413',
+    source: context.customerPhone,
+  });
+  // The draft only outlives its source until the caller's phone prop changes.
+  const phoneInput = phoneDraft.source === context.customerPhone
+    ? phoneDraft.value
+    : (context.customerPhone || '+93704117413');
+  const setPhoneInput = (value: string) => setPhoneDraft({ value, source: context.customerPhone });
+  const [languageChoice, setLanguageChoice] = useState<{ value: 'en' | 'ps' | 'fa' | 'ar'; source: 'en' | 'ps' | 'fa' | 'ar' }>({
+    value: defaultLanguage,
+    source: defaultLanguage,
+  });
+  const language = languageChoice.source === defaultLanguage ? languageChoice.value : defaultLanguage;
+  const setLanguage = (value: 'en' | 'ps' | 'fa' | 'ar') => setLanguageChoice({ value, source: defaultLanguage });
   const [manualInput, setManualInput] = useState('');
   const [turns, setTurns] = useState<CallTurn[]>([]);
   const [showWebhooks, setShowWebhooks] = useState(!compact);
@@ -95,16 +108,6 @@ export function GoogleVoiceLiveCallPanel({
   const recognitionRef = useRef<any>(null);
   const callActiveRef = useRef(false);
   const mutedSpeakerRef = useRef(false);
-
-  useEffect(() => {
-    if (context.customerPhone) {
-      setPhoneInput(context.customerPhone);
-    }
-  }, [context.customerPhone]);
-
-  useEffect(() => {
-    setLanguage(defaultLanguage);
-  }, [defaultLanguage]);
 
   useEffect(() => {
     mutedSpeakerRef.current = mutedSpeaker;
@@ -150,18 +153,18 @@ export function GoogleVoiceLiveCallPanel({
       }
     }
     loadMeta();
-    void loadWebhookAndStatusLogs();
+    const loadWebhooks = async () => {
+      await loadWebhookAndStatusLogs();
+    };
+    void loadWebhooks();
     return () => {
       cancelled = true;
     };
   }, [context.shipmentId, context.vin, loadWebhookAndStatusLogs]);
 
-  // Call duration timer
+  // Call duration timer (the counter restarts whenever a call starts)
   useEffect(() => {
-    if (!callActive) {
-      setCallSeconds(0);
-      return;
-    }
+    if (!callActive) return;
     const timer = setInterval(() => {
       setCallSeconds((s) => s + 1);
     }, 1000);
@@ -291,6 +294,7 @@ export function GoogleVoiceLiveCallPanel({
 
   const handleStartLiveCall = () => {
     callActiveRef.current = true;
+    setCallSeconds(0);
     setCallActive(true);
     const vehicle = context.vehicleDetails || 'your shipment';
     const vinInfo = context.vin && context.vin !== 'N/A' ? ` (VIN ${context.vin.slice(-6)})` : '';

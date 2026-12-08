@@ -43,6 +43,12 @@ export default function PortalBrandingSettingsPanel({
   compact = false,
 }: PortalBrandingSettingsPanelProps) {
   const [form, setForm] = useState({ companyLabel: '', accentColor: '', logoUrl: '', customDomain: '' });
+  const [syncedPortal, setSyncedPortal] = useState<{
+    companyLabel?: string | null;
+    accentColor?: string | null;
+    customDomain?: string | null;
+    logoUrl?: string | null;
+  } | null>(null);
   const [saving, setSaving] = useState(false);
   const [verifyingDomain, setVerifyingDomain] = useState(false);
   const [checkingDomain, setCheckingDomain] = useState(false);
@@ -73,14 +79,28 @@ export default function PortalBrandingSettingsPanel({
     }
   }, []);
 
-  useEffect(() => {
+  // Re-seed the editable form when the portal's saved branding changes.
+  // This is the documented "adjust state when a prop changes" render-time
+  // pattern instead of a state-syncing effect.
+  if (
+    portal?.companyLabel !== syncedPortal?.companyLabel ||
+    portal?.accentColor !== syncedPortal?.accentColor ||
+    portal?.customDomain !== syncedPortal?.customDomain ||
+    portal?.logoUrl !== syncedPortal?.logoUrl
+  ) {
+    setSyncedPortal({
+      companyLabel: portal?.companyLabel,
+      accentColor: portal?.accentColor,
+      customDomain: portal?.customDomain,
+      logoUrl: portal?.logoUrl,
+    });
     setForm({
       companyLabel: portal?.companyLabel || '',
       accentColor: portal?.accentColor || '',
       logoUrl: portal?.logoUrl || '',
       customDomain: portal?.customDomain || '',
     });
-  }, [portal?.accentColor, portal?.companyLabel, portal?.customDomain, portal?.logoUrl]);
+  }
 
   useEffect(() => () => {
     if (pendingLogoPreviewUrl) {

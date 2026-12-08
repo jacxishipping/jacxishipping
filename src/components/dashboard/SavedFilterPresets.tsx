@@ -38,20 +38,24 @@ export function SavedFilterPresets<T extends Record<string, any>>({
 
   // Load presets from localStorage
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(`jacxi_filter_presets_${storageKey}`);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        const userCustomPresets = Array.isArray(parsed)
-          ? parsed.filter((p: FilterPreset<T>) => !p.isDefault)
-          : [];
-        setPresets([...defaultPresets, ...userCustomPresets]);
-      } else {
+    const loadPresets = () => {
+      try {
+        const stored = localStorage.getItem(`jacxi_filter_presets_${storageKey}`);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          const userCustomPresets = Array.isArray(parsed)
+            ? parsed.filter((p: FilterPreset<T>) => !p.isDefault)
+            : [];
+          setPresets([...defaultPresets, ...userCustomPresets]);
+        } else {
+          setPresets(defaultPresets);
+        }
+      } catch {
         setPresets(defaultPresets);
       }
-    } catch {
-      setPresets(defaultPresets);
-    }
+    };
+
+    loadPresets();
   }, [storageKey, defaultPresets]);
 
   // Save to localStorage

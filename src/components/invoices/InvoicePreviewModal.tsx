@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { 
   X, 
   Download, 
@@ -43,16 +43,20 @@ export default function InvoicePreviewModal({
   open,
   onClose,
 }: InvoicePreviewModalProps) {
-  const [iframeLoaded, setIframeLoaded] = useState(false);
-  const [loadError, setLoadError] = useState(false);
+  const [iframeState, setIframeState] = useState<{ invoiceKey: string; loaded: boolean; error: boolean }>({
+    invoiceKey: '',
+    loaded: false,
+    error: false,
+  });
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  useEffect(() => {
-    if (open) {
-      setIframeLoaded(false);
-      setLoadError(false);
-    }
-  }, [open, invoiceId]);
+  // Reset the iframe load/error state when the modal opens for a new invoice,
+  // derived during render instead of synced through an effect.
+  const invoiceKey = `${open ? invoiceId ?? '' : ''}`;
+  const iframeLoaded = iframeState.invoiceKey === invoiceKey && iframeState.loaded;
+  const loadError = iframeState.invoiceKey === invoiceKey && iframeState.error;
+  const setIframeLoaded = (loaded: boolean) => setIframeState({ invoiceKey, loaded, error: false });
+  const setLoadError = (error: boolean) => setIframeState({ invoiceKey, loaded: false, error });
 
   if (!open || !invoiceId) return null;
 

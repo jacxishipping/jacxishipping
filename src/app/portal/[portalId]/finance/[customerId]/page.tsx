@@ -220,7 +220,10 @@ export default function PortalCustomerFinanceDetailPage() {
 
   useEffect(() => {
     if (portalId && customerId) {
-      void fetchDetail();
+      const timer = setTimeout(() => {
+        void fetchDetail();
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [activityEndDate, activityStartDate, customerId, portalId]);
 
@@ -243,8 +246,11 @@ export default function PortalCustomerFinanceDetailPage() {
 
     if (data.shipments.length === 1) {
       const onlyShipmentId = data.shipments[0].id;
-      setLedgerForm((current) => (current.shipmentId ? current : { ...current, shipmentId: onlyShipmentId }));
-      setPaymentForm((current) => (current.shipmentId ? current : { ...current, shipmentId: onlyShipmentId }));
+      const timer = setTimeout(() => {
+        setLedgerForm((current) => (current.shipmentId ? current : { ...current, shipmentId: onlyShipmentId }));
+        setPaymentForm((current) => (current.shipmentId ? current : { ...current, shipmentId: onlyShipmentId }));
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [data?.shipments]);
 

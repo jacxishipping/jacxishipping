@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { JXBox } from '@/components/design-system/JxCompat';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
@@ -58,6 +58,15 @@ const formatDisplayDate = (value?: string) => {
 
 const RECENT_TRACKING_KEY = 'jacxi.recentTrackingNumbers';
 
+function subscribeToTrackingStorage(onChange: () => void) {
+	window.addEventListener('storage', onChange);
+	return () => window.removeEventListener('storage', onChange);
+}
+
+function subscribeToHydration() {
+	return () => {};
+}
+
 function getStoredTrackingNumbers() {
 	if (typeof window === 'undefined') return [];
 	try {
@@ -76,7 +85,16 @@ export default function DashboardTrackingPage() {
 	const [trackingDetails, setTrackingDetails] = useState<TrackingDetails | null>(null);
 	const [isLoading, setIsLoading] = useState(false);
 	const [errorMessage, setErrorMessage] = useState<string | null>(null);
-	const [recentTrackingNumbers, setRecentTrackingNumbers] = useState<string[]>([]);
+	const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
+	const storedTrackingNumbers = useSyncExternalStore(
+		subscribeToTrackingStorage,
+		getStoredTrackingNumbers,
+		() => []
+	);
+	// Local edits win over storage; until hydration the server-rendered (empty)
+	// list is shown so markup matches.
+	const [editedTrackingNumbers, setEditedTrackingNumbers] = useState<string[] | null>(null);
+	const recentTrackingNumbers = hydrated ? editedTrackingNumbers ?? storedTrackingNumbers : [];
 	const [scannerOpen, setScannerOpen] = useState(false);
 	const [showRouteMap, setShowRouteMap] = useState(false);
 	const [batchMode, setBatchMode] = useState(false);
@@ -90,18 +108,14 @@ export default function DashboardTrackingPage() {
 		}
 	}, [status, router]);
 
-	useEffect(() => {
-		setRecentTrackingNumbers(getStoredTrackingNumbers());
-	}, []);
-
 	const saveRecentTrackingNumber = (value: string) => {
 		const next = [value, ...recentTrackingNumbers.filter((item) => item.toLowerCase() !== value.toLowerCase())].slice(0, 6);
-		setRecentTrackingNumbers(next);
+		setEditedTrackingNumbers(next);
 		window.localStorage.setItem(RECENT_TRACKING_KEY, JSON.stringify(next));
 	};
 
 	const clearRecentTrackingNumbers = () => {
-		setRecentTrackingNumbers([]);
+		setEditedTrackingNumbers([]);
 		window.localStorage.removeItem(RECENT_TRACKING_KEY);
 	};
 

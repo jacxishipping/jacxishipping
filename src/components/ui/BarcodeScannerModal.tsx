@@ -174,9 +174,16 @@ export function BarcodeScannerModal({
           setError('Camera permission denied or camera not accessible.');
         });
     } else {
-      stopScanner();
-      setIsScanning(false);
-      setTorchOn(false);
+      const timer = setTimeout(() => {
+        stopScanner();
+        setIsScanning(false);
+        setTorchOn(false);
+      }, 0);
+      return () => {
+        isMounted = false;
+        clearTimeout(timer);
+        stopScanner();
+      };
     }
 
     return () => {

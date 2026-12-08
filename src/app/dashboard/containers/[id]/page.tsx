@@ -1,7 +1,7 @@
 'use client';
 
 
-import { Suspense, useState, useEffect, forwardRef, type CSSProperties } from 'react';
+import { Suspense, useState, useEffect, useCallback, forwardRef, type CSSProperties } from 'react';
 import { JXBox, JXChip } from '@/components/design-system/JxCompat';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
@@ -220,7 +220,19 @@ function ContainerDetailPageContent() {
 	const canViewInvoices = hasAnyPermission(userRole, ['invoices:view', 'invoices:manage', 'finance:view', 'finance:manage']);
 	const [container, setContainer] = useState<Container | null>(null);
 	const [loading, setLoading] = useState(true);
-	const [activeTab, setActiveTab] = useState('overview');
+	// The ?tab= query parameter selects the initial tab; a later change adopts it during render.
+	const [activeTab, setActiveTab] = useState(() => {
+		const tab = searchParams.get('tab');
+		return tab && containerTabSlugs.includes(tab) ? tab : 'overview';
+	});
+	const [syncedTabParam, setSyncedTabParam] = useState(searchParams.get('tab'));
+	const tabParam = searchParams.get('tab');
+	if (tabParam !== syncedTabParam) {
+		setSyncedTabParam(tabParam);
+		if (tabParam && containerTabSlugs.includes(tabParam)) setActiveTab(tabParam);
+	}
+	const [assigningShipments, setAssigningShipments] = useState(false);
+	const [shipmentSearchQuery, setShipmentSearchQuery] = useState('');
 	const [updating, setUpdating] = useState(false);
 	const [statusUpdateError, setStatusUpdateError] = useState<string | null>(null);
 	const [expenseModalOpen, setExpenseModalOpen] = useState(false);
@@ -239,6 +251,8 @@ function ContainerDetailPageContent() {
 	const [generatingInvoices, setGeneratingInvoices] = useState(false);
     const [refreshingTracking, setRefreshingTracking] = useState(false);
 	const [trackingSyncNotice, setTrackingSyncNotice] = useState<string | null>(null);
+	// Captured when container data loads so rendering the ETA countdown stays pure.
+	const [arrivalReferenceTime, setArrivalReferenceTime] = useState(0);
 	const [invoiceGenerationModalOpen, setInvoiceGenerationModalOpen] = useState(false);
     const [qrModalOpen, setQrModalOpen] = useState(false);
 	const [loadPlannerOpen, setLoadPlannerOpen] = useState(false);
@@ -254,20 +268,6 @@ function ContainerDetailPageContent() {
 	const [availableShipments, setAvailableShipments] = useState<any[]>([]);
 	const [selectedShipmentIds, setSelectedShipmentIds] = useState<string[]>([]);
 	const [loadingAvailableShipments, setLoadingAvailableShipments] = useState(false);
-
-	useEffect(() => {
-		const tab = searchParams.get('tab');
-		if (tab && containerTabSlugs.includes(tab) && tab !== activeTab) setActiveTab(tab);
-	}, [activeTab, searchParams]);
-	const [assigningShipments, setAssigningShipments] = useState(false);
-	const [shipmentSearchQuery, setShipmentSearchQuery] = useState('');
-
-	useEffect(() => {
-		if (params.id) {
-			fetchContainer();
-		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [params.id]);
 
 	useEffect(() => {
 		const fetchCompanies = async () => {
@@ -367,7 +367,7 @@ function ContainerDetailPageContent() {
 		);
 	});
 
-	const fetchContainer = async () => {
+	const fetchContainer = useCallback(async () => {
 		try {
 			setLoading(true);
 			const response = await fetch(`/api/containers/${params.id}`, { cache: 'no-store' });
@@ -391,6 +391,7 @@ function ContainerDetailPageContent() {
 				}
 				setSelectedCompanyId(containerData.companyId || '');
 				setContainer(containerData);
+				setArrivalReferenceTime(Date.now());
 				// Honest staleness: the API serves stored tracking when the live
 				// sync times out or fails — say so instead of showing it as live.
 				const syncStatus = data.trackingSync as { attempted?: boolean; fresh?: boolean; error?: string } | undefined;
@@ -409,7 +410,13 @@ function ContainerDetailPageContent() {
 		} finally {
 			setLoading(false);
 		}
-	};
+	}, [params.id, router]);
+
+	useEffect(() => {
+		if (params.id) {
+			void fetchContainer();
+		}
+	}, [params.id, fetchContainer]);
 
 	const refreshContainerPage = async () => {
 		await fetchContainer();
@@ -2057,8 +2064,8 @@ function ContainerDetailPageContent() {
 									currentProgressPct={container.status === 'ARRIVED_PORT' || container.status === 'CUSTOMS_CLEARANCE' || container.status === 'RELEASED' || container.status === 'CLOSED' ? 100 : (container.progress ?? 68)}
 									departureDate={container.departureDate}
 									estimatedArrival={container.estimatedArrival}
-									etaDays={container.estimatedArrival 
-										? Math.max(1, Math.ceil((new Date(container.estimatedArrival).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+									etaDays={container.estimatedArrival
+										? Math.max(1, Math.ceil((new Date(container.estimatedArrival).getTime() - arrivalReferenceTime) / (1000 * 60 * 60 * 24)))
 										: 9}
 									status={statusConfig[container.status]?.label || container.status || 'In Transit'}
 								/>

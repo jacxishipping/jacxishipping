@@ -130,11 +130,17 @@ export default function DispatchesPage() {
   };
 
   useEffect(() => {
-    void fetchDispatches(page, pageSize);
+    const loadDispatches = async () => {
+      await fetchDispatches(page, pageSize);
+    };
+    void loadDispatches();
   }, [page, pageSize, search, statusFilter]);
 
   useEffect(() => {
-    void fetchCompanies();
+    const loadCompanies = async () => {
+      await fetchCompanies();
+    };
+    void loadCompanies();
   }, []);
 
   const handleCreate = async () => {

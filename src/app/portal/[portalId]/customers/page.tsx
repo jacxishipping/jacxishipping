@@ -83,7 +83,10 @@ export default function PortalCustomersPage() {
   };
 
   useEffect(() => {
-    void fetchCustomers();
+    const timer = setTimeout(() => {
+      void fetchCustomers();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [portalId]);
 
   const filteredCustomers = useMemo(() => {
@@ -103,6 +106,76 @@ export default function PortalCustomersPage() {
 
   const totalAssignedShipments = customers.reduce((sum, customer) => sum + (customer._count?.shipmentAssignments || 0), 0);
   const locationsTracked = new Set(customers.map((customer) => [customer.city, customer.country].filter(Boolean).join(', ')).filter(Boolean)).size;
+
+  const resetForm = () => {
+    setForm({ name: '', email: '', phone: '', city: '', country: '', notes: '' });
+    setEditingCustomerId(null);
+  };
+
+  const handleDeleteCustomer = async (customerId: string) => {
+    if (!confirm('Delete this portal customer? Shipments linked to it will become unassigned.')) {
+      return;
+    }
+
+    try {
+      setDeletingCustomerId(customerId);
+      const response = await fetch(`/api/partner-portals/${portalId}/customers/${customerId}`, { method: 'DELETE' });
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to delete customer');
+      }
+
+      toast.success('Customer deleted');
+      if (editingCustomerId === customerId) {
+        resetForm();
+      }
+      await fetchCustomers();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to delete customer');
+    } finally {
+      setDeletingCustomerId(null);
+    }
+  };
+
+  const handleIssueCustomerAccess = async (customer: PortalCustomer) => {
+    const fallbackEmail = customer.email || prompt('Enter the email address that should receive portal login access:', '') || '';
+    const email = fallbackEmail.trim();
+
+    if (!email) {
+      toast.error('An email address is required before portal access can be issued');
+      return;
+    }
+
+    try {
+      setIssuingAccessCustomerId(customer.id);
+      const response = await fetch(`/api/partner-portals/${portalId}/customers/${customer.id}/access`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, name: customer.name }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to issue portal access');
+      }
+
+      setAccessResult({
+        name: data.customer?.name || customer.name,
+        email: data.customer?.email || email,
+        loginCode: data.loginCode,
+        simpleLoginUrl: data.simpleLoginUrl,
+        portalUrl: data.portalUrl,
+      });
+      toast.success('Portal customer access issued');
+      await fetchCustomers();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to issue portal access');
+    } finally {
+      setIssuingAccessCustomerId(null);
+    }
+  };
+
 
   const columns = useMemo<Column<PortalCustomer>[]>(() => [
     { key: 'name', header: 'Customer', sortable: true },
@@ -179,11 +252,6 @@ export default function PortalCustomersPage() {
     },
   ], [deletingCustomerId, issuingAccessCustomerId, viewer.canManageCustomers]);
 
-  const resetForm = () => {
-    setForm({ name: '', email: '', phone: '', city: '', country: '', notes: '' });
-    setEditingCustomerId(null);
-  };
-
   const handleSaveCustomer = async () => {
     if (!form.name.trim()) {
       toast.error('Customer name is required');
@@ -210,70 +278,6 @@ export default function PortalCustomersPage() {
       toast.error(error instanceof Error ? error.message : 'Failed to save customer');
     } finally {
       setCreating(false);
-    }
-  };
-
-  const handleDeleteCustomer = async (customerId: string) => {
-    if (!confirm('Delete this portal customer? Shipments linked to it will become unassigned.')) {
-      return;
-    }
-
-    try {
-      setDeletingCustomerId(customerId);
-      const response = await fetch(`/api/partner-portals/${portalId}/customers/${customerId}`, { method: 'DELETE' });
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to delete customer');
-      }
-
-      toast.success('Customer deleted');
-      if (editingCustomerId === customerId) {
-        resetForm();
-      }
-      await fetchCustomers();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to delete customer');
-    } finally {
-      setDeletingCustomerId(null);
-    }
-  };
-
-  const handleIssueCustomerAccess = async (customer: PortalCustomer) => {
-    const fallbackEmail = customer.email || prompt('Enter the email address that should receive portal login access:', '') || '';
-    const email = fallbackEmail.trim();
-
-    if (!email) {
-      toast.error('An email address is required before portal access can be issued');
-      return;
-    }
-
-    try {
-      setIssuingAccessCustomerId(customer.id);
-      const response = await fetch(`/api/partner-portals/${portalId}/customers/${customer.id}/access`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, name: customer.name }),
-      });
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to issue portal access');
-      }
-
-      setAccessResult({
-        name: data.customer?.name || customer.name,
-        email: data.customer?.email || email,
-        loginCode: data.loginCode,
-        simpleLoginUrl: data.simpleLoginUrl,
-        portalUrl: data.portalUrl,
-      });
-      toast.success('Portal customer access issued');
-      await fetchCustomers();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to issue portal access');
-    } finally {
-      setIssuingAccessCustomerId(null);
     }
   };
 

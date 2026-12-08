@@ -135,7 +135,10 @@ export default function UsersPage() {
 		if (status === 'loading') return;
 		const role = session?.user?.role;
 		if (!session || !hasPermission(role, 'users:manage')) return;
-		fetchUsers(currentPage);
+		const load = async () => {
+			await fetchUsers(currentPage);
+		};
+		void load();
 	}, [session, status, router, currentPage, fetchUsers]);
 
 	const handleSearch = (filters: SearchFilters) => {
@@ -178,7 +181,7 @@ export default function UsersPage() {
 		return `${maskedName}@${domain}`;
 	};
 
-	const handleDeleteUser = async (user: UserData) => {
+	const handleDeleteUser = useCallback(async (user: UserData) => {
 		const confirmed = await confirmAction({
 			title: 'Delete User Account',
 			message: `Delete internal user "${user.name || user.email}"? This action cannot be undone.`,
@@ -204,7 +207,7 @@ export default function UsersPage() {
 		} finally {
 			setLoading(false);
 		}
-	};
+	}, [confirmAction, currentPage, users.length, fetchUsers, searchFilters.query]);
 
 	const userColumns = useMemo<Column<UserData>[]>(() => [
 		{
@@ -322,7 +325,7 @@ export default function UsersPage() {
 				</JXBox>
 			),
 		},
-	], [showEmailsFor, copiedEmail]);
+	], [showEmailsFor, copiedEmail, handleDeleteUser]);
 
 	const totalPages = Math.max(1, Math.ceil(totalUsers / PAGE_SIZE));
 	const paginatedUsers = users;

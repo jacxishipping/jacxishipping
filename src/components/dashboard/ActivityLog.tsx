@@ -313,11 +313,8 @@ export function ActivityLog({ logs }: ActivityLogProps) {
     return Array.from(categories);
   }, [logs]);
 
-  useEffect(() => {
-    if (!availableCategories.includes(selectedCategory)) {
-      setSelectedCategory('all');
-    }
-  }, [availableCategories, selectedCategory]);
+  // A category that is no longer present falls back to 'all'.
+  const effectiveCategory = availableCategories.includes(selectedCategory) ? selectedCategory : 'all';
 
   useEffect(() => {
     if (typeof window === 'undefined') {
@@ -336,17 +333,20 @@ export function ActivityLog({ logs }: ActivityLogProps) {
         searchTerm?: string;
       };
 
-      if (parsed.selectedCategory) {
-        setSelectedCategory(parsed.selectedCategory);
-      }
+      const restoreSavedFilters = async () => {
+        if (parsed.selectedCategory) {
+          setSelectedCategory(parsed.selectedCategory);
+        }
 
-      if (parsed.selectedDateRange) {
-        setSelectedDateRange(parsed.selectedDateRange);
-      }
+        if (parsed.selectedDateRange) {
+          setSelectedDateRange(parsed.selectedDateRange);
+        }
 
-      if (typeof parsed.searchTerm === 'string') {
-        setSearchTerm(parsed.searchTerm);
-      }
+        if (typeof parsed.searchTerm === 'string') {
+          setSearchTerm(parsed.searchTerm);
+        }
+      };
+      void restoreSavedFilters();
     } catch {
       window.localStorage.removeItem(storageKey);
     }
@@ -371,7 +371,7 @@ export function ActivityLog({ logs }: ActivityLogProps) {
     const normalizedSearch = searchTerm.trim().toLowerCase();
 
     return logs.filter((log) => {
-      const categoryMatches = selectedCategory === 'all' || getActionCategory(log.action) === selectedCategory;
+      const categoryMatches = effectiveCategory === 'all' || getActionCategory(log.action) === effectiveCategory;
       const dateMatches = isLogInDateRange(log.timestamp, selectedDateRange);
       if (!categoryMatches || !dateMatches) {
         return false;
@@ -396,7 +396,7 @@ export function ActivityLog({ logs }: ActivityLogProps) {
 
       return searchableText.includes(normalizedSearch);
     });
-  }, [logs, searchTerm, selectedCategory, selectedDateRange]);
+  }, [logs, searchTerm, effectiveCategory, selectedDateRange]);
 
   const renderValuePill = (value: string | null | undefined, variant: 'old' | 'new') => {
     if (!value) {
@@ -417,7 +417,7 @@ export function ActivityLog({ logs }: ActivityLogProps) {
       {availableCategories.length > 1 && (
         <div style={{display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px'}}>
           {availableCategories.map((category) => (
-            <button type="button" key={category} onClick={() => setSelectedCategory(category)} style={{fontWeight: 600, backgroundColor: selectedCategory === category ? 'rgba(var(--accent-gold-rgb), 0.14)' : 'transparent', color: selectedCategory === category ? 'var(--accent-gold)' : 'var(--text-secondary)', borderColor: selectedCategory === category ? 'rgba(var(--accent-gold-rgb), 0.28)' : 'var(--border)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-xs px-2.5 py-1 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{`${categoryLabels[category]}${category === 'all' ? ` (${logs.length})` : ` (${logs.filter((log) => getActionCategory(log.action) === category).length})`}`}</button>
+            <button type="button" key={category} onClick={() => setSelectedCategory(category)} style={{fontWeight: 600, backgroundColor: effectiveCategory === category ? 'rgba(var(--accent-gold-rgb), 0.14)' : 'transparent', color: effectiveCategory === category ? 'var(--accent-gold)' : 'var(--text-secondary)', borderColor: effectiveCategory === category ? 'rgba(var(--accent-gold-rgb), 0.28)' : 'var(--border)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-xs px-2.5 py-1 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{`${categoryLabels[category]}${category === 'all' ? ` (${logs.length})` : ` (${logs.filter((log) => getActionCategory(log.action) === category).length})`}`}</button>
           ))}
         </div>
       )}

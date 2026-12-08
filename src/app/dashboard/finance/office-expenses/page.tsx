@@ -230,11 +230,17 @@ export default function OfficeExpensesPage() {
   }, []);
 
   useEffect(() => {
-    fetchExpenses();
+    const timer = setTimeout(() => {
+      void fetchExpenses();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [fetchExpenses]);
 
   useEffect(() => {
-    fetchStats();
+    const timer = setTimeout(() => {
+      void fetchStats();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [fetchStats]);
 
   const handleOpenModal = (expense?: OfficeExpenseItem) => {

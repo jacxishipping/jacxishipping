@@ -176,7 +176,31 @@ export default function FinancialReportsPage() {
       router.replace('/dashboard');
       return;
     }
-    fetchReport();
+    const loadReport = async () => {
+      try {
+        setLoading(true);
+        const params = new URLSearchParams({
+          type: reportType,
+          ...(filters.startDate && { startDate: filters.startDate }),
+          ...(filters.endDate && { endDate: filters.endDate }),
+          ...(filters.userId && { userId: filters.userId }),
+        });
+
+        const response = await fetch(`/api/reports/financial?${params}`);
+
+        if (!response.ok) {
+          throw new Error('Failed to fetch report');
+        }
+
+        const data = await response.json();
+        setReportData(data);
+      } catch (error) {
+        console.error('Error fetching report:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    void loadReport();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, status, router, reportType]);
 

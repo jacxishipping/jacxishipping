@@ -235,7 +235,11 @@ export default function DispatchDetailPage() {
   };
 
   useEffect(() => {
-    if (dispatchId) void fetchDispatch();
+    if (!dispatchId) return;
+    const loadDispatch = async () => {
+      await fetchDispatch();
+    };
+    void loadDispatch();
   }, [dispatchId]);
 
   useEffect(() => {

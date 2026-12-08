@@ -3,7 +3,7 @@
 import { useSession } from 'next-auth/react';
 import { JXBox } from '@/components/design-system/JxCompat';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, useMemo, type CSSProperties } from 'react';
+import { useCallback, useEffect, useState, useMemo, type CSSProperties } from 'react';
 import {
   Plus,
   Check,
@@ -111,16 +111,7 @@ export default function LedgerPage() {
   });
   const [attachment, setAttachment] = useState<LedgerAttachment | null>(null);
 
-  useEffect(() => {
-    if (status === 'loading') return;
-    if (!session) {
-      router.replace('/auth/signin');
-      return;
-    }
-    fetchLedgerEntries();
-  }, [session, status, page, filters, router]);
-
-  const fetchLedgerEntries = async () => {
+  const fetchLedgerEntries = useCallback(async () => {
     try {
       setLoading(true);
       const params = new URLSearchParams({
@@ -136,7 +127,7 @@ export default function LedgerPage() {
       });
 
       const response = await fetch(`/api/ledger?recalc=true&${params}`);
-      
+
       if (!response.ok) {
         throw new Error('Failed to fetch ledger entries');
       }
@@ -151,7 +142,46 @@ export default function LedgerPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [session, page, filters]);
+
+  useEffect(() => {
+    if (status === 'loading') return;
+    if (!session) {
+      router.replace('/auth/signin');
+      return;
+    }
+    // Fetching an async resource; state updates happen in the promise callbacks.
+    void (async () => {
+      try {
+        const params = new URLSearchParams({
+          ...(session.user?.id && { userId: session.user.id }),
+          page: page.toString(),
+          limit: '20',
+          ...(filters.search && { search: filters.search }),
+          ...(filters.type && { type: filters.type }),
+          ...(filters.source && { source: filters.source }),
+          ...(filters.transactionInfoType && { transactionInfoType: filters.transactionInfoType }),
+          ...(filters.startDate && { startDate: filters.startDate }),
+          ...(filters.endDate && { endDate: filters.endDate }),
+        });
+
+        const response = await fetch(`/api/ledger?recalc=true&${params}`);
+        if (!response.ok) {
+          throw new Error('Failed to fetch ledger entries');
+        }
+
+        const data = await response.json();
+        setEntries(data.entries);
+        setLedgerScope(data.scope === 'all' ? 'all' : data.scope === 'own' ? 'own' : 'single');
+        setSummary(data.summary);
+        setTotalPages(data.pagination.totalPages);
+      } catch (error) {
+        console.error('Error fetching ledger:', error);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [session, status, page, filters, router]);
 
   const handleExport = async (format: 'csv' | 'pdf' | 'excel') => {
     try {
@@ -209,7 +239,7 @@ export default function LedgerPage() {
     window.print();
   };
 
-  const handleDeleteEntry = async (entryId: string) => {
+  const handleDeleteEntry = useCallback(async (entryId: string) => {
     if (!window.confirm('Delete this transaction? This cannot be undone.')) {
       return;
     }
@@ -229,7 +259,7 @@ export default function LedgerPage() {
         description: error instanceof Error ? error.message : 'Please try again',
       });
     }
-  };
+  }, [fetchLedgerEntries]);
 
   const openEditEntry = (entry: LedgerEntry) => {
     setEditEntry(entry);
@@ -489,7 +519,7 @@ export default function LedgerPage() {
         </JXBox>
       ),
     }] : [])
-  ], [canManageLedger, ledgerScope]);
+  ], [canManageLedger, ledgerScope, handleDeleteEntry]);
 
   if (status === 'loading' || loading) {
     return (

@@ -254,7 +254,22 @@ export default function TransitDetailPage() {
   };
 
   useEffect(() => {
-    if (transitId) void fetchTransit();
+    if (!transitId) return;
+    // Fetching an async resource; state updates happen in the promise callbacks.
+    void (async () => {
+      try {
+        const response = await fetch(`/api/transits/${transitId}`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Failed to fetch');
+        setTransit(data.transit);
+        setTotalExpenses(data.totalExpenses || 0);
+      } catch (error) {
+        console.error(error);
+        toast.error('Failed to load transit');
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, [transitId]);
 
   useEffect(() => {

@@ -107,7 +107,10 @@ export default function AiLogsPage() {
       router.replace('/dashboard');
       return;
     }
-    void fetchLogs();
+    const timer = setTimeout(() => {
+      void fetchLogs();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [canViewAiLogs, fetchLogs, router, session, status]);
 
   const handleRefresh = async () => {

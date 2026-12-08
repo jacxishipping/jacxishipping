@@ -28,11 +28,19 @@ interface BrandingSettingsCardProps {
 export function BrandingSettingsCard({ canEdit = true }: BrandingSettingsCardProps) {
   const { branding, updateBranding, resetBranding, uploadLogo, isLoading } = useSiteBranding();
 
-  const [form, setForm] = useState({
-    companyName: branding.companyName || 'JACXI SHIPPING',
-    companyTagline: branding.companyTagline || 'Vehicle Logistics',
-    logoUrl: branding.logoUrl || '/main-logo.png',
-  });
+  // Edits are tracked per field (undefined = untouched) and merged over the
+  // saved branding during render, so prop updates never need an effect.
+  const [formEdits, setFormEdits] = useState<{
+    companyName?: string;
+    companyTagline?: string;
+    logoUrl?: string;
+  }>({});
+  const form = {
+    companyName: formEdits.companyName ?? (branding.companyName || 'JACXI SHIPPING'),
+    companyTagline: formEdits.companyTagline ?? (branding.companyTagline || 'Vehicle Logistics'),
+    logoUrl: formEdits.logoUrl ?? (branding.logoUrl || '/main-logo.png'),
+  };
+  const setForm = (update: (prev: typeof form) => typeof form) => setFormEdits(update(form));
 
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [localPreviewUrl, setLocalPreviewUrl] = useState<string | null>(null);
@@ -41,14 +49,6 @@ export function BrandingSettingsCard({ canEdit = true }: BrandingSettingsCardPro
   const [dragOver, setDragOver] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-  useEffect(() => {
-    setForm({
-      companyName: branding.companyName || 'JACXI SHIPPING',
-      companyTagline: branding.companyTagline || 'Vehicle Logistics',
-      logoUrl: branding.logoUrl || '/main-logo.png',
-    });
-  }, [branding.companyName, branding.companyTagline, branding.logoUrl]);
 
   useEffect(() => {
     return () => {
@@ -110,6 +110,7 @@ export function BrandingSettingsCard({ canEdit = true }: BrandingSettingsCardPro
         headerLogoUrl: finalLogoUrl,
       });
 
+      setFormEdits({});
       setPendingFile(null);
       setLocalPreviewUrl(null);
       toast.success('Company logo & branding successfully updated all across dashboard, sign in, invoices, and receipts!');
@@ -131,6 +132,7 @@ export function BrandingSettingsCard({ canEdit = true }: BrandingSettingsCardPro
     try {
       setSaving(true);
       await resetBranding();
+      setFormEdits({});
       setPendingFile(null);
       setLocalPreviewUrl(null);
       toast.success('Branding reset to default Jacxi logo');

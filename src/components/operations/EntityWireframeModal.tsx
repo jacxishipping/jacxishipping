@@ -54,18 +54,22 @@ export default function EntityWireframeModal({
   onSelectEntity,
   onInspectDamage,
 }: EntityWireframeModalProps) {
-  const [currentType, setCurrentType] = useState<'shipment' | 'container' | 'dispatch' | 'transit'>(
-    initialType
+  // Selection follows the latest props; jumping within the wireframe updates it locally.
+  const [selection, setSelection] = useState<{ type: 'shipment' | 'container' | 'dispatch' | 'transit'; id: string }>(
+    { type: initialType, id: initialId }
   );
-  const [currentId, setCurrentId] = useState<string>(initialId);
+  const [syncedProps, setSyncedProps] = useState({ type: initialType, id: initialId });
   const [activeTab, setActiveTab] = useState<'diagram' | 'transit' | 'cargo' | 'specs'>('diagram');
   const [copiedVin, setCopiedVin] = useState(false);
 
-  // Synchronize when initial props change
-  React.useEffect(() => {
-    setCurrentType(initialType);
-    setCurrentId(initialId);
-  }, [initialType, initialId]);
+  // When the modal is opened for a different entity, adopt the new props during render.
+  if (syncedProps.type !== initialType || syncedProps.id !== initialId) {
+    setSyncedProps({ type: initialType, id: initialId });
+    setSelection({ type: initialType, id: initialId });
+  }
+
+  const currentType = selection.type;
+  const currentId = selection.id;
 
   // Lookup target entities based on active selection
   const activeShipment = useMemo(() => {
@@ -111,8 +115,7 @@ export default function EntityWireframeModal({
 
   // Navigate to another entity within the wireframe
   const handleJumpTo = (type: 'shipment' | 'container' | 'dispatch' | 'transit', id: string) => {
-    setCurrentType(type);
-    setCurrentId(id);
+    setSelection({ type, id });
     if (onSelectEntity) {
       onSelectEntity(type, id);
     }

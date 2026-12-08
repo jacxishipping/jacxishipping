@@ -255,7 +255,10 @@ export default function CompanyPriceComparisonPage() {
   };
 
   useEffect(() => {
-    void fetchCompanies();
+    const timer = setTimeout(() => {
+      void fetchCompanies();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [typeFilter]);
 
   const destinationOptions = useMemo(() => (
@@ -270,12 +273,10 @@ export default function CompanyPriceComparisonPage() {
       .filter((company) => !destinationFilter || company.destinationLabel === destinationFilter);
   }, [companies, destinationFilter, onlyWithPriceLists, selectedCompanyIds]);
 
-  useEffect(() => {
-    if (referenceCompanyId && !visibleCompanies.some((company) => company.id === referenceCompanyId)) {
-      setReferenceCompanyId('');
-      setDisplayMode('absolute');
-    }
-  }, [referenceCompanyId, visibleCompanies]);
+  const referenceCompanyVisible = !referenceCompanyId
+    || visibleCompanies.some((company) => company.id === referenceCompanyId);
+  const effectiveReferenceCompanyId = referenceCompanyVisible ? referenceCompanyId : '';
+  const effectiveDisplayMode: DisplayMode = referenceCompanyVisible ? displayMode : 'absolute';
 
   const sideBySideCandidates = useMemo(() => (
     companies.filter((company) => !onlyWithPriceLists || company.hasPriceList)
@@ -293,8 +294,12 @@ export default function CompanyPriceComparisonPage() {
       ? sideBySideRightId
       : sideBySideCandidates.find((company) => company.id !== nextLeft)?.id || '';
 
-    if (nextLeft !== sideBySideLeftId) setSideBySideLeftId(nextLeft);
-    if (nextRight !== sideBySideRightId) setSideBySideRightId(nextRight);
+    if (nextLeft === sideBySideLeftId && nextRight === sideBySideRightId) return;
+    const timer = setTimeout(() => {
+      setSideBySideLeftId(nextLeft);
+      setSideBySideRightId(nextRight);
+    }, 0);
+    return () => clearTimeout(timer);
   }, [sideBySideCandidates, sideBySideLeftId, sideBySideRightId, viewMode]);
 
   const comparisonFilterOptions = useMemo(() => ({
@@ -737,7 +742,7 @@ export default function CompanyPriceComparisonPage() {
                 width: '150px',
                 render: (_: unknown, row: (typeof comparisonRows)[number]) => {
                   const comparableRates = Object.values(row.rates).filter((value): value is number => value !== null);
-                  const referenceRate = referenceCompanyId ? row.rates[referenceCompanyId] ?? null : undefined;
+                  const referenceRate = effectiveReferenceCompanyId ? row.rates[effectiveReferenceCompanyId] ?? null : undefined;
                   return (
                     <RateCell
                       value={row.rates[company.id] ?? null}
@@ -745,7 +750,7 @@ export default function CompanyPriceComparisonPage() {
                       maxRate={row.maxRate}
                       hasMultipleRates={comparableRates.length > 1}
                       referenceRate={referenceRate}
-                      displayMode={displayMode}
+                      displayMode={effectiveDisplayMode}
                     />
                   );
                 },

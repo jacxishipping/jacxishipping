@@ -136,7 +136,9 @@ export function LiveSeaRouteMap({
 }: LiveSeaRouteMapProps) {
   // Scrubber & Playback state
   const [isLiveAIS, setIsLiveAIS] = useState(true);
-  const [scrubberProgress, setScrubberProgress] = useState(currentProgressPct);
+  // Manual scrub, playback and historical positions override the live
+  // progress; while live, the progress comes straight from the parent prop.
+  const [scrubberOverride, setScrubberOverride] = useState<number | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState<1 | 2 | 5>(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -144,12 +146,16 @@ export function LiveSeaRouteMap({
   const [centerTarget, setCenterTarget] = useState<[number, number] | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Sync scrubber if live progress updates from parent
-  useEffect(() => {
-    if (isLiveAIS) {
-      setScrubberProgress(currentProgressPct);
-    }
-  }, [currentProgressPct, isLiveAIS]);
+  const scrubberProgress = isLiveAIS ? currentProgressPct : scrubberOverride ?? currentProgressPct;
+  const setScrubberProgress = useCallback(
+    (value: number | ((prev: number) => number)) => {
+      setIsLiveAIS(false);
+      setScrubberOverride((prev) =>
+        typeof value === 'function' ? value(prev ?? currentProgressPct) : value
+      );
+    },
+    [currentProgressPct]
+  );
 
   // Compute Maritime Route & Waypoints based on scrubber progress
   const routeAnalysis = useMemo<SeaRouteAnalysis>(() => {
@@ -176,9 +182,12 @@ export function LiveSeaRouteMap({
   // Fetch real AIS data when provider is not simulated
   useEffect(() => {
     if (selectedAISProvider === 'simulated') {
-      setRealAISPosition(null);
-      setAisProviderStatus('idle');
-      return;
+      // Defer clearing so the effect never sets state synchronously.
+      const clear = setTimeout(() => {
+        setRealAISPosition(null);
+        setAisProviderStatus('idle');
+      }, 0);
+      return () => clearTimeout(clear);
     }
 
     let mounted = true;
@@ -290,21 +299,15 @@ export function LiveSeaRouteMap({
           return historicalPositions.length - 1;
         }
         setHistoricalPlaybackDate(historicalPositions[Math.min(next, historicalPositions.length - 1)]?.timestamp || new Date());
+        // Keep the scrubber in step with the playback position.
+        setScrubberProgress((next / (historicalPositions.length - 1)) * 100);
         return next;
       });
     };
 
     const interval = window.setInterval(animate, 200);
     return () => window.clearInterval(interval);
-  }, [isHistoricalPlayback, historicalPositions.length, playbackSpeed]);
-
-  // Sync scrubber with historical playback position
-  useEffect(() => {
-    if (isHistoricalPlayback && historicalPositions.length > 1) {
-      const progress = (historicalPlaybackIndex / (historicalPositions.length - 1)) * 100;
-      setScrubberProgress(progress);
-    }
-  }, [isHistoricalPlayback, historicalPlaybackIndex, historicalPositions.length]);
+  }, [isHistoricalPlayback, historicalPositions, playbackSpeed, setScrubberProgress]);
 
   // Stop historical playback
   const stopHistoricalPlayback = useCallback(() => {
@@ -312,8 +315,8 @@ export function LiveSeaRouteMap({
     setHistoricalPositions([]);
     setHistoricalPlaybackIndex(0);
     setIsLiveAIS(true);
-    setScrubberProgress(currentProgressPct);
-  }, [currentProgressPct]);
+    setScrubberOverride(null);
+  }, []);
 
   // Live ETA countdown timer ticking every second
   const [timeRemaining, setTimeRemaining] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
@@ -352,7 +355,7 @@ export function LiveSeaRouteMap({
     }, 100);
 
     return () => clearInterval(interval);
-  }, [isPlaying, playbackSpeed]);
+  }, [isPlaying, playbackSpeed, setScrubberProgress]);
 
   // Split dense route coordinates into Traveled vs Remaining
   const { traveledCoords, remainingCoords } = useMemo(() => {

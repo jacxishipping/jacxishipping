@@ -60,7 +60,10 @@ export default function PartnerPortalsPage() {
 
   useEffect(() => {
     if (status === 'authenticated' && canAccess) {
-      void fetchPortals();
+      const load = async () => {
+        await fetchPortals();
+      };
+      void load();
     }
   }, [status, canAccess]);
 

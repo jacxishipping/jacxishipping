@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, useCallback } from 'react';
+import { useMemo, useState, useCallback } from 'react';
 import { DollarSign, Paperclip, Upload } from 'lucide-react';
 import { Button, FormField, Modal, Select, toast } from '@/components/design-system';
 import {
@@ -67,16 +67,23 @@ export default function DispatchExpenseModal({
 }: DispatchExpenseModalProps) {
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [formData, setFormData] = useState(createInitialForm(initialExpense));
+  const [formData, setFormData] = useState(() => createInitialForm(initialExpense));
+  const [previouslyOpen, setPreviouslyOpen] = useState(open);
+  const [previousExpense, setPreviousExpense] = useState(initialExpense);
 
   const typeOptions = useMemo(() => getDispatchExpenseTypes(formData.category), [formData.category]);
   const isEditing = Boolean(initialExpense?.id);
 
-  useEffect(() => {
+  // Reset the form when the modal opens or a different expense is handed in.
+  // This is the documented "adjust state when a prop changes" render-time
+  // pattern instead of a state-syncing effect.
+  if (open !== previouslyOpen || initialExpense !== previousExpense) {
+    setPreviouslyOpen(open);
+    setPreviousExpense(initialExpense);
     if (open) {
       setFormData(createInitialForm(initialExpense));
     }
-  }, [initialExpense, open]);
+  }
 
   const handleChange = useCallback((field: string, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));

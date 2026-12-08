@@ -71,25 +71,33 @@ export default function InvoiceQuickPeek({
   open,
   onClose,
 }: InvoiceQuickPeekProps) {
-  const [invoice, setInvoice] = useState<InvoiceDetail | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loadedInvoice, setInvoice] = useState<InvoiceDetail | null>(null);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const [isLoading, setLoading] = useState(false);
+
+  // A closed drawer (or one without an invoice) shows nothing, derived during
+  // render instead of cleared from an effect. The loading flag is only shown
+  // for the invoice it belongs to.
+  const isShowing = open && Boolean(invoiceId);
+  const invoice = isShowing ? loadedInvoice : null;
+  const loading = isShowing && isLoading && loadedFor !== invoiceId;
 
   useEffect(() => {
     if (!open || !invoiceId) {
-      setInvoice(null);
       return;
     }
 
     let cancelled = false;
-    setLoading(true);
 
     async function fetchDetails() {
       try {
+        setLoading(true);
         const res = await fetch(`/api/invoices/${invoiceId}`);
         if (!res.ok) throw new Error('Failed to load invoice');
         const data = await res.json();
         if (!cancelled) {
           setInvoice(data.invoice || data);
+          setLoadedFor(invoiceId);
         }
       } catch (err) {
         console.error('Error loading invoice quick peek:', err);

@@ -208,7 +208,10 @@ export default function McpDashboardPage() {
       router.replace('/dashboard');
       return;
     }
-    void fetchMcpDashboard();
+    const timer = setTimeout(() => {
+      void fetchMcpDashboard();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [canAccessMcp, fetchMcpDashboard, router, session, status]);
 
   const handleSelectTool = (tool: McpTool) => {

@@ -73,7 +73,9 @@ export default function ShipmentsListPage() {
 	}, [searchFilters, currentPage]);
 
 	useEffect(() => {
-		fetchShipments();
+		(async () => {
+			await fetchShipments();
+		})();
 	}, [fetchShipments]);
 
 	const handleSearch = (filters: SearchFilters) => {

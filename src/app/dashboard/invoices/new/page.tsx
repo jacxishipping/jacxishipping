@@ -4,7 +4,7 @@ import { useSession } from 'next-auth/react';
 import { JXBox } from '@/components/design-system/JxCompat';
 import { hasPermission } from '@/lib/rbac';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { Button, Breadcrumbs, PageHeader, toast, FormPageSkeleton } from '@/components/design-system';
@@ -49,69 +49,40 @@ function NewInvoicePageContent() {
 	const [customers, setCustomers] = useState<CustomerOption[]>([]);
 	const [dueDate, setDueDate] = useState('');
 	const [notes, setNotes] = useState('');
-	const [loading, setLoading] = useState(true);
+	const [containerLoading, setLoading] = useState(true);
 	const [isCreating, setIsCreating] = useState(false);
 
 	const isAdmin = hasPermission(session?.user?.role, 'invoices:manage');
-
-	const fetchContainer = useCallback(async () => {
-		if (!containerId) return;
-
-		try {
-			setLoading(true);
-			const response = await fetch(`/api/containers/${containerId}`);
-			if (!response.ok) {
-				setContainer(null);
-				return;
-			}
-			const data = (await response.json()) as ContainerResponse;
-			const containerData = data.container ?? null;
-			setContainer(containerData);
-			if (containerData?.shipments?.length) {
-				setSelectedShipmentIds(containerData.shipments.map((shipment) => shipment.id));
-				setSelectedUserId(containerData.shipments[0]?.user?.id ?? '');
-			}
-		} catch (error) {
-			console.error('Error fetching container:', error);
-			setContainer(null);
-		} finally {
-			setLoading(false);
-		}
-	}, [containerId]);
-
-	// Customer list (admins only) — used when creating a free-form invoice that
-	// is not tied to the container's shipments.
-	const fetchCustomers = useCallback(async () => {
-		try {
-			const response = await fetch('/api/users?roleType=customers&pageSize=100', { cache: 'no-store' });
-			if (!response.ok) return;
-			const data = await response.json();
-			const options: CustomerOption[] = (data.users ?? []).map(
-				(user: { id: string; name: string | null; email: string }) => ({
-					id: user.id,
-					label: user.name?.trim() || user.email,
-				}),
-			);
-			setCustomers(options);
-			if (options.length > 0) {
-				setSelectedUserId((current) => current || options[0].id);
-			}
-		} catch (error) {
-			console.error('Error fetching customers:', error);
-		}
-	}, []);
 
 	// containerId is optional: without it this page creates a free-form draft
 	// invoice for a selected customer (the global "New Invoice" entry points
 	// link here with no container). With it, the container's shipments can be
 	// selected and invoiced line by line.
 	useEffect(() => {
-		if (!containerId) {
-			setLoading(false);
-			return;
-		}
-		void fetchContainer();
-	}, [containerId, fetchContainer]);
+		if (!containerId) return;
+		// Fetching an async resource; state updates happen in the promise callbacks.
+		void (async () => {
+			try {
+				const response = await fetch(`/api/containers/${containerId}`);
+				if (!response.ok) {
+					setContainer(null);
+					return;
+				}
+				const data = (await response.json()) as ContainerResponse;
+				const containerData = data.container ?? null;
+				setContainer(containerData);
+				if (containerData?.shipments?.length) {
+					setSelectedShipmentIds(containerData.shipments.map((shipment) => shipment.id));
+					setSelectedUserId(containerData.shipments[0]?.user?.id ?? '');
+				}
+			} catch (error) {
+				console.error('Error fetching container:', error);
+				setContainer(null);
+			} finally {
+				setLoading(false);
+			}
+		})();
+	}, [containerId]);
 
 	useEffect(() => {
 		if (status === 'loading') return;
@@ -119,8 +90,31 @@ function NewInvoicePageContent() {
 			router.replace('/dashboard');
 			return;
 		}
-		void fetchCustomers();
-	}, [fetchCustomers, isAdmin, router, session, status]);
+		// Fetching an async resource; state updates happen in the promise callbacks.
+		void (async () => {
+			try {
+				const response = await fetch('/api/users?roleType=customers&pageSize=100', { cache: 'no-store' });
+				if (!response.ok) return;
+				const data = await response.json();
+				const options: CustomerOption[] = (data.users ?? []).map(
+					(user: { id: string; name: string | null; email: string }) => ({
+						id: user.id,
+						label: user.name?.trim() || user.email,
+					}),
+				);
+				setCustomers(options);
+				if (options.length > 0) {
+					setSelectedUserId((current) => current || options[0].id);
+				}
+			} catch (error) {
+				console.error('Error fetching customers:', error);
+			}
+		})();
+	}, [isAdmin, router, session, status]);
+
+	// Without a container there is nothing to load, so readiness is derived
+	// from the container id instead of being set from the effect.
+	const loading = Boolean(containerId) && containerLoading;
 
 	const availableShipments = useMemo(() => container?.shipments ?? [], [container]);
 

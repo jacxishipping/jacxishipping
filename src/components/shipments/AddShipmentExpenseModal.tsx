@@ -91,22 +91,28 @@ export default function AddShipmentExpenseModal({
 
 	const [expenseItems, setExpenseItems] = useState([createEmptyItem()]);
 
-	// Sync pre-selected shipmentId when a different row is clicked
-	useEffect(() => {
-		setSelectedShipmentId(shipmentIdProp || singleShipmentId || '');
-	}, [shipmentIdProp, singleShipmentId]);
+	// Sync pre-selected shipmentId when a different row is clicked (adjust during render,
+	// so no effect round-trip).
+	const resolvedShipmentId = shipmentIdProp || singleShipmentId || '';
+	const [syncedShipmentId, setSyncedShipmentId] = useState(resolvedShipmentId);
+	if (syncedShipmentId !== resolvedShipmentId) {
+		setSyncedShipmentId(resolvedShipmentId);
+		setSelectedShipmentId(resolvedShipmentId);
+	}
 
-	useEffect(() => {
-		if (contextTypeProp) {
-			setSelectedContextType(contextTypeProp);
-		}
-	}, [contextTypeProp]);
+	const [syncedContextType, setSyncedContextType] = useState(contextTypeProp || '');
+	if (contextTypeProp && syncedContextType !== contextTypeProp) {
+		setSyncedContextType(contextTypeProp);
+		setSelectedContextType(contextTypeProp);
+	}
 
-	useEffect(() => {
-		if (open && isBulkMode) {
-			setExpenseItems([createEmptyItem()]);
-		}
-	}, [open, isBulkMode, createEmptyItem]);
+	// A fresh bulk row list whenever the bulk session (re)opens.
+	const bulkResetKey = open && isBulkMode ? `${open}|${isBulkMode}|${singleShipmentId}` : null;
+	const [lastBulkResetKey, setLastBulkResetKey] = useState<string | null>(bulkResetKey);
+	if (bulkResetKey !== null && lastBulkResetKey !== bulkResetKey) {
+		setLastBulkResetKey(bulkResetKey);
+		setExpenseItems([createEmptyItem()]);
+	}
 
 	const handleChange = useCallback((field: string, value: string) => {
 		setFormData((prev) => ({ ...prev, [field]: value }));

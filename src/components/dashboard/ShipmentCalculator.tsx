@@ -66,14 +66,21 @@ export default function ShipmentCalculator() {
     const [pickupCity, setPickupCity] = useState('');
     const [pickupBranch, setPickupBranch] = useState('');
     const [estimatedCost, setEstimatedCost] = useState<number | null>(null);
-    const [config, setConfig] = useState<ShippingRateCalculatorConfig>(DEFAULT_SHIPPING_RATE_CONFIG);
     const [defaultConfig, setDefaultConfig] = useState<ShippingRateCalculatorConfig>(DEFAULT_SHIPPING_RATE_CONFIG);
     const [companies, setCompanies] = useState<CompanyRateOption[]>([]);
     const [companyId, setCompanyId] = useState('');
     const [calculationTrace, setCalculationTrace] = useState<CalculationTrace | null>(null);
+    // Key of the inputs the quote was computed from; a changed key invalidates the quote.
+    const [quoteKey, setQuoteKey] = useState('');
 
     const selectedCompany = companies.find((company) => company.id === companyId);
     const activeCompanyPriceList = selectedCompany?.priceLists?.[0];
+    const effectiveConfig = companyId
+        ? normalizeShippingRateConfig(selectedCompany?.priceListConfig)
+        : defaultConfig;
+    const currentQuoteKey = `${companyId}|${origin}`;
+    const visibleEstimatedCost = quoteKey === currentQuoteKey ? estimatedCost : null;
+    const visibleCalculationTrace = quoteKey === currentQuoteKey ? calculationTrace : null;
 
     useEffect(() => {
         let isMounted = true;
@@ -82,13 +89,12 @@ export default function ShipmentCalculator() {
             .then((response) => response.ok ? response.json() : null)
             .then((data) => {
                 if (isMounted && data?.config) {
-                    setConfig(data.config);
                     setDefaultConfig(data.config);
                     setVehicleType(data.config.vehicleTypes?.[0]?.id || 'sedan');
                 }
             })
             .catch(() => {
-                if (isMounted) setConfig(DEFAULT_SHIPPING_RATE_CONFIG);
+                if (isMounted) setDefaultConfig(DEFAULT_SHIPPING_RATE_CONFIG);
             });
 
         return () => {
@@ -113,29 +119,11 @@ export default function ShipmentCalculator() {
         };
     }, []);
 
-    useEffect(() => {
-        if (!companyId) {
-            setConfig(defaultConfig);
-            setEstimatedCost(null);
-            setCalculationTrace(null);
-            setPickupLocation('');
-            return;
-        }
-
-        const selectedCompany = companies.find((company) => company.id === companyId);
-        setConfig(normalizeShippingRateConfig(selectedCompany?.priceListConfig));
-        setEstimatedCost(null);
-        setCalculationTrace(null);
-        setPickupLocation('');
-        setPickupCity('');
-        setPickupBranch('');
-    }, [companies, companyId, defaultConfig]);
-
     // Aggregate exact auction lanes for the selected origin state
     const availableAuctionRates = useMemo<CalculatorAuctionRate[]>(() => {
         if (!origin) return [];
         if (companyId) {
-            return config.auctionRates
+            return effectiveConfig.auctionRates
                 .filter((rate) => rate.stateCode === origin)
                 .map((rate) => ({
                     ...rate,
@@ -170,7 +158,7 @@ export default function ShipmentCalculator() {
         }
 
         return list;
-    }, [origin, companyId, config, companies, selectedCompany, activeCompanyPriceList, defaultConfig]);
+    }, [origin, companyId, effectiveConfig, companies, selectedCompany, activeCompanyPriceList, defaultConfig]);
 
     const formatAuctionRateLabel = (rate: CalculatorAuctionRate) => {
         const location = [rate.branch, rate.city].filter(Boolean).join(' - ');
@@ -198,13 +186,13 @@ export default function ShipmentCalculator() {
         }
 
         const isExactLocation = Boolean(selectedAuctionRate);
-        const baseRate = selectedAuctionRate ? selectedAuctionRate.total : (config.stateRates[origin] || config.fallbackRate);
-        const multiplier = config.vehicleTypes.find(v => v.id === vehicleType)?.multiplier || 1;
+        const baseRate = selectedAuctionRate ? selectedAuctionRate.total : (effectiveConfig.stateRates[origin] || effectiveConfig.fallbackRate);
+        const multiplier = effectiveConfig.vehicleTypes.find(v => v.id === vehicleType)?.multiplier || 1;
         const oceanCost = Math.round(baseRate * multiplier);
 
         // Transit lookup: Check company active transit configuration
         const activeTransit = (selectedCompany?.priceListConfig as any)?.transit;
-        const portName = (config.destinationLabel?.toLowerCase().includes('uae') || config.destinationLabel?.toLowerCase().includes('jebel'))
+        const portName = (effectiveConfig.destinationLabel?.toLowerCase().includes('uae') || effectiveConfig.destinationLabel?.toLowerCase().includes('jebel'))
             ? 'Jebel Ali / Dubai, UAE'
             : 'Mersin Port, Turkey';
 
@@ -216,14 +204,15 @@ export default function ShipmentCalculator() {
         const totalCost = oceanCost + transitCost;
 
         setEstimatedCost(totalCost);
+        setQuoteKey(currentQuoteKey);
         setCalculationTrace({
             companyName: selectedAuctionRate?.companyName || selectedCompany?.name || 'Shipping Rate Sheet',
             priceListName: selectedAuctionRate?.priceListName || activeCompanyPriceList?.name || 'Default rate settings',
             priceListId: selectedAuctionRate?.companyId || activeCompanyPriceList?.id || 'rate-sheet',
-            sourceFileName: selectedAuctionRate?.sourceFileName || activeCompanyPriceList?.sourceFileName || config.updatedFromPdfName || 'manual settings',
+            sourceFileName: selectedAuctionRate?.sourceFileName || activeCompanyPriceList?.sourceFileName || effectiveConfig.updatedFromPdfName || 'manual settings',
             baseRate,
             multiplier,
-            rowSource: isExactLocation ? 'Exact Location Rate' : (config.stateRates[origin] ? 'State Flat Rate' : 'Fallback Rate'),
+            rowSource: isExactLocation ? 'Exact Location Rate' : (effectiveConfig.stateRates[origin] ? 'State Flat Rate' : 'Fallback Rate'),
             rowConfidence: isExactLocation ? 'high' : 'standard',
             laneLabel: selectedAuctionRate
                 ? `${[selectedAuctionRate.branch, selectedAuctionRate.city].filter(Boolean).join(' - ')}, ${selectedAuctionRate.stateCode}`
@@ -252,7 +241,7 @@ export default function ShipmentCalculator() {
                         Quick Rate Calculator
                     </h6>
                     <p style={{color: 'var(--text-secondary)'}} className="text-[0.875rem]">
-                        Exact location shipping quotes to {config.destinationLabel}
+                        Exact location shipping quotes to {effectiveConfig.destinationLabel}
                     </p>
                 </div>
             </div>
@@ -283,7 +272,7 @@ export default function ShipmentCalculator() {
                             setCalculationTrace(null);
                         }}
                     >
-                        Port Only ({config.destinationLabel?.split(',')[0] || 'Mersin/UAE'})
+                        Port Only ({effectiveConfig.destinationLabel?.split(',')[0] || 'Mersin/UAE'})
                     </Button>
                 </div>
 
@@ -308,7 +297,7 @@ export default function ShipmentCalculator() {
                         <div style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
                             <MapPin size={16} className="text-green-500" />
                             <span style={{fontWeight: 600, color: 'var(--text-primary)'}} className="text-[0.75rem]">
-                                {destinationScope === 'door_islam_qala' ? 'Islam Qala, Herat (Afghanistan)' : (config.destinationLabel || 'Port of Arrival')}
+                                {destinationScope === 'door_islam_qala' ? 'Islam Qala, Herat (Afghanistan)' : (effectiveConfig.destinationLabel || 'Port of Arrival')}
                             </span>
                         </div>
                     </div>
@@ -337,7 +326,7 @@ export default function ShipmentCalculator() {
                                     setEstimatedCost(null);
                                     setCalculationTrace(null);
                                 }} options={[{ value: "", label: companyId
-                                        ? `State flat rate (${formatCurrency(config.stateRates[origin] || config.fallbackRate)})`
+                                        ? `State flat rate (${formatCurrency(effectiveConfig.stateRates[origin] || effectiveConfig.fallbackRate)})`
                                         : 'Select location for exact price' }, ...availableAuctionRates.map((rate, index) => ({ value: String(index), label: formatAuctionRateLabel(rate) }))]} /></div>
                     )}
 
@@ -360,7 +349,7 @@ export default function ShipmentCalculator() {
                                 setVehicleType(String(val));
                                 setEstimatedCost(null); // Reset on change
                                 setCalculationTrace(null);
-                            }} options={config.vehicleTypes.map((type) => ({ value: type.id, label: type.label }))} /></div>
+                            }} options={effectiveConfig.vehicleTypes.map((type) => ({ value: type.id, label: type.label }))} /></div>
                 </div>
 
                 <div style={{marginTop: 'auto', paddingTop: '8px'}}>
@@ -386,30 +375,30 @@ export default function ShipmentCalculator() {
                 </div>
 
                 <AnimatePresence>
-                    {estimatedCost !== null && (
+                    {visibleEstimatedCost !== null && (
                         <motion.div
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: 10 }}
                         >
-                            <div style={{marginTop: '16px', padding: '20px', borderRadius: '20px', backgroundColor: calculationTrace?.isExactLocation ? 'rgba(34, 197, 94, 0.08)' : 'rgba(var(--accent-gold-rgb), 0.1)', border: calculationTrace?.isExactLocation ? '1px solid rgba(34, 197, 94, 0.4)' : '1px solid rgba(var(--accent-gold-rgb), 0.5)', textAlign: 'center'}}>
-                                <div style={{display: 'inline-flex', alignItems: 'center', gap: '6px', paddingLeft: '10px', paddingRight: '10px', paddingTop: '2.8px', paddingBottom: '2.8px', borderRadius: '12px', backgroundColor: calculationTrace?.destinationScope === 'door_islam_qala' ? 'rgba(16, 185, 129, 0.18)' : 'rgba(59, 130, 246, 0.18)', color: calculationTrace?.destinationScope === 'door_islam_qala' ? '#047857' : '#1d4ed8', fontWeight: 800, fontSize: '0.75rem', marginBottom: '8px', letterSpacing: '0.05em'}}>
-                                    {calculationTrace?.destinationScope === 'door_islam_qala' ? <Truck size={14} /> : <Ship size={14} />}
-                                    {calculationTrace?.destinationScope === 'door_islam_qala' ? 'DOOR-TO-ISLAM QALA, HERAT (2-LEG QUOTE)' : 'PORT OCEAN FREIGHT'}
+                            <div style={{marginTop: '16px', padding: '20px', borderRadius: '20px', backgroundColor: visibleCalculationTrace?.isExactLocation ? 'rgba(34, 197, 94, 0.08)' : 'rgba(var(--accent-gold-rgb), 0.1)', border: visibleCalculationTrace?.isExactLocation ? '1px solid rgba(34, 197, 94, 0.4)' : '1px solid rgba(var(--accent-gold-rgb), 0.5)', textAlign: 'center'}}>
+                                <div style={{display: 'inline-flex', alignItems: 'center', gap: '6px', paddingLeft: '10px', paddingRight: '10px', paddingTop: '2.8px', paddingBottom: '2.8px', borderRadius: '12px', backgroundColor: visibleCalculationTrace?.destinationScope === 'door_islam_qala' ? 'rgba(16, 185, 129, 0.18)' : 'rgba(59, 130, 246, 0.18)', color: visibleCalculationTrace?.destinationScope === 'door_islam_qala' ? '#047857' : '#1d4ed8', fontWeight: 800, fontSize: '0.75rem', marginBottom: '8px', letterSpacing: '0.05em'}}>
+                                    {visibleCalculationTrace?.destinationScope === 'door_islam_qala' ? <Truck size={14} /> : <Ship size={14} />}
+                                    {visibleCalculationTrace?.destinationScope === 'door_islam_qala' ? 'DOOR-TO-ISLAM QALA, HERAT (2-LEG QUOTE)' : 'PORT OCEAN FREIGHT'}
                                 </div>
 
                                 <h3 style={{fontWeight: 850, color: 'var(--text-primary)', marginTop: '4px', marginBottom: '4px'}} className="text-[1.25rem] font-semibold leading-tight">
-                                    {formatCurrency(estimatedCost)}
+                                    {formatCurrency(visibleEstimatedCost)}
                                 </h3>
 
                                 <p style={{color: 'var(--text-secondary)', fontWeight: 600}} className="text-[0.875rem]">
-                                    {calculationTrace?.destinationScope === 'door_islam_qala'
-                                        ? `Total door-to-border landed price from ${calculationTrace?.laneLabel} to Islam Qala, Afghanistan`
-                                        : `Port ocean freight for ${calculationTrace?.laneLabel} ➔ ${calculationTrace?.portName}`}
+                                    {visibleCalculationTrace?.destinationScope === 'door_islam_qala'
+                                        ? `Total door-to-border landed price from ${visibleCalculationTrace?.laneLabel} to Islam Qala, Afghanistan`
+                                        : `Port ocean freight for ${visibleCalculationTrace?.laneLabel} ➔ ${visibleCalculationTrace?.portName}`}
                                 </p>
 
                                 {/* Two-Leg Breakdown Cards (Door-to-Islam Qala) */}
-                                {calculationTrace?.destinationScope === 'door_islam_qala' && (
+                                {visibleCalculationTrace?.destinationScope === 'door_islam_qala' && (
                                     <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginTop: '16px', textAlign: 'left'}}>
                                         {/* Leg 1 Breakdown */}
                                         <div style={{padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--panel)'}}>
@@ -418,13 +407,13 @@ export default function ShipmentCalculator() {
                                                 Leg 1: Ocean Freight
                                             </div>
                                             <div style={{fontSize: '1.25rem', fontWeight: 850, color: 'var(--text-primary)', marginTop: '4px'}}>
-                                                {formatCurrency(calculationTrace.oceanCost)}
+                                                {formatCurrency(visibleCalculationTrace.oceanCost)}
                                             </div>
                                             <div style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '2px'}}>
-                                                US Auction Yard ➔ {calculationTrace.portName}
+                                                US Auction Yard ➔ {visibleCalculationTrace.portName}
                                             </div>
                                             <div style={{fontSize: '0.6875rem', color: 'var(--text-secondary)', marginTop: '2px'}}>
-                                                Base {formatCurrency(calculationTrace.baseRate)} × {calculationTrace.multiplier} ({calculationTrace.rowSource})
+                                                Base {formatCurrency(visibleCalculationTrace.baseRate)} × {visibleCalculationTrace.multiplier} ({visibleCalculationTrace.rowSource})
                                             </div>
                                         </div>
 
@@ -435,10 +424,10 @@ export default function ShipmentCalculator() {
                                                 Leg 2: Overland Transit
                                             </div>
                                             <div style={{fontSize: '1.25rem', fontWeight: 850, color: 'var(--text-primary)', marginTop: '4px'}}>
-                                                {formatCurrency(calculationTrace.transitCost)}
+                                                {formatCurrency(visibleCalculationTrace.transitCost)}
                                             </div>
                                             <div style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '2px'}}>
-                                                {calculationTrace.portName} ➔ Islam Qala Border
+                                                {visibleCalculationTrace.portName} ➔ Islam Qala Border
                                             </div>
                                             <div style={{fontSize: '0.6875rem', color: '#15803d', marginTop: '2px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px'}}>
                                                 <ShieldCheck size={12} />
@@ -449,30 +438,30 @@ export default function ShipmentCalculator() {
                                 )}
 
                                 <span style={{display: 'block', color: 'var(--text-secondary)', fontStyle: 'italic', marginTop: '12px'}} className="text-[0.75rem]">
-                                    {calculationTrace?.destinationScope === 'door_islam_qala'
-                                        ? `*Quote covers US towing, ocean container shipping to ${calculationTrace?.portName}, port customs clearance, and overland transit to Islam Qala.`
-                                        : `*Quote covers ocean freight and standard terminal handling to ${config.destinationLabel}.`}
+                                    {visibleCalculationTrace?.destinationScope === 'door_islam_qala'
+                                        ? `*Quote covers US towing, ocean container shipping to ${visibleCalculationTrace?.portName}, port customs clearance, and overland transit to Islam Qala.`
+                                        : `*Quote covers ocean freight and standard terminal handling to ${effectiveConfig.destinationLabel}.`}
                                 </span>
-                                {calculationTrace && (
+                                {visibleCalculationTrace && (
                                     <span style={{display: 'block', color: 'var(--text-secondary)', marginTop: '6px'}} className="text-[0.75rem]">
-                                        Source: {calculationTrace.companyName} • {calculationTrace.priceListName} ({calculationTrace.isExactLocation ? 'Exact Auction Lane' : 'State Rate'})
+                                        Source: {visibleCalculationTrace.companyName} • {visibleCalculationTrace.priceListName} ({visibleCalculationTrace.isExactLocation ? 'Exact Auction Lane' : 'State Rate'})
                                     </span>
                                 )}
 
-                                {calculationTrace?.destinationScope === 'door_islam_qala' && (
+                                {visibleCalculationTrace?.destinationScope === 'door_islam_qala' && (
                                     <div style={{marginTop: '16px', display: 'flex', justifyContent: 'center'}}>
                                         <Button
                                             variant="outline"
                                             size="sm"
                                             icon={<Printer size={14} />}
                                             onClick={() => {
-                                                const matchedCompany = companies.find((c) => c.name === calculationTrace.companyName);
+                                                const matchedCompany = companies.find((c) => c.name === visibleCalculationTrace.companyName);
                                                 const transitData = (matchedCompany?.priceListConfig as any)?.transit;
                                                 printTransitPriceList({
-                                                    companyName: calculationTrace.companyName || 'JACXI SHIPPING',
+                                                    companyName: visibleCalculationTrace.companyName || 'JACXI SHIPPING',
                                                     companyType: 'Shipping Carrier',
                                                     priceListName: 'Overland Transit Tariff (Islam Qala)',
-                                                    origin: transitData?.origin || `${calculationTrace.portName} Port, Turkey`,
+                                                    origin: transitData?.origin || `${visibleCalculationTrace.portName} Port, Turkey`,
                                                     destination: transitData?.destination || 'Islam Qala, Herat (Afghanistan)',
                                                     destinationLabel: 'Islam Qala, Herat',
                                                     effectiveFrom: transitData?.effectiveFrom || 'Current Active Tariff',

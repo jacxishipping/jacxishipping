@@ -46,28 +46,25 @@ export default function ShipmentDamagesTab({ damages, shipment, onInspectionUpda
 
   const shipmentId = shipment?.id;
 
-  const loadInspection = () => {
+  useEffect(() => {
     if (!shipmentId) return;
-    setIsLoading(true);
-    fetch(`/api/shipments/${shipmentId}/inspection`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
+    const controller = new AbortController();
+    (async () => {
+      try {
+        const res = await fetch(`/api/shipments/${shipmentId}/inspection`, { signal: controller.signal });
+        const data = res.ok ? await res.json() : null;
         if (data?.inspection) {
           setInspection(data.inspection);
           onInspectionUpdated?.(data.inspection);
         }
-      })
-      .catch((err) => {
-        console.error('Failed to load inspection in damages tab:', err);
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
-  };
-
-  useEffect(() => {
-    loadInspection();
-  }, [shipmentId]);
+      } catch (err) {
+        if ((err as Error).name !== 'AbortError') {
+          console.error('Failed to load inspection in damages tab:', err);
+        }
+      }
+    })();
+    return () => controller.abort();
+  }, [shipmentId, onInspectionUpdated]);
 
   const markers = inspection?.markers || [];
   const totalCost = markers.reduce((sum, m) => sum + (m.estimatedCost || 0), 0);

@@ -2,7 +2,7 @@
 import { formatMoney } from '@/lib/format';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Building2, CheckCircle2, Clock3, ExternalLink, Search, Undo2 } from 'lucide-react';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
@@ -73,7 +73,7 @@ export default function CompanyGetpassesPage() {
   const [search, setSearch] = useState('');
   const [stateFilter, setStateFilter] = useState<'active' | 'completed' | 'all'>('active');
 
-  const fetchGetpasses = async () => {
+  const fetchGetpasses = useCallback(async () => {
     try {
       setLoading(true);
       const params = new URLSearchParams({ state: stateFilter });
@@ -93,13 +93,20 @@ export default function CompanyGetpassesPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [search, stateFilter]);
+
+  // Leave the loader before fetching so the first setState happens after an await.
+  const loadGetpasses = useCallback(() => {
+    new Promise<void>((resolve) => {
+      setTimeout(resolve, 0);
+    }).then(fetchGetpasses);
+  }, [fetchGetpasses]);
 
   useEffect(() => {
-    void fetchGetpasses();
+    void loadGetpasses();
     const intervalId = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(intervalId);
-  }, [search, stateFilter]);
+  }, [loadGetpasses]);
 
   const handleUndo = async (shipmentId: string) => {
     setUndoingId(shipmentId);

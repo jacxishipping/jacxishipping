@@ -71,14 +71,17 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
     if (!open) return;
     const term = search.trim().replace(/^>\s*/, '');
     if (term.length < 2) {
-      setShipmentHits([]);
-      setContainerHits([]);
-      return;
+      // Defer clearing so the effect never sets state synchronously.
+      const clear = setTimeout(() => {
+        setShipmentHits([]);
+        setContainerHits([]);
+      }, 0);
+      return () => clearTimeout(clear);
     }
 
     let cancelled = false;
-    setSearching(true);
     const timer = setTimeout(async () => {
+      setSearching(true);
       try {
         const [shipmentRes, containerRes] = await Promise.all([
           fetch(`/api/shipments?search=${encodeURIComponent(term)}&limit=5&page=1`).catch(() => null),
@@ -110,13 +113,18 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
     };
   }, [search, open]);
 
-  useEffect(() => {
-    if (!open) {
-      setSearch('');
-      setShipmentHits([]);
-      setContainerHits([]);
-    }
-  }, [open]);
+  // Reset the query and results when the palette closes.
+  const handleOpenChange = useCallback(
+    (next: boolean) => {
+      if (!next) {
+        setSearch('');
+        setShipmentHits([]);
+        setContainerHits([]);
+      }
+      onOpenChange(next);
+    },
+    [onOpenChange]
+  );
 
   const vehicleLabel = (hit: ShipmentSearchHit) =>
     [hit.vehicleYear, hit.vehicleMake, hit.vehicleModel].filter(Boolean).join(' ').trim() || 'Vehicle';
@@ -125,11 +133,11 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
     const down = (e: KeyboardEvent) => {
       if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
         e.preventDefault();
-        onOpenChange(!open);
+        handleOpenChange(!open);
       }
     };
 
-    const handleOpenEvent = () => onOpenChange(true);
+    const handleOpenEvent = () => handleOpenChange(true);
 
     document.addEventListener('keydown', down);
     window.addEventListener('open-global-search', handleOpenEvent);
@@ -137,14 +145,14 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
       document.removeEventListener('keydown', down);
       window.removeEventListener('open-global-search', handleOpenEvent);
     };
-  }, [open, onOpenChange]);
+  }, [open, handleOpenChange]);
 
   const runCommand = useCallback(
     (command: () => void) => {
-      onOpenChange(false);
+      handleOpenChange(false);
       command();
     },
-    [onOpenChange]
+    [handleOpenChange]
   );
 
   const isActionFilter = search.startsWith('>');
@@ -154,13 +162,13 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
       {open && (
         <div
           className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm transition-opacity"
-          onClick={() => onOpenChange(false)}
+          onClick={() => handleOpenChange(false)}
         />
       )}
 
       <Command.Dialog
         open={open}
-        onOpenChange={onOpenChange}
+        onOpenChange={handleOpenChange}
         label="Global Command Menu"
         className={cn(
           'fixed top-[15%] left-1/2 z-50 w-full max-w-2xl -translate-x-1/2',

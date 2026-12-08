@@ -89,44 +89,6 @@ export default function RecordPaymentPage() {
   const [customerSearch, setCustomerSearch] = useState('');
   const [shipmentSearch, setShipmentSearch] = useState('');
 
-  useEffect(() => {
-    if (status === 'loading') return;
-    if (!session || session.user?.role !== 'admin') {
-      router.replace('/dashboard');
-      return;
-    }
-    fetchUsers();
-  }, [session, status, router]);
-
-  useEffect(() => {
-    if (selectedUserId) {
-      setSelectedShipmentIds([]);
-      setShipmentSearch('');
-      setCustomerBalance(null);
-      fetchUserShipments(selectedUserId);
-      fetchCustomerBalance(selectedUserId);
-    } else {
-      setShipments([]);
-      setSelectedShipmentIds([]);
-      setShipmentSearch('');
-      setCustomerBalance(null);
-      setActiveStep(0);
-    }
-  }, [selectedUserId]);
-
-  useEffect(() => {
-    setSelectedShipmentIds([]);
-    setAmount('');
-  }, [paymentCategory]);
-
-  // Auto-fill amount when shipments are selected
-  useEffect(() => {
-    if (selectedShipmentIds.length > 0 && !amount) {
-      const total = calculateTotalSelected();
-      setAmount(total.toFixed(2));
-    }
-  }, [selectedShipmentIds, paymentCategory]);
-
   const getShipmentDueForCategory = (shipment: Shipment) =>
     paymentCategory === 'PURCHASE_PRICE'
       ? shipment.purchaseAmountDue || 0
@@ -191,6 +153,12 @@ export default function RecordPaymentPage() {
     }
   };
 
+  const handlePaymentCategoryChange = (category: PaymentCategory) => {
+    setPaymentCategory(category);
+    setSelectedShipmentIds([]);
+    setAmount('');
+  };
+
   const handleShipmentToggle = (shipmentId: string) => {
     setSelectedShipmentIds((prev) => {
       const newSelection = prev.includes(shipmentId)
@@ -224,6 +192,36 @@ export default function RecordPaymentPage() {
     }
     return total;
   };
+
+  useEffect(() => {
+    if (status === 'loading') return;
+    if (!session || session.user?.role !== 'admin') {
+      router.replace('/dashboard');
+      return;
+    }
+    const loadUsers = async () => {
+      await fetchUsers();
+    };
+    void loadUsers();
+  }, [session, status, router]);
+
+  useEffect(() => {
+    const loadSelectedCustomer = async () => {
+      if (selectedUserId) {
+        setSelectedShipmentIds([]);
+        setShipmentSearch('');
+        setCustomerBalance(null);
+        await Promise.all([fetchUserShipments(selectedUserId), fetchCustomerBalance(selectedUserId)]);
+      } else {
+        setShipments([]);
+        setSelectedShipmentIds([]);
+        setShipmentSearch('');
+        setCustomerBalance(null);
+        setActiveStep(0);
+      }
+    };
+    void loadSelectedCustomer();
+  }, [selectedUserId]);
 
   const calculatePaymentAllocation = (): PaymentAllocation[] => {
     const paymentAmount = parseFloat(amount) || 0;
@@ -470,7 +468,7 @@ export default function RecordPaymentPage() {
                 />
               ) : (
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
-                  <div className="min-w-0 flex-1"><Select label="Payment Category" options={Object.entries(paymentCategoryLabels).map(([value, label]) => ({ value, label }))} value={paymentCategory} size="small" required onChange={(val) => setPaymentCategory(val as PaymentCategory)} /></div>
+                  <div className="min-w-0 flex-1"><Select label="Payment Category" options={Object.entries(paymentCategoryLabels).map(([value, label]) => ({ value, label }))} value={paymentCategory} size="small" required onChange={(val) => handlePaymentCategoryChange(val as PaymentCategory)} /></div>
 
                   {(() => {
                     const q = shipmentSearch.trim().toLowerCase();
@@ -640,7 +638,7 @@ export default function RecordPaymentPage() {
                 {/* Amount Input */}
                 <div className="min-w-0 flex-1"><FormField label="Payment Amount (USD) *" type="number" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" required inputProps={{ step: '0.01', min: '0.01' }} helperText={`Enter the amount to apply against the shipment's ${paymentCategoryLabels[paymentCategory].toLowerCase()} balance`} leftIcon={<DollarSign className="w-5 h-5 text-[var(--text-secondary)]" />} /></div>
 
-                <div className="min-w-0 flex-1"><Select label="Payment Category" options={Object.entries(paymentCategoryLabels).map(([value, label]) => ({ value, label }))} value={paymentCategory} required onChange={(val) => setPaymentCategory(val as PaymentCategory)} /></div>
+                <div className="min-w-0 flex-1"><Select label="Payment Category" options={Object.entries(paymentCategoryLabels).map(([value, label]) => ({ value, label }))} value={paymentCategory} required onChange={(val) => handlePaymentCategoryChange(val as PaymentCategory)} /></div>
 
                 {/* Payment Method */}
                 <div className="min-w-0 flex-1"><Select label="Payment Method" options={[{ value: "CASH", label: 'Cash' }, { value: "BANK_TRANSFER", label: 'Bank Transfer' }, { value: "CHECK", label: 'Check' }, { value: "CREDIT_CARD", label: 'Credit Card' }, { value: "WIRE", label: 'Wire Transfer' }]} value={paymentMethod} required onChange={(val) => setPaymentMethod(val as string)} /></div>

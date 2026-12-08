@@ -130,18 +130,8 @@ function InvoicesPageContent() {
 	const customerFilterUserId = searchParams.get('userId');
 	const customerFilterLabel = searchParams.get('customer') || 'Selected Customer';
 
-	useEffect(() => {
-		setCurrentPage(1);
-		const timeout = setTimeout(() => {
-			fetchInvoices(0, itemsPerPage);
-		}, 250);
-
-		return () => clearTimeout(timeout);
-	}, [statusFilter, itemsPerPage, searchTerm, customerFilterUserId]);
-
 	const fetchInvoices = async (offset = 0, limit = itemsPerPage) => {
 		try {
-			setLoading(true);
 			const params = new URLSearchParams();
 			if (statusFilter === 'due') {
 				// "Due" is an aggregate: every invoice that still has a balance.
@@ -177,6 +167,20 @@ function InvoicesPageContent() {
 			setLoading(false);
 		}
 	};
+
+	useEffect(() => {
+		// A new filter set always starts from the first page; the page state is
+		// reset inside the debounced callback rather than synchronously here.
+		const timeout = setTimeout(() => {
+			setCurrentPage(1);
+			(async () => {
+				await fetchInvoices(0, itemsPerPage);
+			})();
+		}, 250);
+
+		return () => clearTimeout(timeout);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [statusFilter, itemsPerPage, searchTerm, customerFilterUserId]);
 
 	const handlePageChange = (newPage: number) => {
 		const offset = (newPage - 1) * itemsPerPage;

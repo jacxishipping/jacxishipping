@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { DashboardSurface, DashboardPanel, DashboardGrid, DashboardHeader } from '@/components/dashboard/DashboardSurface';
@@ -93,7 +93,7 @@ export default function PortalShipmentsPage() {
   const [bulkUnassignTargets, setBulkUnassignTargets] = useState<string[] | null>(null);
   const [lastRefreshedAt, setLastRefreshedAt] = useState<Date | null>(null);
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       setLoading(true);
       const [shipmentsResponse, customersResponse] = await Promise.all([
@@ -127,11 +127,14 @@ export default function PortalShipmentsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [portalId]);
 
   useEffect(() => {
-    void fetchData();
-  }, [portalId]);
+    const load = async () => {
+      await fetchData();
+    };
+    void load();
+  }, [fetchData]);
 
   const filteredAssignments = useMemo(() => {
     const value = query.trim().toLowerCase();
@@ -171,7 +174,7 @@ export default function PortalShipmentsPage() {
     return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 4);
   }, [assignments]);
 
-  const handleLinkCustomer = async (shipmentId: string) => {
+  const handleLinkCustomer = useCallback(async (shipmentId: string) => {
     try {
       setSavingId(shipmentId);
       const response = await fetch(`/api/partner-portals/${portalId}/shipments/${shipmentId}`, {
@@ -194,7 +197,7 @@ export default function PortalShipmentsPage() {
     } finally {
       setSavingId(null);
     }
-  };
+  }, [portalId, selectedCustomers, fetchData]);
 
   const runBulkAction = async (
     action: 'UNASSIGN' | 'LINK_CUSTOMER' | 'SET_NOTES' | 'CLEAR_NOTES',
@@ -345,7 +348,7 @@ export default function PortalShipmentsPage() {
         </div>
       ),
     },
-  ], [customers, portal, portalId, savingId, selectedCustomers]);
+  ], [customers, portal, portalId, savingId, selectedCustomers, handleLinkCustomer]);
 
   return (
     <DashboardSurface>

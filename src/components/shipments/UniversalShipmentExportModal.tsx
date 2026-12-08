@@ -79,34 +79,36 @@ export function UniversalShipmentExportModal() {
     return isCustomer ? CUSTOMER_SHIPMENT_EXPORT_HEADERS : SHIPMENT_EXPORT_HEADERS;
   }, [isCustomer]);
 
-  const [selectedColumns, setSelectedColumns] = useState<string[]>([]);
+  const storageKeyFor = (customer: boolean) =>
+    customer ? 'jacxi.export_cols_customer' : 'jacxi.export_cols_admin';
 
-  // Initialize selected columns whenever available headers change
-  useEffect(() => {
-    const allKeys = availableHeaders.map((h) => h.key);
-    if (typeof window !== 'undefined') {
-      const storageKey = isCustomer ? 'jacxi.export_cols_customer' : 'jacxi.export_cols_admin';
-      const saved = localStorage.getItem(storageKey);
-      if (saved) {
-        try {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            const valid = parsed.filter((k: string) => allKeys.includes(k as keyof FormattedShipmentExportRow));
-            if (valid.length > 0) {
-              setSelectedColumns(valid);
-              return;
-            }
-          }
-        } catch {}
-      }
+  const readSavedColumns = useCallback((headers: typeof availableHeaders, customer: boolean): string[] => {
+    const allKeys = headers.map((h) => h.key);
+    if (typeof window === 'undefined') return allKeys;
+    const saved = localStorage.getItem(storageKeyFor(customer));
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const valid = parsed.filter((k: string) => allKeys.includes(k as keyof FormattedShipmentExportRow));
+          if (valid.length > 0) return valid;
+        }
+      } catch {}
     }
-    setSelectedColumns(allKeys);
-  }, [availableHeaders, isCustomer]);
+    return allKeys;
+  }, []);
+
+  // Selected columns come from the per-role saved preference, falling back to
+  // every available header.
+  const [selectedColumns, setSelectedColumns] = useState<string[]>(() =>
+    readSavedColumns(availableHeaders, isCustomer)
+  );
 
   const handleOpen = useCallback((event: Event) => {
     const customEvent = event as CustomEvent<UniversalShipmentExportOptions>;
     const detail = customEvent.detail || {};
     setOptions(detail);
+    setSelectedColumns(readSavedColumns(availableHeaders, isCustomer));
     if (detail.shipmentIds && detail.shipmentIds.length > 0) {
       setScope('selected');
     } else if (
@@ -139,7 +141,7 @@ export function UniversalShipmentExportModal() {
     }
 
     setOpen(true);
-  }, []);
+  }, [availableHeaders, isCustomer, readSavedColumns]);
 
   useEffect(() => {
     window.addEventListener('open-shipment-export', handleOpen);

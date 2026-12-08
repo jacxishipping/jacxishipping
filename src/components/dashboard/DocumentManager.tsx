@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { 
   FileText, 
@@ -69,7 +69,20 @@ export function DocumentManager({
   onDocumentsChange,
 }: DocumentManagerProps) {
   const router = useRouter();
-  const [documents, setDocuments] = useState<Document[]>(initialDocs);
+  // Local edits (uploaded, deleted, status-changed documents) are merged over
+  // the props during render, so refreshed props flow through without an effect.
+  const [documentEdits, setDocumentEdits] = useState<{ added: Document[]; removed: string[]; updated: Document[] }>({
+    added: [],
+    removed: [],
+    updated: [],
+  });
+  const documents = useMemo(() => {
+    const updatedById = new Map(documentEdits.updated.map((doc) => [doc.id, doc]));
+    return [
+      ...documentEdits.added,
+      ...initialDocs.filter((doc) => !documentEdits.removed.includes(doc.id)).map((doc) => updatedById.get(doc.id) ?? doc),
+    ];
+  }, [initialDocs, documentEdits]);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
   const [category, setCategory] = useState('OTHER');
   const [isProcessing, setIsProcessing] = useState(false);
@@ -90,10 +103,6 @@ export function DocumentManager({
   const handleNextDoc = () => {
     if (hasNextDoc) setPreviewDoc(documents[previewDocIndex + 1]);
   };
-
-  useEffect(() => {
-    setDocuments(initialDocs);
-  }, [initialDocs]);
 
   const handleFileUpload = async (file: File) => {
     try {
@@ -205,22 +214,20 @@ export function DocumentManager({
 
       const createdDoc = createdData.document;
       if (createdDoc) {
-        setDocuments((prev) => [
-          {
-            id: createdDoc.id,
-            name: createdDoc.name,
-            fileUrl: createdDoc.fileUrl,
-            fileType: createdDoc.fileType,
-            fileSize: createdDoc.fileSize,
-            category: createdDoc.category || createdDoc.type || review.category,
-            uploadedBy: createdDoc.uploadedBy,
-            createdAt: (createdDoc.createdAt || createdDoc.uploadedAt || new Date().toISOString()).toString(),
-            type: createdDoc.fileType || createdDoc.type || review.fileType,
-            size: createdDoc.fileSize || review.fileSize,
-            isPublic: createdDoc.isPublic,
-          },
-          ...prev,
-        ]);
+        const newDoc: Document = {
+          id: createdDoc.id,
+          name: createdDoc.name,
+          fileUrl: createdDoc.fileUrl,
+          fileType: createdDoc.fileType,
+          fileSize: createdDoc.fileSize,
+          category: createdDoc.category || createdDoc.type || review.category,
+          uploadedBy: createdDoc.uploadedBy,
+          createdAt: (createdDoc.createdAt || createdDoc.uploadedAt || new Date().toISOString()).toString(),
+          type: createdDoc.fileType || createdDoc.type || review.fileType,
+          size: createdDoc.fileSize || review.fileSize,
+          isPublic: createdDoc.isPublic,
+        };
+        setDocumentEdits((prev) => ({ ...prev, added: [newDoc, ...prev.added] }));
       }
 
       setReview(null);
@@ -248,7 +255,11 @@ export function DocumentManager({
 
       if (!response.ok) throw new Error('Failed to delete document');
 
-      setDocuments((prev) => prev.filter((doc) => doc.id !== docId));
+      setDocumentEdits((prev) => ({
+        added: prev.added.filter((doc) => doc.id !== docId),
+        removed: [...prev.removed, docId],
+        updated: prev.updated.filter((doc) => doc.id !== docId),
+      }));
       onDocumentsChange?.();
       toast.success('Document deleted');
       router.refresh();
@@ -281,16 +292,16 @@ export function DocumentManager({
         throw new Error(responseData.message || 'Failed to update document status');
       }
 
-      setDocuments((prev) =>
-        prev.map((doc) =>
-          doc.id === statusEditor.id
-            ? {
-                ...doc,
-                isPublic: statusEditor.isPublic,
-              }
-            : doc
-        )
-      );
+      setDocumentEdits((prev) => {
+        const editedDoc = documents.find((doc) => doc.id === statusEditor.id);
+        return {
+          ...prev,
+          added: prev.added.map((doc) => (doc.id === statusEditor.id ? { ...doc, isPublic: statusEditor.isPublic } : doc)),
+          updated: editedDoc
+            ? [...prev.updated.filter((doc) => doc.id !== statusEditor.id), { ...editedDoc, isPublic: statusEditor.isPublic }]
+            : prev.updated,
+        };
+      });
 
       setStatusEditor(null);
       onDocumentsChange?.();

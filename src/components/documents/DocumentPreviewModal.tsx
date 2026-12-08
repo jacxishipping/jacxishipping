@@ -75,18 +75,15 @@ export default function DocumentPreviewModal({
   hasNext = false,
   hasPrev = false,
 }: DocumentPreviewModalProps) {
-  const [scale, setScale] = useState(1);
-  const [rotation, setRotation] = useState(0);
+  const [viewState, setViewState] = useState({ scale: 1, rotation: 0, iframeLoaded: false, loadedDocumentId: document?.id ?? null });
   const [showMetadata, setShowMetadata] = useState(false);
-  const [iframeLoaded, setIframeLoaded] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  // Reset zoom & rotation whenever active document changes
-  useEffect(() => {
-    setScale(1);
-    setRotation(0);
-    setIframeLoaded(false);
-  }, [document?.id]);
+  // Reset zoom & rotation whenever active document changes (derived, not synced via an effect)
+  const documentChanged = viewState.loadedDocumentId !== (document?.id ?? null);
+  const viewScale = documentChanged ? 1 : viewState.scale;
+  const viewRotation = documentChanged ? 0 : viewState.rotation;
+  const isIframeLoaded = !documentChanged && viewState.iframeLoaded === true;
 
   // Keyboard navigation
   useEffect(() => {
@@ -229,18 +226,18 @@ export default function DocumentPreviewModal({
             <div className="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 mr-1">
               <button
                 type="button"
-                onClick={() => setScale(s => Math.max(0.4, s - 0.2))}
+                onClick={() => setViewState((v) => ({ ...v, scale: Math.max(0.4, v.scale - 0.2) }))}
                 className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                 title="Zoom Out"
               >
                 <ZoomOut className="w-4 h-4" />
               </button>
               <span className="px-1 text-[11px] font-mono text-[var(--text-secondary)] font-bold min-w-[42px] text-center">
-                {Math.round(scale * 100)}%
+                {Math.round(viewScale * 100)}%
               </span>
               <button
                 type="button"
-                onClick={() => setScale(s => Math.min(3, s + 0.2))}
+                onClick={() => setViewState((v) => ({ ...v, scale: Math.min(3, v.scale + 0.2) }))}
                 className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                 title="Zoom In"
               >
@@ -248,7 +245,7 @@ export default function DocumentPreviewModal({
               </button>
               <button
                 type="button"
-                onClick={() => setRotation(r => (r + 90) % 360)}
+                onClick={() => setViewState((v) => ({ ...v, rotation: (v.rotation + 90) % 360 }))}
                 className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors border-l border-[var(--border)]"
                 title="Rotate 90°"
               >
@@ -328,7 +325,7 @@ export default function DocumentPreviewModal({
         >
           {isPdf ? (
             <div className="w-full h-full rounded-xl overflow-hidden border shadow-sm bg-white relative flex flex-col" style={{ borderColor: 'var(--border)' }}>
-              {!iframeLoaded && (
+              {!isIframeLoaded && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-[var(--panel)] text-[var(--text-secondary)] gap-3 z-10">
                   <div className="w-8 h-8 rounded-full border-2 border-[var(--accent-gold)] border-t-transparent animate-spin" />
                   <p className="text-xs font-medium">Loading document PDF preview...</p>
@@ -339,7 +336,7 @@ export default function DocumentPreviewModal({
                 src={`${document.fileUrl}#toolbar=1&navpanes=0`}
                 title={document.name}
                 className="w-full h-full border-0 flex-1"
-                onLoad={() => setIframeLoaded(true)}
+                onLoad={() => setViewState((v) => ({ ...v, iframeLoaded: true, loadedDocumentId: document?.id ?? null }))}
               />
             </div>
           ) : isImage ? (
@@ -348,10 +345,10 @@ export default function DocumentPreviewModal({
                 src={document.fileUrl}
                 alt={document.name}
                 style={{
-                  transform: `scale(${scale}) rotate(${rotation}deg)`,
+                  transform: `scale(${viewScale}) rotate(${viewRotation}deg)`,
                   transition: 'transform 0.15s ease-out',
-                  maxWidth: scale <= 1 ? '100%' : 'none',
-                  maxHeight: scale <= 1 ? '100%' : 'none',
+                  maxWidth: viewScale <= 1 ? '100%' : 'none',
+                  maxHeight: viewScale <= 1 ? '100%' : 'none',
                   objectFit: 'contain',
                 }}
                 className="rounded-lg shadow-xl border border-[var(--border)] select-none"

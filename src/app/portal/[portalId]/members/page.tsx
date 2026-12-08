@@ -107,7 +107,10 @@ export default function PortalMembersPage() {
   };
 
   useEffect(() => {
-    void fetchMemberships();
+    const timer = setTimeout(() => {
+      void fetchMemberships();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [portalId]);
 
   const handleCopyValue = async (value: string, label: string) => {

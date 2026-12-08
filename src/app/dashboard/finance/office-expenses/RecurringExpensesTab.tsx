@@ -93,7 +93,9 @@ export default function RecurringExpensesTab({
   }, []);
 
   useEffect(() => {
-    fetchRecurring();
+    (async () => {
+      await fetchRecurring();
+    })();
   }, [fetchRecurring]);
 
   const handleOpenModal = (item?: RecurringExpenseItem) => {

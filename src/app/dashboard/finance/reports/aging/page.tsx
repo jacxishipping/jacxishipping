@@ -4,7 +4,7 @@ import { JXBox } from '@/components/design-system/JxCompat';
 
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, useMemo } from 'react';
+import { useCallback, useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Clock, AlertCircle, TrendingUp } from 'lucide-react';
 import { Button, Breadcrumbs, PageHeader, DashboardPageSkeleton } from '@/components/design-system';
@@ -59,20 +59,11 @@ export default function AgingReportPage() {
   const [loading, setLoading] = useState(true);
   const [selectedBucket, setSelectedBucket] = useState<'current' | 'aging30' | 'aging60' | 'aging90'>('current');
 
-  useEffect(() => {
-    if (status === 'loading') return;
-    if (!session || session.user?.role !== 'admin') {
-      router.replace('/dashboard');
-      return;
-    }
-    fetchReport();
-  }, [session, status, router]);
-
-  const fetchReport = async () => {
+  const fetchReport = useCallback(async () => {
     try {
       setLoading(true);
       const response = await fetch('/api/reports/due-aging');
-      
+
       if (!response.ok) {
         throw new Error('Failed to fetch aging report');
       }
@@ -84,7 +75,30 @@ export default function AgingReportPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (status === 'loading') return;
+    if (!session || session.user?.role !== 'admin') {
+      router.replace('/dashboard');
+      return;
+    }
+    // Fetching an async resource; state updates happen in the promise callbacks.
+    void (async () => {
+      try {
+        const response = await fetch('/api/reports/due-aging');
+        if (!response.ok) {
+          throw new Error('Failed to fetch aging report');
+        }
+        const data = await response.json();
+        setReport(data);
+      } catch (error) {
+        console.error('Error fetching aging report:', error);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [session, status, router]);
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {

@@ -2,7 +2,7 @@
 import { formatMoney as formatCurrency } from '@/lib/format';
 import { JXBox } from '@/components/design-system/JxCompat';
 
-import { ChangeEvent, useEffect, useMemo, useState } from 'react';
+import { ChangeEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import { ExternalLink, Link2, RefreshCcw, Upload } from 'lucide-react';
@@ -113,7 +113,7 @@ export default function BankingFinancePage() {
     });
   };
 
-  const fetchBankItems = async () => {
+  const fetchBankItems = useCallback(async () => {
     try {
       setLoadingBankItems(true);
       const response = await fetch('/api/finicity/items');
@@ -137,9 +137,9 @@ export default function BankingFinancePage() {
     } finally {
       setLoadingBankItems(false);
     }
-  };
+  }, []);
 
-  const fetchBankingData = async () => {
+  const fetchBankingData = useCallback(async () => {
     try {
       setLoading(true);
       const [ledgerResponse] = await Promise.all([
@@ -165,12 +165,15 @@ export default function BankingFinancePage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [fetchBankItems]);
 
   useEffect(() => {
     if (status !== 'authenticated') return;
-    void fetchBankingData();
-  }, [status]);
+    const load = async () => {
+      await fetchBankingData();
+    };
+    void load();
+  }, [status, fetchBankingData]);
 
   const handlePrepareBankConnection = async () => {
     try {
@@ -376,7 +379,7 @@ export default function BankingFinancePage() {
         render: (_, row) => <span style={{ fontWeight: 700 }}>{formatCurrency(row.balance)}</span>,
       },
     ],
-    [formatCurrency]
+    []
   );
 
   if (status === 'loading' || loading) {

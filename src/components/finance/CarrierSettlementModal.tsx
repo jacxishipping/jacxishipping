@@ -92,9 +92,22 @@ export default function CarrierSettlementModal({
   const [payoutCurrency, setPayoutCurrency] = useState<'USD' | 'AED' | 'AFN'>('USD');
   const [fxRate, setFxRate] = useState<string>('1.0');
   const [paymentMethod, setPaymentMethod] = useState<string>('Wire Transfer');
-  const [reference, setReference] = useState<string>(`SETTLE-${Date.now().toString().slice(-6)}`);
-  const [settlementDate, setSettlementDate] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [reference, setReference] = useState<string>('');
+  const [settlementDate, setSettlementDate] = useState<string>('');
   const [notes, setNotes] = useState<string>('');
+  // Session the form was last initialised for; a new open session gets fresh defaults.
+  const [formSession, setFormSession] = useState(0);
+
+  // Default reference/date are generated when the modal opens, not during render.
+  useEffect(() => {
+    if (!open) return;
+    const timer = setTimeout(() => {
+      setReference(`SETTLE-${Date.now().toString().slice(-6)}`);
+      setSettlementDate(new Date().toISOString().split('T')[0]);
+      setFormSession((session) => session + 1);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [open]);
 
   // Fetch unsettled items & history
   const loadData = useCallback(async () => {
@@ -129,7 +142,10 @@ export default function CarrierSettlementModal({
 
   useEffect(() => {
     if (open) {
-      loadData();
+      const timer = setTimeout(() => {
+        void loadData();
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [open, loadData]);
 

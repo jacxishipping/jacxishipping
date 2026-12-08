@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { JXBox } from '@/components/design-system/JxCompat';
 import { Package as Inventory2OutlinedIcon, User as PersonOutlineIcon, Users as PeopleOutlineIcon } from 'lucide-react';
 import Link from 'next/link';
@@ -121,7 +121,7 @@ export default function PartnerPortalDetailPage() {
   const [removingMembershipId, setRemovingMembershipId] = useState<string | null>(null);
   const [regeneratingLoginCodeMembershipId, setRegeneratingLoginCodeMembershipId] = useState<string | null>(null);
   const [shipmentSearch, setShipmentSearch] = useState('');
-  const [shipmentResults, setShipmentResults] = useState<ShipmentOption[]>([]);
+  const [shipmentSearchResults, setShipmentSearchResults] = useState<ShipmentOption[]>([]);
   const [savingShipmentId, setSavingShipmentId] = useState<string | null>(null);
   const [inviteForm, setInviteForm] = useState(initialInviteForm);
   const [inviting, setInviting] = useState(false);
@@ -190,9 +190,8 @@ export default function PartnerPortalDetailPage() {
     }
   }, [canAccess, router, session, status]);
 
-  const fetchPortalData = async () => {
+  const fetchPortalData = useCallback(async () => {
     try {
-      setLoading(true);
       const [membershipsResponse, customersResponse, assignmentsResponse] = await Promise.all([
         fetch(`/api/partner-portals/${portalId}/memberships`, { cache: 'no-store' }),
         fetch(`/api/partner-portals/${portalId}/customers`, { cache: 'no-store' }),
@@ -228,17 +227,17 @@ export default function PartnerPortalDetailPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [portalId]);
 
   useEffect(() => {
-    if (status === 'authenticated' && canAccess) {
-      void fetchPortalData();
-    }
-  }, [portalId, status, canAccess]);
+    if (status !== 'authenticated' || !canAccess) return;
+    (async () => {
+      await fetchPortalData();
+    })();
+  }, [fetchPortalData, status, canAccess]);
 
   useEffect(() => {
     if (!canAccess || !openAddMemberDialog) {
-      setUsers([]);
       return;
     }
 
@@ -266,7 +265,6 @@ export default function PartnerPortalDetailPage() {
 
   useEffect(() => {
     if (!canAccess || shipmentSearch.trim().length < 2) {
-      setShipmentResults([]);
       return;
     }
 
@@ -277,8 +275,7 @@ export default function PartnerPortalDetailPage() {
         const response = await fetch(`/api/shipments?${query.toString()}`, { signal: controller.signal });
         const data = await response.json();
         if (response.ok) {
-          const assignedIds = new Set(assignments.map((assignment) => assignment.shipment.id));
-          setShipmentResults((data.shipments || []).filter((shipment: ShipmentOption) => !assignedIds.has(shipment.id)));
+          setShipmentSearchResults(data.shipments || []);
         }
       } catch (error) {
         if ((error as Error).name !== 'AbortError') {
@@ -289,9 +286,23 @@ export default function PartnerPortalDetailPage() {
 
     void fetchShipments();
     return () => controller.abort();
-  }, [shipmentSearch, canAccess, assignments]);
+  }, [shipmentSearch, canAccess]);
 
-  const membershipColumns = useMemo<Column<PortalMembership>[]>(() => [
+  // Stale results are hidden during render instead of being cleared from an
+  // effect: short queries show nothing, and already-assigned shipments drop out.
+  const assignedShipmentIds = useMemo(
+    () => new Set(assignments.map((assignment) => assignment.shipment.id)),
+    [assignments]
+  );
+  const shipmentResults = useMemo(
+    () =>
+      shipmentSearch.trim().length >= 2
+        ? shipmentSearchResults.filter((shipment) => !assignedShipmentIds.has(shipment.id))
+        : [],
+    [shipmentSearch, shipmentSearchResults, assignedShipmentIds]
+  );
+
+  const membershipColumns: Column<PortalMembership>[] = [
     {
       key: 'user',
       header: 'Member',
@@ -342,7 +353,7 @@ export default function PartnerPortalDetailPage() {
         </JXBox>
       ),
     },
-  ], [memberRoleDrafts, regeneratingLoginCodeMembershipId, removingMembershipId, savingMembershipRoleId]);
+  ];
 
   const assignmentColumns = useMemo<Column<ShipmentAssignment>[]>(() => [
     {
@@ -525,7 +536,6 @@ export default function PartnerPortalDetailPage() {
 
       toast.success('Shipment assigned to portal');
       setShipmentSearch('');
-      setShipmentResults([]);
       await fetchPortalData();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Failed to assign shipment');

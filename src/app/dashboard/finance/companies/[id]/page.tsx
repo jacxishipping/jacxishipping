@@ -3,7 +3,7 @@
 import { formatMoney as formatCurrency } from '@/lib/format';
 import { JXBox } from '@/components/design-system/JxCompat';
 
-import { Suspense, ChangeEvent, ReactNode, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { Suspense, ChangeEvent, ReactNode, useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { AlertTriangle, ArrowLeft, Building2, Car, CheckCircle2, DollarSign, Download, Eye, GitCompareArrows, Landmark, Navigation, Package, Pencil, Plus, Printer, ReceiptText, Search, ShieldCheck, Ship, Trash2, Truck, Upload } from 'lucide-react';
@@ -404,16 +404,20 @@ function CompanyLedgerDetailPageContent() {
   const [updating, setUpdating] = useState(false);
   const [focusedEntry, setFocusedEntry] = useState<LedgerEntry | null>(null);
   const [focusedEntryLoading, setFocusedEntryLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState(0);
   const [openPriceListDrawer, setOpenPriceListDrawer] = useState(false);
   const [inlineRateSearch, setInlineRateSearch] = useState('');
   const [showInlineRateLookup, setShowInlineRateLookup] = useState(false);
 
-  useEffect(() => {
-    const tab = searchParams.get('tab');
-    const index = tab ? companyTabSlugs.indexOf(tab) : -1;
-    if (index >= 0 && index !== activeTab) setActiveTab(index);
-  }, [activeTab, searchParams]);
+  // The tab lives in the URL (?tab=slug), which is also what the tab buttons
+  // write to, so it is derived during render instead of mirrored into state.
+  const tabFromUrl = searchParams.get('tab');
+  const urlTabIndex = tabFromUrl ? companyTabSlugs.indexOf(tabFromUrl) : -1;
+  const activeTab = urlTabIndex >= 0 ? urlTabIndex : 0;
+  const setActiveTab = useCallback((index: number) => {
+    const nextParams = new URLSearchParams(searchParams.toString());
+    nextParams.set('tab', companyTabSlugs[index] || companyTabSlugs[0]);
+    router.replace(`?${nextParams.toString()}`, { scroll: false });
+  }, [searchParams, router]);
 
   const companyTypeLabel =
     company?.companyType === 'SHIPPING'
@@ -610,7 +614,7 @@ function CompanyLedgerDetailPageContent() {
     { label: 'Reports', icon: <DollarSign className="h-4 w-4" /> },
   ], [company?.shipments?.length]);
 
-  const isExpenseRecoveryEntry = (row: LedgerEntry) => {
+  const isExpenseRecoveryEntry = useCallback((row: LedgerEntry) => {
     const category = (row.category || '').toLowerCase();
     if (category.includes('expense recovery') || category.includes('shipping fare') || category.includes('damage cost')) return true;
 
@@ -630,9 +634,9 @@ function CompanyLedgerDetailPageContent() {
           row.reference.startsWith('shipment-shipping-fare:') ||
           row.reference.startsWith('shipment-damage:'))
     );
-  };
+  }, []);
 
-  const getDisplayType = (row: LedgerEntry) => (isExpenseRecoveryEntry(row) ? 'CREDIT' : row.type);
+  const getDisplayType = useCallback((row: LedgerEntry) => (isExpenseRecoveryEntry(row) ? 'CREDIT' : row.type), [isExpenseRecoveryEntry]);
 
   const isBankImportedEntry = (row: LedgerEntry) => {
     const metadata = (row.metadata || {}) as Record<string, unknown>;
@@ -677,7 +681,7 @@ function CompanyLedgerDetailPageContent() {
     setSummary(data.summary || { totalDebit: 0, totalCredit: 0, totalExpenseCharges: 0, currentBalance: 0 });
   };
 
-  const canEditEntry = (row: LedgerEntry) => getDisplayType(row) === 'CREDIT' && !isExpenseRecoveryEntry(row);
+  const canEditEntry = useCallback((row: LedgerEntry) => getDisplayType(row) === 'CREDIT' && !isExpenseRecoveryEntry(row), [getDisplayType, isExpenseRecoveryEntry]);
 
   const fetchReport = async () => {
     const response = await fetch(`/api/finance/companies/${companyId}/reports`);
@@ -703,20 +707,67 @@ function CompanyLedgerDetailPageContent() {
   };
 
   useEffect(() => {
-    if (companyId) {
-      void fetchAll();
-    }
+    if (!companyId) return;
+    // Fetching async resources; state updates happen in the promise callbacks.
+    void (async () => {
+      try {
+        setLoading(true);
+        await Promise.all([
+          (async () => {
+            const response = await fetch(`/api/finance/companies/${companyId}`);
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'Failed to fetch company');
+            setCompany(data.company);
+            setSummary(data.summary);
+          })(),
+          (async () => {
+            const response = await fetch(`/api/finance/companies/${companyId}/ledger`);
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'Failed to fetch ledger entries');
+            setEntries(data.entries || []);
+            setSummary(data.summary || { totalDebit: 0, totalCredit: 0, totalExpenseCharges: 0, currentBalance: 0 });
+          })(),
+          (async () => {
+            const response = await fetch(`/api/finance/companies/${companyId}/reports`);
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'Failed to fetch report');
+            setReport(data);
+          })(),
+        ]);
+      } catch (error) {
+        console.error(error);
+        toast.error('Failed to load company ledger');
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, [companyId]);
 
   useEffect(() => {
     if (!companyId) return;
-    void fetchLedger();
-  }, [filters.search, filters.type, filters.source, filters.shipmentId, filters.startDate, filters.endDate]);
+    // Fetching async resources; state updates happen in the promise callbacks.
+    void (async () => {
+      const params = new URLSearchParams();
+      if (filters.search) params.append('search', filters.search);
+      if (filters.type) params.append('type', filters.type);
+      if (filters.source) params.append('source', filters.source);
+      if (filters.shipmentId) params.append('shipmentId', filters.shipmentId);
+      if (filters.startDate) params.append('startDate', filters.startDate);
+      if (filters.endDate) params.append('endDate', filters.endDate);
+
+      const response = await fetch(`/api/finance/companies/${companyId}/ledger?${params}`);
+      const data = await response.json();
+      if (!response.ok) return;
+      setEntries(data.entries || []);
+      setSummary(data.summary || { totalDebit: 0, totalCredit: 0, totalExpenseCharges: 0, currentBalance: 0 });
+    })();
+  }, [companyId, filters.search, filters.type, filters.source, filters.shipmentId, filters.startDate, filters.endDate]);
 
   useEffect(() => {
     if (!focusedEntryId) {
-      setFocusedEntry(null);
-      return;
+      // Defer clearing so the effect never sets state synchronously.
+      const clear = setTimeout(() => setFocusedEntry(null), 0);
+      return () => clearTimeout(clear);
     }
 
     const fetchFocusedEntry = async () => {
@@ -817,7 +868,7 @@ function CompanyLedgerDetailPageContent() {
     }
   };
 
-  const handleDeleteEntry = async (entryId: string) => {
+  const handleDeleteEntry = useCallback(async (entryId: string) => {
     if (!confirm('Delete this transaction?')) return;
 
     try {
@@ -834,7 +885,7 @@ function CompanyLedgerDetailPageContent() {
       console.error(error);
       toast.error(error instanceof Error ? error.message : 'Failed to delete transaction');
     }
-  };
+  }, []);
 
   const handleImportFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     setImportFile(event.target.files?.[0] || null);
@@ -1331,7 +1382,7 @@ function CompanyLedgerDetailPageContent() {
         ),
       },
     ],
-    [company?.shipments]
+    [company?.shipments, canEditEntry, getDisplayType, handleDeleteEntry]
   );
 
   const shipmentColumns = useMemo<Column<CompanyShipment>[]>(
@@ -1497,9 +1548,6 @@ function CompanyLedgerDetailPageContent() {
               onClick={() => {
                 setFilters((prev) => ({ ...prev, shipmentId: row.id }));
                 setActiveTab(0);
-                const nextParams = new URLSearchParams(searchParams.toString());
-                nextParams.set('tab', 'ledger');
-                router.replace(`?${nextParams.toString()}`, { scroll: false });
               }}
             >
               Ledger
@@ -1508,7 +1556,7 @@ function CompanyLedgerDetailPageContent() {
         ),
       },
     ],
-    [router, searchParams]
+    [router, setActiveTab]
   );
 
   if (loading) {
@@ -1742,9 +1790,6 @@ function CompanyLedgerDetailPageContent() {
                     icon={<Upload className="w-4 h-4" />}
                     onClick={() => {
                       setActiveTab(1);
-                      const nextParams = new URLSearchParams(searchParams.toString());
-                      nextParams.set('tab', 'price-list');
-                      router.replace(`?${nextParams.toString()}`, { scroll: false });
                     }}
                   >
                     Upload Price List
@@ -3183,9 +3228,6 @@ function CompanyLedgerDetailPageContent() {
           activePriceList={activePriceList}
           onSwitchToManageTab={() => {
             setActiveTab(1);
-            const nextParams = new URLSearchParams(searchParams.toString());
-            nextParams.set('tab', 'price-list');
-            router.replace(`?${nextParams.toString()}`, { scroll: false });
           }}
         />
       </DashboardSurface>

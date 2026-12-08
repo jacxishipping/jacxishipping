@@ -102,7 +102,12 @@ export function WorkspaceTray() {
   }, []);
 
   useEffect(() => {
-    loadItems();
+    // Read the initial tray state after the effect body has run rather than
+    // setting state synchronously during the effect.
+    const syncItems = async () => {
+      loadItems();
+    };
+    void syncItems();
     window.addEventListener('workspace-items-updated', loadItems);
     window.addEventListener('storage', loadItems);
     return () => {

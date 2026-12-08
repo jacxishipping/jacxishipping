@@ -260,7 +260,13 @@ export function TrackingDiagnosticsPanel() {
     }
   }, []);
 
-  useEffect(() => { fetchStatus(); fetchStats(); }, [fetchStatus, fetchStats]);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void fetchStatus();
+      void fetchStats();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [fetchStatus, fetchStats]);
 
   useEffect(() => {
     if (!autoRefresh) return;

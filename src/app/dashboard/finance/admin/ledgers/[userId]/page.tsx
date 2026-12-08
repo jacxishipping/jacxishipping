@@ -6,7 +6,7 @@ import { ArrowLeft as ArrowBack, Check, ChevronLeft, ChevronRight, Download, Lis
 
 import { useSession } from "next-auth/react";
 import { useRouter, useParams } from "next/navigation";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import Link from "next/link";
 import LedgerAttachmentField, { LedgerAttachment } from '@/components/finance/LedgerAttachmentField';
 import { hasPermission } from "@/lib/rbac";
@@ -123,21 +123,7 @@ export default function UserLedgerManagementPage() {
   });
   const [attachment, setAttachment] = useState<LedgerAttachment | null>(null);
 
-  useEffect(() => {
-    if (status === "loading") return;
-    if (!session) {
-      router.replace("/auth/signin");
-      return;
-    }
-    if (!hasPermission(session.user?.role, "finance:manage")) {
-      router.replace("/dashboard/finance/ledger");
-      return;
-    }
-    fetchUser();
-    fetchLedgerEntries();
-  }, [session, status, router, userId, page, filters]);
-
-  const fetchUser = async () => {
+  const fetchUser = useCallback(async () => {
     try {
       const response = await fetch(`/api/users/${userId}`);
       if (response.ok) {
@@ -147,9 +133,9 @@ export default function UserLedgerManagementPage() {
     } catch (error) {
       console.error("Error fetching user:", error);
     }
-  };
+  }, [userId]);
 
-  const fetchLedgerEntries = async () => {
+  const fetchLedgerEntries = useCallback(async () => {
     try {
       setLoading(true);
       const params = new URLSearchParams({
@@ -181,7 +167,24 @@ export default function UserLedgerManagementPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [userId, page, filters]);
+
+  useEffect(() => {
+    if (status === "loading") return;
+    if (!session) {
+      router.replace("/auth/signin");
+      return;
+    }
+    if (!hasPermission(session.user?.role, "finance:manage")) {
+      router.replace("/dashboard/finance/ledger");
+      return;
+    }
+    const load = async () => {
+      await fetchUser();
+      await fetchLedgerEntries();
+    };
+    void load();
+  }, [session, status, router, userId, page, filters, fetchLedgerEntries, fetchUser]);
 
   const handleAddEntry = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -263,7 +266,7 @@ export default function UserLedgerManagementPage() {
     }
   };
 
-  const handleDeleteEntry = async (entryId: string) => {
+  const handleDeleteEntry = useCallback(async (entryId: string) => {
     if (
       !confirm(
         "Are you sure you want to delete this transaction? This action cannot be undone.",
@@ -279,7 +282,7 @@ export default function UserLedgerManagementPage() {
 
       if (response.ok) {
         toast.success("Transaction deleted successfully");
-        fetchLedgerEntries();
+        void fetchLedgerEntries();
       } else {
         const error = await response.json();
         toast.error(error.error || "Failed to delete transaction");
@@ -288,7 +291,7 @@ export default function UserLedgerManagementPage() {
       console.error("Error deleting entry:", error);
       toast.error("An error occurred");
     }
-  };
+  }, [fetchLedgerEntries]);
 
   const openEditModal = (entry: LedgerEntry) => {
     setSelectedEntry(entry);
@@ -489,7 +492,7 @@ export default function UserLedgerManagementPage() {
         ),
       },
     ],
-    [],
+    [handleDeleteEntry],
   );
 
   if (status === "loading" || loading || !user) {

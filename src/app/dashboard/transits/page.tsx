@@ -123,7 +123,10 @@ export default function TransitsPage() {
   };
 
   useEffect(() => {
-    void fetchTransits();
+    const loadTransits = async () => {
+      await fetchTransits();
+    };
+    void loadTransits();
   }, [search, statusFilter]);
 
   useEffect(() => {

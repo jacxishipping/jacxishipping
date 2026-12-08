@@ -95,7 +95,9 @@ export default function BudgetsTab({ categoryLabels }: BudgetsTabProps) {
   }, [selectedYear, selectedMonth]);
 
   useEffect(() => {
-    fetchBudgets();
+    (async () => {
+      await fetchBudgets();
+    })();
   }, [fetchBudgets]);
 
   const handleOpenModal = (budget?: BudgetWithActuals) => {

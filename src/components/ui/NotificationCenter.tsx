@@ -63,7 +63,9 @@ export function NotificationCenter() {
   }, []);
 
   useEffect(() => {
-    fetchNotifications();
+    const initialTimer = setTimeout(() => {
+      void fetchNotifications();
+    }, 0);
 
     const stream = new EventSource("/api/notifications/stream");
     const refreshFromStream = () => {
@@ -80,6 +82,7 @@ export function NotificationCenter() {
     const interval = setInterval(fetchNotifications, 60000);
 
     return () => {
+      clearTimeout(initialTimer);
       clearInterval(interval);
       stream.removeEventListener("notification", refreshFromStream);
       stream.removeEventListener("connected", refreshFromStream);

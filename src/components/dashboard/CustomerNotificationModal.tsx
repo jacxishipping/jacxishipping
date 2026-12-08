@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import {
   MessageSquare,
   Send,
@@ -126,15 +126,20 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
     waMeUrl?: string;
     message?: string;
   } | null>(null);
+  const [syncedPayload, setSyncedPayload] = useState(activePayload);
 
-  useEffect(() => {
+  // Re-seed recipient-specific state when the active recipient changes. This
+  // is the documented "adjust state when a prop changes" render-time pattern
+  // instead of a state-syncing effect.
+  if (activePayload !== syncedPayload) {
+    setSyncedPayload(activePayload);
     setCustomPhone(activePayload.customerPhone || '');
     setCustomEmail(activePayload.customerEmail || '');
     setSignedLinks(null);
     setAttachReceipt(false);
     setAttachGatePass(false);
     setLastDispatchInfo(null);
-  }, [activePayload]);
+  }
 
   const templates: NotificationTemplate[] = useMemo(() => {
     const customer = activePayload.customerName || 'Valued Customer';
@@ -257,9 +262,34 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
   }, [selectedTemplateId, templates]);
 
   const [messageBody, setMessageBody] = useState(activeTemplate.bodies[language]);
+  const [syncedTemplateState, setSyncedTemplateState] = useState(() => ({
+    templateId: selectedTemplateId,
+    language,
+    templates,
+    attachReceipt,
+    attachGatePass,
+    signedLinks,
+  }));
 
-  // Synchronize template text when template, language, or recipient changes
-  useEffect(() => {
+  // Synchronize template text when template, language, or recipient changes.
+  // Done during render (the documented "adjust state when a prop changes"
+  // pattern) instead of in an effect.
+  if (
+    syncedTemplateState.templateId !== selectedTemplateId ||
+    syncedTemplateState.language !== language ||
+    syncedTemplateState.templates !== templates ||
+    syncedTemplateState.attachReceipt !== attachReceipt ||
+    syncedTemplateState.attachGatePass !== attachGatePass ||
+    syncedTemplateState.signedLinks !== signedLinks
+  ) {
+    setSyncedTemplateState({
+      templateId: selectedTemplateId,
+      language,
+      templates,
+      attachReceipt,
+      attachGatePass,
+      signedLinks,
+    });
     const tmpl = templates.find((t) => t.id === selectedTemplateId) || templates[0];
     let nextBody = tmpl.bodies[language];
     if (attachReceipt && signedLinks?.receiptUrl) {
@@ -270,7 +300,7 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
     }
     setMessageBody(nextBody);
     setCustomSubject(tmpl.subject);
-  }, [selectedTemplateId, language, templates, attachReceipt, attachGatePass, signedLinks]);
+  }
 
   const isRtl = useMemo(() => LANGUAGES.find((l) => l.id === language)?.rtl ?? false, [language]);
   const normalizedE164Phone = useMemo(

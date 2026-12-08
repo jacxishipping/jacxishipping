@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Bookmark, BookmarkPlus, Pencil, Trash2 } from "lucide-react";
 import { Button, FormField, IconButton, Modal, Select, Tooltip, toast } from '@/components/design-system';
 import {
@@ -21,7 +21,7 @@ export default function CompanyPriceComparisonPresets({
   currentConfig,
   onApply,
 }: CompanyPriceComparisonPresetsProps) {
-  const [presets, setPresets] = useState<ComparisonPreset[]>([]);
+  const [presets, setPresets] = useState<ComparisonPreset[]>(() => loadComparisonPresets());
   const [selectedPresetId, setSelectedPresetId] = useState("");
   const [openSaveDialog, setOpenSaveDialog] = useState(false);
   const [presetName, setPresetName] = useState("");
@@ -30,10 +30,6 @@ export default function CompanyPriceComparisonPresets({
   const refreshPresets = () => {
     setPresets(loadComparisonPresets());
   };
-
-  useEffect(() => {
-    refreshPresets();
-  }, []);
 
   const handleOpenSaveDialog = (preset?: ComparisonPreset) => {
     setEditingPresetId(preset?.id || null);

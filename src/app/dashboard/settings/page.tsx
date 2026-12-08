@@ -431,13 +431,12 @@ function SettingsPageContent() {
   const [savingMilestoneConfig, setSavingMilestoneConfig] = useState(false);
   const [testingMilestone, setTestingMilestone] = useState<string | null>(null);
 
-  useEffect(() => {
-    const slugs = isAdmin ? [...baseSettingsTabSlugs, ...adminSettingsTabSlugs] : baseSettingsTabSlugs;
-    const tab = searchParams.get('tab');
-    const resolvedTab = tab === 'branding' || tab === 'logo' ? 'preferences' : tab;
-    const index = resolvedTab ? slugs.indexOf(resolvedTab) : -1;
-    if (index >= 0 && index !== activeTab) setActiveTab(index);
-  }, [activeTab, isAdmin, searchParams]);
+  const slugs = isAdmin ? [...baseSettingsTabSlugs, ...adminSettingsTabSlugs] : baseSettingsTabSlugs;
+  const requestedTab = searchParams.get('tab');
+  const resolvedTab = requestedTab === 'branding' || requestedTab === 'logo' ? 'preferences' : requestedTab;
+  const requestedTabIndex = resolvedTab ? slugs.indexOf(resolvedTab) : -1;
+  // A `?tab=` in the URL wins over the tab currently open.
+  const displayedTab = requestedTabIndex >= 0 ? requestedTabIndex : activeTab;
 
   useEffect(() => {
     if (status === 'loading') return;
@@ -1111,14 +1110,14 @@ function SettingsPageContent() {
               type="button"
               role="tab"
               id={`settings-tab-${index}`}
-              aria-selected={activeTab === index}
+              aria-selected={displayedTab === index}
               aria-controls={`settings-tabpanel-${index}`}
               onClick={() => { const newValue = index; setActiveTab(newValue);
             const slugs = isAdmin ? [...baseSettingsTabSlugs, ...adminSettingsTabSlugs] : baseSettingsTabSlugs;
             const nextParams = new URLSearchParams(searchParams.toString());
             nextParams.set('tab', slugs[newValue] || slugs[0]);
             router.replace(`?${nextParams.toString()}`, { scroll: false }); }}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === index ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${displayedTab === index ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
             >
               {tab.icon} {tab.label}
             </button>
@@ -1128,7 +1127,7 @@ function SettingsPageContent() {
       </JXBox>
 
       {/* Tab 0: Profile */}
-      <TabPanel value={activeTab} index={0}>
+      <TabPanel value={displayedTab} index={0}>
         <div className="space-y-6">
           <DashboardGrid className="grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
             <StatsCard
@@ -1216,7 +1215,7 @@ function SettingsPageContent() {
       </TabPanel>
 
       {/* Tab 1: Preferences */}
-      <TabPanel value={activeTab} index={1}>
+      <TabPanel value={displayedTab} index={1}>
         <div className="max-w-4xl space-y-6">
           <BrandingSettingsCard canEdit={isAdmin} />
 
@@ -1526,7 +1525,7 @@ function SettingsPageContent() {
       </TabPanel>
 
       {/* Tab 2: Notifications */}
-      <TabPanel value={activeTab} index={2}>
+      <TabPanel value={displayedTab} index={2}>
         <div className="max-w-3xl">
           <DashboardPanel 
             title="Notification Rules" 
@@ -1696,7 +1695,7 @@ function SettingsPageContent() {
       </TabPanel>
 
       {/* Tab 3: Security & Backup */}
-      <TabPanel value={activeTab} index={3}>
+      <TabPanel value={displayedTab} index={3}>
         <div className="space-y-6">
           <DashboardPanel 
             title="Account Security" 
@@ -1725,7 +1724,7 @@ function SettingsPageContent() {
       </TabPanel>
 
       {/* Tab 4: AI Connectivity */}
-      <TabPanel value={activeTab} index={4}>
+      <TabPanel value={displayedTab} index={4}>
       {isAdmin ? (
         <DashboardPanel
           title="AI Connectivity"
@@ -1906,7 +1905,7 @@ function SettingsPageContent() {
       </TabPanel>
 
       {/* Tab 5: Communications */}
-      <TabPanel value={activeTab} index={5}>
+      <TabPanel value={displayedTab} index={5}>
       {isAdmin ? (
         <DashboardPanel
           title="Communications & WhatsApp Business Hub"
@@ -2402,7 +2401,7 @@ function SettingsPageContent() {
       </TabPanel>
 
       {/* Tab 6: Live Call Agent */}
-      <TabPanel value={activeTab} index={6}>
+      <TabPanel value={displayedTab} index={6}>
       {isAdmin ? (
         <DashboardPanel
           title="Live Call Agent"
@@ -2524,7 +2523,7 @@ function SettingsPageContent() {
       </TabPanel>
 
       {/* Tab 7: Price Calculator */}
-      <TabPanel value={activeTab} index={7}>
+      <TabPanel value={displayedTab} index={7}>
       {isAdmin ? (
         <DashboardPanel
           title="Price Calculator"
@@ -2616,12 +2615,12 @@ function SettingsPageContent() {
       </TabPanel>
 
       {/* Tab 8: Tracking APIs */}
-      <TabPanel value={activeTab} index={8}>
+      <TabPanel value={displayedTab} index={8}>
         {isAdmin ? <TrackingApisTab /> : null}
       </TabPanel>
 
       {/* Tab 9: Automation & Invoicing */}
-      <TabPanel value={activeTab} index={9}>
+      <TabPanel value={displayedTab} index={9}>
         {isAdmin ? <AutomationSettingsTab /> : null}
       </TabPanel>
     </DashboardSurface>

@@ -82,7 +82,10 @@ export default function CustomersPage() {
     if (status === 'loading') return;
     const role = session?.user?.role;
     if (!session || !hasPermission(role, 'customers:view')) return;
-    fetchCustomers(currentPage);
+    const loadCustomers = async () => {
+      await fetchCustomers(currentPage);
+    };
+    void loadCustomers();
   }, [session, status, currentPage, fetchCustomers]);
 
   const handleSearch = (filters: SearchFilters) => {

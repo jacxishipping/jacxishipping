@@ -33,19 +33,6 @@ export default function AdminLedgersPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterBalance, setFilterBalance] = useState<'all' | 'positive' | 'zero' | 'negative'>('all');
 
-  useEffect(() => {
-    if (status === 'loading') return;
-    if (!session) {
-      router.replace('/auth/signin');
-      return;
-    }
-    if (!hasPermission(session.user?.role, 'finance:manage')) {
-      router.replace('/dashboard/finance/ledger');
-      return;
-    }
-    fetchAllUserLedgers();
-  }, [session, status, router]);
-
   const fetchAllUserLedgers = async () => {
     try {
       setLoading(true);
@@ -103,6 +90,22 @@ export default function AdminLedgersPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (status === 'loading') return;
+    if (!session) {
+      router.replace('/auth/signin');
+      return;
+    }
+    if (!hasPermission(session.user?.role, 'finance:manage')) {
+      router.replace('/dashboard/finance/ledger');
+      return;
+    }
+    const timer = setTimeout(() => {
+      void fetchAllUserLedgers();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [session, status, router]);
 
   const formatDate = (dateString?: string) => {
     if (!dateString) return 'No transactions';

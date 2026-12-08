@@ -151,8 +151,39 @@ export function TrackingApisTab() {
   }, []);
 
   useEffect(() => {
-    fetchStatus();
-  }, [fetchStatus]);
+    let cancelled = false;
+    // Fetching an async resource; state updates happen in the promise callbacks.
+    void (async () => {
+      try {
+        const res = await fetch('/api/settings/tracking-apis', { cache: 'no-store' });
+        if (!res.ok) throw new Error('Failed to load tracking APIs configuration');
+
+        const payload: TrackingApisStatus = await res.json();
+        if (cancelled) return;
+        setData(payload);
+
+        setCredentialsForm({
+          supabaseUrl: payload.supabase.supabaseUrl || '',
+          anonKey: '',
+          accessToken: '',
+          refreshToken: '',
+          userId: payload.supabase.userId || '',
+          subscriptionStatus: payload.supabase.subscriptionStatus || 'pro',
+          publicTrackingApiKey: '',
+          marineTrafficApiKey: '',
+          vesselFinderApiKey: '',
+          aisHubApiKey: '',
+        });
+      } catch (err: any) {
+        if (!cancelled) toast.error(err.message || 'Error fetching tracking API status');
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleRenewToken = async () => {
     try {

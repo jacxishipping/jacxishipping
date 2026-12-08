@@ -2,7 +2,7 @@
 import { formatMoney as formatCurrency } from '@/lib/format';
 import { JXBox } from '@/components/design-system/JxCompat';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useCallback, useState, useEffect, useMemo } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { hasPermission } from '@/lib/rbac';
@@ -196,32 +196,12 @@ export default function InvoiceDetailPage() {
 		amount: string;
 		companyAmount: string;
 	}>>({});
+	// The invoice the edits were seeded from; edits only apply to it.
+	const [editsForInvoiceId, setEditsForInvoiceId] = useState<string | null>(null);
 
 	const isAdmin = hasPermission(session?.user?.role, 'invoices:manage');
 
-	useEffect(() => {
-		fetchInvoice();
-	}, [params.id]);
-
-	useEffect(() => {
-		if (!invoice) return;
-		setLineItemEdits(
-			Object.fromEntries(
-				invoice.lineItems.map((item) => [
-					item.id,
-					{
-						description: item.description,
-						type: item.type,
-						quantity: String(item.quantity ?? 1),
-						amount: String(item.amount ?? 0),
-						companyAmount: String((item as any).linkedCompanyLedgerEntry?.amount ?? 0),
-					},
-				])
-			)
-		);
-	}, [invoice]);
-
-	const fetchInvoice = async () => {
+	const fetchInvoice = useCallback(async () => {
 		try {
 			setLoading(true);
 			const response = await fetch(`/api/invoices/${params.id}`);
@@ -239,6 +219,43 @@ export default function InvoiceDetailPage() {
 		} finally {
 			setLoading(false);
 		}
+	}, [params.id]);
+
+	useEffect(() => {
+		// Fetching an async resource; state updates happen in the promise callbacks.
+		void (async () => {
+			try {
+				const response = await fetch(`/api/invoices/${params.id}`);
+				const data = await response.json();
+				if (response.ok) {
+					setInvoice(data);
+					setPdfRefreshKey((k) => k + 1);
+				} else {
+					toast.error('Failed to load invoice');
+				}
+			} catch (error) {
+				console.error('Error fetching invoice:', error);
+				toast.error('An error occurred');
+			} finally {
+				setLoading(false);
+			}
+		})();
+	}, [params.id]);
+
+	// Edits for the current invoice, falling back to the invoice's own values.
+	// Deriving this during render replaces the effect that used to mirror the
+	// invoice into edit state.
+	const currentLineItemEdits = useMemo(() => {
+		if (!invoice || editsForInvoiceId !== invoice.id) return {};
+		return lineItemEdits;
+	}, [invoice, editsForInvoiceId, lineItemEdits]);
+
+	const updateLineItemEdits = (
+		updater: (current: typeof lineItemEdits) => typeof lineItemEdits
+	) => {
+		if (!invoice) return;
+		setEditsForInvoiceId(invoice.id);
+		setLineItemEdits((current) => updater(editsForInvoiceId === invoice.id ? current : {}));
 	};
 
 	const handleDisputeLine = async (line: { id: string; description: string; amount: number }, shipmentId: string | null) => {
@@ -282,7 +299,7 @@ export default function InvoiceDetailPage() {
 		const item = invoice.lineItems.find((entry) => entry.id === lineItemId);
 		if (!item) return;
 
-		setLineItemEdits((current) => ({
+		updateLineItemEdits((current) => ({
 			...current,
 			[lineItemId]: {
 				description: item.description,
@@ -296,24 +313,12 @@ export default function InvoiceDetailPage() {
 
 	const resetAllLineItemEdits = () => {
 		if (!invoice) return;
-		setLineItemEdits(
-			Object.fromEntries(
-				invoice.lineItems.map((item) => [
-					item.id,
-					{
-						description: item.description,
-						type: item.type,
-						quantity: String(item.quantity ?? 1),
-						amount: String(item.amount ?? 0),
-						companyAmount: String((item as any).linkedCompanyLedgerEntry?.amount ?? 0),
-					},
-				])
-			)
-		);
+		setEditsForInvoiceId(invoice.id);
+		setLineItemEdits({});
 	};
 
 	const isLineItemDirty = (item: LineItem) => {
-		const edit = lineItemEdits[item.id];
+		const edit = currentLineItemEdits[item.id];
 		if (!edit) return false;
 		const origCompanyAmount = String((item as any).linkedCompanyLedgerEntry?.amount ?? 0);
 		return (
@@ -327,18 +332,29 @@ export default function InvoiceDetailPage() {
 
 	const hasAnyDirtyLineItems = useMemo(() => {
 		if (!invoice?.lineItems) return false;
-		return invoice.lineItems.some((item) => isLineItemDirty(item));
-	}, [invoice?.lineItems, lineItemEdits]);
+		return invoice.lineItems.some((item) => {
+			const edit = currentLineItemEdits[item.id];
+			if (!edit) return false;
+			const origCompanyAmount = String((item as any).linkedCompanyLedgerEntry?.amount ?? 0);
+			return (
+				edit.description !== item.description ||
+				edit.type !== item.type ||
+				edit.quantity !== String(item.quantity ?? 1) ||
+				edit.amount !== String(item.amount ?? 0) ||
+				edit.companyAmount !== origCompanyAmount
+			);
+		});
+	}, [invoice, currentLineItemEdits]);
 
 	const liveLineItemsSubtotal = useMemo(() => {
 		if (!invoice?.lineItems) return 0;
 		return invoice.lineItems.reduce((sum, item) => {
-			const itemEdit = lineItemEdits[item.id];
+			const itemEdit = currentLineItemEdits[item.id];
 			const amount = itemEdit ? parseFloat(itemEdit.amount) || 0 : item.amount;
 			const qty = itemEdit ? parseFloat(itemEdit.quantity) || 1 : item.quantity;
 			return sum + amount * qty;
 		}, 0);
-	}, [invoice?.lineItems, lineItemEdits]);
+	}, [invoice, currentLineItemEdits]);
 
 	const liveDiscount = Math.max(0, parseFloat(editForm.discount) || 0);
 	const liveTax = Math.max(0, parseFloat(editForm.tax) || 0);
@@ -447,7 +463,7 @@ export default function InvoiceDetailPage() {
 
 	const handleUpdateLineItem = async (lineItemId: string) => {
 		if (!invoice) return;
-		const edit = lineItemEdits[lineItemId];
+		const edit = currentLineItemEdits[lineItemId];
 		if (!edit) return;
 
 		const description = edit.description.trim();
@@ -888,7 +904,7 @@ export default function InvoiceDetailPage() {
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
 									{invoice.lineItems.map((item) => {
 										const isDirty = isLineItemDirty(item);
-										const edit = lineItemEdits[item.id];
+										const edit = currentLineItemEdits[item.id];
 										const qty = edit ? parseFloat(edit.quantity) || 1 : item.quantity;
 										const unitPrice = edit ? parseFloat(edit.amount) || 0 : item.amount;
 										const lineTotal = qty * unitPrice;
@@ -956,7 +972,7 @@ export default function InvoiceDetailPage() {
 
 												{/* Row 1: Description & Type */}
 												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '12px'}} className="grid-cols-1 grid md:grid-cols-[2fr_1.2fr]">
-													<div className="min-w-0 flex-1"><FormField label="Description" value={lineItemEdits[item.id]?.description ?? item.description} onChange={(event) => setLineItemEdits((current) => ({
+													<div className="min-w-0 flex-1"><FormField label="Description" value={currentLineItemEdits[item.id]?.description ?? item.description} onChange={(event) => updateLineItemEdits((current) => ({
 															...current,
 															[item.id]: {
 																type: current[item.id]?.type ?? item.type,
@@ -966,7 +982,7 @@ export default function InvoiceDetailPage() {
 																description: event.target.value,
 															},
 														}))} size="small" /></div>
-													<div className="min-w-0 flex-1"><Select label="Category / Type" options={[{ value: "OTHER_FEE", label: 'Other Fee' }, { value: "SHIPPING_FEE", label: 'Shipping Fee' }, { value: "INSURANCE", label: 'Insurance' }, { value: "CUSTOMS_FEE", label: 'Customs Fee' }, { value: "STORAGE_FEE", label: 'Storage Fee' }, { value: "HANDLING_FEE", label: 'Handling Fee' }]} value={lineItemEdits[item.id]?.type ?? item.type} size="small" onChange={(val) => setLineItemEdits((current) => ({
+													<div className="min-w-0 flex-1"><Select label="Category / Type" options={[{ value: "OTHER_FEE", label: 'Other Fee' }, { value: "SHIPPING_FEE", label: 'Shipping Fee' }, { value: "INSURANCE", label: 'Insurance' }, { value: "CUSTOMS_FEE", label: 'Customs Fee' }, { value: "STORAGE_FEE", label: 'Storage Fee' }, { value: "HANDLING_FEE", label: 'Handling Fee' }]} value={currentLineItemEdits[item.id]?.type ?? item.type} size="small" onChange={(val) => updateLineItemEdits((current) => ({
 																...current,
 																[item.id]: {
 																	description: current[item.id]?.description ?? item.description,
@@ -980,7 +996,7 @@ export default function InvoiceDetailPage() {
 
 												{/* Row 2: Quantity, Amount, Company Cost */}
 												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '12px'}} className="grid grid-cols-[1fr_1fr]">
-													<FormField label="Quantity" type="number" value={lineItemEdits[item.id]?.quantity ?? String(item.quantity ?? 1)} onChange={(event) => setLineItemEdits((current) => ({
+													<FormField label="Quantity" type="number" value={currentLineItemEdits[item.id]?.quantity ?? String(item.quantity ?? 1)} onChange={(event) => updateLineItemEdits((current) => ({
 															...current,
 															[item.id]: {
 																description: current[item.id]?.description ?? item.description,
@@ -990,7 +1006,7 @@ export default function InvoiceDetailPage() {
 																companyAmount: current[item.id]?.companyAmount ?? String((item as any).linkedCompanyLedgerEntry?.amount ?? 0),
 															},
 														}))} inputProps={{ min: 0, step: '1' }} size="small" />
-													<div className="min-w-0 flex-1"><FormField label="Unit Price" type="number" value={lineItemEdits[item.id]?.amount ?? String(item.amount ?? 0)} onChange={(event) => setLineItemEdits((current) => ({
+													<div className="min-w-0 flex-1"><FormField label="Unit Price" type="number" value={currentLineItemEdits[item.id]?.amount ?? String(item.amount ?? 0)} onChange={(event) => updateLineItemEdits((current) => ({
 															...current,
 															[item.id]: {
 																description: current[item.id]?.description ?? item.description,
@@ -1001,7 +1017,7 @@ export default function InvoiceDetailPage() {
 															},
 														}))} inputProps={{ min: 0, step: '0.01' }} leftIcon="$" size="small" /></div>
 													{isAdmin && (
-														<div className="min-w-0 flex-1"><FormField label="Company Cost" type="number" value={lineItemEdits[item.id]?.companyAmount ?? String((item as any).linkedCompanyLedgerEntry?.amount ?? 0)} onChange={(event) => setLineItemEdits((current) => ({
+														<div className="min-w-0 flex-1"><FormField label="Company Cost" type="number" value={currentLineItemEdits[item.id]?.companyAmount ?? String((item as any).linkedCompanyLedgerEntry?.amount ?? 0)} onChange={(event) => updateLineItemEdits((current) => ({
 																...current,
 																[item.id]: {
 																	description: current[item.id]?.description ?? item.description,
@@ -1450,11 +1466,11 @@ export default function InvoiceDetailPage() {
 															size="sm"
 														/>
 													)}
-													{isAdmin && item.linkedCompanyLedgerEntry && (
+													{isAdmin && (item as any).linkedCompanyLedgerEntry && (
 														<Button
 															variant="outline"
 															size="sm"
-															onClick={() => openCompanyLedgerEntry(item.linkedCompanyLedgerEntry!)}
+															onClick={() => openCompanyLedgerEntry((item as any).linkedCompanyLedgerEntry!)}
 															style={{minWidth: 'auto', paddingLeft: '8px', paddingRight: '8px'}}
 														>
 															Company Ledger

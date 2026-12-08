@@ -577,6 +577,56 @@ async function getDashboardWorkData(
     };
 }
 
+type DashboardWorkSectionProps = {
+    role: string | undefined;
+    kpiDataPromise: ReturnType<typeof getDashboardKpiData>;
+    workDataPromise: ReturnType<typeof getDashboardWorkData>;
+};
+
+// Declared at module scope (not inside DashboardPage) so Suspense sees a
+// stable component identity instead of one recreated on every render.
+async function DashboardWorkSection({ role, kpiDataPromise, workDataPromise }: DashboardWorkSectionProps) {
+    const data = await workDataPromise;
+    const kpiData = await kpiDataPromise;
+
+    const attentionCount = data.agingMetrics.totalExceptions;
+
+    return (
+        <>
+            <div id="dashboard-header">
+                <PageHeader
+                    title="Dashboard"
+                    description="Work that is stuck, late, or at risk. Volume charts live on Analytics."
+                    meta={[
+                        {
+                            label: 'Needs attention',
+                            value: (
+                                <span className={attentionCount > 0 ? 'text-[var(--error)]' : undefined}>
+                                    {attentionCount}
+                                </span>
+                            ),
+                        },
+                    ]}
+                    actions={
+                        <Button href="/dashboard/analytics" variant="outline" size="sm">
+                            Analytics
+                        </Button>
+                    }
+                />
+            </div>
+            <DashboardTodayWork
+                variant="queue"
+                role={role}
+                workItems={data.todayWork.workItems}
+                overdueInvoicesCount={kpiData.overdueInvoicesCount}
+                pendingInvoicesCount={kpiData.pendingInvoicesCount}
+                failedAiJobsCount={kpiData.failedAiJobsCount}
+                recentActivity={data.todayWork.recentActivity}
+            />
+        </>
+    );
+}
+
 export default async function DashboardPage() {
     const session = await auth();
     const role = session?.user?.role;
@@ -609,48 +659,6 @@ export default async function DashboardPage() {
     const kpiDataPromise = getDashboardKpiData(session?.user?.id, options);
     const workDataPromise = getDashboardWorkData(session?.user?.id, options);
 
-    async function WorkSection() {
-        const data = await workDataPromise;
-        const kpiData = await kpiDataPromise;
-
-        const attentionCount = data.agingMetrics.totalExceptions;
-
-        return (
-            <>
-                <div id="dashboard-header">
-                    <PageHeader
-                        title="Dashboard"
-                        description="Work that is stuck, late, or at risk. Volume charts live on Analytics."
-                        meta={[
-                            {
-                                label: 'Needs attention',
-                                value: (
-                                    <span className={attentionCount > 0 ? 'text-[var(--error)]' : undefined}>
-                                        {attentionCount}
-                                    </span>
-                                ),
-                            },
-                        ]}
-                        actions={
-                            <Button href="/dashboard/analytics" variant="outline" size="sm">
-                                Analytics
-                            </Button>
-                        }
-                    />
-                </div>
-                <DashboardTodayWork
-                    variant="queue"
-                    role={role}
-                    workItems={data.todayWork.workItems}
-                    overdueInvoicesCount={kpiData.overdueInvoicesCount}
-                    pendingInvoicesCount={kpiData.pendingInvoicesCount}
-                    failedAiJobsCount={kpiData.failedAiJobsCount}
-                    recentActivity={data.todayWork.recentActivity}
-                />
-            </>
-        );
-    }
-
     return (
         <DashboardSurface className="gap-4 pt-3 pb-6">
             {/* Header — renders immediately, no data dependency */}
@@ -668,7 +676,7 @@ export default async function DashboardPage() {
                     </div>
                 }
             >
-                <WorkSection />
+                <DashboardWorkSection role={role} kpiDataPromise={kpiDataPromise} workDataPromise={workDataPromise} />
             </Suspense>
         </DashboardSurface>
     );

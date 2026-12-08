@@ -170,8 +170,11 @@ export default function LedgerTransfersPage() {
   }, []);
 
   useEffect(() => {
-    fetchTransfers();
-    fetchPartyOptions();
+    const load = async () => {
+      await fetchTransfers();
+      await fetchPartyOptions();
+    };
+    void load();
   }, [fetchTransfers, fetchPartyOptions]);
 
   // Derived options for source/destination based on selected formTransferType

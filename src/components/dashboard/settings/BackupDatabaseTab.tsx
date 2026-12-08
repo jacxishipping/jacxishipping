@@ -97,7 +97,6 @@ export function BackupDatabaseTab() {
 
   const fetchBackupMetadata = useCallback(async () => {
     try {
-      setLoading(true);
       const res = await fetch('/api/settings/backup', { cache: 'no-store' });
       if (!res.ok) throw new Error('Failed to load backup data');
       const data: BackupApiResponse = await res.json();
@@ -107,19 +106,23 @@ export function BackupDatabaseTab() {
       setDbStats(data.dbStats || {});
       setCategories(data.supportedCategories || []);
 
-      if (selectedBackupCats.length === 0 && data.supportedCategories?.length) {
-        setSelectedBackupCats(data.supportedCategories.map((c) => c.id));
-      }
+      setSelectedBackupCats((prev) =>
+        prev.length === 0 && data.supportedCategories?.length
+          ? data.supportedCategories.map((c) => c.id)
+          : prev
+      );
     } catch (err: any) {
       console.error('Error fetching backup info:', err);
       toast.error('Could not retrieve database backup metadata');
     } finally {
       setLoading(false);
     }
-  }, [selectedBackupCats.length]);
+  }, []);
 
   useEffect(() => {
-    fetchBackupMetadata();
+    (async () => {
+      await fetchBackupMetadata();
+    })();
   }, [fetchBackupMetadata]);
 
   // Toggle backup category selection

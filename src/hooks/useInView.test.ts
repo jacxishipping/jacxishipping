@@ -38,7 +38,7 @@ describe('useInView Hook', () => {
   });
 
   // Helper to simulate hook execution
-  function setupHook(options?: any) {
+  function useHookHarness(options?: any) {
     const setState = mock.fn();
     const useState = mock.fn((initial: any) => [initial, setState]);
 
@@ -77,13 +77,13 @@ describe('useInView Hook', () => {
   }
 
   it('should initialize with false state', () => {
-    const { result } = setupHook();
+    const { result } = useHookHarness();
     assert.strictEqual(result.isInView, false);
     assert.ok(result.ref.current);
   });
 
   it('should start observing on mount', () => {
-    const { useEffect, ref } = setupHook();
+    const { useEffect, ref } = useHookHarness();
 
     // useEffect should be called
     assert.strictEqual(useEffect.mock.calls.length, 1);
@@ -95,7 +95,7 @@ describe('useInView Hook', () => {
   });
 
   it('should set state to true when intersecting', () => {
-    const { setState, triggerIntersection } = setupHook();
+    const { setState, triggerIntersection } = useHookHarness();
 
     triggerIntersection(true);
 
@@ -104,7 +104,7 @@ describe('useInView Hook', () => {
   });
 
   it('should set state to false when not intersecting', () => {
-    const { setState, triggerIntersection } = setupHook();
+    const { setState, triggerIntersection } = useHookHarness();
 
     // First intersect to set true (though our mock useState doesn't update state returned by hook, we check calls)
     triggerIntersection(true);
@@ -117,7 +117,7 @@ describe('useInView Hook', () => {
   });
 
   it('should respect "once" option', () => {
-    const { setState, triggerIntersection } = setupHook({ once: true });
+    const { setState, triggerIntersection } = useHookHarness({ once: true });
 
     triggerIntersection(true);
 
@@ -142,7 +142,7 @@ describe('useInView Hook', () => {
   });
 
   it('should disconnect observer on unmount', () => {
-    const { unmount } = setupHook();
+    const { unmount } = useHookHarness();
 
     assert.ok(mockObserverInstance);
     // Initial disconnect might be called if we had previous tests leaking, but beforeEach handles it.

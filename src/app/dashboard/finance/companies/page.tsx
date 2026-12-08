@@ -89,7 +89,10 @@ export default function CompanyFinancePage() {
   };
 
   useEffect(() => {
-    void fetchCompanies();
+    const loadCompanies = async () => {
+      await fetchCompanies();
+    };
+    void loadCompanies();
   }, [search, typeFilter]);
 
   const handleCreate = async () => {

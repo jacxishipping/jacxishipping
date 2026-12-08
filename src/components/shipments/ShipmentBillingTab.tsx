@@ -328,10 +328,17 @@ export default function ShipmentBillingTab({
   }, [fetchCharges, onBillingChanged]);
 
   useEffect(() => {
-    void fetchCharges();
+    const loadCharges = async () => {
+      await fetchCharges();
+    };
+    void loadCharges();
   }, [fetchCharges, refreshKey]);
 
   const charges = useMemo(() => data?.charges || [], [data?.charges]);
+  const primaryCurrency = (() => {
+    const firstActive = charges.find((c) => c.status !== 'VOID' && c.currency);
+    return firstActive?.currency || charges[0]?.currency || 'USD';
+  })();
   const voidedChargesCount = useMemo(
     () => charges.filter((charge) => charge.status === 'VOID').length,
     [charges],
@@ -348,12 +355,15 @@ export default function ShipmentBillingTab({
     return charges;
   }, [charges, chargeFilter, activeChargesCount]);
 
-  useEffect(() => {
-    setSelectedChargeIds((current) => {
-      const validIds = new Set(visibleCharges.filter(isActionableCharge).map((charge) => charge.id));
-      return current.filter((id) => validIds.has(id));
-    });
-  }, [visibleCharges]);
+  // Only charges that are still visible and actionable stay selected.
+  const actionableVisibleChargeIds = useMemo(
+    () => new Set(visibleCharges.filter(isActionableCharge).map((charge) => charge.id)),
+    [visibleCharges],
+  );
+  const effectiveSelectedChargeIds = useMemo(
+    () => selectedChargeIds.filter((id) => actionableVisibleChargeIds.has(id)),
+    [selectedChargeIds, actionableVisibleChargeIds],
+  );
 
   const updateChargeStatus = async (chargeId: string, status: 'APPROVED' | 'DISPUTED' | 'VOID') => {
     try {
@@ -395,7 +405,7 @@ export default function ShipmentBillingTab({
   const actionableVisibleCharges = visibleCharges.filter(isActionableCharge);
   const allActionableSelected =
     actionableVisibleCharges.length > 0 &&
-    actionableVisibleCharges.every((charge) => selectedChargeIds.includes(charge.id));
+    actionableVisibleCharges.every((charge) => effectiveSelectedChargeIds.includes(charge.id));
 
   const toggleAllActionableCharges = () => {
     if (allActionableSelected) {
@@ -407,7 +417,7 @@ export default function ShipmentBillingTab({
   };
 
   const bulkUpdateCharges = async (status: 'APPROVED' | 'DISPUTED' | 'VOID') => {
-    if (!selectedChargeIds.length) {
+    if (!effectiveSelectedChargeIds.length) {
       toast.error('Select at least one shipment charge first');
       return;
     }
@@ -420,7 +430,7 @@ export default function ShipmentBillingTab({
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          chargeIds: selectedChargeIds,
+          chargeIds: effectiveSelectedChargeIds,
           status,
           note: bulkNote.trim() || undefined,
         }),
@@ -431,7 +441,7 @@ export default function ShipmentBillingTab({
         throw new Error(payload.error || 'Failed to bulk update shipment charges');
       }
 
-      const count = payload.updated || selectedChargeIds.length;
+      const count = payload.updated || effectiveSelectedChargeIds.length;
       toast.success(
         status === 'APPROVED'
           ? `${count} charge(s) approved`
@@ -652,11 +662,6 @@ export default function ShipmentBillingTab({
       setGeneratingInvoice(false);
     }
   };
-
-  const primaryCurrency = useMemo(() => {
-    const firstActive = charges.find((c) => c.status !== 'VOID' && c.currency);
-    return firstActive?.currency || charges[0]?.currency || 'USD';
-  }, [charges]);
 
   if (loading) {
     return (
@@ -1218,11 +1223,11 @@ export default function ShipmentBillingTab({
               </div>
 
               {/* Contextual Bulk Controls — only expanded when rows are selected */}
-              {canManageChargeStatus && selectedChargeIds.length > 0 && (
+              {canManageChargeStatus && effectiveSelectedChargeIds.length > 0 && (
                 <div className="grid gap-3 border-t border-[var(--border)] pt-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
                   <FormField
                     id="bulk-charge-note"
-                    label={`Bulk Action Note (${selectedChargeIds.length} selected)`}
+                    label={`Bulk Action Note (${effectiveSelectedChargeIds.length} selected)`}
                     value={bulkNote}
                     onChange={(event) => setBulkNote(event.target.value)}
                     placeholder="Optional note saved onto each selected charge and its audit log..."
@@ -1233,7 +1238,7 @@ export default function ShipmentBillingTab({
                       onClick={() => void bulkUpdateCharges('APPROVED')}
                       disabled={bulkUpdating}
                     >
-                      {bulkUpdating ? 'Working...' : `Approve (${selectedChargeIds.length})`}
+                      {bulkUpdating ? 'Working...' : `Approve (${effectiveSelectedChargeIds.length})`}
                     </Button>
                     <Button
                       variant="outline"
@@ -1241,7 +1246,7 @@ export default function ShipmentBillingTab({
                       onClick={() => void bulkUpdateCharges('DISPUTED')}
                       disabled={bulkUpdating}
                     >
-                      {bulkUpdating ? 'Working...' : `Dispute (${selectedChargeIds.length})`}
+                      {bulkUpdating ? 'Working...' : `Dispute (${effectiveSelectedChargeIds.length})`}
                     </Button>
                     <Button
                       variant="danger"
@@ -1249,7 +1254,7 @@ export default function ShipmentBillingTab({
                       onClick={() => void bulkUpdateCharges('VOID')}
                       disabled={bulkUpdating}
                     >
-                      {bulkUpdating ? 'Working...' : `Void (${selectedChargeIds.length})`}
+                      {bulkUpdating ? 'Working...' : `Void (${effectiveSelectedChargeIds.length})`}
                     </Button>
                   </div>
                 </div>
@@ -1297,7 +1302,7 @@ export default function ShipmentBillingTab({
                               type="checkbox"
                               aria-label={`Select ${charge.description}`}
                               className="h-4 w-4 rounded border-[var(--border)]"
-                              checked={selectedChargeIds.includes(charge.id)}
+                              checked={effectiveSelectedChargeIds.includes(charge.id)}
                               onChange={() => toggleSelectedCharge(charge.id)}
                             />
                           ) : (
@@ -1360,7 +1365,7 @@ export default function ShipmentBillingTab({
                             type="checkbox"
                             aria-label={`Select ${charge.description}`}
                             className="mt-0.5 h-4 w-4 shrink-0 rounded border-[var(--border)]"
-                            checked={selectedChargeIds.includes(charge.id)}
+                            checked={effectiveSelectedChargeIds.includes(charge.id)}
                             onChange={() => toggleSelectedCharge(charge.id)}
                           />
                         )}

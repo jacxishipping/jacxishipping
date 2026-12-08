@@ -127,26 +127,29 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const tabParam = searchParams.get('tab');
-  const [activeTab, setActiveTab] = useState(0);
+  const tabSlugs = ['overview', 'shipments', 'statement', 'notifications'];
+  // The tab lives in the URL (?tab=...), so it is derived during render and
+  // changed by navigating, never copied into state via an effect.
+  const activeTab = Math.max(0, tabSlugs.indexOf(tabParam || 'overview'));
+  const setActiveTab = (nextValue: number) => {
+    const nextParams = new URLSearchParams(searchParams.toString());
+    nextParams.set('tab', tabSlugs[nextValue] || tabSlugs[0]);
+    router.replace(`?${nextParams.toString()}`, { scroll: false });
+  };
 
   const { data: session, status } = useSession();
   const [user, setUser] = useState<UserDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [resetPasswordOpen, setResetPasswordOpen] = useState(false);
   const [savingCollections, setSavingCollections] = useState(false);
-  const [collectionForm, setCollectionForm] = useState({
-    status: 'CURRENT',
-    promiseToPayDate: '',
-    followUpDate: '',
-    notes: '',
-  });
-
-  useEffect(() => {
-    if (tabParam === 'shipments') setActiveTab(1);
-    else if (tabParam === 'statement') setActiveTab(2);
-    else if (tabParam === 'notifications') setActiveTab(3);
-    else if (tabParam === 'overview') setActiveTab(0);
-  }, [tabParam]);
+  // Edits are tracked per field (null = untouched) and merged over the saved
+  // collections during render, so a refetch cannot leave the form stale.
+  const [collectionDraft, setCollectionDraft] = useState<{
+    status: string;
+    promiseToPayDate: string;
+    followUpDate: string;
+    notes: string;
+  } | null>(null);
 
   const fetchUser = useCallback(async () => {
     try {
@@ -182,21 +185,11 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
       return;
     }
 
-    void fetchUser();
+    (async () => {
+      await fetchUser();
+    })();
   }, [id, session, status, router, fetchUser]);
 
-  useEffect(() => {
-    if (!user?.statement?.collections) {
-      return;
-    }
-
-    setCollectionForm({
-      status: user.statement.collections.status,
-      promiseToPayDate: toDateInputValue(user.statement.collections.promiseToPayDate),
-      followUpDate: toDateInputValue(user.statement.collections.followUpDate),
-      notes: user.statement.collections.notes || '',
-    });
-  }, [user?.statement?.collections]);
 
   if (loading || status === 'loading') {
     // Round 3 part 2 C-5: detail surface → DetailPageSkeleton (was a
@@ -228,6 +221,16 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
     hasPermission(session?.user?.role, 'users:manage') ||
     hasPermission(session?.user?.role, 'customers:manage');
   const statement = user.statement;
+  const savedCollections = statement?.collections;
+  const collectionForm = {
+    status: collectionDraft?.status ?? savedCollections?.status ?? 'CURRENT',
+    promiseToPayDate: collectionDraft?.promiseToPayDate ?? toDateInputValue(savedCollections?.promiseToPayDate ?? null),
+    followUpDate: collectionDraft?.followUpDate ?? toDateInputValue(savedCollections?.followUpDate ?? null),
+    notes: collectionDraft?.notes ?? savedCollections?.notes ?? '',
+  };
+  const setCollectionForm = (
+    update: (current: typeof collectionForm) => typeof collectionForm
+  ) => setCollectionDraft(update(collectionForm));
   const agingCards = statement
     ? [
         { label: 'Current', value: statement.aging.current },
@@ -338,6 +341,7 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
       }
 
       await fetchUser();
+      setCollectionDraft(null);
       toast.success('Collections workflow updated');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Failed to save collections workflow');
@@ -419,11 +423,7 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
             type="button"
             role="tab"
             aria-selected={activeTab === 0}
-            onClick={() => { const newValue = 0; setActiveTab(newValue);
-            const slugs = ['overview', 'shipments', 'statement', 'notifications'];
-            const nextParams = new URLSearchParams(searchParams.toString());
-            nextParams.set('tab', slugs[newValue] || slugs[0]);
-            router.replace(`?${nextParams.toString()}`, { scroll: false }); }}
+            onClick={() => setActiveTab(0)}
             className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 0 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
           >
             {<User className="w-4 h-4" />} {"Overview & Profile"}
@@ -433,11 +433,7 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
             type="button"
             role="tab"
             aria-selected={activeTab === 1}
-            onClick={() => { const newValue = 1; setActiveTab(newValue);
-            const slugs = ['overview', 'shipments', 'statement', 'notifications'];
-            const nextParams = new URLSearchParams(searchParams.toString());
-            nextParams.set('tab', slugs[newValue] || slugs[0]);
-            router.replace(`?${nextParams.toString()}`, { scroll: false }); }}
+            onClick={() => setActiveTab(1)}
             className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 1 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
           >
             {<Package className="w-4 h-4" />} {`Shipments (${user.shipments.length})`}
@@ -448,11 +444,7 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
               type="button"
               role="tab"
               aria-selected={activeTab === 2}
-              onClick={() => { const newValue = 2; setActiveTab(newValue);
-            const slugs = ['overview', 'shipments', 'statement', 'notifications'];
-            const nextParams = new URLSearchParams(searchParams.toString());
-            nextParams.set('tab', slugs[newValue] || slugs[0]);
-            router.replace(`?${nextParams.toString()}`, { scroll: false }); }}
+              onClick={() => setActiveTab(2)}
               className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 2 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
             >
               {<Receipt className="w-4 h-4" />} {"Statement & Aging"}
@@ -464,11 +456,7 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
               type="button"
               role="tab"
               aria-selected={activeTab === 3}
-              onClick={() => { const newValue = 3; setActiveTab(newValue);
-            const slugs = ['overview', 'shipments', 'statement', 'notifications'];
-            const nextParams = new URLSearchParams(searchParams.toString());
-            nextParams.set('tab', slugs[newValue] || slugs[0]);
-            router.replace(`?${nextParams.toString()}`, { scroll: false }); }}
+              onClick={() => setActiveTab(3)}
               className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 3 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
             >
               {<Send className="w-4 h-4" />} {"Direct Notifications"}

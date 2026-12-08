@@ -33,26 +33,30 @@ export function AutomationSettingsTab() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
-  const fetchSettings = async () => {
-    try {
-      setIsLoading(true);
-      const res = await fetch('/api/settings/automation', { cache: 'no-store' });
-      if (!res.ok) throw new Error('Failed to load automation settings');
-      const data = await res.json();
-      if (data.settings) {
-        setSettings(data.settings);
-        setInitialSettings(data.settings);
-      }
-    } catch (err: any) {
-      console.error(err);
-      toast.error('Could not load automation settings');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   useEffect(() => {
-    fetchSettings();
+    let cancelled = false;
+    // Fetching an async resource; state updates happen in the promise callbacks.
+    void (async () => {
+      try {
+        const res = await fetch('/api/settings/automation', { cache: 'no-store' });
+        if (!res.ok) throw new Error('Failed to load automation settings');
+        const data = await res.json();
+        if (!cancelled && data.settings) {
+          setSettings(data.settings);
+          setInitialSettings(data.settings);
+        }
+      } catch (err: any) {
+        if (!cancelled) {
+          console.error(err);
+          toast.error('Could not load automation settings');
+        }
+      } finally {
+        if (!cancelled) setIsLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleToggle = (key: keyof AutomationSettingsValues) => {

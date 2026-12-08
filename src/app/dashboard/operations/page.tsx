@@ -165,6 +165,12 @@ export default function OperationsBoardPage() {
   const [companies, setCompanies] = useState<CompanyItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(intervalId);
+  }, []);
 
   // Search & Filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -218,7 +224,6 @@ export default function OperationsBoardPage() {
 
   const fetchBoardData = useCallback(async () => {
     try {
-      setRefreshing(true);
       const res = await fetch('/api/operations');
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to load operations data');
@@ -240,8 +245,19 @@ export default function OperationsBoardPage() {
   }, [dispatchForm.companyId]);
 
   useEffect(() => {
-    fetchBoardData();
+    (async () => {
+      await fetchBoardData();
+    })();
   }, [fetchBoardData]);
+
+  const handleRefreshBoard = async () => {
+    setRefreshing(true);
+    try {
+      await fetchBoardData();
+    } finally {
+      setRefreshing(false);
+    }
+  };
 
   // Unique Destination Ports list for filtering
   const availablePorts = useMemo(() => {
@@ -256,11 +272,11 @@ export default function OperationsBoardPage() {
   }, [shipments, containers]);
 
   // Yard aging dwell time helper
-  const getDwellDays = (createdAt?: string) => {
+  const getDwellDays = useCallback((createdAt?: string) => {
     if (!createdAt) return 0;
-    const diffMs = Date.now() - new Date(createdAt).getTime();
+    const diffMs = now - new Date(createdAt).getTime();
     return Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
-  };
+  }, [now]);
 
   // Filtered pool of ready shipments
   const readyShipmentsPool = useMemo(() => {
@@ -294,7 +310,7 @@ export default function OperationsBoardPage() {
 
       return true;
     });
-  }, [shipments, mode, portFilter, activeFilterTag, searchQuery]);
+  }, [shipments, mode, portFilter, activeFilterTag, searchQuery, getDwellDays]);
 
   // Drag & Drop Handlers
   const handleDragStart = (e: React.DragEvent, shipmentId: string) => {
@@ -697,7 +713,7 @@ export default function OperationsBoardPage() {
                 variant="outline"
                 size="sm"
                 icon={<RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />}
-                onClick={fetchBoardData}
+                onClick={handleRefreshBoard}
                 disabled={refreshing}
               >
                 Sync
@@ -973,7 +989,7 @@ export default function OperationsBoardPage() {
               const fullShipment = shipments.find((item) => item.id === s.id);
               if (fullShipment) setInspectingShipment(fullShipment);
             }}
-            onRefresh={fetchBoardData}
+            onRefresh={handleRefreshBoard}
             onOpenCreateDispatch={() => setShowCreateDispatchModal(true)}
             onOpenCreateContainer={() => setShowCreateContainerModal(true)}
           />
