@@ -197,24 +197,24 @@ export function QRCodeModal({ open, onClose, data }: QRCodeModalProps) {
             {/* Header */}
             <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #09090b', paddingBottom: '12px', marginBottom: '16px'}}>
               <div>
-                <p style={{fontWeight: 900, fontSize: '1.2rem', letterSpacing: '0.05em', color: '#09090b'}}>
+                <p className="text-xl" style={{fontWeight: 900, letterSpacing: '0.05em', color: '#09090b'}}>
                   JACXI SHIPPING
                 </p>
-                <p style={{fontSize: '0.72rem', color: '#71717a', textTransform: 'uppercase', fontWeight: 600}}>
+                <p className="text-xs" style={{color: '#71717a', textTransform: 'uppercase', fontWeight: 600}}>
                   Yard Manifest Verification Tag
                 </p>
               </div>
-              <div style={{paddingLeft: '12px', paddingRight: '12px', paddingTop: '4px', paddingBottom: '4px', backgroundColor: '#09090b', color: '#ffffff', borderRadius: '8px', fontSize: '0.75rem', fontWeight: 800, letterSpacing: '0.05em'}}>
+              <div className="text-xs" style={{paddingLeft: '12px', paddingRight: '12px', paddingTop: '4px', paddingBottom: '4px', backgroundColor: '#09090b', color: '#ffffff', borderRadius: '8px', fontWeight: 800, letterSpacing: '0.05em'}}>
                 {data.type}
               </div>
             </div>
 
             {/* Code identifier */}
             <div style={{textAlign: 'center', marginTop: '12px', marginBottom: '12px'}}>
-              <p style={{fontSize: '0.75rem', color: '#71717a', textTransform: 'uppercase', fontWeight: 700}}>
+              <p className="text-xs" style={{color: '#71717a', textTransform: 'uppercase', fontWeight: 700}}>
                 {data.type === 'SHIPMENT' ? 'Vehicle VIN' : 'Container Number'}
               </p>
-              <p style={{fontSize: '1.5rem', fontWeight: 900, letterSpacing: '0.1em', color: '#09090b'}}>
+              <p className="text-2xl" style={{fontWeight: 900, letterSpacing: '0.1em', color: '#09090b'}}>
                 {data.code}
               </p>
             </div>
@@ -235,47 +235,47 @@ export function QRCodeModal({ open, onClose, data }: QRCodeModalProps) {
             <div style={{display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px', borderTop: '1px solid #e4e4e7', paddingTop: '16px', marginTop: '8px'}}>
               {data.metadata?.customerName && (
                 <div>
-                  <p style={{fontSize: '0.68rem', color: '#71717a', textTransform: 'uppercase', fontWeight: 700}}>
+                  <p className="text-[0.625rem]" style={{color: '#71717a', textTransform: 'uppercase', fontWeight: 700}}>
                     Consignee / Customer
                   </p>
-                  <p style={{fontSize: '0.85rem', fontWeight: 700, color: '#09090b'}}>
+                  <p className="text-sm" style={{fontWeight: 700, color: '#09090b'}}>
                     {data.metadata.customerName}
                   </p>
                 </div>
               )}
               {data.metadata?.destination && (
                 <div>
-                  <p style={{fontSize: '0.68rem', color: '#71717a', textTransform: 'uppercase', fontWeight: 700}}>
+                  <p className="text-[0.625rem]" style={{color: '#71717a', textTransform: 'uppercase', fontWeight: 700}}>
                     Destination Port
                   </p>
-                  <p style={{fontSize: '0.85rem', fontWeight: 700, color: '#09090b'}}>
+                  <p className="text-sm" style={{fontWeight: 700, color: '#09090b'}}>
                     {data.metadata.destination}
                   </p>
                 </div>
               )}
               {data.metadata?.bookingNumber && (
                 <div>
-                  <p style={{fontSize: '0.68rem', color: '#71717a', textTransform: 'uppercase', fontWeight: 700}}>
+                  <p className="text-[0.625rem]" style={{color: '#71717a', textTransform: 'uppercase', fontWeight: 700}}>
                     Booking #
                   </p>
-                  <p style={{fontSize: '0.85rem', fontWeight: 700, color: '#09090b'}}>
+                  <p className="text-sm" style={{fontWeight: 700, color: '#09090b'}}>
                     {data.metadata.bookingNumber}
                   </p>
                 </div>
               )}
               {data.metadata?.vesselName && (
                 <div>
-                  <p style={{fontSize: '0.68rem', color: '#71717a', textTransform: 'uppercase', fontWeight: 700}}>
+                  <p className="text-[0.625rem]" style={{color: '#71717a', textTransform: 'uppercase', fontWeight: 700}}>
                     Vessel
                   </p>
-                  <p style={{fontSize: '0.85rem', fontWeight: 700, color: '#09090b'}}>
+                  <p className="text-sm" style={{fontWeight: 700, color: '#09090b'}}>
                     {data.metadata.vesselName}
                   </p>
                 </div>
               )}
             </div>
 
-            <p style={{textAlign: 'center', fontSize: '0.7rem', color: '#71717a', marginTop: '16px', wordBreak: 'break-all'}}>
+            <p className="text-center text-[0.6875rem] break-all" style={{color: '#71717a', marginTop: '16px'}}>
               {data.trackingUrl}
             </p>
           </div>

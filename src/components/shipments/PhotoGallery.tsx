@@ -141,12 +141,12 @@ export default function PhotoGallery({
                 <div className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--accent-gold)] border-t-transparent" />
               ) : (
                 <div className="flex items-center gap-1.5">
-                  <Plus className="h-4 w-4 text-[var(--accent-gold)]" />
-                  <Upload className="h-4 w-4 text-[var(--accent-gold)]" />
+                  <Plus className="h-4 w-4 text-[var(--accent-gold-text)]" />
+                  <Upload className="h-4 w-4 text-[var(--accent-gold-text)]" />
                 </div>
               )}
               <p className="text-xs text-[var(--text-secondary)]">
-                <span className="font-semibold text-[var(--accent-gold)]">{uploadLabel || 'Upload Photos'}</span>
+                <span className="font-semibold text-[var(--accent-gold-text)]">{uploadLabel || 'Upload Photos'}</span>
                 {' — files or drag & drop'}
               </p>
             </div>
@@ -157,7 +157,7 @@ export default function PhotoGallery({
             type="button"
             onClick={() => cameraInputRef.current?.click()}
             disabled={uploading}
-            className="flex h-24 sm:w-36 items-center justify-center gap-2 rounded-xl border border-[rgba(var(--accent-gold-rgb),0.4)] bg-[rgba(var(--accent-gold-rgb),0.08)] p-3 text-xs font-semibold text-[var(--accent-gold)] transition-all hover:bg-[rgba(var(--accent-gold-rgb),0.15)] active:scale-95 disabled:opacity-50"
+            className="flex h-24 sm:w-36 items-center justify-center gap-2 rounded-xl border border-[rgba(var(--accent-gold-rgb),0.4)] bg-[rgba(var(--accent-gold-rgb),0.08)] p-3 text-xs font-semibold text-[var(--accent-gold-text)] transition-all hover:bg-[rgba(var(--accent-gold-rgb),0.15)] active:scale-95 disabled:opacity-50"
           >
             <input
               ref={cameraInputRef}

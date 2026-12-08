@@ -1,40 +1,23 @@
 'use client';
 
 import { formatMoney } from '@/lib/format';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
 
 import { Suspense, useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import Image from 'next/image';
 import { useSession } from 'next-auth/react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { DashboardSurface, DashboardPanel } from '@/components/dashboard/DashboardSurface';
 import { Button, DetailPageSkeleton, StatusBadge } from '@/components/design-system';
 import {
   ArrowLeft,
-  CalendarCheck,
-  Clock3,
   FileText,
-  DollarSign,
   Image as ImageIcon,
-  MapPin,
-  PackageCheck,
   PenLine,
-  ReceiptText,
-  Trash2,
-  Truck,
-  Wallet,
-  Info,
-  History,
-  User,
-  Ship,
-  AlertTriangle,
   Radio,
-  Download,
 } from 'lucide-react';
 import { MoreVertical } from 'lucide-react';
-import { Breadcrumbs, CopyButton, toast, Tooltip } from '@/components/design-system';
+import { Breadcrumbs, CopyButton, toast } from '@/components/design-system';
 import { openUniversalShipmentExport } from '@/components/shipments/UniversalShipmentExportModal';
 import ShipmentMilestoneStepper from '@/components/shipments/ShipmentMilestoneStepper';
 import ShipmentLiveMapPanel from '@/components/shipments/ShipmentLiveMapPanel';
@@ -53,7 +36,6 @@ import ShipmentNextActionPanel from '@/components/shipments/ShipmentNextActionPa
 import ShipmentOverviewTab from '@/components/shipments/ShipmentOverviewTab';
 import ShipmentPhotosTab from '@/components/shipments/ShipmentPhotosTab';
 import ShipmentTimelineTab from '@/components/shipments/ShipmentTimelineTab';
-import ShipmentWorkflowStrip from '@/components/shipments/ShipmentWorkflowStrip';
 import ShipmentMobileDetail from '@/components/shipments/ShipmentMobileDetail';
 import { downloadShipmentInvoicePDF } from '@/lib/utils/generateShipmentInvoicePDF';
 import { downloadReleaseTokenPDF } from '@/lib/utils/generateReleaseTokenPDF';
@@ -71,6 +53,25 @@ import type {
   ShipmentPhotoLightboxState,
   StatusColors,
 } from '@/components/shipments/shipment-detail-types';
+
+/** Subset of ledger-entry metadata this page reads. */
+type LedgerEntryMetadata = {
+  isExpense?: boolean | string;
+  expenseSource?: string;
+  isContainerExpense?: boolean | string;
+  dispatchId?: string;
+  transitId?: string;
+  isShipmentPurchasePrice?: boolean;
+  linkedUserExpenseEntryId?: string;
+  linkedCompanyLedgerEntryId?: string;
+  reference?: string;
+  invoiceNumber?: string;
+  invoiceId?: string;
+  invoiceStatus?: string;
+  settled?: boolean;
+  isSettled?: boolean;
+  pendingInvoice?: boolean;
+};
 
 function RelativeMenu({
   anchorEl,
@@ -121,20 +122,21 @@ function RelativeMenuItem( {
   disabled?: boolean;
 }) {
   return (
-    <button
+    <Button
       type="button"
       role="menuitem"
+      variant="ghost"
       onClick={onClick}
       disabled={disabled}
       className={[
-        "flex w-full items-center px-4 py-2.5 text-left text-[0.875rem] transition-colors disabled:opacity-50",
+        "!flex !h-auto !w-full !justify-start !rounded-none !px-4 !py-2.5 !text-left !text-[0.875rem] !font-normal transition-colors disabled:opacity-50",
         danger
-          ? "text-[var(--error)] hover:bg-[rgba(var(--error-rgb),0.1)]"
-          : "text-[var(--text-primary)] hover:bg-[rgba(var(--border-rgb),0.4)]",
+          ? "!text-[var(--error)] hover:!bg-[rgba(var(--error-rgb),0.1)]"
+          : "!text-[var(--text-primary)] hover:!bg-[rgba(var(--border-rgb),0.4)]",
       ].join(" ")}
     >
       {children}
-    </button>
+    </Button>
   );
 }
 
@@ -175,38 +177,8 @@ const shipmentTabSlugs = [
 function TabPanel({ children, value, index }: { children: React.ReactNode; value: number; index: number }) {
   return (
     <div role="tabpanel" hidden={value !== index} id={`shipment-tabpanel-${index}`} aria-labelledby={`shipment-tab-${index}`}>
-      {value === index && <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingTop: '16px'}}>{children}</JXBox>}
+      {value === index ? children : null}
     </div>
-  );
-}
-
-type ShipmentTabLabelTone = 'neutral' | 'ready' | 'warning' | 'danger';
-
-function ShipmentTabLabel({
-  label,
-  meta,
-  tone = 'neutral',
-}: {
-  label: string;
-  meta?: string;
-  tone?: ShipmentTabLabelTone;
-}) {
-  const toneClassNames: Record<ShipmentTabLabelTone, string> = {
-    neutral: 'border-[var(--border)] bg-[var(--background)] text-[var(--text-secondary)]',
-    ready: 'border-[rgba(34,197,94,0.32)] bg-[rgba(34,197,94,0.12)] text-[rgb(21,128,61)]',
-    warning: 'border-[rgba(var(--warning-rgb),0.32)] bg-[rgba(var(--warning-rgb),0.12)] text-[var(--warning)]',
-    danger: 'border-[rgba(var(--error-rgb),0.32)] bg-[rgba(var(--error-rgb),0.12)] text-[var(--error)]',
-  };
-
-  return (
-    <span className="flex items-center gap-2">
-      <span>{label}</span>
-      {meta ? (
-        <span className={`rounded-full border px-1.5 py-0.5 text-[10px] font-semibold leading-none ${toneClassNames[tone]}`}>
-          {meta}
-        </span>
-      ) : null}
-    </span>
   );
 }
 
@@ -267,14 +239,13 @@ function ShipmentDetailPageContent() {
   const [uploadProgress, setUploadProgress] = useState<Array<{ name: string; progress: number }>>([]);
   const [lightbox, setLightbox] = useState<ShipmentPhotoLightboxState>(null);
   const [downloading, setDownloading] = useState(false);
-  const [activeTab, setActiveTab] = useState(0);
+  const [tabState, setActiveTab] = useState(0);
   const [openAssignDispatch, setOpenAssignDispatch] = useState(false);
   const [openAssignTransit, setOpenAssignTransit] = useState(false);
   const [dispatchIdToAssign, setDispatchIdToAssign] = useState('');
   const [transitIdToAssign, setTransitIdToAssign] = useState('');
   const [releaseTokenToAssign, setReleaseTokenToAssign] = useState('');
-  const [showReleaseToken, setShowReleaseToken] = useState(false);
-  const [availableDispatches, setAvailableDispatches] = useState<AvailableDispatchOption[]>([]);
+  const [showReleaseToken, setShowReleaseToken] = useState(false);  const [availableDispatches, setAvailableDispatches] = useState<AvailableDispatchOption[]>([]);
   const [loadingDispatches, setLoadingDispatches] = useState(false);
   const [availableTransits, setAvailableTransits] = useState<AvailableTransitOption[]>([]);
   const [loadingTransits, setLoadingTransits] = useState(false);
@@ -286,11 +257,11 @@ function ShipmentDetailPageContent() {
   const [expenseSourceFilter, setExpenseSourceFilter] = useState<ExpenseSourceFilter>('ALL');
   const [deletingExpenseId, setDeletingExpenseId] = useState<string | null>(null);
 
-  useEffect(() => {
-    const tab = searchParams.get('tab');
-    const index = tab ? shipmentTabSlugs.indexOf(tab) : -1;
-    if (index >= 0 && index !== activeTab) setActiveTab(index);
-  }, [activeTab, searchParams]);
+  // The tab is mirrored in the URL (?tab=slug); derive it during render
+  // instead of syncing it into state from an effect.
+  const tabFromUrl = searchParams.get('tab');
+  const urlTabIndex = tabFromUrl ? shipmentTabSlugs.indexOf(tabFromUrl) : -1;
+  const activeTab = urlTabIndex >= 0 ? urlTabIndex : tabState;
 
   const fetchShipment = useCallback(async () => {
     try {
@@ -318,8 +289,25 @@ function ShipmentDetailPageContent() {
   }, [fetchShipment, router]);
 
   useEffect(() => {
-    void fetchShipment();
-  }, [fetchShipment]);
+    // Fetching an async resource; state updates happen in the promise callbacks.
+    void (async () => {
+      try {
+        const response = await fetch(`/api/shipments/${params.id}`, { cache: 'no-store' });
+        const data = await response.json();
+        if (response.ok) {
+          setShipment(data.shipment);
+          setArrivalPhotos(data.shipment.arrivalPhotos || []);
+        } else {
+          setError(data.message || 'Failed to load shipment');
+        }
+      } catch (error) {
+        console.error('Error fetching shipment:', error);
+        setError('An error occurred while loading the shipment');
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [params.id]);
 
   useEffect(() => {
     if (!openAssignDispatch) return;
@@ -835,7 +823,7 @@ function ShipmentDetailPageContent() {
             .map(e => ({
                 description: e.description,
                 amount: e.amount,
-                metadata: (e as any).metadata
+                metadata: e.metadata as LedgerEntryMetadata | undefined
             }));
 
         const invoiceData = {
@@ -1053,8 +1041,9 @@ function ShipmentDetailPageContent() {
     setActiveTab(index);
     const nextParams = new URLSearchParams(searchParams.toString());
     nextParams.set('tab', shipmentTabSlugs[index] || shipmentTabSlugs[0]);
-    router.replace(`?${nextParams.toString()}`, { scroll: false });
-  }, [router, searchParams]);
+    const nextUrl = `${window.location.pathname}?${nextParams.toString()}`;
+    window.history.replaceState(window.history.state, '', nextUrl);
+  }, [searchParams]);
   const expenseContextType = shipment?.containerId
     ? 'CONTAINER'
     : shipment?.transitId
@@ -1140,7 +1129,10 @@ function ShipmentDetailPageContent() {
   }
   const netUserCharged = userLedgerDebitsTotal - userLedgerCreditsTotal;
 
-  const companyLedgerEntries = shipment?.companyLedgerEntries || [];
+  const companyLedgerEntries = useMemo(
+    () => shipment?.companyLedgerEntries || [],
+    [shipment?.companyLedgerEntries]
+  );
   const companyLedgerCompanies = useMemo(() => {
     const candidates = [
       shipment?.shippingCompany ? { ...shipment.shippingCompany, source: 'Shipping' as const } : null,
@@ -1394,21 +1386,29 @@ function ShipmentDetailPageContent() {
   const priceListShippingPosted = Boolean(shipment.priceListPricingSnapshot?.posted?.shipping?.chargeId);
   const priceListMatched = typeof shipment.priceListPricingSnapshot?.totalPrice === 'number' && shipment.priceListPricingSnapshot.totalPrice > 0;
   const priceListFullyPosted = priceListDispatchPosted && priceListShippingPosted;
-  const priceListTabMeta = priceListFullyPosted ? 'posted' : priceListMatched ? 'matched' : 'setup';
-  const priceListTabTone: ShipmentTabLabelTone = priceListFullyPosted ? 'ready' : priceListMatched ? 'warning' : 'neutral';
-  const billingTabMeta = priceListFullyPosted ? 'ready' : shipment.paymentStatus ? formatStatus(shipment.paymentStatus) : 'review';
-  const billingTabTone: ShipmentTabLabelTone = shipment.paymentStatus === 'OVERDUE' || shipment.paymentStatus === 'FAILED' ? 'danger' : priceListFullyPosted ? 'ready' : 'neutral';
   const priceListHeaderStatus = priceListFullyPosted ? 'Posted' : priceListMatched ? 'Matched' : 'Needs Setup';
   const priceListHeaderDetail = priceListFullyPosted
     ? 'Dispatch and shipping posted'
     : priceListMatched
     ? `${formatMoney(shipment.priceListPricingSnapshot?.totalPrice || 0)} matched`
     : 'No active match yet';
-  const priceListHeaderClass = priceListFullyPosted
-    ? 'border-[rgba(34,197,94,0.32)] bg-[rgba(34,197,94,0.10)]'
-    : priceListMatched
-    ? 'border-[rgba(var(--warning-rgb),0.32)] bg-[rgba(var(--warning-rgb),0.10)]'
-    : 'border-[var(--border)] bg-[var(--background)]';
+  const shipmentTabs: Array<{ index: number; label: string; count?: number; attention?: boolean }> = [
+    { index: 0, label: 'Overview' },
+    { index: 1, label: 'Live map' },
+    { index: 2, label: 'Timeline' },
+    { index: 3, label: 'Photos', count: photoCount },
+    { index: 4, label: 'Documents', count: documentCount },
+  ];
+  if (canViewFinancialsTab) shipmentTabs.push({ index: 5, label: 'Financials' });
+  if (canViewBillingTab) shipmentTabs.push({ index: 6, label: 'Billing' });
+  if (isAdmin) shipmentTabs.push({ index: 7, label: 'Damages', count: damageCount, attention: damageCount > 0 });
+  shipmentTabs.push({ index: 8, label: 'Details' });
+  if (isAdmin) {
+    shipmentTabs.push({ index: 9, label: 'Activity' });
+    shipmentTabs.push({ index: 10, label: 'Customer' });
+  }
+  if (isAdmin && canUseCompanyGetpass) shipmentTabs.push({ index: 11, label: 'Company getpass' });
+  if (isAdmin && canViewLedgerComparison) shipmentTabs.push({ index: 12, label: 'Company ledger' });
 
   return (
     <ProtectedRoute>
@@ -1436,255 +1436,142 @@ function ShipmentDetailPageContent() {
             ]}
           />
 
-          <DashboardPanel noHeaderBorder className="overflow-hidden">
-            <div className="flex flex-col gap-4 sm:gap-5 lg:flex-row">
+          <section className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+            <div className="flex flex-col gap-4 p-4 lg:flex-row lg:items-center">
               <button
                 type="button"
+                aria-label="Open vehicle photo"
                 onClick={() => openLightbox(primaryPhoto ? [primaryPhoto] : [], 0, 'Vehicle Photo')}
-                className="relative h-48 sm:h-52 w-full overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--background)] text-left lg:h-auto lg:w-72 lg:flex-shrink-0 group cursor-pointer"
+                className="relative h-28 w-full shrink-0 overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--background)] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(var(--accent-gold-rgb),0.5)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--panel)] lg:h-24 lg:w-36"
               >
                 {primaryPhoto && primaryPhoto !== failedPhotoUrl ? (
-                  <Image src={primaryPhoto} alt={vehicleLabel} fill className="object-cover transition-transform duration-300 group-hover:scale-105" sizes="(max-width: 1024px) 100vw, 288px" onError={() => setFailedPhotoUrl(primaryPhoto)} />
+                  <Image src={primaryPhoto} alt={vehicleLabel} fill className="object-cover" sizes="144px" onError={() => setFailedPhotoUrl(primaryPhoto)} />
                 ) : (
-                  <div className="flex h-full min-h-48 items-center justify-center text-[var(--text-secondary)]">
-                    <ImageIcon className="h-10 w-10" />
+                  <div className="flex h-full items-center justify-center text-[var(--text-secondary)]">
+                    <ImageIcon className="h-8 w-8" />
                   </div>
                 )}
-                <div className="absolute left-3 top-3 rounded-full border border-white/30 bg-black/60 backdrop-blur-sm px-3 py-1 text-xs font-semibold text-white">
+                <span className="absolute left-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-semibold text-white">
                   {serviceLabel}
-                </div>
+                </span>
               </button>
 
               <div className="min-w-0 flex-1">
-                <div className="flex flex-col gap-3.5 xl:flex-row xl:items-start xl:justify-between">
-                  <div className="min-w-0">
-                    <div className="mb-2 flex flex-wrap items-center gap-1.5 sm:gap-2">
-                      <StatusBadge
-                        status={shipment.status}
-                        size="sm"
-                        label={
-                          shipment.transit?.currentEvent
-                            ? `In Transit • ${shipment.transit.currentEvent.status}${
-                                shipment.transit.currentEvent.location ? ` (${shipment.transit.currentEvent.location})` : ''
-                              }`
-                            : undefined
-                        }
-                      />
-                      {shipment.transit?.currentEvent && (
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(99,102,241,0.35)] bg-[rgba(99,102,241,0.12)] px-2.5 py-0.5 text-xs font-semibold text-indigo-400">
-                          <Truck className="h-3.5 w-3.5" />
-                          <span>
-                            {shipment.transit.currentEvent.origin} → {shipment.transit.currentEvent.destination}
-                          </span>
-                        </span>
-                      )}
-                      {shipment.paymentStatus && (
-                        <StatusBadge status={shipment.paymentStatus} size="sm" />
-                      )}
-                      {shipment.releaseToken && (
-                        <StatusBadge status="SUCCESS" size="sm" />
-                      )}
-                    </div>
+                <div className="mb-2 flex flex-wrap items-center gap-1.5">
+                  <StatusBadge
+                    status={shipment.status}
+                    size="sm"
+                    label={
+                      shipment.transit?.currentEvent
+                        ? `In Transit • ${shipment.transit.currentEvent.status}${
+                            shipment.transit.currentEvent.location ? ` (${shipment.transit.currentEvent.location})` : ''
+                          }`
+                        : undefined
+                    }
+                  />
+                  {shipment.paymentStatus && <StatusBadge status={shipment.paymentStatus} size="sm" />}
+                  {shipment.releaseToken && <StatusBadge status="SUCCESS" size="sm" />}
+                </div>
+                <h1 className="text-xl font-semibold leading-tight text-[var(--text-primary)]">{vehicleLabel}</h1>
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[var(--text-secondary)]">
+                  <span className="inline-flex items-center gap-1">
+                    VIN <strong className="font-mono text-[var(--text-primary)]">{shipment.vehicleVIN || 'N/A'}</strong>
+                    {shipment.vehicleVIN && <CopyButton value={shipment.vehicleVIN} label="VIN" />}
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    Lot <strong className="font-mono text-[var(--text-primary)]">{shipment.lotNumber || 'N/A'}</strong>
+                    {shipment.lotNumber && <CopyButton value={shipment.lotNumber} label="Lot #" />}
+                  </span>
+                  {shipment.auctionName && <span>Auction <strong className="text-[var(--text-primary)]">{shipment.auctionName}</strong></span>}
+                </div>
+              </div>
 
-                    <h1 className="text-xl font-bold leading-tight text-[var(--text-primary)] sm:text-2xl lg:text-3xl">
-                      {vehicleLabel}
-                    </h1>
-                    <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs sm:text-sm text-[var(--text-secondary)]">
-                      <span className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--background)] px-2 py-0.5">
-                        <span>VIN:</span>
-                        <strong className="font-mono text-[var(--text-primary)]">{shipment.vehicleVIN || 'N/A'}</strong>
-                        {shipment.vehicleVIN && <CopyButton value={shipment.vehicleVIN} label="VIN" />}
-                      </span>
-                      <span className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--background)] px-2 py-0.5">
-                        <span>Lot:</span>
-                        <strong className="font-mono text-[var(--text-primary)]">{shipment.lotNumber || 'N/A'}</strong>
-                        {shipment.lotNumber && <CopyButton value={shipment.lotNumber} label="Lot #" />}
-                      </span>
-                      {shipment.auctionName && (
-                        <span className="inline-flex items-center gap-1 rounded-md border border-[var(--border)] bg-[var(--background)] px-2 py-0.5">
-                          <span>Auction:</span>
-                          <strong className="text-[var(--text-primary)]">{shipment.auctionName}</strong>
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Actions Bar */}
-                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    <Button href="/dashboard/shipments" variant="outline" size="sm">
-                      <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
-                      Back
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => openShipmentTab('map')}
-                      className="border-cyan-500/40 text-cyan-500 hover:bg-cyan-500/10 hover:text-cyan-400 dark:text-cyan-400"
-                    >
-                      <Radio className="mr-1.5 h-3.5 w-3.5 animate-pulse text-cyan-500 dark:text-cyan-400" />
-                      Live Map
-                    </Button>
-                    <Tooltip title="Export shipment record as Excel or CSV">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => openUniversalShipmentExport({
-                          shipmentIds: [shipment.id],
-                          title: `Export Shipment (${shipment.vehicleVIN || vehicleLabel})`,
-                        })}
-                      >
-                        <Download className="mr-1.5 h-3.5 w-3.5 text-emerald-500" />
-                        Export
-                      </Button>
-                    </Tooltip>
-                    <Tooltip title="Download a PDF receipt for this shipment. For official invoices, use the Billing tab on this shipment.">
-                      <Button variant="outline" size="sm" onClick={handleDownloadReceipt}>
-                        <FileText className="mr-1.5 h-3.5 w-3.5" />
-                        Receipt
-                      </Button>
-                    </Tooltip>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button href="/dashboard/shipments" variant="outline" size="sm">
+                  <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
+                  Back
+                </Button>
+                {canManageShipmentRecord && (
+                  <Button href={`/dashboard/shipments/${shipment.id}/edit`} size="sm">
+                    <PenLine className="mr-1.5 h-3.5 w-3.5" />
+                    Edit
+                  </Button>
+                )}
+                <div className="relative">
+                  <Button variant="outline" size="sm" icon={<MoreVertical className="h-4 w-4" />} onClick={(event) => setHeaderMenuAnchor(event.currentTarget)}>
+                    More
+                  </Button>
+                  <RelativeMenu anchorEl={headerMenuAnchor} onClose={() => setHeaderMenuAnchor(null)}>
+                    <RelativeMenuItem onClick={() => { setHeaderMenuAnchor(null); openShipmentTab('map'); }}>Live map</RelativeMenuItem>
+                    <RelativeMenuItem onClick={() => {
+                      setHeaderMenuAnchor(null);
+                      openUniversalShipmentExport({
+                        shipmentIds: [shipment.id],
+                        title: `Export Shipment (${shipment.vehicleVIN || vehicleLabel})`,
+                      });
+                    }}>Export</RelativeMenuItem>
+                    <RelativeMenuItem onClick={() => { setHeaderMenuAnchor(null); handleDownloadReceipt(); }}>Receipt</RelativeMenuItem>
                     {shipment.releaseToken && (
-                      <Tooltip title="Download release token document as PDF with customer, vehicle, and payment details.">
-                        <Button variant="outline" size="sm" onClick={handleDownloadReleaseToken}>
-                          <FileText className="mr-1.5 h-3.5 w-3.5" />
-                          Token PDF
-                        </Button>
-                      </Tooltip>
+                      <RelativeMenuItem onClick={() => { setHeaderMenuAnchor(null); handleDownloadReleaseToken(); }}>Release token PDF</RelativeMenuItem>
+                    )}
+                    {canManageWorkflow && !shipment.releaseToken && (
+                      <RelativeMenuItem onClick={() => { setHeaderMenuAnchor(null); void handleGenerateReleaseToken(); }} disabled={creatingReleaseToken || !isReleasedForTransit}>
+                        Generate release token
+                      </RelativeMenuItem>
                     )}
                     {canManageShipmentRecord && (
-                      <Button href={`/dashboard/shipments/${shipment.id}/edit`} size="sm">
-                        <PenLine className="mr-1.5 h-3.5 w-3.5" />
-                        Edit
-                      </Button>
+                      <RelativeMenuItem onClick={() => { setHeaderMenuAnchor(null); handleDelete(); }} danger>Delete shipment</RelativeMenuItem>
                     )}
-                  </div>
-                </div>
-
-                {/* 5 KPI Metric Summary Boxes */}
-                <div className="mt-4 sm:mt-5 grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-5 gap-2 sm:gap-3">
-                  <div className="rounded-xl border border-[var(--border)] bg-[var(--background)] p-2.5 sm:p-3">
-                    <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-[var(--text-secondary)]">
-                      <User className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
-                      Customer
-                    </div>
-                    <div className="mt-1 truncate text-xs sm:text-sm font-semibold text-[var(--text-primary)]">{shipment.user.name || shipment.user.email}</div>
-                    <div className="truncate text-[11px] text-[var(--text-secondary)]">{shipment.user.email}</div>
-                  </div>
-
-                  <div className="rounded-xl border border-[var(--border)] bg-[var(--background)] p-2.5 sm:p-3">
-                    <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-[var(--text-secondary)]">
-                      <MapPin className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
-                      Route
-                    </div>
-                    <div className="mt-1 line-clamp-2 break-words text-xs sm:text-sm font-semibold leading-snug text-[var(--text-primary)]">
-                      {shipment.transit?.currentEvent
-                        ? `${shipment.transit.currentEvent.origin} to ${shipment.transit.currentEvent.destination}`
-                        : shipmentRoute}
-                    </div>
-                    <div className="line-clamp-2 break-words text-[11px] leading-snug text-[var(--text-secondary)]">
-                      {shipment.transit?.currentEvent
-                        ? `Event: ${shipment.transit.currentEvent.status}${shipment.transit.currentEvent.location ? ` (${shipment.transit.currentEvent.location})` : ''}`
-                        : `${movementLabel}: ${activeMovement}`}
-                    </div>
-                  </div>
-
-                  <div className="rounded-xl border border-[var(--border)] bg-[var(--background)] p-2.5 sm:p-3">
-                    <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-[var(--text-secondary)]">
-                      <CalendarCheck className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
-                      ETA
-                    </div>
-                    <div className="mt-1 text-xs sm:text-sm font-semibold text-[var(--text-primary)]">{formatShortDate(shipment.container?.estimatedArrival)}</div>
-                    <div className="text-[11px] text-[var(--text-secondary)]">Created {formatShortDate(shipment.createdAt)}</div>
-                  </div>
-
-                  <div className="rounded-xl border border-[var(--border)] bg-[var(--background)] p-2.5 sm:p-3">
-                    <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-[var(--text-secondary)]">
-                      <DollarSign className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
-                      Balance
-                    </div>
-                    <div className="mt-1 text-xs sm:text-sm font-semibold text-[var(--text-primary)]">{formatMoney(netUserCharged)}</div>
-                    <div className="text-[11px] text-[var(--text-secondary)]">Exp: {formatMoney(classifiedShipmentExpenseData.total)}</div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => openShipmentTab('financials')}
-                    className={`col-span-2 sm:col-span-1 xl:col-span-1 rounded-xl border p-2.5 sm:p-3 text-left transition-colors hover:border-[rgba(var(--accent-gold-rgb),0.45)] ${priceListHeaderClass}`}
-                  >
-                    <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase text-[var(--text-secondary)]">
-                      <ReceiptText className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
-                      Price List
-                    </div>
-                    <div className="mt-1 truncate text-xs sm:text-sm font-semibold text-[var(--text-primary)]">{priceListHeaderStatus}</div>
-                    <div className="truncate text-[11px] text-[var(--text-secondary)]">{priceListHeaderDetail}</div>
-                  </button>
-                </div>
-
-                <div className="mt-3.5 flex flex-wrap items-center gap-2">
-                  {canAssignDispatch && (
-                    <Button variant="outline" size="sm" onClick={() => setOpenAssignDispatch(true)}>
-                      <Truck className="mr-1.5 h-3.5 w-3.5" />
-                      Assign Dispatch
-                    </Button>
-                  )}
-                  {canManageWorkflow && isReleasedForTransit && !shipment.transitId && (
-                    <Button variant="outline" size="sm" onClick={openAssignTransitDialog}>
-                      <Ship className="mr-1.5 h-3.5 w-3.5" />
-                      Assign Transit
-                    </Button>
-                  )}
-                  {((canManageWorkflow && !shipment.releaseToken) || canManageShipmentRecord) && (
-                    <>
-                      <div className="relative">
-                        <Button
-                        variant="outline"
-                        size="sm"
-                        icon={<MoreVertical className="h-4 w-4" />}
-                        onClick={(event) => setHeaderMenuAnchor(event.currentTarget)}
-                      >
-                        More
-                      </Button>
-                        <RelativeMenu anchorEl={headerMenuAnchor} onClose={() => setHeaderMenuAnchor(null)}>
-                        {canManageWorkflow && !shipment.releaseToken && (
-                          <RelativeMenuItem onClick={() => {
-                              setHeaderMenuAnchor(null);
-                              void handleGenerateReleaseToken();
-                            }} disabled={creatingReleaseToken || !isReleasedForTransit}>
-                            Generate Release Token
-                          </RelativeMenuItem>
-                        )}
-                        {canManageShipmentRecord && (
-                          <RelativeMenuItem onClick={() => {
-                              setHeaderMenuAnchor(null);
-                              handleDelete();
-                            }} danger>
-                            Delete Shipment
-                          </RelativeMenuItem>
-                        )}
-                      </RelativeMenu>
-                      </div>
-                    </>
-                  )}
+                  </RelativeMenu>
                 </div>
               </div>
             </div>
-          </DashboardPanel>
+
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-[var(--border)] px-4 py-3 sm:grid-cols-3 xl:grid-cols-5">
+              <div className="min-w-0">
+                <dt className="text-xs text-[var(--text-secondary)]">Customer</dt>
+                <dd className="truncate text-sm font-semibold text-[var(--text-primary)]">{shipment.user.name || shipment.user.email}</dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="text-xs text-[var(--text-secondary)]">Route</dt>
+                <dd className="truncate text-sm font-semibold text-[var(--text-primary)]">
+                  {shipment.transit?.currentEvent
+                    ? `${shipment.transit.currentEvent.origin} to ${shipment.transit.currentEvent.destination}`
+                    : shipmentRoute}
+                </dd>
+                <dd className="truncate text-xs text-[var(--text-secondary)]">{movementLabel}: {activeMovement}</dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="text-xs text-[var(--text-secondary)]">ETA</dt>
+                <dd className="text-sm font-semibold text-[var(--text-primary)]">{formatShortDate(shipment.container?.estimatedArrival)}</dd>
+                <dd className="text-xs text-[var(--text-secondary)]">Created {formatShortDate(shipment.createdAt)}</dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="text-xs text-[var(--text-secondary)]">Balance</dt>
+                <dd className="text-sm font-semibold tabular-nums text-[var(--text-primary)]">{formatMoney(netUserCharged)}</dd>
+                <dd className="text-xs text-[var(--text-secondary)]">Expenses {formatMoney(classifiedShipmentExpenseData.total)}</dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="text-xs text-[var(--text-secondary)]">Price list</dt>
+                <dd>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => openShipmentTab('financials')}
+                    className="!h-auto !justify-start !p-0 !text-left !text-sm !font-semibold !text-[var(--text-primary)] hover:!text-[var(--accent-gold-text)]"
+                  >
+                    {priceListHeaderStatus}
+                  </Button>
+                </dd>
+                <dd className="truncate text-xs text-[var(--text-secondary)]">{priceListHeaderDetail}</dd>
+              </div>
+            </dl>
+          </section>
         </div>
 
         <ShipmentMilestoneStepper
           shipment={shipment}
           onOpenTab={openShipmentTab}
-        />
-
-        <ShipmentWorkflowStrip
-          shipmentStatus={shipment.status}
-          dispatchId={shipment.dispatchId}
-          dispatchReference={shipment.dispatch?.referenceNumber}
-          containerId={shipment.containerId}
-          containerLabel={shipment.container?.containerNumber}
-          transitId={shipment.transitId}
-          transitReference={shipment.transit?.referenceNumber}
-          transitEvent={shipment.transit?.currentEvent}
         />
 
         <ShipmentNextActionPanel
@@ -1701,157 +1588,46 @@ function ShipmentDetailPageContent() {
           onOpenDetails={() => openShipmentTab('details')}
         />
 
-        {/* Tabs Navigation */}
-        <JXBox padding="none" border={false} style={{position: 'sticky', top: '0px', zIndex: 10, border: '1px solid var(--border)', borderRadius: '12px', backgroundColor: 'var(--panel)', boxShadow: '0 8px 24px rgba(var(--text-primary-rgb),0.06)', overflow: 'hidden'}}>
-          <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-[var(--border)]">
-            <button
-              key={0}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 0}
-              onClick={() => { const newValue = 0; openShipmentTab(newValue); }}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 0 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
-            >
-              {<Info className="h-4 w-4" />} {"Overview"}
-            </button>
-            <button
-              key={1}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 1}
-              onClick={() => { const newValue = 1; openShipmentTab(newValue); }}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 1 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
-            >
-              {<Radio className="h-4 w-4" />} {<ShipmentTabLabel label="Live Map" meta="AIS Live" tone="ready" />}
-            </button>
-            <button
-              key={2}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 2}
-              onClick={() => { const newValue = 2; openShipmentTab(newValue); }}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 2 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
-            >
-              {<History className="h-4 w-4" />} {"Timeline"}
-            </button>
-            <button
-              key={3}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 3}
-              onClick={() => { const newValue = 3; openShipmentTab(newValue); }}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 3 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
-            >
-              {<ImageIcon className="h-4 w-4" />} {<ShipmentTabLabel label="Photos" meta={String(photoCount)} tone={photoCount > 0 ? 'ready' : 'neutral'} />}
-            </button>
-            <button
-              key={4}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 4}
-              onClick={() => { const newValue = 4; openShipmentTab(newValue); }}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 4 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
-            >
-              {<FileText className="h-4 w-4" />} {<ShipmentTabLabel label="Documents" meta={String(documentCount)} tone={documentCount > 0 ? 'ready' : 'warning'} />}
-            </button>
-            {canViewFinancialsTab && (
-            <button
-              key={5}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 5}
-              onClick={() => { const newValue = 5; openShipmentTab(newValue); }}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 5 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
-            >
-              {<DollarSign className="h-4 w-4" />} {<ShipmentTabLabel label="Financials" meta={priceListTabMeta} tone={priceListTabTone} />}
-            </button>
-            )}
-            {canViewBillingTab && (
-            <button
-              key={6}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 6}
-              onClick={() => { const newValue = 6; openShipmentTab(newValue); }}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 6 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
-            >
-              {<Wallet className="h-4 w-4" />} {<ShipmentTabLabel label="Billing" meta={billingTabMeta} tone={billingTabTone} />}
-            </button>
-            )}
-            {isAdmin && (
-            <button
-              key={7}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 7}
-              onClick={() => { const newValue = 7; openShipmentTab(newValue); }}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 7 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
-            >
-              {<AlertTriangle className="h-4 w-4" />} {<ShipmentTabLabel label="Damages" meta={String(damageCount)} tone={damageCount > 0 ? 'danger' : 'ready'} />}
-            </button>
-            )}
-            <button
-              key={8}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 8}
-              onClick={() => { const newValue = 8; openShipmentTab(newValue); }}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 8 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
-            >
-              {<PackageCheck className="h-4 w-4" />} {"Details"}
-            </button>
-            {isAdmin && (
-            <button
-              key={9}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 9}
-              onClick={() => { const newValue = 9; openShipmentTab(newValue); }}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 9 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
-            >
-              {<History className="h-4 w-4" />} {"Activity"}
-            </button>
-            )}
-            {isAdmin && (
-            <button
-              key={10}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 10}
-              onClick={() => { const newValue = 10; openShipmentTab(newValue); }}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 10 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
-            >
-              {<User className="h-4 w-4" />} {"Customer"}
-            </button>
-            )}
-            {isAdmin && canUseCompanyGetpass && (
-            <button
-              key={11}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 11}
-              onClick={() => { const newValue = 11; openShipmentTab(newValue); }}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 11 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
-            >
-              {<Clock3 className="h-4 w-4" />} {"Company Getpass"}
-            </button>
-            )}
-            {isAdmin && canViewLedgerComparison && (
-            <button
-              key={12}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 12}
-              onClick={() => { const newValue = 12; openShipmentTab(newValue); }}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 12 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
-            >
-              {<Wallet className="h-4 w-4" />} {"Company Ledger"}
-            </button>
-            )}
+        <section className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+          <div
+            role="tablist"
+            aria-label="Shipment sections"
+            className="flex flex-wrap border-b border-[var(--border)] px-2"
+            onKeyDown={(event) => {
+              if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+              const current = shipmentTabs.findIndex((tab) => tab.index === activeTab);
+              if (current < 0) return;
+              event.preventDefault();
+              const offset = event.key === 'ArrowRight' ? 1 : -1;
+              const next = shipmentTabs[(current + offset + shipmentTabs.length) % shipmentTabs.length];
+              openShipmentTab(next.index);
+              document.getElementById(`shipment-tab-${next.index}`)?.focus();
+            }}
+          >
+            {shipmentTabs.map((tab) => {
+              const selected = activeTab === tab.index;
+              return (
+                <Button
+                  key={tab.index}
+                  id={`shipment-tab-${tab.index}`}
+                  type="button"
+                  variant="ghost"
+                  role="tab"
+                  aria-selected={selected}
+                  aria-controls={`shipment-tabpanel-${tab.index}`}
+                  tabIndex={selected ? 0 : -1}
+                  onClick={() => openShipmentTab(tab.index)}
+                  className={`!h-auto min-h-11 !rounded-none !border-b-2 !px-3 !text-sm !font-medium ${selected ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
+                >
+                  {tab.label}
+                  {tab.count ? (
+                    <span className={`tabular-nums text-xs ${tab.attention ? 'text-[var(--error)]' : 'text-[var(--text-secondary)]'}`}>{tab.count}</span>
+                  ) : null}
+                </Button>
+              );
+            })}
           </div>
-        </JXBox>
-
-        {/* Tab Content */}
+          <div className="min-w-0 p-4">
         <TabPanel value={activeTab} index={0}>
           <ShipmentOverviewTab
             shipment={shipment}
@@ -2072,6 +1848,8 @@ function ShipmentDetailPageContent() {
             />
           </TabPanel>
         )}
+          </div>
+        </section>
 
         {/* Mobile Floating Sticky Action Bar */}
         <div

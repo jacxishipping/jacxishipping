@@ -87,7 +87,7 @@ export default function InspectionConditionReportModal({
       <div className="relative w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--background)] shadow-2xl overflow-hidden animate-in fade-in-0 zoom-in-95">
         
         {/* Sticky Action Toolbar (Hidden during print) */}
-        <div className="print:hidden flex items-center justify-between px-6 py-4 border-b border-[var(--border)] bg-[var(--card)]/90 backdrop-blur-md">
+        <div className="print:hidden flex items-center justify-between px-6 py-4 border-b border-[var(--border)] bg-[var(--panel)]/90 backdrop-blur-md">
           <div className="flex items-center gap-2.5">
             <div className="p-2 rounded-lg bg-[var(--accent-gold)]/10 text-[var(--accent-gold)] border border-[var(--accent-gold)]/20">
               <ShieldCheck className="w-5 h-5" />
@@ -106,7 +106,7 @@ export default function InspectionConditionReportModal({
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--card)] text-[var(--text-primary)] border border-[var(--border)] hover:bg-[var(--background)] transition-all shadow-sm"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--panel)] text-[var(--text-primary)] border border-[var(--border)] hover:bg-[var(--background)] transition-all shadow-sm"
             >
               <Printer className="w-3.5 h-3.5 text-blue-400" />
               <span>Print Receipt</span>
@@ -170,8 +170,8 @@ export default function InspectionConditionReportModal({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             
             {/* Vehicle Particulars */}
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-sm">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-gold)] mb-3 pb-1 border-b border-[var(--border)] flex items-center justify-between">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4 shadow-sm">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-gold-text)] mb-3 pb-1 border-b border-[var(--border)] flex items-center justify-between">
                 <span>Vehicle Identification</span>
                 <Car className="w-4 h-4 text-[var(--text-secondary)]" />
               </h3>
@@ -209,8 +209,8 @@ export default function InspectionConditionReportModal({
             </div>
 
             {/* Custody Checklist */}
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-sm">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-gold)] mb-3 pb-1 border-b border-[var(--border)] flex items-center justify-between">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4 shadow-sm">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-gold-text)] mb-3 pb-1 border-b border-[var(--border)] flex items-center justify-between">
                 <span>Custody & Mechanical State</span>
                 <ShieldCheck className="w-4 h-4 text-[var(--text-secondary)]" />
               </h3>
@@ -261,10 +261,10 @@ export default function InspectionConditionReportModal({
           </div>
 
           {/* Damage Hotspots Ledger Table */}
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-sm space-y-3">
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4 shadow-sm space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
               <div className="flex items-center gap-2">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-gold)]">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-gold-text)]">
                   Cataloged Pre-Existing Damage ({inspection.markers.length} Hotspots)
                 </h3>
               </div>
@@ -340,8 +340,8 @@ export default function InspectionConditionReportModal({
 
           {/* Photo Evidence Grid (If photos are attached) */}
           {inspection.markers.some((m) => m.photos.length > 0) && (
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-sm space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-gold)] flex items-center gap-1.5">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4 shadow-sm space-y-3">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-gold-text)] flex items-center gap-1.5">
                 <Camera className="w-4 h-4" />
                 <span>Damage Photographic Evidence</span>
               </h3>
@@ -367,7 +367,7 @@ export default function InspectionConditionReportModal({
                         className="w-full h-full object-cover"
                       />
                       <div className="absolute bottom-0 inset-x-0 p-1.5 bg-black/80 text-[10px] text-white flex items-center justify-between">
-                        <span className="font-bold text-[var(--accent-gold)]">
+                        <span className="font-bold text-[var(--accent-gold-text)]">
                           Pin #{item.pinNumber}
                         </span>
                         <span className="truncate max-w-[120px]">{item.zone}</span>
@@ -391,7 +391,7 @@ export default function InspectionConditionReportModal({
 
           {/* Signature Blocks */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4 space-y-3">
               <p className="text-xs font-bold uppercase text-[var(--text-secondary)]">
                 Yard Receiving Inspector
               </p>
@@ -408,7 +408,7 @@ export default function InspectionConditionReportModal({
               </div>
             </div>
 
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
+            <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4 space-y-3">
               <p className="text-xs font-bold uppercase text-[var(--text-secondary)]">
                 Inland Carrier / Tow Driver
               </p>

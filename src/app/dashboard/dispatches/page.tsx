@@ -1,13 +1,12 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-import { Eye, Pencil, Plus, Search, Trash2, Truck, Layers } from 'lucide-react';
+import { Eye, Pencil, Plus, Search, Trash2, Layers } from 'lucide-react';
 import PermissionRoute from '@/components/auth/PermissionRoute';
-import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
-import { PageHeader, Button, StatsCard, toast, CopyButton, StatusFilterPills, StatusBadge, Modal, FormField, Select } from '@/components/design-system';
+import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
+import { PageHeader, Button, toast, CopyButton, StatusFilterPills, StatusBadge, Modal, FormField, Select, BareSelect } from '@/components/design-system';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { useConfirmAction } from '@/components/ui/ConfirmActionProvider';
 import { DISPATCH_STATUS_OPTIONS, DISPATCH_STATUS_LABELS } from '@/lib/dispatch-workflow';
@@ -92,7 +91,7 @@ export default function DispatchesPage() {
     notes: '',
   });
 
-  const fetchDispatches = async (targetPage = page, targetPageSize = pageSize) => {
+  const fetchDispatches = useCallback(async (targetPage = page, targetPageSize = pageSize) => {
     try {
       setLoading(true);
       const params = new URLSearchParams();
@@ -117,7 +116,7 @@ export default function DispatchesPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [page, pageSize, search, statusFilter]);
 
   const fetchCompanies = async () => {
     try {
@@ -130,11 +129,17 @@ export default function DispatchesPage() {
   };
 
   useEffect(() => {
-    void fetchDispatches(page, pageSize);
-  }, [page, pageSize, search, statusFilter]);
+    const loadDispatches = async () => {
+      await fetchDispatches(page, pageSize);
+    };
+    void loadDispatches();
+  }, [fetchDispatches, page, pageSize]);
 
   useEffect(() => {
-    void fetchCompanies();
+    const loadCompanies = async () => {
+      await fetchCompanies();
+    };
+    void loadCompanies();
   }, []);
 
   const handleCreate = async () => {
@@ -227,7 +232,7 @@ export default function DispatchesPage() {
     }
   };
 
-  const handleDeleteDispatch = async (dispatch: Dispatch) => {
+  const handleDeleteDispatch = useCallback(async (dispatch: Dispatch) => {
     const confirmed = await confirmAction({
       title: 'Delete Dispatch',
       message: `Delete dispatch ${dispatch.referenceNumber}? This action cannot be undone.`,
@@ -249,7 +254,7 @@ export default function DispatchesPage() {
     } finally {
       setDeletingDispatchId(null);
     }
-  };
+  }, [confirmAction, fetchDispatches]);
 
   const stats = useMemo(() => {
     if (serverStats) return serverStats;
@@ -286,7 +291,7 @@ export default function DispatchesPage() {
             <span style={{ fontWeight: 600, fontFamily: 'monospace' }}>{row.referenceNumber}</span>
             <CopyButton value={row.referenceNumber} label="Dispatch #" />
           </JXBox>
-          <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>{row.company.name}</JXBox>
+          <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>{row.company.name}</JXBox>
         </JXBox>
       ),
     },
@@ -294,7 +299,7 @@ export default function DispatchesPage() {
       key: 'origin',
       header: 'Route',
       render: (_, row) => (
-        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8rem'}}>
+        <JXBox padding="none" border={false} className="text-[0.8125rem]" style={{backgroundColor: 'transparent', borderRadius: 0}}>
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>{row.origin}</JXBox>
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>→ {row.destination}</JXBox>
         </JXBox>
@@ -363,7 +368,7 @@ export default function DispatchesPage() {
         </JXBox>
       ),
     },
-  ], [deletingDispatchId, router]);
+  ], [deletingDispatchId, router, handleDeleteDispatch]);
 
   return (
     <PermissionRoute permission="dispatches:manage">
@@ -372,13 +377,17 @@ export default function DispatchesPage() {
           showBreadcrumbs
           title="Dispatches"
           description="Manage haulage and transport dispatches to port"
+          meta={[
+            { label: 'Total', value: loading ? '…' : stats.total },
+            { label: 'Active', value: loading ? '…' : stats.active },
+            { label: 'Completed', value: loading ? '…' : stats.completed },
+            { label: 'Units', value: loading ? '…' : stats.shipments },
+          ]}
           actions={
             <div className="flex flex-wrap items-center gap-2">
-              <Link href="/dashboard/operations" style={{ textDecoration: 'none' }}>
-                <Button variant="outline" icon={<Layers className="w-4 h-4 text-[var(--accent-gold)]" />}>
+              <Button href="/dashboard/operations" variant="outline" icon={<Layers className="w-4 h-4 text-[var(--accent-gold-text)]" />}>
                   Operations Board
                 </Button>
-              </Link>
               <Button variant="primary" icon={<Plus className="w-4 h-4" />} onClick={() => setOpenCreate(true)}>
                 New Dispatch
               </Button>
@@ -386,49 +395,43 @@ export default function DispatchesPage() {
           }
         />
 
-        {/* Stats */}
-        <DashboardGrid className="grid-cols-2 md:grid-cols-4">
-          <StatsCard icon={<Truck className="w-5 h-5" />} title="Total Dispatches" value={loading ? '…' : stats.total} variant="default" />
-          <StatsCard icon={<Truck className="w-5 h-5" />} title="Active Dispatches" value={loading ? '…' : stats.active} variant="info" />
-          <StatsCard icon={<Truck className="w-5 h-5" />} title="Completed" value={loading ? '…' : stats.completed} variant="success" />
-          <StatsCard icon={<Truck className="w-5 h-5" />} title="Assigned Units" value={loading ? '…' : stats.shipments} variant="warning" />
-        </DashboardGrid>
-
-        {/* Search */}
-        <DashboardPanel title="Search & Filter" description="Find dispatches quickly">
-          <FormField
-            label=""
-            placeholder="Reference #, company, route"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            leftIcon={<Search className="w-4 h-4 text-[var(--text-secondary)]" />}
-          />
-        </DashboardPanel>
-
-        {/* Status Filter Carousel */}
-        <div className="pt-1 pb-1">
-          <StatusFilterPills
-            options={[
-              { value: '', label: 'All Statuses' },
-              { value: 'PENDING', label: 'Pending', color: '#9CA3AF' },
-              { value: 'DISPATCHED', label: 'Dispatched', color: '#F59E0B' },
-              { value: 'ARRIVED_AT_PORT', label: 'Port Arrival', color: '#6366F1' },
-              { value: 'COMPLETED', label: 'Completed', color: '#10B981' },
-              { value: 'CANCELLED', label: 'Cancelled', color: '#EF4444' },
-            ]}
-            selectedValue={statusFilter}
-            onSelect={(val) => {
-              setStatusFilter(val);
-              setPage(1);
-            }}
-          />
-        </div>
-
-        {/* Data Table Panel */}
-        <DashboardPanel title={loading ? 'Dispatches List (…)' : `Dispatches List (${totalCount || dispatches.length})`} fullHeight>
+        <section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+          <div className="flex flex-col gap-3 border-b border-[var(--border)] px-3 py-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="min-w-0 flex-1">
+                <FormField
+                  label=""
+                  aria-label="Search dispatches"
+                  placeholder="Reference #, company, route"
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setPage(1);
+                  }}
+                  leftIcon={<Search className="w-4 h-4 text-[var(--text-secondary)]" />}
+                />
+              </div>
+              <span className="inline-flex min-w-8 items-center justify-center self-start rounded-full border border-[rgba(var(--accent-gold-rgb),0.25)] bg-[rgba(var(--accent-gold-rgb),0.12)] px-2 py-1 text-xs font-semibold tabular-nums text-[var(--accent-gold-text)]" aria-label={loading ? 'Loading dispatches' : `${totalCount || dispatches.length} dispatches`}>
+                {loading ? '…' : totalCount || dispatches.length}
+              </span>
+            </div>
+            <StatusFilterPills
+              options={[
+                { value: '', label: 'All Statuses' },
+                { value: 'PENDING', label: 'Pending', color: '#9CA3AF' },
+                { value: 'DISPATCHED', label: 'Dispatched', color: '#F59E0B' },
+                { value: 'ARRIVED_AT_PORT', label: 'Port Arrival', color: '#6366F1' },
+                { value: 'COMPLETED', label: 'Completed', color: '#10B981' },
+                { value: 'CANCELLED', label: 'Cancelled', color: '#EF4444' },
+              ]}
+              selectedValue={statusFilter}
+              onSelect={(val) => {
+                setStatusFilter(val);
+                setPage(1);
+              }}
+            />
+          </div>
+          <div className="min-w-0 p-3">
           {loading ? (
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingTop: '32px', paddingBottom: '32px', textAlign: 'center', color: 'var(--text-secondary)'}}>Loading dispatches...</JXBox>
           ) : (
@@ -445,26 +448,28 @@ export default function DispatchesPage() {
               {/* Pagination Controls */}
               {totalCount > 0 && (
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--border)'}} className="flex-col sm:flex-row">
-                  <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '12px', color: 'var(--text-secondary)', fontSize: '0.875rem'}}>
+                  <JXBox padding="none" border={false} className="text-sm" style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '12px', color: 'var(--text-secondary)'}}>
                     <span>
                       Showing {Math.min((page - 1) * pageSize + 1, totalCount)}–{Math.min(page * pageSize, totalCount)} of {totalCount}
                     </span>
                     <span>•</span>
                     <div className="flex items-center gap-1.5">
                       <span className="text-xs">Per page:</span>
-                      <select
+                      <BareSelect
+                        aria-label="Dispatches per page"
                         value={pageSize}
                         onChange={(e) => {
                           setPageSize(Number(e.target.value));
                           setPage(1);
                         }}
-                        className="rounded border border-[var(--border)] bg-[var(--background)] px-2 py-1 text-xs text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-gold)]"
-                      >
-                        <option value={10}>10</option>
-                        <option value={20}>20</option>
-                        <option value={50}>50</option>
-                        <option value={100}>100</option>
-                      </select>
+                        options={[
+                          { value: 10, label: '10' },
+                          { value: 20, label: '20' },
+                          { value: 50, label: '50' },
+                          { value: 100, label: '100' },
+                        ]}
+                        className="w-auto px-2 py-1 text-xs"
+                      />
                     </div>
                   </JXBox>
 
@@ -477,7 +482,7 @@ export default function DispatchesPage() {
                     >
                       Previous
                     </Button>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingLeft: '12px', paddingRight: '12px', fontSize: '0.875rem', color: 'var(--text-secondary)', fontWeight: 500}}>
+                    <JXBox padding="none" border={false} className="text-sm" style={{backgroundColor: 'transparent', borderRadius: 0, paddingLeft: '12px', paddingRight: '12px', color: 'var(--text-secondary)', fontWeight: 500}}>
                       Page {page} of {totalPages}
                     </JXBox>
                     <Button
@@ -493,7 +498,8 @@ export default function DispatchesPage() {
               )}
             </>
           )}
-        </DashboardPanel>
+          </div>
+        </section>
 
         {/* Create Modal */}
         <Modal

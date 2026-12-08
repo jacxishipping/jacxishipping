@@ -1,6 +1,7 @@
 'use client';
 
 import { Eye, EyeOff } from 'lucide-react';
+import { useId } from 'react';
 import { Button, Modal, Select } from '@/components/design-system';
 import AddShipmentExpenseModal from '@/components/shipments/AddShipmentExpenseModal';
 import PhotoLightbox from '@/components/shipments/PhotoLightbox';
@@ -82,6 +83,8 @@ export default function ShipmentDetailOverlays({
   onCloseExpenseAction,
   onExpenseSuccess,
 }: ShipmentDetailOverlaysProps) {
+  const releaseTokenInputId = useId();
+
   return (
     <>
       {lightbox && (
@@ -162,9 +165,10 @@ export default function ShipmentDetailOverlays({
               <p className="mt-3 text-sm text-[var(--text-secondary)]">No open transits are available. Create one from the Transits page first.</p>
             )}
             <div>
-              <p className="mb-1.5 text-[0.875rem] font-medium text-[var(--text-primary)]">Release Token</p>
+              <label htmlFor={releaseTokenInputId} className="mb-1.5 block text-[0.875rem] font-medium text-[var(--text-primary)]">Release Token</label>
               <div className="relative">
                 <input
+                  id={releaseTokenInputId}
                   type={showReleaseToken ? 'text' : 'password'}
                   value={releaseTokenToAssign}
                   onChange={(event) => onReleaseTokenChange(event.target.value)}

@@ -9,6 +9,7 @@ import { formatMoney } from '@/lib/format';
 import type { Shipment } from '@/components/shipments/shipment-detail-types';
 import CompanyPriceListDrawer from '@/components/finance/CompanyPriceListDrawer';
 import { extractStateCode } from '@/lib/shipment-price-list-lifecycle';
+import LedgerAttachmentField, { LedgerAttachment } from '@/components/finance/LedgerAttachmentField';
 
 type ShipmentCompanyLedgerTabProps = {
   shipmentId: string;
@@ -78,6 +79,7 @@ export default function ShipmentCompanyLedgerTab({
   const [isPayment, setIsPayment] = useState(false);
   const [open, setOpen] = useState(false);
   const [posting, setPosting] = useState(false);
+  const [attachment, setAttachment] = useState<LedgerAttachment | null>(null);
   const [selectedCompanyId, setSelectedCompanyId] = useState('');
   const [editingEntry, setEditingEntry] = useState<CompanyLedgerEntryRow | null>(null);
   const [editForm, setEditForm] = useState<EntryForm>(emptyForm);
@@ -126,6 +128,11 @@ export default function ShipmentCompanyLedgerTab({
           notes: form.notes.trim() || undefined,
           metadata: {
             shipmentId,
+            ...(attachment ? {
+              attachmentUrl: attachment.url,
+              attachmentName: attachment.name,
+              attachmentType: attachment.type,
+            } : {}),
             ...(isPayment ? { isCompanyPayment: true, paymentScope: 'SHIPMENT' } : {}),
           },
         }),
@@ -138,6 +145,7 @@ export default function ShipmentCompanyLedgerTab({
 
       toast.success(isPayment ? 'Company payment recorded' : 'Company transaction added');
       setOpen(false);
+      setAttachment(null);
       onTransactionCreated();
     } catch (error) {
       toast.error('Unable to save company transaction', {
@@ -239,14 +247,12 @@ export default function ShipmentCompanyLedgerTab({
             <Button
               variant="outline"
               size="sm"
-              icon={<ReceiptText className="h-4 w-4 text-[var(--accent-gold)]" />}
+              icon={<ReceiptText className="h-4 w-4 text-[var(--accent-gold-text)]" />}
               onClick={() => setOpenPriceListDrawer(true)}
             >
               Price List
             </Button>
-            <Link href={`/dashboard/finance/companies/${company.id}`}>
-              <Button variant="outline" size="sm" icon={<Building2 className="h-4 w-4" />}>Open Ledger</Button>
-            </Link>
+            <Button href={`/dashboard/finance/companies/${company.id}`} variant="outline" size="sm" icon={<Building2 className="h-4 w-4" />}>Open Ledger</Button>
             {canManageLedger && (
               <>
                 <Button variant="outline" size="sm" icon={<DollarSign className="h-4 w-4" />} onClick={() => openEntryForm(true)}>Record Payment</Button>
@@ -267,7 +273,7 @@ export default function ShipmentCompanyLedgerTab({
           <button
             type="button"
             onClick={() => setOpenPriceListDrawer(true)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-gold)] hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-gold-text)] hover:underline cursor-pointer"
           >
             <ReceiptText className="h-3.5 w-3.5" />
             View {company.name} Price List
@@ -280,7 +286,7 @@ export default function ShipmentCompanyLedgerTab({
         )}
         {companyEntries.length === 0 ? (
           <div className="flex flex-col items-center gap-2 py-10 text-center text-[var(--text-secondary)]">
-            <ReceiptText className="h-7 w-7 text-[var(--accent-gold)]" />
+            <ReceiptText className="h-7 w-7 text-[var(--accent-gold-text)]" />
             <p className="text-sm">No company ledger transactions are linked to this shipment.</p>
           </div>
         ) : (
@@ -300,7 +306,20 @@ export default function ShipmentCompanyLedgerTab({
                 {companyEntries.map((entry) => (
                   <tr key={entry.id} className="border-b border-[var(--border)] last:border-0">
                     <td className="px-3 py-3 text-[var(--text-secondary)]">{new Date(entry.transactionDate).toLocaleDateString()}</td>
-                    <td className="px-3 py-3 text-[var(--text-primary)]"><p className="font-medium">{entry.description}</p>{entry.notes && <p className="mt-1 text-xs text-[var(--text-secondary)]">{entry.notes}</p>}</td>
+                    <td className="px-3 py-3 text-[var(--text-primary)]">
+                      <p className="font-medium">{entry.description}</p>
+                      {entry.notes && <p className="mt-1 text-xs text-[var(--text-secondary)]">{entry.notes}</p>}
+                      {typeof (entry.metadata as Record<string, unknown> | null)?.attachmentUrl === 'string' && (
+                        <a
+                          href={(entry.metadata as Record<string, unknown>).attachmentUrl as string}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-1 inline-flex text-xs font-semibold text-[var(--accent-gold-text)] hover:underline"
+                        >
+                          Attachment: {typeof (entry.metadata as Record<string, unknown>).attachmentName === 'string' ? (entry.metadata as Record<string, unknown>).attachmentName as string : 'View file'}
+                        </a>
+                      )}
+                    </td>
                     <td className="px-3 py-3"><span className={entry.type === 'DEBIT' ? 'text-emerald-600' : 'text-red-600'}>{entry.type === 'DEBIT' ? 'Payment' : 'Charge'}</span></td>
                     <td className="px-3 py-3 text-right font-medium text-[var(--text-primary)]">{formatMoney(entry.amount)}</td>
                     <td className="px-3 py-3 text-right text-[var(--text-secondary)]">{formatMoney(entry.balance)}</td>
@@ -310,7 +329,7 @@ export default function ShipmentCompanyLedgerTab({
                           <button
                             type="button"
                             onClick={() => void openEditEntry(entry)}
-                            className="flex items-center justify-center rounded p-1 text-[var(--text-secondary)] transition-colors hover:bg-[rgba(var(--accent-gold-rgb),0.12)] hover:text-[var(--accent-gold)]"
+                            className="flex items-center justify-center rounded p-1 text-[var(--text-secondary)] transition-colors hover:bg-[rgba(var(--accent-gold-rgb),0.12)] hover:text-[var(--accent-gold-text)]"
                             title="Edit transaction"
                           >
                             <Pencil className="h-3.5 w-3.5" />
@@ -349,6 +368,10 @@ export default function ShipmentCompanyLedgerTab({
             <FormField label="Reference" value={form.reference} onChange={(event) => setForm((current) => ({ ...current, reference: event.target.value }))} />
           </div>
           <FormField label="Notes" rows={3} multiline value={form.notes} onChange={(event) => setForm((current) => ({ ...current, notes: event.target.value }))} />
+          <div>
+            <div className="mb-2 text-sm font-semibold text-[var(--text-primary)]">Attachment</div>
+            <LedgerAttachmentField value={attachment} onChange={setAttachment} />
+          </div>
         </div>
       </Modal>
 

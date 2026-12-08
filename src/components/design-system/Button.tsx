@@ -1,6 +1,6 @@
 "use client";
 
-import { JXButton } from '@jacxishippingorg/jx-ui-react';
+import { JXButton } from '@/components/design-system/JxCompat';
 import type { ButtonHTMLAttributes, ElementType, ReactNode } from 'react';
 import Link from 'next/link';
 import { useTheme } from '@/hooks/useTheme';
@@ -51,7 +51,7 @@ export interface ButtonProps
 
 const toneClasses: Record<NonNullable<ButtonProps['variant']>, string> = {
   primary:
-    '!bg-[var(--accent-gold)] !text-white !border-transparent hover:!opacity-90 disabled:!bg-[rgba(var(--accent-gold-rgb),0.5)] disabled:!text-white/70',
+    '!bg-[var(--accent-gold)] !text-[var(--accent-gold-foreground)] !border-transparent hover:!brightness-95 disabled:!bg-[rgba(var(--accent-gold-rgb),0.5)] disabled:!text-[rgba(var(--accent-gold-foreground-rgb),0.65)]',
   secondary:
     '!bg-[var(--panel)] !text-[var(--text-primary)] !border !border-[var(--border)] hover:!bg-[var(--background)] hover:!border-[var(--accent-gold)] disabled:!opacity-50',
   outline:
@@ -105,7 +105,7 @@ export default function Button({
         : 'text';
 
   const classes = [
-    'ds-button inline-flex items-center justify-center gap-2 font-semibold shadow-none transition-all duration-200',
+    'ds-button inline-flex items-center justify-center gap-2 font-semibold shadow-none transition-colors duration-150',
     isCompact ? '!rounded-[6px]' : '!rounded-[8px]',
     toneClasses[variant],
     sizeClasses,
@@ -138,7 +138,7 @@ export default function Button({
         href={href}
         target={target}
         rel={rel}
-        onClick={onClick as unknown as React.MouseEventHandler<HTMLAnchorElement>}
+        onClick={onClick}
         aria-disabled={disabled || loading ? true : undefined}
         className={classes}
         style={mergedStyle}
@@ -151,7 +151,7 @@ export default function Button({
   if (component === 'span') {
     return (
       <span
-        onClick={onClick as unknown as React.MouseEventHandler<HTMLSpanElement>}
+        onClick={onClick}
         className={classes}
         style={mergedStyle}
       >
@@ -173,10 +173,12 @@ export default function Button({
     'aria-expanded': ariaExpanded,
     'aria-controls': ariaControls,
     'aria-haspopup': ariaHasPopup,
+    ...nativeButtonProps
   } = buttonProps;
 
   return (
     <JXButton
+      {...nativeButtonProps}
       type={type}
       variant={jxVariant}
       size={size}
@@ -186,7 +188,7 @@ export default function Button({
       fullWidth={fullWidth}
       startIcon={!loading && icon && iconPosition === 'start' ? icon : undefined}
       endIcon={!loading && icon && iconPosition === 'end' ? icon : undefined}
-      onClick={onClick as unknown as React.MouseEventHandler<HTMLButtonElement>}
+      onClick={onClick}
       title={title}
       id={id}
       name={name}

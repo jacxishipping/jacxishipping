@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { ArrowLeft as ArrowBackIcon, Check as CheckIcon, ChevronLeft as ChevronLeftIcon, ChevronRight as ChevronRightIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -186,7 +186,7 @@ export default function NewPartnerPortalPage() {
           <div className="min-w-0 flex-1"><FormField label="Logo URL" value={form.logoUrl} onChange={(event) => updateForm('logoUrl', event.target.value)} placeholder="https://example.com/logo.png" /></div>
           <div className="min-w-0 flex-1"><FormField label="Accent Color" type="color" value={form.accentColor} onChange={(event) => updateForm('accentColor', event.target.value)} helperText="Used for the partner workspace theme" /></div>
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', border: '1px solid var(--border)', borderRadius: '16px', padding: '16px', display: 'grid', gap: '8px'}}>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)'}}>Preview</p>
+            <p className="text-[0.8125rem] leading-relaxed" style={{ color: 'var(--text-secondary)'}}>Preview</p>
             <JXBox padding="none" border={false} style={{height: '48px', borderRadius: '8px', backgroundColor: form.accentColor || '#D4AF37'}} />
             <p className="text-sm leading-relaxed" style={{fontWeight: 700}}>{form.companyLabel || form.name || 'Partner Portal'}</p>
           </JXBox>
@@ -220,7 +220,7 @@ export default function NewPartnerPortalPage() {
           ['Notes', form.notes || 'Not provided'],
         ].map(([label, value]) => (
           <JXBox padding="none" border={false} key={label} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '4px', borderBottom: '1px solid var(--border)', paddingBottom: '8px'}}>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)', textTransform: 'uppercase'}}>{label}</p>
+            <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)', textTransform: 'uppercase'}}>{label}</p>
             <p className="text-sm leading-relaxed" style={{fontWeight: 600, overflowWrap: 'anywhere'}}>{value}</p>
           </JXBox>
         ))}
@@ -239,9 +239,7 @@ export default function NewPartnerPortalPage() {
         description="Set up the workspace details, branding, owner, and review before creation"
         showBreadcrumbs
         actions={
-          <Link href="/dashboard/partner-portals" style={{ textDecoration: 'none' }}>
-            <Button variant="outline" icon={<ArrowBackIcon />}>Back</Button>
-          </Link>
+          <Button href="/dashboard/partner-portals" variant="outline" icon={<ArrowBackIcon />}>Back</Button>
         }
       />
 

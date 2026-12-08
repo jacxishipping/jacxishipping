@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useId, useRef } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import {
   Sparkles,
@@ -14,7 +14,6 @@ import {
   FileText,
   DollarSign,
   Truck,
-  AlertTriangle,
   Loader2,
   Maximize2,
   Minimize2,
@@ -23,10 +22,14 @@ import {
   Building2,
   KeyRound,
   MessageSquare,
-  ExternalLink,
   ShieldAlert,
+  BarChart3,
+  Ship,
+  AlertTriangle,
+  type LucideIcon,
 } from 'lucide-react';
-import { toast } from '@/components/design-system';
+import { Button, FormField, IconButton, toast } from '@/components/design-system';
+import { useDialogFocus } from '@/components/design-system/useDialogFocus';
 import type { ActionCard } from '@/lib/ai/admin-copilot';
 
 interface ChatMessage {
@@ -38,60 +41,85 @@ interface ChatMessage {
   timestamp: string;
 }
 
-const CATEGORIES = [
-  { id: 'all', label: 'All Actions' },
-  { id: 'overview', label: '📊 Overview' },
-  { id: 'shipments', label: '🚗 Shipments' },
-  { id: 'containers', label: '🚢 Containers' },
-  { id: 'dispatches', label: '🚚 Dispatches' },
-  { id: 'carriers', label: '🏢 Carriers' },
-  { id: 'whatsapp', label: '📱 WhatsApp' },
-  { id: 'damage', label: '⚠️ Damage' },
+function createChatMessage(
+  role: ChatMessage['role'],
+  content: string,
+  details: Partial<Pick<ChatMessage, 'id' | 'toolExecuted' | 'actionCards'>> = {},
+): ChatMessage {
+  return {
+    ...details,
+    id: details.id ?? `${role}-${crypto.randomUUID()}`,
+    role,
+    content,
+    timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+  };
+}
+
+type Category = {
+  id: string;
+  label: string;
+  icon: LucideIcon;
+};
+
+const CATEGORIES: Category[] = [
+  { id: 'all', label: 'All Actions', icon: Sparkles },
+  { id: 'overview', label: 'Overview', icon: BarChart3 },
+  { id: 'shipments', label: 'Shipments', icon: Car },
+  { id: 'containers', label: 'Containers', icon: Ship },
+  { id: 'dispatches', label: 'Dispatches', icon: Truck },
+  { id: 'carriers', label: 'Carriers', icon: Building2 },
+  { id: 'whatsapp', label: 'WhatsApp', icon: MessageSquare },
+  { id: 'damage', label: 'Damage', icon: AlertTriangle },
 ];
 
-const PROMPTS_BY_CATEGORY: Record<string, string[]> = {
+type Prompt = {
+  label: string;
+  icon: LucideIcon;
+};
+
+const PROMPTS_BY_CATEGORY: Record<string, Prompt[]> = {
   all: [
-    '📊 System Overview',
-    '🚢 Active Containers',
-    '🚗 Search VIN',
-    '🏢 List Carriers',
-    '📱 Draft WhatsApp',
-    '📋 Unpaid Invoices',
+    { label: 'System Overview', icon: BarChart3 },
+    { label: 'Active Containers', icon: Ship },
+    { label: 'Search VIN', icon: Car },
+    { label: 'List Carriers', icon: Building2 },
+    { label: 'Draft WhatsApp', icon: MessageSquare },
+    { label: 'Unpaid Invoices', icon: FileText },
   ],
   overview: [
-    '📊 Real-Time Operations Overview',
-    '💵 Outstanding Customer Balances',
-    '📈 Total Vehicles In-Transit',
+    { label: 'Real-Time Operations Overview', icon: BarChart3 },
+    { label: 'Outstanding Customer Balances', icon: DollarSign },
+    { label: 'Total Vehicles In-Transit', icon: Truck },
   ],
   shipments: [
-    '🚗 Search on-hand vehicles',
-    '🔍 Look up VIN status',
-    '📍 Find vehicles at yard',
+    { label: 'Search on-hand vehicles', icon: Car },
+    { label: 'Look up VIN status', icon: Car },
+    { label: 'Find vehicles at yard', icon: Car },
   ],
   containers: [
-    '🚢 List active ocean containers',
-    '📦 Waiting for loading containers',
-    '🌊 Vessel schedules & ETA',
+    { label: 'List active ocean containers', icon: Ship },
+    { label: 'Waiting for loading containers', icon: Package },
+    { label: 'Vessel schedules & ETA', icon: Ship },
   ],
   dispatches: [
-    '🚚 Active towing dispatches',
-    '🚛 Overland transit runs',
-    '📍 Pending vehicle pickups',
+    { label: 'Active towing dispatches', icon: Truck },
+    { label: 'Overland transit runs', icon: Truck },
+    { label: 'Pending vehicle pickups', icon: Truck },
   ],
   carriers: [
-    '🏢 List all active carrier partners',
-    '🚛 Find towing companies',
-    '🚢 Ocean shipping line partners',
+    { label: 'List all active carrier partners', icon: Building2 },
+    { label: 'Find towing companies', icon: Truck },
+    { label: 'Ocean shipping line partners', icon: Ship },
   ],
   whatsapp: [
-    '📱 Draft WhatsApp arrival notification',
-    '💬 Compose customs release message',
-    '🚗 Send ocean sailing update',
+    { label: 'Draft WhatsApp arrival notification', icon: MessageSquare },
+    { label: 'Compose customs release message', icon: MessageSquare },
+    { label: 'Send ocean sailing update', icon: Ship },
   ],
   damage: [
-    '⚠️ Show vehicles with damage cost',
-    '📸 Inspect damage photos',
-    '🔍 Yard intake condition reports',
+    { label: 'Show vehicles with damage cost', icon: AlertTriangle },
+    { label: 'Inspect damage photos', icon: AlertTriangle },
+    { label: 'Yard intake condition reports', icon: AlertTriangle },
   ],
 };
 
@@ -106,7 +134,7 @@ function formatMarkdownMessage(content: string) {
     // Headers
     if (line.startsWith('### ')) {
       return (
-        <h4 key={idx} className="font-bold text-xs text-[var(--accent-gold)] mt-2 mb-1">
+        <h4 key={idx} className="font-bold text-xs text-[var(--accent-gold-text)] mt-2 mb-1">
           {line.replace('### ', '')}
         </h4>
       );
@@ -124,7 +152,7 @@ function formatMarkdownMessage(content: string) {
       const cleanLine = line.replace(/^[-•*]\s+/, '');
       return (
         <div key={idx} className="flex items-start gap-1.5 my-0.5 ml-1">
-          <span className="text-[var(--accent-gold)] select-none shrink-0">•</span>
+          <span className="text-[var(--accent-gold-text)] select-none shrink-0">•</span>
           <span>{renderInlineText(cleanLine)}</span>
         </div>
       );
@@ -177,17 +205,18 @@ export function AdminCopilotDrawer() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
 
-  // Initialize with welcome message
-  useEffect(() => {
-    const welcomeMsg: ChatMessage = {
-      id: 'welcome',
-      role: 'assistant',
-      content:
-        '👋 Welcome to the **JACXI Admin Copilot**! I can search and update shipments, check container manifests, query customer ledgers, draft WhatsApp milestone alerts, manage dispatches, and check damage reports across the entire platform.\n\nType a command or pick a quick action below:',
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
-    setMessages([welcomeMsg]);
+  useDialogFocus(panelRef, isOpen, () => setIsOpen(false));
+
+  const initializeMessages = useCallback(() => {
+    const welcomeMsg = createChatMessage(
+      'assistant',
+      'Welcome to the **JACXI Admin Copilot**! I can search and update shipments, check container manifests, query customer ledgers, draft WhatsApp milestone alerts, manage dispatches, and check damage reports across the entire platform.\n\nType a command or pick a quick action below:',
+      { id: 'welcome' },
+    );
+    setMessages((previous) => previous.length > 0 ? previous : [welcomeMsg]);
   }, []);
 
   // Global listeners (Keyboard shortcut Ctrl+J & CustomEvents)
@@ -195,14 +224,19 @@ export function AdminCopilotDrawer() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'j') {
         e.preventDefault();
+        initializeMessages();
         setIsOpen((prev) => !prev);
-      } else if (e.key === 'Escape' && isOpen) {
-        setIsOpen(false);
       }
     };
 
-    const handleToggle = () => setIsOpen((prev) => !prev);
-    const handleOpen = () => setIsOpen(true);
+    const handleToggle = () => {
+      initializeMessages();
+      setIsOpen((prev) => !prev);
+    };
+    const handleOpen = () => {
+      initializeMessages();
+      setIsOpen(true);
+    };
     const handleClose = () => setIsOpen(false);
 
     window.addEventListener('keydown', handleKeyDown);
@@ -216,12 +250,12 @@ export function AdminCopilotDrawer() {
       window.removeEventListener('open-admin-copilot', handleOpen);
       window.removeEventListener('close-admin-copilot', handleClose);
     };
-  }, [isOpen]);
+  }, [initializeMessages]);
 
   // Focus input when opened
   useEffect(() => {
     if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 150);
+      inputRef.current?.focus();
     }
   }, [isOpen]);
 
@@ -236,12 +270,7 @@ export function AdminCopilotDrawer() {
     const query = (textToSend || input).trim();
     if (!query || isLoading) return;
 
-    const userMessage: ChatMessage = {
-      id: `user-${Date.now()}`,
-      role: 'user',
-      content: query,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-    };
+    const userMessage = createChatMessage('user', query);
 
     setMessages((prev) => [...prev, userMessage]);
     setInput('');
@@ -270,25 +299,17 @@ export function AdminCopilotDrawer() {
         throw new Error(data.error || 'Failed to process request');
       }
 
-      const assistantMsg: ChatMessage = {
-        id: `assistant-${Date.now()}`,
-        role: 'assistant',
-        content: data.reply || 'Task executed.',
+      const assistantMsg = createChatMessage('assistant', data.reply || 'Task executed.', {
         toolExecuted: data.toolExecuted,
         actionCards: data.actionCards,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      };
+      });
 
       setMessages((prev) => [...prev, assistantMsg]);
-    } catch (err: any) {
+    } catch (err) {
       console.error('Admin Copilot error:', err);
-      toast.error(err.message || 'Error executing admin copilot action');
-      const errorMsg: ChatMessage = {
-        id: `assistant-${Date.now()}`,
-        role: 'assistant',
-        content: `⚠️ ${err.message || 'An error occurred while executing the task.'}`,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      };
+      const message = err instanceof Error ? err.message : '';
+      toast.error(message || 'Error executing admin copilot action');
+      const errorMsg = createChatMessage('assistant', message || 'An error occurred while executing the task.');
       setMessages((prev) => [...prev, errorMsg]);
     } finally {
       setIsLoading(false);
@@ -342,17 +363,13 @@ export function AdminCopilotDrawer() {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Action failed');
 
-        const assistantMsg: ChatMessage = {
-          id: `assistant-${Date.now()}`,
-          role: 'assistant',
-          content: data.reply,
+        const assistantMsg = createChatMessage('assistant', data.reply, {
           toolExecuted: data.toolExecuted,
           actionCards: data.actionCards,
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        };
+        });
         setMessages((prev) => [...prev, assistantMsg]);
-      } catch (err: any) {
-        toast.error(err.message || 'Action failed');
+      } catch (err) {
+        toast.error(err instanceof Error && err.message ? err.message : 'Action failed');
       } finally {
         setIsLoading(false);
       }
@@ -372,12 +389,7 @@ export function AdminCopilotDrawer() {
 
   const handleResetChat = () => {
     setMessages([
-      {
-        id: 'welcome',
-        role: 'assistant',
-        content: '🔄 Chat session cleared. How can I assist you with platform operations?',
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      },
+      createChatMessage('assistant', 'Chat session cleared. How can I assist you with platform operations?', { id: 'welcome' }),
     ]);
   };
 
@@ -385,54 +397,39 @@ export function AdminCopilotDrawer() {
 
   return (
     <>
-      {/* Floating Trigger Button (Bottom-Right) */}
-      {!isOpen && (
-        <div className="fixed bottom-6 right-6 z-40 hidden sm:block">
-          <button
-            type="button"
-            onClick={() => setIsOpen(true)}
-            aria-label="Open Admin AI Copilot"
-            className="group relative flex items-center gap-2.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 px-4 py-2.5 text-white shadow-lg shadow-amber-500/25 transition-all duration-300 hover:scale-105 hover:shadow-xl hover:shadow-amber-500/35 active:scale-95"
-          >
-            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20">
-              <Sparkles className="h-4 w-4 animate-pulse text-white" />
-            </div>
-            <div className="text-left">
-              <p className="text-xs font-extrabold tracking-wide uppercase text-white">Admin Copilot</p>
-              <p className="text-[10px] font-semibold text-white/90">Press Ctrl+J</p>
-            </div>
-            <span className="absolute -top-1 -right-1 flex h-3.5 w-3.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex h-3.5 w-3.5 rounded-full bg-emerald-500 border border-white"></span>
-            </span>
-          </button>
-        </div>
-      )}
-
       {/* Drawer Overlay Backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs transition-opacity duration-300"
+          aria-hidden="true"
+          className="fixed inset-0 z-modal bg-black/50 backdrop-blur-xs transition-opacity duration-300"
           onClick={() => setIsOpen(false)}
         />
       )}
 
       {/* Slide-Over Drawer Container */}
       <div
-        className={`fixed inset-y-0 right-0 z-50 flex flex-col bg-[var(--background)] border-l border-[var(--border)] shadow-2xl transition-transform duration-300 ease-in-out ${
+        ref={panelRef}
+        id="admin-copilot-dialog"
+        role="dialog"
+        aria-modal={isOpen ? true : undefined}
+        aria-labelledby={titleId}
+        aria-hidden={!isOpen}
+        inert={!isOpen}
+        tabIndex={-1}
+        className={`fixed inset-y-0 right-0 z-modal flex flex-col bg-[var(--background)] border-l border-[var(--border)] shadow-2xl transition-transform duration-300 ease-in-out ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         } ${isExpanded ? 'w-full md:w-[720px]' : 'w-full sm:w-[480px]'}`}
       >
         {/* Drawer Header */}
-        <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--card)] px-4 py-3.5">
+        <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--panel)] px-4 py-3.5">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-sm shadow-amber-500/20">
               <Bot className="h-5 w-5 text-white" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-[var(--text-primary)]">Admin Copilot</h3>
-                <span className="flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-emerald-400 border border-emerald-500/30">
+                <h3 id={titleId} className="text-sm font-bold text-[var(--text-primary)]">Admin Copilot</h3>
+                <span className="flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-emerald-400 border border-emerald-500/30">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   Live Platform
                 </span>
@@ -442,63 +439,75 @@ export function AdminCopilotDrawer() {
           </div>
 
           <div className="flex items-center gap-1 text-[var(--text-secondary)]">
-            <button
-              type="button"
+            <IconButton
+              icon={<RotateCcw className="h-4 w-4" />}
+              ariaLabel="Reset chat"
+              variant="ghost"
+              size="sm"
               onClick={handleResetChat}
               title="Reset Chat"
-              className="rounded-lg p-1.5 hover:bg-[var(--background)] hover:text-[var(--text-primary)] transition-colors"
-            >
-              <RotateCcw className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
+              className="!h-auto !w-auto !min-w-0 !rounded-lg !p-1.5 !text-[var(--text-secondary)] hover:!bg-[var(--background)] hover:!text-[var(--text-primary)]"
+            />
+            <IconButton
+              icon={isExpanded ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
+              ariaLabel={isExpanded ? 'Collapse Copilot width' : 'Expand Copilot width'}
+              variant="ghost"
+              size="sm"
               onClick={() => setIsExpanded(!isExpanded)}
               title={isExpanded ? 'Collapse' : 'Expand width'}
-              className="hidden md:inline-flex rounded-lg p-1.5 hover:bg-[var(--background)] hover:text-[var(--text-primary)] transition-colors"
-            >
-              {isExpanded ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
-            </button>
-            <button
-              type="button"
+              className="!hidden md:!inline-flex !h-auto !w-auto !min-w-0 !rounded-lg !p-1.5 !text-[var(--text-secondary)] hover:!bg-[var(--background)] hover:!text-[var(--text-primary)]"
+            />
+            <IconButton
+              icon={<X className="h-5 w-5" />}
+              ariaLabel="Close Copilot"
+              variant="ghost"
+              size="sm"
               onClick={() => setIsOpen(false)}
               title="Close Copilot (Esc)"
-              className="rounded-lg p-1.5 hover:bg-[var(--background)] hover:text-[var(--text-primary)] transition-colors"
-            >
-              <X className="h-5 w-5" />
-            </button>
+              className="!h-auto !w-auto !min-w-0 !rounded-lg !p-1.5 !text-[var(--text-secondary)] hover:!bg-[var(--background)] hover:!text-[var(--text-primary)]"
+            />
           </div>
         </div>
 
         {/* Category Selector Tabs */}
-        <div className="flex items-center gap-1 overflow-x-auto border-b border-[var(--border)] bg-[var(--card)]/60 px-3 py-1.5 text-xs no-scrollbar">
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setActiveCategory(cat.id)}
-              className={`shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all ${
-                activeCategory === cat.id
-                  ? 'bg-[var(--accent-gold)] text-white shadow-xs font-bold'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--background)]'
-              }`}
-            >
-              {cat.label}
-            </button>
-          ))}
+        <div className="flex items-center gap-1 overflow-x-auto border-b border-[var(--border)] bg-[var(--panel)]/60 px-3 py-1.5 text-xs no-scrollbar">
+          {CATEGORIES.map((cat) => {
+            const CategoryIcon = cat.icon;
+            return (
+              <Button
+                key={cat.id}
+                variant={activeCategory === cat.id ? 'primary' : 'ghost'}
+                aria-pressed={activeCategory === cat.id}
+                onClick={() => setActiveCategory(cat.id)}
+                className={`!h-auto !min-w-0 !gap-1.5 !rounded-lg !px-2.5 !py-1 !text-[11px] !font-semibold ${
+                  activeCategory === cat.id
+                    ? 'shadow-xs !font-bold'
+                    : '!text-[var(--text-secondary)] hover:!text-[var(--text-primary)] hover:!bg-[var(--background)]'
+                }`}
+              >
+                <CategoryIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
+                {cat.label}
+              </Button>
+            );
+          })}
         </div>
 
         {/* Quick Suggestion Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto border-b border-[var(--border)] bg-[var(--background)] px-4 py-2 text-xs no-scrollbar">
-          {currentPrompts.map((prompt) => (
-            <button
-              key={prompt}
-              type="button"
-              onClick={() => handleSendMessage(prompt.replace(/^[^\w\s]+\s*/, ''))}
-              className="shrink-0 rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent-gold)]/60 hover:text-[var(--text-primary)] transition-all shadow-xs"
-            >
-              {prompt}
-            </button>
-          ))}
+          {currentPrompts.map((prompt) => {
+            const PromptIcon = prompt.icon;
+            return (
+              <Button
+                key={prompt.label}
+                variant="ghost"
+                onClick={() => handleSendMessage(prompt.label)}
+                className="!h-auto !min-w-0 !gap-1.5 !rounded-full !border !border-[var(--border)] !bg-[var(--panel)] !px-2.5 !py-1 !text-[11px] !font-medium !text-[var(--text-secondary)] hover:!border-[var(--accent-gold)]/60 hover:!text-[var(--text-primary)] shadow-xs"
+              >
+                <PromptIcon className="h-3 w-3 shrink-0" aria-hidden="true" />
+                {prompt.label}
+              </Button>
+            );
+          })}
         </div>
 
         {/* Message Stream */}
@@ -520,20 +529,21 @@ export function AdminCopilotDrawer() {
                     <Sparkles className="h-3 w-3 text-amber-400" />
                     <span>JACXI Copilot</span>
                     {m.toolExecuted && (
-                      <span className="rounded bg-amber-500/10 px-1 py-0.2 text-[9px] font-mono text-amber-400 border border-amber-500/20">
+                      <span className="rounded bg-amber-500/10 px-1 py-0.2 text-[10px] font-mono text-amber-400 border border-amber-500/20">
                         {m.toolExecuted}
                       </span>
                     )}
                     <span>·</span>
                     <span>{m.timestamp}</span>
-                    <button
-                      type="button"
+                    <IconButton
+                      icon={copiedId === m.id ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
+                      ariaLabel="Copy response"
+                      variant="ghost"
+                      size="sm"
                       onClick={() => handleCopyMessage(m.id, m.content)}
                       title="Copy response"
-                      className="ml-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                    >
-                      {copiedId === m.id ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
-                    </button>
+                      className="!ml-1 !h-auto !w-auto !min-w-0 !p-0 !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]"
+                    />
                   </>
                 )}
               </div>
@@ -543,7 +553,7 @@ export function AdminCopilotDrawer() {
                 className={`rounded-2xl px-4 py-3 text-xs leading-relaxed max-w-[94%] shadow-sm ${
                   m.role === 'user'
                     ? 'bg-gradient-to-br from-amber-500 to-amber-600 text-white font-medium'
-                    : 'bg-[var(--card)] text-[var(--text-primary)] border border-[var(--border)]'
+                    : 'bg-[var(--panel)] text-[var(--text-primary)] border border-[var(--border)]'
                 }`}
               >
                 <div>{m.role === 'user' ? m.content : formatMarkdownMessage(m.content)}</div>
@@ -579,7 +589,7 @@ export function AdminCopilotDrawer() {
 
                           {card.badge && (
                             <span
-                              className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase ${
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                                 card.badge.tone === 'success'
                                   ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                                   : card.badge.tone === 'warning'
@@ -597,8 +607,8 @@ export function AdminCopilotDrawer() {
                         {card.metrics && card.metrics.length > 0 && (
                           <div className="grid grid-cols-2 gap-1.5 pt-1 text-[10px]">
                             {card.metrics.map((met, mIdx) => (
-                              <div key={mIdx} className="rounded bg-[var(--card)] px-2 py-1 border border-[var(--border)]/40">
-                                <span className="text-[var(--text-secondary)] block text-[9px]">{met.label}</span>
+                              <div key={mIdx} className="rounded bg-[var(--panel)] px-2 py-1 border border-[var(--border)]/40">
+                                <span className="text-[var(--text-secondary)] block text-[10px]">{met.label}</span>
                                 <span className="font-semibold text-[var(--text-primary)]">{met.value}</span>
                               </div>
                             ))}
@@ -607,23 +617,23 @@ export function AdminCopilotDrawer() {
 
                         <div className="flex items-center gap-2 pt-1 border-t border-[var(--border)]/50">
                           {card.primaryAction && (
-                            <button
-                              type="button"
+                            <Button
+                              variant="primary"
                               onClick={() => handleCardAction(card, true)}
-                              className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent-gold)] px-2.5 py-1 text-[10px] font-bold text-white hover:brightness-110 transition-all shadow-xs"
+                              className="!h-auto !min-w-0 !gap-1 !rounded-lg !px-2.5 !py-1 !text-[10px] !font-bold shadow-xs"
                             >
                               <span>{card.primaryAction.label}</span>
                               <ChevronRight className="h-3 w-3" />
-                            </button>
+                            </Button>
                           )}
                           {card.secondaryAction && (
-                            <button
-                              type="button"
+                            <Button
+                              variant="secondary"
                               onClick={() => handleCardAction(card, false)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--background)] transition-all"
+                              className="!h-auto !min-w-0 !gap-1 !rounded-lg !px-2.5 !py-1 !text-[10px] !font-semibold !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]"
                             >
                               <span>{card.secondaryAction.label}</span>
-                            </button>
+                            </Button>
                           )}
                         </div>
                       </div>
@@ -639,7 +649,7 @@ export function AdminCopilotDrawer() {
               <div className="flex h-7 w-7 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-white">
                 <Loader2 className="h-4 w-4 animate-spin text-white" />
               </div>
-              <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] px-4 py-2.5 text-xs text-[var(--text-secondary)] flex items-center gap-2">
+              <div className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] px-4 py-2.5 text-xs text-[var(--text-secondary)] flex items-center gap-2">
                 <span>Executing operations task...</span>
               </div>
             </div>
@@ -649,7 +659,7 @@ export function AdminCopilotDrawer() {
         </div>
 
         {/* Input Bar */}
-        <div className="border-t border-[var(--border)] bg-[var(--card)] p-3.5">
+        <div className="border-t border-[var(--border)] bg-[var(--panel)] p-3.5">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -657,21 +667,22 @@ export function AdminCopilotDrawer() {
             }}
             className="flex items-center gap-2"
           >
-            <input
+            <FormField
               ref={inputRef}
               type="text"
+              aria-label="Message Admin Copilot"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask anything or execute tasks (e.g. search VIN, draft WhatsApp, active containers, carriers...)"
-              className="flex-1 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3.5 py-2.5 text-xs text-[var(--text-primary)] placeholder-[var(--text-secondary)]/70 focus:border-[var(--accent-gold)] focus:outline-none focus:ring-1 focus:ring-[var(--accent-gold)] transition-all"
+              className="flex-1 !rounded-xl !bg-[var(--background)] !px-3.5 !py-2.5 !text-xs placeholder:!text-[var(--text-secondary)]/70"
             />
-            <button
+            <IconButton
+              icon={isLoading ? <Loader2 className="h-4 w-4 animate-spin text-white" /> : <Send className="h-4 w-4 text-white" />}
+              ariaLabel="Send message"
               type="submit"
               disabled={isLoading || !input.trim()}
-              className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 text-white hover:brightness-110 disabled:opacity-40 transition-all shadow-md shadow-amber-500/20 shrink-0"
-            >
-              {isLoading ? <Loader2 className="h-4 w-4 animate-spin text-white" /> : <Send className="h-4 w-4 text-white" />}
-            </button>
+              className="!h-9 !w-9 !min-w-0 !rounded-xl !border-transparent !bg-gradient-to-r !from-amber-400 !to-amber-600 !p-0 !text-white hover:!brightness-110 disabled:!opacity-40 shadow-md shadow-amber-500/20 shrink-0"
+            />
           </form>
           <div className="mt-1.5 flex items-center justify-between text-[10px] text-[var(--text-secondary)] px-1">
             <span>Powered by JACXI AI Operations Engine</span>

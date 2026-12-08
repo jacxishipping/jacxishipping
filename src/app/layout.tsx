@@ -4,7 +4,6 @@ import "./globals.css";
 import "./print.css";
 import ConditionalLayout from "@/components/layout/ConditionalLayout";
 import { Providers } from "@/components/providers/Providers";
-import { Toaster } from "@/components/design-system";
 import PWARegister from "@/components/pwa/PWARegister";
 import OfflineStatusBanner from "@/components/pwa/OfflineStatusBanner";
 import SmoothScrolling from "@/components/ui/SmoothScrolling";
@@ -86,6 +85,15 @@ export default function RootLayout({
 }>) {
   return (
 		<html lang="en" className={`${inter.variable} ${urbanist.variable}`} dir="ltr" data-scroll-behavior="smooth" suppressHydrationWarning>
+      <head>
+        {/* Apply the saved theme/density before first paint so a dark-mode
+            user never sees a white flash while useTheme hydrates. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem('theme');var dark=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var r=document.documentElement;r.setAttribute('data-theme',dark?'dark':'light');r.classList.toggle('dark',dark);var d=localStorage.getItem('density');if(d==='compact'){r.setAttribute('data-density','compact');r.classList.add('density-compact');}}catch(e){}})();`,
+          }}
+        />
+      </head>
       <body suppressHydrationWarning className="min-h-screen bg-background antialiased" style={{ fontFamily: 'var(--font-inter), Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }}>
         <a href="#main-content" className="skip-link">
           Skip to main content
@@ -100,7 +108,6 @@ export default function RootLayout({
                 {children}
               </ConditionalLayout>
             </div>
-              <Toaster />
             </SmoothScrolling>
           </LenisWrapperProvider>
         </Providers>

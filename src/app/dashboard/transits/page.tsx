@@ -1,13 +1,13 @@
 'use client';
 import { formatMoney as formatCurrency } from '@/lib/format';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Eye, Package, Pencil, Plus, Search, Trash2, Truck } from 'lucide-react';
+import { Eye, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 import AdminRoute from '@/components/auth/AdminRoute';
-import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
-import { PageHeader, Button, StatsCard, toast, CopyButton, StatusFilterPills, StatusBadge, Modal, FormField, Select } from '@/components/design-system';
+import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
+import { PageHeader, Button, toast, CopyButton, StatusFilterPills, StatusBadge, Modal, FormField, Select } from '@/components/design-system';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { useConfirmAction } from '@/components/ui/ConfirmActionProvider';
 
@@ -104,7 +104,7 @@ export default function TransitsPage() {
     notes: '',
   });
 
-  const fetchTransits = async () => {
+  const fetchTransits = useCallback(async () => {
     try {
       setLoading(true);
       const params = new URLSearchParams();
@@ -120,11 +120,14 @@ export default function TransitsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [search, statusFilter]);
 
   useEffect(() => {
-    void fetchTransits();
-  }, [search, statusFilter]);
+    const loadTransits = async () => {
+      await fetchTransits();
+    };
+    void loadTransits();
+  }, [fetchTransits]);
 
   useEffect(() => {
     fetch('/api/finance/companies?active=true&companyType=TRANSIT')
@@ -259,7 +262,7 @@ export default function TransitsPage() {
     }
   };
 
-  const handleDeleteTransit = async (transit: Transit) => {
+  const handleDeleteTransit = useCallback(async (transit: Transit) => {
     const confirmed = await confirmAction({
       title: 'Delete Transit',
       message: `Delete transit ${transit.referenceNumber}? This action cannot be undone.`,
@@ -281,9 +284,9 @@ export default function TransitsPage() {
     } finally {
       setDeletingTransitId(null);
     }
-  };
+  }, [confirmAction, fetchTransits]);
 
-  const handleOpenEdit = (transit: Transit) => {
+  const handleOpenEdit = useCallback((transit: Transit) => {
     if (transit.status === 'DELIVERED') {
       toast.error('Use the transit detail page to review delivery confirmation records for delivered transits');
       router.push(`/dashboard/transits/${transit.id}`);
@@ -302,7 +305,7 @@ export default function TransitsPage() {
       notes: transit.notes || '',
     });
     setOpenEdit(true);
-  };
+  }, [router]);
 
   const handleUpdateTransit = async () => {
     if (!editingTransitId) return;
@@ -358,7 +361,7 @@ export default function TransitsPage() {
             <span style={{ fontWeight: 600, fontFamily: 'monospace' }}>{row.referenceNumber}</span>
             <CopyButton value={row.referenceNumber} label="Transit #" />
           </JXBox>
-          <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+          <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
             {row.currentCompany?.name ? (
               <span className="inline-flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
                 🚚 {row.currentCompany.name} {row.currentCompany.code ? `(${row.currentCompany.code})` : ''}
@@ -374,7 +377,7 @@ export default function TransitsPage() {
       key: 'origin',
       header: 'Route',
       render: (_, row) => (
-        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8rem'}}>
+        <JXBox padding="none" border={false} className="text-[0.8125rem]" style={{backgroundColor: 'transparent', borderRadius: 0}}>
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>{row.currentEvent?.origin || row.origin}</JXBox>
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>→ {row.currentEvent?.destination || row.destination}</JXBox>
         </JXBox>
@@ -452,7 +455,7 @@ export default function TransitsPage() {
         </JXBox>
       ),
     },
-  ], [deletingTransitId, router]);
+  ], [deletingTransitId, handleDeleteTransit, handleOpenEdit, router]);
 
   return (
     <AdminRoute>
@@ -461,6 +464,12 @@ export default function TransitsPage() {
           showBreadcrumbs
           title="Transits"
           description="Manage overland vehicle transits from Turkey (Mersin) and UAE to Afghanistan"
+          meta={[
+            { label: 'Total', value: loading ? '…' : stats.total },
+            { label: 'Active', value: loading ? '…' : stats.active },
+            { label: 'Delivered', value: loading ? '…' : stats.delivered },
+            { label: 'Pending', value: loading ? '…' : stats.pending },
+          ]}
           actions={
             <Button variant="primary" icon={<Plus className="w-4 h-4" />} onClick={() => setOpenCreate(true)}>
               New Transit
@@ -468,44 +477,37 @@ export default function TransitsPage() {
           }
         />
 
-        {/* Stats */}
-        <DashboardGrid className="grid-cols-2 md:grid-cols-4">
-          <StatsCard icon={<Truck className="w-5 h-5" />} title="Total Transits" value={loading ? '…' : stats.total} variant="default" />
-          <StatsCard icon={<Truck className="w-5 h-5" />} title="Active Transits" value={loading ? '…' : stats.active} variant="info" />
-          <StatsCard icon={<Truck className="w-5 h-5" />} title="Delivered" value={loading ? '…' : stats.delivered} variant="success" />
-          <StatsCard icon={<Package className="w-5 h-5" />} title="Pending" value={loading ? '…' : stats.pending} variant="warning" />
-        </DashboardGrid>
-
-        {/* Search & Filter */}
-        <DashboardPanel title="Search & Filter" description="Find transits quickly">
-          <FormField
-            label=""
-            placeholder="Reference #, destination, notes"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            leftIcon={<Search className="w-4 h-4 text-[var(--text-secondary)]" />}
-          />
-        </DashboardPanel>
-
-        {/* Status Filter Carousel */}
-        <div className="pt-1 pb-1">
-          <StatusFilterPills
-            options={[
-              { value: '', label: 'All Statuses' },
-              { value: 'PENDING', label: 'Pending', color: '#9CA3AF' },
-              { value: 'DISPATCHED', label: 'Dispatched', color: '#F59E0B' },
-              { value: 'IN_TRANSIT', label: 'In Transit', color: '#6366F1' },
-              { value: 'ARRIVED', label: 'Arrived', color: '#8B5CF6' },
-              { value: 'DELIVERED', label: 'Delivered', color: '#10B981' },
-              { value: 'CANCELLED', label: 'Cancelled', color: '#EF4444' },
-            ]}
-            selectedValue={statusFilter}
-            onSelect={(val) => setStatusFilter(val)}
-          />
-        </div>
-
-        {/* Data Table Panel */}
-        <DashboardPanel title={loading ? 'Transits List (…)' : `Transits List (${transits.length})`} fullHeight>
+        <section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+          <div className="flex flex-col gap-3 border-b border-[var(--border)] px-3 py-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="min-w-0 flex-1">
+                <FormField
+                  label=""
+                  placeholder="Reference #, destination, notes"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  leftIcon={<Search className="w-4 h-4 text-[var(--text-secondary)]" />}
+                />
+              </div>
+              <span className="inline-flex min-w-8 items-center justify-center self-start rounded-full border border-[rgba(var(--accent-gold-rgb),0.25)] bg-[rgba(var(--accent-gold-rgb),0.12)] px-2 py-1 text-xs font-semibold tabular-nums text-[var(--accent-gold-text)]" aria-label={loading ? 'Loading transits' : `${transits.length} transits`}>
+                {loading ? '…' : transits.length}
+              </span>
+            </div>
+            <StatusFilterPills
+              options={[
+                { value: '', label: 'All Statuses' },
+                { value: 'PENDING', label: 'Pending', color: '#9CA3AF' },
+                { value: 'DISPATCHED', label: 'Dispatched', color: '#F59E0B' },
+                { value: 'IN_TRANSIT', label: 'In Transit', color: '#6366F1' },
+                { value: 'ARRIVED', label: 'Arrived', color: '#8B5CF6' },
+                { value: 'DELIVERED', label: 'Delivered', color: '#10B981' },
+                { value: 'CANCELLED', label: 'Cancelled', color: '#EF4444' },
+              ]}
+              selectedValue={statusFilter}
+              onSelect={(val) => setStatusFilter(val)}
+            />
+          </div>
+          <div className="min-w-0 p-3">
           {loading ? (
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingTop: '32px', paddingBottom: '32px', textAlign: 'center', color: 'var(--text-secondary)'}}>Loading transits...</JXBox>
           ) : (
@@ -522,7 +524,8 @@ export default function TransitsPage() {
               }}
             />
           )}
-        </DashboardPanel>
+          </div>
+        </section>
 
         {/* Create Modal */}
         <Modal
@@ -579,28 +582,32 @@ export default function TransitsPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-1 rounded-lg bg-background p-1 border border-border">
-                    <button
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="sm"
                       onClick={() => handleVehicleTypeChange('sedan')}
-                      className={`px-3 py-1 rounded text-xs font-semibold transition-all ${
+                      className={`!h-auto !px-3 !py-1 !rounded !text-xs !font-semibold transition-all ${
                         formData.vehicleType === 'sedan'
-                          ? 'bg-emerald-600 text-white shadow-sm'
-                          : 'text-muted-foreground hover:text-foreground'
+                          ? '!bg-emerald-600 !text-white shadow-sm hover:!bg-emerald-600'
+                          : '!text-muted-foreground hover:!bg-transparent hover:!text-foreground'
                       }`}
                     >
                       Sedan ($2,300)
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
+                      variant="ghost"
+                      size="sm"
                       onClick={() => handleVehicleTypeChange('suv')}
-                      className={`px-3 py-1 rounded text-xs font-semibold transition-all ${
+                      className={`!h-auto !px-3 !py-1 !rounded !text-xs !font-semibold transition-all ${
                         formData.vehicleType === 'suv'
-                          ? 'bg-emerald-600 text-white shadow-sm'
-                          : 'text-muted-foreground hover:text-foreground'
+                          ? '!bg-emerald-600 !text-white shadow-sm hover:!bg-emerald-600'
+                          : '!text-muted-foreground hover:!bg-transparent hover:!text-foreground'
                       }`}
                     >
                       SUV ($2,400)
-                    </button>
+                    </Button>
                   </div>
                 </div>
 

@@ -1,18 +1,18 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import { ArrowLeft, DollarSign, History, Package, Pencil, Plus, Trash2, Truck, User, Download } from 'lucide-react';
+import { ArrowLeft, DollarSign, History, Package, Pencil, Plus, Trash2, Truck, Download } from 'lucide-react';
 import PermissionRoute from '@/components/auth/PermissionRoute';
 import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
 import { Autocomplete, Breadcrumbs, Button, CopyButton, EmptyState, FormField, MilestoneStepper, PageHeader, Select, StatsCard, StatusBadge, TableSkeleton, toast, Modal } from '@/components/design-system';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { DISPATCH_STATUS_COLORS, DISPATCH_STATUS_OPTIONS, getDispatchStatusLabel, isDispatchClosed } from '@/lib/dispatch-workflow';
 import DispatchExpenseModal, { type EditableDispatchExpense } from '@/components/dispatches/DispatchExpenseModal';
-import { getDispatchExpenseCategoryLabel, getDispatchExpenseTypeLabel } from '@/lib/dispatch-expenses';
+import { getDispatchExpenseCategoryLabel, getDispatchExpenseTypeLabel, isDispatchExpenseCategory } from '@/lib/dispatch-expenses';
 import { hasPermission } from '@/lib/rbac';
 import { openUniversalShipmentExport } from '@/components/shipments/UniversalShipmentExportModal';
 
@@ -205,7 +205,7 @@ export default function DispatchDetailPage() {
       const response = await fetch(`/api/shipments?${query.toString()}`);
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || 'Failed to load shipments');
-      setAvailableShipments((data.shipments || []).filter((shipment: any) => !shipment.dispatchId && !shipment.containerId && !shipment.transitId));
+      setAvailableShipments((data.shipments || []).filter((shipment: AssignableShipment & { dispatchId?: string | null; containerId?: string | null; transitId?: string | null }) => !shipment.dispatchId && !shipment.containerId && !shipment.transitId));
     } catch (error) {
       console.error(error);
       toast.error('Failed to load ON_HAND shipments');
@@ -215,7 +215,7 @@ export default function DispatchDetailPage() {
     }
   };
 
-  const fetchDispatch = async () => {
+  const fetchDispatch = useCallback(async () => {
     try {
       setLoading(true);
       const response = await fetch(`/api/dispatches/${dispatchId}`);
@@ -232,11 +232,15 @@ export default function DispatchDetailPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [dispatchId]);
 
   useEffect(() => {
-    if (dispatchId) void fetchDispatch();
-  }, [dispatchId]);
+    if (!dispatchId) return;
+    const loadDispatch = async () => {
+      await fetchDispatch();
+    };
+    void loadDispatch();
+  }, [dispatchId, fetchDispatch]);
 
   useEffect(() => {
     if (!openAddShipment) return;
@@ -328,7 +332,7 @@ export default function DispatchDetailPage() {
     }
   };
 
-  const handleDeleteExpense = async (expenseId: string) => {
+  const handleDeleteExpense = useCallback(async (expenseId: string) => {
     if (!confirm('Delete this dispatch expense? Linked company and customer ledger entries will also be removed.')) {
       return;
     }
@@ -352,7 +356,7 @@ export default function DispatchDetailPage() {
     } finally {
       setDeletingExpenseId(null);
     }
-  };
+  }, [dispatchId, expenseHistoryExpense, fetchDispatch]);
 
   const handleAddShipment = async () => {
     if (!shipmentIdToAdd) {
@@ -380,7 +384,7 @@ export default function DispatchDetailPage() {
     }
   };
 
-  const handleRemoveShipment = async (shipmentId: string) => {
+  const handleRemoveShipment = useCallback(async (shipmentId: string) => {
     if (!confirm('Remove this shipment from dispatch?')) return;
     try {
       const response = await fetch(`/api/dispatches/${dispatchId}/shipments?shipmentId=${shipmentId}`, { method: 'DELETE' });
@@ -391,7 +395,7 @@ export default function DispatchDetailPage() {
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Failed to remove shipment');
     }
-  };
+  }, [dispatchId, fetchDispatch]);
 
   const handleHandoffToContainer = async () => {
     if (shipmentIdsToHandoff.length === 0) {
@@ -451,7 +455,7 @@ export default function DispatchDetailPage() {
       render: (_, row) => (
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600}}>{[row.vehicleYear, row.vehicleMake, row.vehicleModel].filter(Boolean).join(' ') || 'Shipment'}</JXBox>
-          <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+          <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary)'}} className="text-xs">
             <span style={{ fontFamily: 'monospace' }}>{row.vehicleVIN || 'No VIN'}</span>
             {row.vehicleVIN && <CopyButton value={row.vehicleVIN} label="VIN" />}
           </JXBox>
@@ -480,7 +484,7 @@ export default function DispatchDetailPage() {
         </JXBox>
       ) : null,
     },
-  ], [canManageWorkflow, isDispatchWorkflowLocked]);
+  ], [canManageWorkflow, isDispatchWorkflowLocked, handleRemoveShipment]);
 
   const eventColumns = useMemo<Column<DispatchEvent>[]>(() => [
     {
@@ -504,7 +508,7 @@ export default function DispatchDetailPage() {
         return getDispatchEventStatusLabel(String(value));
       },
     },
-    { key: 'location', header: 'Location', render: (value) => value || '-' },
+    { key: 'location', header: 'Location', render: (_, row) => row.location || '-' },
     {
       key: 'description',
       header: 'Description',
@@ -513,12 +517,12 @@ export default function DispatchDetailPage() {
         const yardReceiptSummary = row.status === 'RECEIVED_TO_YARD' ? parseYardReceiptEventDescription(String(value || '')) : null;
         if (!handoffSummary) {
           if (!yardReceiptSummary) {
-            return value || '-';
+            return row.description || '-';
           }
 
           return (
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '4px'}}>
-              <p className="text-sm leading-relaxed" style={{fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.875rem'}}>
+              <p className="text-sm leading-relaxed" style={{fontWeight: 600, color: 'var(--text-primary)'}}>
                 {yardReceiptSummary.shipmentSummary}
               </p>
             </JXBox>
@@ -527,11 +531,11 @@ export default function DispatchDetailPage() {
 
         return (
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '4px'}}>
-            <p className="text-sm leading-relaxed" style={{fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.875rem'}}>
+            <p className="text-sm leading-relaxed" style={{fontWeight: 600, color: 'var(--text-primary)'}}>
               {handoffSummary.shipmentSummary}
             </p>
             {handoffSummary.pendingSummary && (
-              <p className="text-sm leading-relaxed" style={{color: 'var(--text-secondary)', fontSize: '0.75rem'}}>
+              <p className="text-xs leading-relaxed" style={{color: 'var(--text-secondary)'}}>
                 {handoffSummary.pendingSummary}
               </p>
             )}
@@ -540,7 +544,7 @@ export default function DispatchDetailPage() {
       },
     },
     { key: 'eventDate', header: 'Event Date', render: (value) => new Date(String(value)).toLocaleString() },
-    { key: 'createdByLabel', header: 'Recorded By', render: (value, row) => value || row.createdBy },
+    { key: 'createdByLabel', header: 'Recorded By', render: (_, row) => row.createdByLabel || row.createdBy },
     { key: 'createdAt', header: 'Logged At', render: (value) => new Date(String(value)).toLocaleString() },
   ], []);
 
@@ -557,11 +561,11 @@ export default function DispatchDetailPage() {
       header: 'Expense',
       render: (_, row) => (
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '2.8px'}}>
-          <p className="text-sm leading-relaxed" style={{fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.875rem'}}>
+          <p className="text-sm leading-relaxed" style={{fontWeight: 600, color: 'var(--text-primary)'}}>
             {row.category ? getDispatchExpenseCategoryLabel(row.category) : 'Uncategorized'}
           </p>
-          <p className="text-sm leading-relaxed" style={{color: 'var(--text-secondary)', fontSize: '0.75rem'}}>
-            {row.category ? getDispatchExpenseTypeLabel(row.category as never, row.type) : row.type}
+          <p className="text-xs leading-relaxed" style={{color: 'var(--text-secondary)'}}>
+            {row.category && isDispatchExpenseCategory(row.category) ? getDispatchExpenseTypeLabel(row.category, row.type) : row.type}
           </p>
         </JXBox>
       ),
@@ -571,13 +575,13 @@ export default function DispatchDetailPage() {
       header: 'Details',
       render: (_, row) => (
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '2.8px'}}>
-          <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-primary)'}}>{row.description}</p>
-          <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+          <p className="text-sm leading-relaxed" style={{color: 'var(--text-primary)'}}>{row.description}</p>
+          <p className="text-xs leading-relaxed" style={{color: 'var(--text-secondary)'}}>
             {row.vendor || 'No vendor'}{row.invoiceNumber ? ` • Invoice ${row.invoiceNumber}` : ''}
           </p>
           {row.attachmentUrl ? (
             <Link href={row.attachmentUrl} target="_blank" style={{ textDecoration: 'none' }}>
-              <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--accent-gold)', fontWeight: 600}}>
+              <p className="text-xs leading-relaxed" style={{color: 'var(--accent-gold-text)', fontWeight: 600}}>
                 {row.attachmentName || 'Open attachment'}
               </p>
             </Link>
@@ -619,7 +623,7 @@ export default function DispatchDetailPage() {
         </JXBox>
       ),
     },
-  ], [canManageExpenses, deletingExpenseId, isDispatchWorkflowLocked]);
+  ], [canManageExpenses, deletingExpenseId, isDispatchWorkflowLocked, handleDeleteExpense]);
 
   if (loading) {
     return <PermissionRoute permission="dispatches:manage"><DashboardSurface><TableSkeleton rows={6} columns={5} /></DashboardSurface></PermissionRoute>;
@@ -636,9 +640,7 @@ export default function DispatchDetailPage() {
             title="Dispatch unavailable"
             description={loadError || 'The dispatch could not be loaded.'}
             actions={
-              <Link href="/dashboard/dispatches" style={{ textDecoration: 'none' }}>
-                <Button variant="outline" icon={<ArrowLeft className="w-4 h-4" />}>Back</Button>
-              </Link>
+              <Button href="/dashboard/dispatches" variant="outline" icon={<ArrowLeft className="w-4 h-4" />}>Back</Button>
             }
           >
             <p className="text-sm leading-relaxed" style={{color: 'var(--text-secondary)'}}>
@@ -697,12 +699,8 @@ export default function DispatchDetailPage() {
                   Handoff to Container
                 </Button>
               ) : null}
-              <Link href={`/dashboard/finance/companies/${dispatch.company.id}`} style={{ textDecoration: 'none' }}>
-                <Button variant="outline" size="sm" icon={<DollarSign className="w-4 h-4" />}>Company Ledger</Button>
-              </Link>
-              <Link href="/dashboard/dispatches" style={{ textDecoration: 'none' }}>
-                <Button variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>Back</Button>
-              </Link>
+              <Button href={`/dashboard/finance/companies/${dispatch.company.id}`} variant="outline" size="sm" icon={<DollarSign className="w-4 h-4" />}>Company Ledger</Button>
+              <Button href="/dashboard/dispatches" variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>Back</Button>
               {canManageWorkflow ? <Button variant="primary" size="sm" icon={<Pencil className="w-4 h-4" />} onClick={openEditDialog} disabled={isDispatchWorkflowLocked}>Edit</Button> : null}
             </JXBox>
           }
@@ -729,12 +727,12 @@ export default function DispatchDetailPage() {
 
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginBottom: '16px'}}>
             <span
+              className="text-xs"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 padding: '4px 12px',
                 borderRadius: 9999,
-                fontSize: '0.75rem',
                 fontWeight: 700,
                 letterSpacing: '0.05em',
                 textTransform: 'uppercase',
@@ -771,37 +769,43 @@ export default function DispatchDetailPage() {
           </JXBox>
 
           <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-[var(--border)]">
-            <button
+            <Button
               key={0}
               type="button"
               role="tab"
               aria-selected={activeTab === 0}
+              variant="ghost"
+              size="sm"
               onClick={() => { const value = 0; setActiveTab(value); }}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 0 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+              className={`shrink-0 whitespace-nowrap !h-auto !rounded-none !border-b-2 !px-3 !py-2.5 !text-sm !font-medium ${activeTab === 0 ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
             >
               {`Shipments (${dispatch.shipments.length})`}
-            </button>
-            <button
+            </Button>
+            <Button
               key={1}
               type="button"
               role="tab"
               aria-selected={activeTab === 1}
+              variant="ghost"
+              size="sm"
               onClick={() => { const value = 1; setActiveTab(value); }}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 1 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+              className={`shrink-0 whitespace-nowrap !h-auto !rounded-none !border-b-2 !px-3 !py-2.5 !text-sm !font-medium ${activeTab === 1 ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
             >
               {`Events (${dispatch.events.length})`}
-            </button>
-            <button
+            </Button>
+            <Button
               key={2}
               type="button"
               role="tab"
               aria-selected={activeTab === 2}
+              variant="ghost"
+              size="sm"
               onClick={() => { const value = 2; setActiveTab(value); }}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 2 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+              className={`shrink-0 whitespace-nowrap !h-auto !rounded-none !border-b-2 !px-3 !py-2.5 !text-sm !font-medium ${activeTab === 2 ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
             >
               {`Expenses (${dispatch.expenses.length})`}
-            </button>
-          
+            </Button>
+
           </div>
 
           <TabPanel value={activeTab} index={0}>
@@ -875,7 +879,7 @@ export default function DispatchDetailPage() {
           </>}
         >
 
-            <Select label="Status" options={DISPATCH_STATUS_OPTIONS.map((status) => ({ value: status, label: getDispatchStatusLabel(status) }))} value={editForm.status} onChange={(val) => setEditForm((prev) => ({ ...prev, status: val as string }))} />
+            <Select label="Status" options={DISPATCH_STATUS_OPTIONS.map((status) => ({ value: status, label: getDispatchStatusLabel(status) }))} value={editForm.status} onChange={(val) => setEditForm((prev) => ({ ...prev, status: String(val) }))} />
             <FormField label="Dispatch Date" type="date" InputLabelProps={{ shrink: true }} value={editForm.dispatchDate} onChange={(event) => setEditForm((prev) => ({ ...prev, dispatchDate: event.target.value }))} />
             <FormField label="Estimated Arrival" type="date" InputLabelProps={{ shrink: true }} value={editForm.estimatedArrival} onChange={(event) => setEditForm((prev) => ({ ...prev, estimatedArrival: event.target.value }))} />
             <FormField label="Actual Arrival" type="date" InputLabelProps={{ shrink: true }} value={editForm.actualArrival} onChange={(event) => setEditForm((prev) => ({ ...prev, actualArrival: event.target.value }))} />
@@ -931,16 +935,16 @@ export default function DispatchDetailPage() {
               expenseHistoryExpense.auditLogs.map((entry) => (
                 <JXBox padding="none" border={false} key={entry.id} style={{backgroundColor: 'transparent', border: '1px solid var(--border)', borderRadius: '16px', padding: '12px', display: 'grid', gap: '4px'}}>
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap'}}>
-                    <p className="text-sm leading-relaxed" style={{fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.875rem'}}>{entry.action}</p>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+                    <p className="text-sm leading-relaxed" style={{fontWeight: 600, color: 'var(--text-primary)'}}>{entry.action}</p>
+                    <p className="text-xs leading-relaxed" style={{color: 'var(--text-secondary)'}}>
                       {new Date(entry.performedAt).toLocaleString()}
                     </p>
                   </JXBox>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+                  <p className="text-xs leading-relaxed" style={{color: 'var(--text-secondary)'}}>
                     By {entry.performedByLabel || entry.performedBy}
                   </p>
                   {entry.changes ? (
-                    <JXBox padding="none" border={false} component="pre" style={{margin: '0px', padding: '8px', borderRadius: '12px', backgroundColor: 'var(--background)', color: 'var(--text-secondary)', fontSize: '0.7rem', overflowX: 'auto', whiteSpace: 'pre-wrap', wordBreak: 'break-word'}}>
+                    <JXBox padding="none" border={false} component="pre" className="text-[0.6875rem]" style={{margin: '0px', padding: '8px', borderRadius: '12px', backgroundColor: 'var(--background)', color: 'var(--text-secondary)', overflowX: 'auto', whiteSpace: 'pre-wrap', wordBreak: 'break-word'}}>
                       {JSON.stringify(entry.changes, null, 2)}
                     </JXBox>
                   ) : null}
@@ -966,7 +970,7 @@ export default function DispatchDetailPage() {
               options={availableShipments.map((shipment) => ({ id: shipment.id, label: `${[shipment.vehicleYear, shipment.vehicleMake, shipment.vehicleModel].filter(Boolean).join(' ') || 'Shipment'}${shipment.vehicleVIN ? ` - ${shipment.vehicleVIN}` : ''}`, searchText: shipment.vehicleVIN || '' }))}
               loading={loadingAvailableShipments}
               value={shipmentIdToAdd || null}
-              onChange={(id) => setShipmentIdToAdd((id as string | null) || '')}
+              onChange={(id) => setShipmentIdToAdd(typeof id === 'string' ? id : '')}
               onInputChange={(v) => setShipmentSearch(v)}
               label="Shipment"
             />
@@ -985,30 +989,30 @@ export default function DispatchDetailPage() {
           </>}
         >
 
-            <p className="text-sm leading-relaxed" style={{color: 'var(--text-secondary)', fontSize: '0.95rem'}}>
+            <p className="text-base leading-relaxed" style={{color: 'var(--text-secondary)'}}>
               Select the shipment batch for this handoff. Each handoff is logged separately on the dispatch, the destination container, and the affected shipments.
             </p>
                         <Autocomplete
               multiple
               options={dispatch.shipments.map((shipment) => ({ id: shipment.id, label: `${[shipment.vehicleYear, shipment.vehicleMake, shipment.vehicleModel].filter(Boolean).join(' ') || 'Shipment'}${shipment.vehicleVIN ? ` - ${shipment.vehicleVIN}` : ''}`, searchText: shipment.vehicleVIN || '' }))}
               value={shipmentIdsToHandoff}
-              onChange={(v) => setShipmentIdsToHandoff((v as string[]) || [])}
+              onChange={(v) => setShipmentIdsToHandoff(Array.isArray(v) ? v : [])}
               label="Shipments"
               helperText="Choose the dispatch shipments to move into the selected container"
             />
-            <p className="text-sm leading-relaxed" style={{color: 'var(--text-secondary)', fontSize: '0.875rem'}}>
+            <p className="text-sm leading-relaxed" style={{color: 'var(--text-secondary)'}}>
               {shipmentIdsToHandoff.length} of {dispatch.shipments.length} shipment{dispatch.shipments.length === 1 ? '' : 's'} selected for this handoff.
             </p>
                         <Autocomplete
               options={availableContainers.map((container) => ({ id: container.id, label: `${container.containerNumber} - ${container.company?.name || 'No company'} (${container.currentCount}/${container.maxCapacity})` }))}
               loading={loadingContainers}
               value={containerIdToHandoff || null}
-              onChange={(id) => setContainerIdToHandoff((id as string | null) || '')}
+              onChange={(id) => setContainerIdToHandoff(typeof id === 'string' ? id : '')}
               label="Container"
               helperText="Select the destination container for these shipments"
             />
             {!loadingContainers && availableContainers.length === 0 && (
-              <p className="text-sm leading-relaxed" style={{color: 'var(--text-secondary)', fontSize: '0.875rem'}}>
+              <p className="text-sm leading-relaxed" style={{color: 'var(--text-secondary)'}}>
                 No active containers with available capacity are currently available.
               </p>
             )}

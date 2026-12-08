@@ -182,7 +182,7 @@ export default function ShipmentNextActionPanel(props: ShipmentNextActionPanelPr
     <div className={`rounded-2xl border p-4 ${toneStyles[action.tone]}`}>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex min-w-0 gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--panel)] text-[var(--accent-gold)]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--panel)] text-[var(--accent-gold-text)]">
             {action.icon}
           </div>
           <div className="min-w-0">
@@ -195,9 +195,7 @@ export default function ShipmentNextActionPanel(props: ShipmentNextActionPanelPr
 
         <div className="flex flex-wrap gap-2 lg:justify-end">
           {action.secondary?.href ? (
-            <Link href={action.secondary.href}>
-              <Button variant="outline" size="sm">{action.secondary.label}</Button>
-            </Link>
+            <Button href={action.secondary.href} variant="outline" size="sm">{action.secondary.label}</Button>
           ) : action.secondary ? (
             <Button variant="outline" size="sm" onClick={action.secondary.onClick}>
               {action.secondary.label}
@@ -205,35 +203,12 @@ export default function ShipmentNextActionPanel(props: ShipmentNextActionPanelPr
           ) : null}
 
           {action.primary?.href ? (
-            <Link href={action.primary.href}>
-              <Button size="sm">{action.primary.label}</Button>
-            </Link>
+            <Button href={action.primary.href} size="sm">{action.primary.label}</Button>
           ) : action.primary ? (
             <Button size="sm" onClick={() => void action.primary?.onClick?.()} disabled={action.primary.disabled}>
               {action.primary.label}
             </Button>
           ) : null}
-        </div>
-      </div>
-
-      <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--panel)] p-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Dispatch Charge</p>
-          <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
-            {hasPriceListDispatchPosted(props.shipment) ? 'Posted' : 'Not posted yet'}
-          </p>
-        </div>
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--panel)] p-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Shipping Charge</p>
-          <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
-            {hasPriceListShippingPosted(props.shipment) ? 'Posted' : 'Not posted yet'}
-          </p>
-        </div>
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--panel)] p-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Billing</p>
-          <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
-            {props.shipment.paymentStatus ? props.shipment.paymentStatus.replace(/_/g, ' ') : 'Unknown'}
-          </p>
         </div>
       </div>
     </div>

@@ -500,7 +500,7 @@ export default function ShipmentFinancialsTab({
           <div className="rounded-lg border border-[var(--border)] bg-[var(--background)] p-4">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
               <div className="flex items-start gap-3">
-                <div className="rounded-lg border border-[rgba(var(--accent-gold-rgb),0.25)] bg-[rgba(var(--accent-gold-rgb),0.10)] p-2 text-[var(--accent-gold)]">
+                <div className="rounded-lg border border-[rgba(var(--accent-gold-rgb),0.25)] bg-[rgba(var(--accent-gold-rgb),0.10)] p-2 text-[var(--accent-gold-text)]">
                   <ReceiptText className="h-5 w-5" />
                 </div>
                 <div>
@@ -595,7 +595,7 @@ export default function ShipmentFinancialsTab({
               className="flex w-full items-center justify-between text-left transition-colors hover:opacity-90"
             >
               <div className="flex items-center gap-2">
-                <Info className="h-4 w-4 text-[var(--accent-gold)]" />
+                <Info className="h-4 w-4 text-[var(--accent-gold-text)]" />
                 <span className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
                   Expense Routing & Posting Target Guidelines
                 </span>
@@ -826,7 +826,7 @@ export default function ShipmentFinancialsTab({
                                   href={receipt.receiptUrl}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 text-[var(--accent-gold)] hover:underline font-medium"
+                                  className="inline-flex items-center gap-1 text-[var(--accent-gold-text)] hover:underline font-medium"
                                   title="Open receipt document"
                                 >
                                   <Paperclip className="h-3 w-3" />
@@ -849,7 +849,7 @@ export default function ShipmentFinancialsTab({
                               <button
                                 type="button"
                                 onClick={() => onOpenCompanyLedgerEntry(entry.linkedCompanyLedgerEntry!)}
-                                className="rounded border border-[var(--border)] px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--accent-gold)] hover:border-[var(--accent-gold)]"
+                                className="rounded border border-[var(--border)] px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--accent-gold-text)] hover:border-[var(--accent-gold)]"
                               >
                                 Ledger
                               </button>
@@ -859,7 +859,7 @@ export default function ShipmentFinancialsTab({
                                 <button
                                   type="button"
                                   onClick={() => openEditExpense(entry)}
-                                  className="flex items-center justify-center rounded p-1.5 text-[var(--text-secondary)] transition-colors hover:bg-[rgba(var(--accent-gold-rgb),0.12)] hover:text-[var(--accent-gold)]"
+                                  className="flex items-center justify-center rounded p-1.5 text-[var(--text-secondary)] transition-colors hover:bg-[rgba(var(--accent-gold-rgb),0.12)] hover:text-[var(--accent-gold-text)]"
                                   title="Edit expense"
                                 >
                                   <Pencil className="h-3.5 w-3.5" />
@@ -888,8 +888,8 @@ export default function ShipmentFinancialsTab({
           </div>
 
           <div className="flex justify-between rounded-lg bg-[var(--accent-gold)]/10 p-4">
-            <span className="font-bold text-[var(--accent-gold)]">Total Estimated Cost</span>
-            <span className="font-bold text-[var(--accent-gold)]">${totalEstimatedCost.toFixed(2)}</span>
+            <span className="font-bold text-[var(--accent-gold-text)]">Total Estimated Cost</span>
+            <span className="font-bold text-[var(--accent-gold-text)]">${totalEstimatedCost.toFixed(2)}</span>
           </div>
         </div>
       </DashboardPanel>
@@ -950,12 +950,12 @@ export default function ShipmentFinancialsTab({
             {editReceiptUrl ? (
               <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px', border: '1px solid rgba(var(--accent-gold-rgb), 0.35)', borderRadius: '12px', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.08)'}}>
                 <div style={{display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0}}>
-                  <Paperclip className="w-4 h-4 text-[var(--accent-gold)] shrink-0" />
+                  <Paperclip className="w-4 h-4 text-[var(--accent-gold-text)] shrink-0" />
                   <a
                     href={editReceiptUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-xs font-medium text-[var(--accent-gold)] hover:underline truncate"
+                    className="text-xs font-medium text-[var(--accent-gold-text)] hover:underline truncate"
                   >
                     {editReceiptName || 'View Attached Receipt'}
                   </a>

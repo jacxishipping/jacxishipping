@@ -1,16 +1,15 @@
 'use client';
 
 
-import { Suspense, useState, useEffect, forwardRef, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
-import { JXBox, JXChip } from '@jacxishippingorg/jx-ui-react';
+import { Suspense, useState, useEffect, useCallback } from 'react';
+import { JXBox, JXChip } from '@/components/design-system/JxCompat';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import Link from 'next/link';
-import { Activity, AlertTriangle, ArrowLeft, Calendar, ChevronDown, Compass, Copy, DollarSign, Download, Eye, FileDown, FileText, Layers, MapPin, Package, Pencil, Plus, Printer, QrCode, RefreshCw, Search, ShieldCheck, Ship, Trash2, TrendingUp } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowLeft, Compass, Copy, DollarSign, Download, Eye, FileDown, FileText, Layers, MapPin, Package, Pencil, Plus, Printer, QrCode, RefreshCw, Search, ShieldCheck, Ship, Trash2, TrendingUp } from 'lucide-react';
 import QRCode from 'react-qr-code';
 import { formatMoney as formatCurrency } from '@/lib/format';
 import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
-import { PageHeader, Breadcrumbs, Button, toast, LoadingState, EmptyState, StatsCard, DashboardPageSkeleton, DetailPageSkeleton, FormPageSkeleton, FormField, CopyButton, MilestoneStepper, StatusBadge, type MilestoneStep, Modal } from '@/components/design-system';
+import { PageHeader, Breadcrumbs, Button, toast, EmptyState, StatsCard, DetailPageSkeleton, FormField, CopyButton, MilestoneStepper, StatusBadge, Modal, BareSelect } from '@/components/design-system';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import AddExpenseModal from '@/components/containers/AddExpenseModal';
 import AddDamageModal from '@/components/containers/AddDamageModal';
@@ -22,56 +21,13 @@ import { DocumentManager } from '@/components/dashboard/DocumentManager';
 import { ActivityLog } from '@/components/dashboard/ActivityLog';
 import { ContainerCapacityGauge } from '@/components/dashboard/ContainerCapacityGauge';
 import { ContainerProfitabilityCard } from '@/components/dashboard/ContainerProfitabilityCard';
-import { TrackingMap } from '@/components/dashboard/TrackingMap';
 import { OceanRouteMap } from '@/components/dashboard/OceanRouteMap';
 import { OceanCarrierSyncCard } from '@/components/containers/OceanCarrierSyncCard';
 import { CustomsDocumentPacketModal } from '@/components/containers/CustomsDocumentPacketModal';
 import { ContainerLoadPlanner } from '@/components/dashboard/ContainerLoadPlanner';
 import { hasAnyPermission, hasPermission } from '@/lib/rbac';
+import { DataTable } from '@/components/ui/DataTable';
 import { openUniversalShipmentExport } from '@/components/shipments/UniversalShipmentExportModal';
-
-/** Bare select with the Jacxi field look (no label) — filter dropdowns. Keeps the native event onChange. */
-function BareSelect({ options, placeholder, error = false, size = 'small', leftIcon, className, style, ...rest }: BareSelectProps) {
-  return (
-    <div className="relative">
-      {leftIcon && (
-        <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{leftIcon}</span>
-      )}
-      <select
-        {...rest}
-        aria-invalid={error || undefined}
-        style={style}
-        className={[
-          'w-full appearance-none rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors',
-          size === 'small' ? 'px-2.5 py-1.5 text-[0.8125rem]' : 'px-3 py-2 text-[0.875rem]',
-          leftIcon ? 'pl-9' : '',
-          'pr-9',
-          error
-            ? 'border-[var(--error)] focus:border-[var(--error)] focus:ring-2 focus:ring-[rgba(var(--error-rgb),0.2)]'
-            : 'border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]',
-          rest.disabled ? 'opacity-50' : '',
-          className,
-        ].filter(Boolean).join(' ')}
-      >
-        {placeholder && (
-          <option value="" disabled>{placeholder}</option>
-        )}
-        {options.map((option) => (
-          <option key={option.value} value={String(option.value)} disabled={option.disabled}>{option.label}</option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" aria-hidden="true" />
-    </div>
-  );
-}
-
-type BareSelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> & {
-  options: { value: string | number; label: string; disabled?: boolean }[];
-  placeholder?: string;
-  error?: boolean;
-  size?: 'small' | 'medium';
-  leftIcon?: ReactNode;
-};
 
 
 interface Shipment {
@@ -80,6 +36,10 @@ interface Shipment {
 	vehicleModel: string | null;
 	vehicleVIN: string | null;
 	status: string;
+	price?: number | null;
+	insuranceValue?: number | null;
+	paymentMode?: 'CASH' | 'CREDIT' | null;
+	paymentStatus?: string | null;
 	user?: {
 		id: string;
 		name: string | null;
@@ -144,6 +104,9 @@ interface TrackingEvent {
 	location: string | null;
 	description: string | null;
 	eventDate: string;
+	vesselName?: string | null;
+	source?: string | null;
+	completed?: boolean;
     latitude?: number | null;
     longitude?: number | null;
 }
@@ -171,7 +134,19 @@ interface AuditLogEntry {
     description: string;
     performedBy: string;
     timestamp: string;
-    metadata?: any;
+    metadata?: Record<string, unknown>;
+}
+
+/** Row from /api/shipments?status=ON_HAND&unassigned=true, as rendered in
+ *  the assign-shipments picker (the picker only reads these fields). */
+interface AvailableShipment {
+	id: string;
+	vehicleMake: string | null;
+	vehicleModel: string | null;
+	vehicleVIN: string | null;
+	lotNumber: string | null;
+	status: string;
+	user?: { id: string; name: string | null; email: string } | null;
 }
 
 interface Container {
@@ -262,7 +237,19 @@ function ContainerDetailPageContent() {
 	const canViewInvoices = hasAnyPermission(userRole, ['invoices:view', 'invoices:manage', 'finance:view', 'finance:manage']);
 	const [container, setContainer] = useState<Container | null>(null);
 	const [loading, setLoading] = useState(true);
-	const [activeTab, setActiveTab] = useState('overview');
+	// The ?tab= query parameter selects the initial tab; a later change adopts it during render.
+	const [activeTab, setActiveTab] = useState(() => {
+		const tab = searchParams.get('tab');
+		return tab && containerTabSlugs.includes(tab) ? tab : 'overview';
+	});
+	const [syncedTabParam, setSyncedTabParam] = useState(searchParams.get('tab'));
+	const tabParam = searchParams.get('tab');
+	if (tabParam !== syncedTabParam) {
+		setSyncedTabParam(tabParam);
+		if (tabParam && containerTabSlugs.includes(tabParam)) setActiveTab(tabParam);
+	}
+	const [assigningShipments, setAssigningShipments] = useState(false);
+	const [shipmentSearchQuery, setShipmentSearchQuery] = useState('');
 	const [updating, setUpdating] = useState(false);
 	const [statusUpdateError, setStatusUpdateError] = useState<string | null>(null);
 	const [expenseModalOpen, setExpenseModalOpen] = useState(false);
@@ -281,6 +268,8 @@ function ContainerDetailPageContent() {
 	const [generatingInvoices, setGeneratingInvoices] = useState(false);
     const [refreshingTracking, setRefreshingTracking] = useState(false);
 	const [trackingSyncNotice, setTrackingSyncNotice] = useState<string | null>(null);
+	// Captured when container data loads so rendering the ETA countdown stays pure.
+	const [arrivalReferenceTime, setArrivalReferenceTime] = useState(0);
 	const [invoiceGenerationModalOpen, setInvoiceGenerationModalOpen] = useState(false);
     const [qrModalOpen, setQrModalOpen] = useState(false);
 	const [loadPlannerOpen, setLoadPlannerOpen] = useState(false);
@@ -293,23 +282,9 @@ function ContainerDetailPageContent() {
 	const [companies, setCompanies] = useState<CompanyOption[]>([]);
 	const [selectedCompanyId, setSelectedCompanyId] = useState('');
 	const [assignShipmentModalOpen, setAssignShipmentModalOpen] = useState(false);
-	const [availableShipments, setAvailableShipments] = useState<any[]>([]);
+	const [availableShipments, setAvailableShipments] = useState<AvailableShipment[]>([]);
 	const [selectedShipmentIds, setSelectedShipmentIds] = useState<string[]>([]);
 	const [loadingAvailableShipments, setLoadingAvailableShipments] = useState(false);
-
-	useEffect(() => {
-		const tab = searchParams.get('tab');
-		if (tab && containerTabSlugs.includes(tab) && tab !== activeTab) setActiveTab(tab);
-	}, [activeTab, searchParams]);
-	const [assigningShipments, setAssigningShipments] = useState(false);
-	const [shipmentSearchQuery, setShipmentSearchQuery] = useState('');
-
-	useEffect(() => {
-		if (params.id) {
-			fetchContainer();
-		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [params.id]);
 
 	useEffect(() => {
 		const fetchCompanies = async () => {
@@ -409,7 +384,7 @@ function ContainerDetailPageContent() {
 		);
 	});
 
-	const fetchContainer = async () => {
+	const fetchContainer = useCallback(async () => {
 		try {
 			setLoading(true);
 			const response = await fetch(`/api/containers/${params.id}`, { cache: 'no-store' });
@@ -433,6 +408,7 @@ function ContainerDetailPageContent() {
 				}
 				setSelectedCompanyId(containerData.companyId || '');
 				setContainer(containerData);
+				setArrivalReferenceTime(Date.now());
 				// Honest staleness: the API serves stored tracking when the live
 				// sync times out or fails — say so instead of showing it as live.
 				const syncStatus = data.trackingSync as { attempted?: boolean; fresh?: boolean; error?: string } | undefined;
@@ -451,7 +427,13 @@ function ContainerDetailPageContent() {
 		} finally {
 			setLoading(false);
 		}
-	};
+	}, [params.id, router]);
+
+	useEffect(() => {
+		if (params.id) {
+			void fetchContainer();
+		}
+	}, [params.id, fetchContainer]);
 
 	const refreshContainerPage = async () => {
 		await fetchContainer();
@@ -771,7 +753,7 @@ function ContainerDetailPageContent() {
 			const { downloadContainerPDF } = await import('@/lib/utils/generateContainerPDF');
 			
 			// Generate and download the PDF
-			downloadContainerPDF(container as any);
+			downloadContainerPDF(container);
 
 			toast.success('PDF downloaded successfully!', {
 				description: 'Check your downloads folder'
@@ -912,7 +894,7 @@ function ContainerDetailPageContent() {
 							<Button 
 								variant="outline" 
 								size="sm" 
-								icon={<Layers className="w-4 h-4 text-[var(--accent-gold)]" />}
+								icon={<Layers className="w-4 h-4 text-[var(--accent-gold-text)]" />}
 								onClick={() => setLoadPlannerOpen(true)}
 								className="no-print"
 							>
@@ -971,7 +953,7 @@ function ContainerDetailPageContent() {
 								icon={<FileDown className="w-4 h-4" />}
 								onClick={handleDownloadPDF}
 								className="no-print"
-								style={{backgroundColor: 'var(--accent-gold)', color: 'white'}}
+								style={{backgroundColor: 'var(--accent-gold)', color: 'var(--accent-gold-foreground)'}}
 							>
 								Download PDF
 							</Button>
@@ -1029,7 +1011,7 @@ function ContainerDetailPageContent() {
 				<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingLeft: '16px', paddingRight: '16px', marginBottom: '24px'}}>
 					<DashboardGrid className="grid-cols-1 md:grid-cols-4">
 						<StatsCard
-							icon={<Package style={{ fontSize: 18 }} />}
+							icon={<Package className="h-[18px] w-[18px]" />}
 							title="Capacity"
 							value={`${container.currentCount}/${container.maxCapacity}`}
 							variant="info"
@@ -1037,7 +1019,7 @@ function ContainerDetailPageContent() {
 						/>
                         {isAdmin && (
                             <StatsCard
-                                icon={<DollarSign style={{ fontSize: 18 }} />}
+                                icon={<DollarSign className="h-[18px] w-[18px]" />}
                                 title="Net Cost"
                                 value={formatCurrency(netProfit)}
                                 variant="error"
@@ -1045,14 +1027,14 @@ function ContainerDetailPageContent() {
                             />
                         )}
 						<StatsCard
-							icon={<TrendingUp style={{ fontSize: 18 }} />}
+							icon={<TrendingUp className="h-[18px] w-[18px]" />}
 							title="Progress"
 							value={`${container.progress}%`}
 							variant="default"
 							size="md"
 						/>
 						<StatsCard
-							icon={<Ship style={{ fontSize: 18 }} />}
+							icon={<Ship className="h-[18px] w-[18px]" />}
 							title="Status"
 							value={statusConfig[container.status]?.label || container.status}
 							variant={statusConfig[container.status]?.color || 'default'}
@@ -1066,10 +1048,10 @@ function ContainerDetailPageContent() {
 					<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingLeft: '16px', paddingRight: '16px', marginBottom: '24px'}}>
 						<DashboardPanel noHeaderBorder>
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', marginBottom: '8px'}}>
-								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+								<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
 									Shipping Progress
 								</JXBox>
-								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 700, color: 'var(--accent-gold)'}}>
+								<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700, color: 'var(--accent-gold-text)'}}>
 									{container.progress}%
 								</JXBox>
 							</JXBox>
@@ -1081,132 +1063,150 @@ function ContainerDetailPageContent() {
 				{/* Tabs */}
 				<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingLeft: '16px', paddingRight: '16px', marginBottom: '16px'}}>
 					<div role="tablist" className="flex gap-1 overflow-x-auto border-b border-[var(--border)]">
-						<button
+						<Button
 						  key={"overview"}
 						  type="button"
 						  role="tab"
 						  aria-selected={activeTab === "overview"}
+						  variant="ghost"
+						  size="sm"
 						  onClick={() => { const newValue = "overview"; setActiveTab(newValue);
 							const nextParams = new URLSearchParams(searchParams.toString());
 							nextParams.set('tab', newValue);
 							router.replace(`?${nextParams.toString()}`, { scroll: false }); }}
-						  className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === "overview" ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+						  className={`shrink-0 whitespace-nowrap !h-auto !rounded-none !border-b-2 !px-3 !py-2.5 !text-sm font-medium transition-colors ${activeTab === "overview" ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
 						>
 						  {"Overview"}
-						</button>
-						<button
+						</Button>
+						<Button
 						  key={"shipments"}
 						  type="button"
 						  role="tab"
 						  aria-selected={activeTab === "shipments"}
+						  variant="ghost"
+						  size="sm"
 						  onClick={() => { const newValue = "shipments"; setActiveTab(newValue);
 							const nextParams = new URLSearchParams(searchParams.toString());
 							nextParams.set('tab', newValue);
 							router.replace(`?${nextParams.toString()}`, { scroll: false }); }}
-						  className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === "shipments" ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+						  className={`shrink-0 whitespace-nowrap !h-auto !rounded-none !border-b-2 !px-3 !py-2.5 !text-sm font-medium transition-colors ${activeTab === "shipments" ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
 						>
 						  {`Shipments (${container.shipments.length})`}
-						</button>
+						</Button>
 						{canViewExpenses && (
-						<button
+						<Button
 						  key={"expenses"}
 						  type="button"
 						  role="tab"
 						  aria-selected={activeTab === "expenses"}
+						  variant="ghost"
+						  size="sm"
 						  onClick={() => { const newValue = "expenses"; setActiveTab(newValue);
 							const nextParams = new URLSearchParams(searchParams.toString());
 							nextParams.set('tab', newValue);
 							router.replace(`?${nextParams.toString()}`, { scroll: false }); }}
-						  className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === "expenses" ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+						  className={`shrink-0 whitespace-nowrap !h-auto !rounded-none !border-b-2 !px-3 !py-2.5 !text-sm font-medium transition-colors ${activeTab === "expenses" ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
 						>
 						  {`Expenses (${container.expenses.length})`}
-						</button>
+						</Button>
 						)}
 						{isAdmin && (
-						<button
+						<Button
 						  key={"damages"}
 						  type="button"
 						  role="tab"
 						  aria-selected={activeTab === "damages"}
+						  variant="ghost"
+						  size="sm"
 						  onClick={() => { const newValue = "damages"; setActiveTab(newValue);
 							const nextParams = new URLSearchParams(searchParams.toString());
 							nextParams.set('tab', newValue);
 							router.replace(`?${nextParams.toString()}`, { scroll: false }); }}
-						  className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === "damages" ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+						  className={`shrink-0 whitespace-nowrap !h-auto !rounded-none !border-b-2 !px-3 !py-2.5 !text-sm font-medium transition-colors ${activeTab === "damages" ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
 						>
 						  {`Shipment Damages (${container.damages?.length || 0})`}
-						</button>
+						</Button>
 						)}
 						{canViewInvoices && (
-						<button
+						<Button
 						  key={"invoices"}
 						  type="button"
 						  role="tab"
 						  aria-selected={activeTab === "invoices"}
+						  variant="ghost"
+						  size="sm"
 						  onClick={() => { const newValue = "invoices"; setActiveTab(newValue);
 							const nextParams = new URLSearchParams(searchParams.toString());
 							nextParams.set('tab', newValue);
 							router.replace(`?${nextParams.toString()}`, { scroll: false }); }}
-						  className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === "invoices" ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+						  className={`shrink-0 whitespace-nowrap !h-auto !rounded-none !border-b-2 !px-3 !py-2.5 !text-sm font-medium transition-colors ${activeTab === "invoices" ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
 						>
 						  {`Vendor Bills (${container.invoices.length})`}
-						</button>
+						</Button>
 						)}
 						{canViewInvoices && (
-						<button
+						<Button
 						  key={"user-invoices"}
 						  type="button"
 						  role="tab"
 						  aria-selected={activeTab === "user-invoices"}
+						  variant="ghost"
+						  size="sm"
 						  onClick={() => { const newValue = "user-invoices"; setActiveTab(newValue);
 							const nextParams = new URLSearchParams(searchParams.toString());
 							nextParams.set('tab', newValue);
 							router.replace(`?${nextParams.toString()}`, { scroll: false }); }}
-						  className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === "user-invoices" ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+						  className={`shrink-0 whitespace-nowrap !h-auto !rounded-none !border-b-2 !px-3 !py-2.5 !text-sm font-medium transition-colors ${activeTab === "user-invoices" ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
 						>
 						  {`User Invoices (${container.userInvoices?.length || 0})`}
-						</button>
+						</Button>
 						)}
-						<button
+						<Button
 						  key={"documents"}
 						  type="button"
 						  role="tab"
 						  aria-selected={activeTab === "documents"}
+						  variant="ghost"
+						  size="sm"
 						  onClick={() => { const newValue = "documents"; setActiveTab(newValue);
 							const nextParams = new URLSearchParams(searchParams.toString());
 							nextParams.set('tab', newValue);
 							router.replace(`?${nextParams.toString()}`, { scroll: false }); }}
-						  className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === "documents" ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+						  className={`shrink-0 whitespace-nowrap !h-auto !rounded-none !border-b-2 !px-3 !py-2.5 !text-sm font-medium transition-colors ${activeTab === "documents" ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
 						>
 						  {`Documents (${container.documents.length})`}
-						</button>
-						<button
+						</Button>
+						<Button
 						  key={"tracking"}
 						  type="button"
 						  role="tab"
 						  aria-selected={activeTab === "tracking"}
+						  variant="ghost"
+						  size="sm"
 						  onClick={() => { const newValue = "tracking"; setActiveTab(newValue);
 							const nextParams = new URLSearchParams(searchParams.toString());
 							nextParams.set('tab', newValue);
 							router.replace(`?${nextParams.toString()}`, { scroll: false }); }}
-						  className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === "tracking" ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+						  className={`shrink-0 whitespace-nowrap !h-auto !rounded-none !border-b-2 !px-3 !py-2.5 !text-sm font-medium transition-colors ${activeTab === "tracking" ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
 						>
 						  {`Tracking (${container.trackingEvents?.length || 0})`}
-						</button>
+						</Button>
                         {isAdmin && (
-                        <button
+                        <Button
                           key={"activity"}
                           type="button"
                           role="tab"
                           aria-selected={activeTab === "activity"}
+                          variant="ghost"
+                          size="sm"
                           onClick={() => { const newValue = "activity"; setActiveTab(newValue);
 							const nextParams = new URLSearchParams(searchParams.toString());
 							nextParams.set('tab', newValue);
 							router.replace(`?${nextParams.toString()}`, { scroll: false }); }}
-                          className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === "activity" ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+                          className={`shrink-0 whitespace-nowrap !h-auto !rounded-none !border-b-2 !px-3 !py-2.5 !text-sm font-medium transition-colors ${activeTab === "activity" ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
                         >
                           {<Activity className="w-4 h-4" />} {"Activity"}
-                        </button>
+                        </Button>
                         )}
 					</div>
 				</JXBox>
@@ -1280,14 +1280,14 @@ function ContainerDetailPageContent() {
 								>
 									<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
 										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>Container Number</JXBox>
-											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+											<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>Container Number</JXBox>
+											<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
 												{container.containerNumber}
 											</JXBox>
 										</JXBox>
 										{isAdmin && (
 											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '8px'}}>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>Assigned Company</JXBox>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>Assigned Company</JXBox>
 												<BareSelect options={[{ value: "", label: 'Select a company...' }, ...companies.map((company) => ({ value: company.id, label: `${company.name}${company.code ? ` (${company.code})` : ''}` }))]} value={selectedCompanyId} disabled={updating} size="small" onChange={(e) => setSelectedCompanyId(e.target.value)} />
 												<Button
 													variant="outline"
@@ -1301,30 +1301,30 @@ function ContainerDetailPageContent() {
 										)}
 										{container.trackingNumber && (
 											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>Tracking Number</JXBox>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>Tracking Number</JXBox>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
 													{container.trackingNumber}
 												</JXBox>
 											</JXBox>
 										)}
 										{container.bookingNumber && (
 											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>Booking Number</JXBox>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>Booking Number</JXBox>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
 													{container.bookingNumber}
 												</JXBox>
 											</JXBox>
 										)}
 										<div aria-hidden="true" className="my-4 border-t border-[var(--border)]" style={{borderColor: 'var(--border)'}} />
 										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>Capacity</JXBox>
-											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+											<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>Capacity</JXBox>
+											<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
 												{container.currentCount} / {container.maxCapacity} vehicles ({capacityPercentage.toFixed(0)}%)
 											</JXBox>
 										</JXBox>
 										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>Created</JXBox>
-											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+											<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>Created</JXBox>
+											<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
 												{formatDate(container.createdAt)}
 											</JXBox>
 										</JXBox>
@@ -1339,24 +1339,24 @@ function ContainerDetailPageContent() {
 									<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
 										{container.vesselName && (
 											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>Vessel Name</JXBox>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>Vessel Name</JXBox>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
 													{container.vesselName}
 												</JXBox>
 											</JXBox>
 										)}
 										{container.voyageNumber && (
 											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>Voyage Number</JXBox>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>Voyage Number</JXBox>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
 													{container.voyageNumber}
 												</JXBox>
 											</JXBox>
 										)}
 										{container.shippingLine && (
 											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>Shipping Line</JXBox>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>Shipping Line</JXBox>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
 													{container.shippingLine}
 												</JXBox>
 											</JXBox>
@@ -1364,24 +1364,24 @@ function ContainerDetailPageContent() {
 										<div aria-hidden="true" className="my-4 border-t border-[var(--border)]" style={{borderColor: 'var(--border)'}} />
 										{container.loadingPort && (
 											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>Loading Port</JXBox>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>Loading Port</JXBox>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
 													{container.loadingPort}
 												</JXBox>
 											</JXBox>
 										)}
 										{container.destinationPort && (
 											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>Destination Port</JXBox>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>Destination Port</JXBox>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
 													{container.destinationPort}
 												</JXBox>
 											</JXBox>
 										)}
 										{container.currentLocation && (
 											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>Current Location</JXBox>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>Current Location</JXBox>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
 													{container.currentLocation}
 												</JXBox>
 											</JXBox>
@@ -1397,32 +1397,32 @@ function ContainerDetailPageContent() {
 									<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
 										{container.loadingDate && (
 											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>Loading Date</JXBox>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>Loading Date</JXBox>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
 													{formatDate(container.loadingDate)}
 												</JXBox>
 											</JXBox>
 										)}
 										{container.departureDate && (
 											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>Departure Date</JXBox>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>Departure Date</JXBox>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
 													{formatDate(container.departureDate)}
 												</JXBox>
 											</JXBox>
 										)}
 										{container.estimatedArrival && (
 											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>Estimated Arrival</JXBox>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>Estimated Arrival</JXBox>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
 													{formatDate(container.estimatedArrival)}
 												</JXBox>
 											</JXBox>
 										)}
 										{container.actualArrival && (
 											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>Actual Arrival</JXBox>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>Actual Arrival</JXBox>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
 													{formatDate(container.actualArrival)}
 												</JXBox>
 											</JXBox>
@@ -1437,21 +1437,21 @@ function ContainerDetailPageContent() {
 								>
 									<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
 										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>Total Expenses</JXBox>
-											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--error)'}}>
+											<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>Total Expenses</JXBox>
+											<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--error)'}}>
 												{formatCurrency(container.totals.expenses)}
 											</JXBox>
 										</JXBox>
 										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>Total Vendor Bills</JXBox>
-											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--error)'}}>
+											<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>Total Vendor Bills</JXBox>
+											<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--error)'}}>
 												{formatCurrency(container.totals.invoices)}
 											</JXBox>
 										</JXBox>
 										<div aria-hidden="true" className="my-4 border-t border-[var(--border)]" style={{borderColor: 'var(--border)'}} />
 										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)'}}>Net Cost</JXBox>
-											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '1rem', fontWeight: 700, color: 'var(--error)'}}>
+											<JXBox padding="none" border={false} className="text-base" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700, color: 'var(--text-primary)'}}>Net Cost</JXBox>
+											<JXBox padding="none" border={false} className="text-base" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700, color: 'var(--error)'}}>
 												{formatCurrency(netProfit)}
 											</JXBox>
 										</JXBox>
@@ -1462,7 +1462,7 @@ function ContainerDetailPageContent() {
 							{/* Notes */}
 							{container.notes && (
 								<DashboardPanel title="Notes" description="Additional information">
-									<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.6, whiteSpace: 'pre-wrap'}}>
+									<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', lineHeight: 1.6, whiteSpace: 'pre-wrap'}}>
 										{container.notes}
 									</JXBox>
 								</DashboardPanel>
@@ -1477,7 +1477,7 @@ function ContainerDetailPageContent() {
 									{isContainerWorkflowLocked && (
 										<JXBox padding="none" border={false} style={{marginBottom: '12px', padding: '10px', borderRadius: '12px', border: '1px solid rgba(234, 179, 8, 0.35)', background: 'rgba(234, 179, 8, 0.08)', display: 'flex', gap: '8px', alignItems: 'flex-start'}}>
 											<AlertTriangle className="w-4 h-4" style={{ color: 'rgb(180, 83, 9)', marginTop: 2 }} />
-											<p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', color: 'rgb(146, 64, 14)'}}>
+											<p className="text-sm leading-relaxed" style={{color: 'rgb(146, 64, 14)'}}>
 												This container is closed. Status changes require workflow override permission.
 											</p>
 										</JXBox>
@@ -1485,7 +1485,7 @@ function ContainerDetailPageContent() {
 									{statusUpdateError && (
 										<JXBox padding="none" border={false} style={{marginBottom: '12px', padding: '10px', borderRadius: '12px', border: '1px solid rgba(220, 38, 38, 0.25)', background: 'rgba(220, 38, 38, 0.06)', display: 'flex', gap: '8px', alignItems: 'flex-start'}}>
 											<AlertTriangle className="w-4 h-4" style={{ color: 'rgb(185, 28, 28)', marginTop: 2 }} />
-											<p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', color: 'rgb(153, 27, 27)'}}>
+											<p className="text-sm leading-relaxed" style={{color: 'rgb(153, 27, 27)'}}>
 												{statusUpdateError}
 											</p>
 										</JXBox>
@@ -1534,95 +1534,74 @@ function ContainerDetailPageContent() {
 								/>
 							) : (
 								<div className="w-full overflow-x-auto">
-									<table className="w-full border-collapse text-sm [&_td]:py-1.5 [&_th]:py-1.5">
-										<thead>
-											<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Vehicle</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">VIN</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Payment</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Price</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Insurance</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Status</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Actions</th>
-											</tr>
-										</thead>
-										<tbody>
-											{container.shipments.map((shipment) => (
-												<tr key={shipment.id} style={{cursor: 'pointer'}} onClick={() => router.push(`/dashboard/shipments/${shipment.id}`)} className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														{shipment.vehicleMake} {shipment.vehicleModel}
-													</th>
-													<th style={{fontFamily: 'monospace', fontSize: '0.75rem'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														{shipment.vehicleVIN || 'N/A'}
-													</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '4px'}}>
-															{(shipment as any).paymentMode && (
-																<span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{fontSize: '0.7rem', width: 'fit-content', backgroundColor: (shipment as any).paymentMode === 'CASH' ? 'rgba(var(--success-rgb), 0.1)' : 'rgba(var(--warning-rgb), 0.1)', color: (shipment as any).paymentMode === 'CASH' ? 'var(--success)' : 'var(--warning)'}}>{(shipment as any).paymentMode}</span>
-															)}
-															<span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{fontSize: '0.7rem', width: 'fit-content', backgroundColor: (shipment as any).paymentStatus === 'COMPLETED' ? 'rgba(var(--success-rgb), 0.1)' : 'rgba(var(--text-secondary-rgb), 0.1)', color: (shipment as any).paymentStatus === 'COMPLETED' ? 'var(--success)' : 'var(--text-secondary)'}}>{(shipment as any).paymentStatus || 'PENDING'}</span>
-														</JXBox>
-													</th>
-													<th style={{fontWeight: 600, color: 'var(--text-primary)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-														{(shipment as any).price ? formatCurrency((shipment as any).price) : 'N/A'}
-													</th>
-													<th style={{fontWeight: 600, color: 'var(--accent-gold)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-														{(shipment as any).insuranceValue ? formatCurrency((shipment as any).insuranceValue) : 'N/A'}
-													</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														<StatusBadge 
-															status={shipment.status} 
-															size="sm"
-														/>
-													</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-														<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '4px', justifyContent: 'flex-end'}}>
-															{canManageExpenses && (
-																<Button
-																	variant="outline"
-																	size="sm"
-																	icon={<DollarSign className="w-3 h-3" />}
-																	onClick={(e) => {
-																		e.stopPropagation();
-																		setSelectedShipmentForExpense(shipment.id);
-																		setShipmentExpenseModalOpen(true);
-																	}}
-																	disabled={isContainerWorkflowLocked}
-																	style={{color: 'var(--accent-gold)', borderColor: 'var(--accent-gold)'}}
-																>
-																	Expense
-																</Button>
-															)}
-															<Button
-																variant="outline"
-																size="sm"
-																icon={<Eye className="w-3 h-3" />}
-																onClick={(e) => {
-																	e.stopPropagation();
-																	router.push(`/dashboard/shipments/${shipment.id}`);
-																}}
-															>
-																View
-															</Button>
-														</JXBox>
-													</th>
-												</tr>
-											))}
-											{/* Totals Row */}
-											<tr style={{backgroundColor: 'var(--surface)'}} className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-												<th colSpan={3} style={{fontWeight: 700, borderTop: '2px solid var(--border)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-													Total Revenue from Shipments
-												</th>
-												<th style={{fontWeight: 700, borderTop: '2px solid var(--border)', color: 'var(--success)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-													{formatCurrency(container.shipments.reduce((sum, s) => sum + ((s as any).price || 0), 0))}
-												</th>
-												<th style={{fontWeight: 700, borderTop: '2px solid var(--border)', color: 'var(--accent-gold)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-													{formatCurrency(container.shipments.reduce((sum, s) => sum + ((s as any).insuranceValue || 0), 0))}
-												</th>
-												<th colSpan={2} style={{borderTop: '2px solid var(--border)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]"></th>
-											</tr>
-										</tbody>
-									</table>
+									<DataTable
+										data={container.shipments}
+										keyField="id"
+										showToolbar={false}
+										showFooter={false}
+										zebraStripes={false}
+										enableColumnVisibility={false}
+										stickyHeader={false}
+										borderless
+										onRowClick={(shipment) => router.push(`/dashboard/shipments/${shipment.id}`)}
+										columns={[
+											{ key: 'vehicleMake', header: 'Vehicle', isRowHeader: true, render: (_, shipment) => <span className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{shipment.vehicleMake} {shipment.vehicleModel}</span> },
+											{ key: 'vehicleVIN', header: 'VIN', render: (_, shipment) => <span className="font-mono text-xs text-[var(--text-secondary)]">{shipment.vehicleVIN || 'N/A'}</span> },
+											{
+												key: 'paymentMode',
+												header: 'Payment',
+												render: (_, shipment) => (
+													<span className="flex flex-col gap-1">
+														{(shipment).paymentMode && (
+															<span className="inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[0.6875rem]" style={{ backgroundColor: (shipment).paymentMode === 'CASH' ? 'rgba(var(--success-rgb), 0.1)' : 'rgba(var(--warning-rgb), 0.1)', color: (shipment).paymentMode === 'CASH' ? 'var(--success)' : 'var(--warning)' }}>{(shipment).paymentMode}</span>
+														)}
+														<span className="inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[0.6875rem]" style={{ backgroundColor: (shipment).paymentStatus === 'COMPLETED' ? 'rgba(var(--success-rgb), 0.1)' : 'rgba(var(--text-secondary-rgb), 0.1)', color: (shipment).paymentStatus === 'COMPLETED' ? 'var(--success)' : 'var(--text-secondary)' }}>{(shipment).paymentStatus || 'PENDING'}</span>
+													</span>
+												),
+											},
+											{ key: 'price', header: 'Price', align: 'right', render: (_, shipment) => <span className="font-semibold text-[var(--text-primary)]">{(shipment).price ? formatCurrency((shipment).price) : 'N/A'}</span> },
+											{ key: 'insuranceValue', header: 'Insurance', align: 'right', render: (_, shipment) => <span className="font-semibold text-[var(--accent-gold-text)]">{(shipment).insuranceValue ? formatCurrency((shipment).insuranceValue) : 'N/A'}</span> },
+											{ key: 'status', header: 'Status', render: (_, shipment) => <StatusBadge status={shipment.status} size="sm" /> },
+										]}
+										renderRowActions={(shipment) => (
+											<JXBox padding="none" border={false} style={{ backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '4px', justifyContent: 'flex-end' }}>
+												{canManageExpenses && (
+													<Button
+														variant="outline"
+														size="sm"
+														icon={<DollarSign className="w-3 h-3" />}
+														onClick={(e) => {
+															e.stopPropagation();
+															setSelectedShipmentForExpense(shipment.id);
+															setShipmentExpenseModalOpen(true);
+														}}
+														disabled={isContainerWorkflowLocked}
+														style={{ color: 'var(--accent-gold-text)', borderColor: 'var(--accent-gold)' }}
+													>
+														Expense
+													</Button>
+												)}
+												<Button
+													variant="outline"
+													size="sm"
+													icon={<Eye className="w-3 h-3" />}
+													onClick={(e) => {
+														e.stopPropagation();
+														router.push(`/dashboard/shipments/${shipment.id}`);
+													}}
+												>
+													View
+												</Button>
+											</JXBox>
+										)}
+										footer={
+											<div className="flex items-center gap-3 border-t-2 border-[var(--border)] bg-[var(--panel)] px-3 py-2 text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
+												<span className="flex-1">Total Revenue from Shipments</span>
+												<span className="text-[var(--success)]">{formatCurrency(container.shipments.reduce((sum, s) => sum + ((s).price || 0), 0))}</span>
+												<span className="text-[var(--accent-gold-text)]">{formatCurrency(container.shipments.reduce((sum, s) => sum + ((s).insuranceValue || 0), 0))}</span>
+											</div>
+										}
+									/>
 								</div>
 							)}
 						</DashboardPanel>
@@ -1667,26 +1646,30 @@ function ContainerDetailPageContent() {
 
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, borderBottom: '1px solid var(--border)', marginBottom: '16px'}}>
 								<div role="tablist" className="flex gap-1 overflow-x-auto border-b border-[var(--border)]">
-									<button
+									<Button
 									  key={"CONTAINER"}
 									  type="button"
 									  role="tab"
 									  aria-selected={expenseView === "CONTAINER"}
+									  variant="ghost"
+									  size="sm"
 									  onClick={() => { const value = "CONTAINER"; setExpenseView(value); }}
-									  className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${expenseView === "CONTAINER" ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+									  className={`shrink-0 whitespace-nowrap !h-auto !rounded-none !border-b-2 !px-3 !py-2.5 !text-sm font-medium transition-colors ${expenseView === "CONTAINER" ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
 									>
 									  {`Container Expenses (${containerOnlyExpenses.length})`}
-									</button>
-									<button
+									</Button>
+									<Button
 									  key={"SHIPMENT"}
 									  type="button"
 									  role="tab"
 									  aria-selected={expenseView === "SHIPMENT"}
+									  variant="ghost"
+									  size="sm"
 									  onClick={() => { const value = "SHIPMENT"; setExpenseView(value); }}
-									  className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${expenseView === "SHIPMENT" ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+									  className={`shrink-0 whitespace-nowrap !h-auto !rounded-none !border-b-2 !px-3 !py-2.5 !text-sm font-medium transition-colors ${expenseView === "SHIPMENT" ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
 									>
 									  {`Shipment Expenses (${shipmentOnlyExpenses.length})`}
-									</button>
+									</Button>
 								
 								</div>
 							</JXBox>
@@ -1701,99 +1684,86 @@ function ContainerDetailPageContent() {
 								/>
 							) : (
 								<div className="w-full overflow-x-auto">
-									<table className="w-full border-collapse text-sm [&_td]:py-1.5 [&_th]:py-1.5">
-										<thead>
-											<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Type</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Vendor</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Date</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Amount</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Actions</th>
-											</tr>
-										</thead>
-										<tbody>
-											{displayedExpenses.map((expense) => (
-												<tr key={expense.id} className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{expense.type}</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{expense.vendor || 'N/A'}</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{formatDate(expense.date)}</th>
-													<th style={{fontWeight: 600, color: 'var(--error)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-														{formatCurrency(expense.amount, expense.currency)}
-													</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-														{isShipmentExpense(expense) ? (
-															<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', justifyContent: 'flex-end'}}>
-																<Button
-																	variant="outline"
-																	size="sm"
-																	onClick={() => {
-																		if (expense.shipmentId) {
-																			router.push(`/dashboard/shipments/${expense.shipmentId}`);
-																		}
-																	}}
-																>
-																	View
-																</Button>
-																{canManageExpenses && (
-																	<Button
-																		variant="outline"
-																		size="sm"
-																		icon={<Trash2 className="w-3 h-3" />}
-																		onClick={() => handleDeleteExpense(expense.id)}
-																		disabled={deletingExpenseId === expense.id || isContainerWorkflowLocked}
-																		style={{color: 'var(--error)', borderColor: 'var(--error)'}}
-																	>
-																		{deletingExpenseId === expense.id ? 'Deleting...' : 'Delete'}
-																	</Button>
-																)}
-															</JXBox>
-														) : (
-															canManageExpenses ? (
-																<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', justifyContent: 'flex-end'}}>
-																	<Button
-																		variant="outline"
-																		size="sm"
-																		icon={<Pencil className="w-3 h-3" />}
-																		onClick={() => {
-																			setSelectedExpense(expense);
-																			setExpenseModalOpen(true);
-																		}}
-																		disabled={deletingExpenseId === expense.id || isContainerWorkflowLocked}
-																	>
-																		Edit
-																	</Button>
-																	<Button
-																		variant="outline"
-																		size="sm"
-																		icon={<Trash2 className="w-3 h-3" />}
-																		onClick={() => handleDeleteExpense(expense.id)}
-																		disabled={deletingExpenseId === expense.id || isContainerWorkflowLocked}
-																		style={{color: 'var(--error)', borderColor: 'var(--error)'}}
-																	>
-																		{deletingExpenseId === expense.id ? 'Deleting...' : 'Delete'}
-																	</Button>
-																</JXBox>
-															) : null
-														)}
-													</th>
-												</tr>
-											))}
-											<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-												<th colSpan={4} style={{fontWeight: 700}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-													{expenseView === 'CONTAINER' ? 'Total Container Expenses' : 'Total Shipment Expenses'}
-												</th>
-												<th style={{fontWeight: 700, color: 'var(--error)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-													{formatCurrency(displayedExpenseTotal)}
-												</th>
-											</tr>
-											<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-												<th colSpan={4} style={{fontWeight: 700}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Grand Total (All Expenses)</th>
-												<th style={{fontWeight: 700, color: 'var(--error)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-													{formatCurrency(container.totals.expenses)}
-												</th>
-											</tr>
-										</tbody>
-									</table>
+									<DataTable
+										data={displayedExpenses}
+										keyField="id"
+										showToolbar={false}
+										showFooter={false}
+										zebraStripes={false}
+										enableColumnVisibility={false}
+										stickyHeader={false}
+										borderless
+										columns={[
+											{ key: 'type', header: 'Type', isRowHeader: true, render: (_, expense) => <span className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{expense.type}</span> },
+											{ key: 'vendor', header: 'Vendor', render: (_, expense) => <span className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{expense.vendor || 'N/A'}</span> },
+											{ key: 'date', header: 'Date', render: (_, expense) => <span className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{formatDate(expense.date)}</span> },
+											{ key: 'amount', header: 'Amount', align: 'right', render: (_, expense) => <span className="font-semibold text-[var(--error)]">{formatCurrency(expense.amount, expense.currency)}</span> },
+										]}
+										renderRowActions={(expense) =>
+											isShipmentExpense(expense) ? (
+												<JXBox padding="none" border={false} style={{ backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+													<Button
+														variant="outline"
+														size="sm"
+														onClick={() => {
+															if (expense.shipmentId) {
+																router.push(`/dashboard/shipments/${expense.shipmentId}`);
+															}
+														}}
+													>
+														View
+													</Button>
+													{canManageExpenses && (
+														<Button
+															variant="outline"
+															size="sm"
+															icon={<Trash2 className="w-3 h-3" />}
+															onClick={() => handleDeleteExpense(expense.id)}
+															disabled={deletingExpenseId === expense.id || isContainerWorkflowLocked}
+															style={{ color: 'var(--error)', borderColor: 'var(--error)' }}
+														>
+															{deletingExpenseId === expense.id ? 'Deleting...' : 'Delete'}
+														</Button>
+													)}
+												</JXBox>
+											) : canManageExpenses ? (
+												<JXBox padding="none" border={false} style={{ backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+													<Button
+														variant="outline"
+														size="sm"
+														icon={<Pencil className="w-3 h-3" />}
+														onClick={() => {
+															setSelectedExpense(expense);
+															setExpenseModalOpen(true);
+														}}
+														disabled={deletingExpenseId === expense.id || isContainerWorkflowLocked}
+													>
+														Edit
+													</Button>
+													<Button
+														variant="outline"
+														size="sm"
+														icon={<Trash2 className="w-3 h-3" />}
+														onClick={() => handleDeleteExpense(expense.id)}
+														disabled={deletingExpenseId === expense.id || isContainerWorkflowLocked}
+														style={{ color: 'var(--error)', borderColor: 'var(--error)' }}
+													>
+														{deletingExpenseId === expense.id ? 'Deleting...' : 'Delete'}
+													</Button>
+												</JXBox>
+											) : null
+										}
+										footer={
+											<div className="flex items-center justify-between border-t border-[var(--border)] px-3 py-2 text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
+												<span>{expenseView === 'CONTAINER' ? 'Total Container Expenses' : 'Total Shipment Expenses'}</span>
+												<span className="text-[var(--error)]">{formatCurrency(displayedExpenseTotal)}</span>
+											</div>
+										}
+									/>
+									<div className="flex items-center justify-between border-t border-[var(--border)] px-3 py-2 text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
+										<span>Grand Total (All Expenses)</span>
+										<span className="text-[var(--error)]">{formatCurrency(container.totals.expenses)}</span>
+									</div>
 								</div>
 							)}
 						</DashboardPanel>
@@ -1826,7 +1796,7 @@ function ContainerDetailPageContent() {
 
 							{!container.companyId && (
 								<JXBox padding="none" border={false} style={{padding: '16px', marginBottom: '16px', backgroundColor: 'rgba(var(--warning-rgb), 0.1)', border: '1px solid rgba(var(--warning-rgb), 0.3)', borderRadius: '8px'}}>
-									<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--warning)'}}>
+									<p className="text-sm leading-relaxed" style={{color: 'var(--warning)'}}>
 										⚠ This container must be assigned to a shipping company before adding expenses or damages.
 									</p>
 								</JXBox>
@@ -1840,58 +1810,47 @@ function ContainerDetailPageContent() {
 								/>
 							) : (
 								<div className="w-full overflow-x-auto">
-									<table className="w-full border-collapse text-sm [&_td]:py-1.5 [&_th]:py-1.5">
-										<thead>
-											<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Shipment</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Damage Type</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Description</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Amount</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Date</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Actions</th>
-											</tr>
-										</thead>
-										<tbody>
-											{container.damages.map((damage) => (
-												<tr key={damage.id} className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8rem'}}>
-															{damage.shipment
-																? [damage.shipment.vehicleMake, damage.shipment.vehicleModel].filter(Boolean).join(' ') || 'Vehicle'
-																: damage.shipmentId}
-															{damage.shipment?.vehicleVIN && (
-																<JXBox padding="none" border={false} component="span" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginLeft: '4px'}}>
-																	({damage.shipment.vehicleVIN})
-																</JXBox>
-															)}
-														</JXBox>
-													</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														<JXChip label={damage.damageType === 'WE_PAY' ? 'We Pay' : 'Company Pays'} tone="neutral" />
-													</th>
-													<th style={{maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														{damage.description}
-													</th>
-													<th style={{fontWeight: 600, color: 'var(--error)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-														{formatCurrency(damage.amount)}
-													</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{formatDate(damage.createdAt)}</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-														<Button
-															variant="outline"
-															size="sm"
-															icon={<Trash2 className="w-3 h-3" />}
-															onClick={() => handleDeleteDamage(damage.id)}
-															disabled={deletingDamageId === damage.id}
-															style={{color: 'var(--error)', borderColor: 'var(--error)'}}
-														>
-															{deletingDamageId === damage.id ? 'Deleting...' : 'Delete'}
-														</Button>
-													</th>
-												</tr>
-											))}
-										</tbody>
-									</table>
+									<DataTable
+										data={container.damages}
+										keyField="id"
+										showToolbar={false}
+										showFooter={false}
+										zebraStripes={false}
+										enableColumnVisibility={false}
+										stickyHeader={false}
+										borderless
+										columns={[
+											{
+												key: 'shipment',
+												header: 'Shipment',
+												isRowHeader: true,
+												render: (_, damage) => (
+													<span className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+														{damage.shipment
+															? [damage.shipment.vehicleMake, damage.shipment.vehicleModel].filter(Boolean).join(' ') || 'Vehicle'
+															: damage.shipmentId}
+														{damage.shipment?.vehicleVIN && <span className="ml-1 text-[var(--text-secondary)]">({damage.shipment.vehicleVIN})</span>}
+													</span>
+												),
+											},
+											{ key: 'damageType', header: 'Damage Type', render: (_, damage) => <JXChip label={damage.damageType === 'WE_PAY' ? 'We Pay' : 'Company Pays'} tone="neutral" /> },
+											{ key: 'description', header: 'Description', className: 'max-w-[200px] truncate', render: (_, damage) => <span className="block max-w-[200px] truncate text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{damage.description}</span> },
+											{ key: 'amount', header: 'Amount', align: 'right', render: (_, damage) => <span className="font-semibold text-[var(--error)]">{formatCurrency(damage.amount)}</span> },
+											{ key: 'createdAt', header: 'Date', render: (_, damage) => <span className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{formatDate(damage.createdAt)}</span> },
+										]}
+										renderRowActions={(damage) => (
+											<Button
+												variant="outline"
+												size="sm"
+												icon={<Trash2 className="w-3 h-3" />}
+												onClick={() => handleDeleteDamage(damage.id)}
+												disabled={deletingDamageId === damage.id}
+												style={{ color: 'var(--error)', borderColor: 'var(--error)' }}
+											>
+												{deletingDamageId === damage.id ? 'Deleting...' : 'Delete'}
+											</Button>
+										)}
+									/>
 								</div>
 							)}
 						</DashboardPanel>
@@ -1924,54 +1883,42 @@ function ContainerDetailPageContent() {
 								/>
 							) : (
 								<div className="w-full overflow-x-auto">
-									<table className="w-full border-collapse text-sm [&_td]:py-1.5 [&_th]:py-1.5">
-										<thead>
-											<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Invoice #</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Date</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Status</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Amount</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Actions</th>
-											</tr>
-										</thead>
-										<tbody>
-											{container.invoices.map((invoice) => (
-												<tr key={invoice.id} className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-													<th style={{fontFamily: 'monospace'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{invoice.invoiceNumber}</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{formatDate(invoice.date)}</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														<StatusBadge 
-															status={invoice.status} 
-															size="sm"
-														/>
-													</th>
-													<th style={{fontWeight: 600, color: 'var(--success)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-														{formatCurrency(invoice.amount, invoice.currency)}
-													</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-														{canManageInvoices && (
-															<Button
-																variant="outline"
-																size="sm"
-																icon={<Trash2 className="w-3 h-3" />}
-																onClick={() => handleDeleteInvoice(invoice.id)}
-																disabled={deletingInvoiceId === invoice.id}
-																style={{color: 'var(--error)', borderColor: 'var(--error)'}}
-															>
-																{deletingInvoiceId === invoice.id ? 'Deleting...' : 'Delete'}
-															</Button>
-														)}
-													</th>
-												</tr>
-											))}
-											<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-												<th colSpan={4} style={{fontWeight: 700}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Total Vendor Bills</th>
-												<th style={{fontWeight: 700, color: 'var(--error)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-													{formatCurrency(container.totals.invoices)}
-												</th>
-											</tr>
-										</tbody>
-									</table>
+									<DataTable
+										data={container.invoices}
+										keyField="id"
+										showToolbar={false}
+										showFooter={false}
+										zebraStripes={false}
+										enableColumnVisibility={false}
+										stickyHeader={false}
+										borderless
+										columns={[
+											{ key: 'invoiceNumber', header: 'Invoice #', isRowHeader: true, render: (_, invoice) => <span className="font-mono text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{invoice.invoiceNumber}</span> },
+											{ key: 'date', header: 'Date', render: (_, invoice) => <span className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{formatDate(invoice.date)}</span> },
+											{ key: 'status', header: 'Status', render: (_, invoice) => <StatusBadge status={invoice.status} size="sm" /> },
+											{ key: 'amount', header: 'Amount', align: 'right', render: (_, invoice) => <span className="font-semibold text-[var(--success)]">{formatCurrency(invoice.amount, invoice.currency)}</span> },
+										]}
+										renderRowActions={(invoice) =>
+											canManageInvoices ? (
+												<Button
+													variant="outline"
+													size="sm"
+													icon={<Trash2 className="w-3 h-3" />}
+													onClick={() => handleDeleteInvoice(invoice.id)}
+													disabled={deletingInvoiceId === invoice.id}
+													style={{ color: 'var(--error)', borderColor: 'var(--error)' }}
+												>
+													{deletingInvoiceId === invoice.id ? 'Deleting...' : 'Delete'}
+												</Button>
+											) : null
+										}
+										footer={
+											<div className="flex items-center justify-between border-t border-[var(--border)] px-3 py-2 text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
+												<span>Total Vendor Bills</span>
+												<span className="text-[var(--error)]">{formatCurrency(container.totals.invoices)}</span>
+											</div>
+										}
+									/>
 								</div>
 							)}
 						</DashboardPanel>
@@ -1988,17 +1935,17 @@ function ContainerDetailPageContent() {
 								<JXBox padding="none" border={false} style={{marginBottom: '24px', padding: '16px', backgroundColor: 'rgba(var(--info-rgb), 0.1)', border: '1px solid rgba(var(--info-rgb), 0.3)', borderRadius: '16px', display: 'flex', gap: '16px', alignItems: 'flex-start'}}>
 									<FileText className="w-5 h-5" style={{ color: 'var(--info)', marginTop: '2px', flexShrink: 0 }} />
 									<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, flex: 1}}>
-										<p className="text-sm leading-relaxed" style={{fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.875rem', marginBottom: '4px'}}>
+										<p className="text-sm leading-relaxed" style={{fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px'}}>
 											Batch Invoice Shortcut
 										</p>
-										<p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)', lineHeight: 1.5}}>
+										<p className="text-[0.8125rem] leading-relaxed" style={{color: 'var(--text-secondary)', lineHeight: 1.5}}>
 											The primary workflow is now shipment-first billing from each shipment&apos;s Billing tab. 
 											Use the batch action here only when you want to process all approved shipment charges across this container in one run.
 											{container.expenses && container.expenses.length > 0 && (
 												<> Container expenses will be allocated using the <strong>{container.expenseAllocationMethod || 'EQUAL'}</strong> method.</>
 											)}
 										</p>
-										<p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '8px', fontStyle: 'italic'}}>
+										<p className="text-xs leading-relaxed" style={{color: 'var(--text-secondary)', marginTop: '8px', fontStyle: 'italic'}}>
 											Shipment-level invoice generation remains the recommended path when reviewing one shipment at a time.
 										</p>
 									</JXBox>
@@ -2006,7 +1953,7 @@ function ContainerDetailPageContent() {
 							)}
 
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px'}}>
-								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', fontSize: '0.875rem'}}>
+								<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
 									{container.shipments.length > 0 
 										? `${new Set(container.shipments.map(s => s.user?.id)).size} unique customer(s) with shipments`
 										: 'No shipments in container'
@@ -2037,55 +1984,42 @@ function ContainerDetailPageContent() {
 								/>
 							) : (
 								<div className="w-full overflow-x-auto">
-									<table className="w-full border-collapse text-sm [&_td]:py-1.5 [&_th]:py-1.5">
-										<thead>
-											<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Invoice #</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Customer</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Issue Date</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Status</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Total</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Actions</th>
-											</tr>
-										</thead>
-										<tbody>
-											{container.userInvoices.map((invoice) => (
-												<tr key={invoice.id} className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-													<th style={{fontFamily: 'monospace'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{invoice.invoiceNumber}</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-															<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600}}>{invoice.user.name || 'N/A'}</JXBox>
-															<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
-																{invoice.user.email}
-															</JXBox>
-														</JXBox>
-													</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{formatDate(invoice.issueDate)}</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														<StatusBadge 
-															status={invoice.status} 
-															size="sm"
-														/>
-													</th>
-													<th style={{fontWeight: 600, color: 'var(--success)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-														{formatCurrency(invoice.total)}
-													</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-														<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', justifyContent: 'flex-end'}}>
-															<Button
-																variant="outline"
-																size="sm"
-																icon={<Eye className="w-3 h-3" />}
-																onClick={() => router.push(`/dashboard/invoices/${invoice.id}`)}
-															>
-																View
-															</Button>
-														</JXBox>
-													</th>
-												</tr>
-											))}
-										</tbody>
-									</table>
+									<DataTable
+										data={container.userInvoices}
+										keyField="id"
+										showToolbar={false}
+										showFooter={false}
+										zebraStripes={false}
+										enableColumnVisibility={false}
+										stickyHeader={false}
+										borderless
+										columns={[
+											{ key: 'invoiceNumber', header: 'Invoice #', isRowHeader: true, render: (_, invoice) => <span className="font-mono text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{invoice.invoiceNumber}</span> },
+											{
+												key: 'user',
+												header: 'Customer',
+												render: (_, invoice) => (
+													<span className="block">
+														<span className="block font-semibold text-[var(--text-primary)]">{invoice.user.name || 'N/A'}</span>
+														<span className="block text-xs text-[var(--text-secondary)]">{invoice.user.email}</span>
+													</span>
+												),
+											},
+											{ key: 'issueDate', header: 'Issue Date', render: (_, invoice) => <span className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{formatDate(invoice.issueDate)}</span> },
+											{ key: 'status', header: 'Status', render: (_, invoice) => <StatusBadge status={invoice.status} size="sm" /> },
+											{ key: 'total', header: 'Total', align: 'right', render: (_, invoice) => <span className="font-semibold text-[var(--success)]">{formatCurrency(invoice.total)}</span> },
+										]}
+										renderRowActions={(invoice) => (
+											<Button
+												variant="outline"
+												size="sm"
+												icon={<Eye className="w-3 h-3" />}
+												onClick={() => router.push(`/dashboard/invoices/${invoice.id}`)}
+											>
+												View
+											</Button>
+										)}
+									/>
 								</div>
 							)}
 						</DashboardPanel>
@@ -2142,7 +2076,7 @@ function ContainerDetailPageContent() {
 							{trackingSyncNotice && (
 								<JXBox padding="none" border={false} style={{padding: '12px 16px', backgroundColor: 'rgba(var(--warning-rgb), 0.1)', border: '1px solid rgba(var(--warning-rgb), 0.3)', borderRadius: '8px', display: 'flex', gap: '8px', alignItems: 'flex-start'}}>
 									<AlertTriangle className="w-4 h-4" style={{ color: 'var(--warning)', marginTop: 2, flexShrink: 0 }} />
-									<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--warning)'}}>
+									<p className="text-sm leading-relaxed" style={{color: 'var(--warning)'}}>
 										{trackingSyncNotice} Use Refresh Tracking below to retry.
 									</p>
 								</JXBox>
@@ -2169,8 +2103,8 @@ function ContainerDetailPageContent() {
 									currentProgressPct={container.status === 'ARRIVED_PORT' || container.status === 'CUSTOMS_CLEARANCE' || container.status === 'RELEASED' || container.status === 'CLOSED' ? 100 : (container.progress ?? 68)}
 									departureDate={container.departureDate}
 									estimatedArrival={container.estimatedArrival}
-									etaDays={container.estimatedArrival 
-										? Math.max(1, Math.ceil((new Date(container.estimatedArrival).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+									etaDays={container.estimatedArrival
+										? Math.max(1, Math.ceil((new Date(container.estimatedArrival).getTime() - arrivalReferenceTime) / (1000 * 60 * 60 * 24)))
 										: 9}
 									status={statusConfig[container.status]?.label || container.status || 'In Transit'}
 								/>
@@ -2216,20 +2150,20 @@ function ContainerDetailPageContent() {
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '24px'}}>
 									{container.trackingEvents.map((event, index) => (
 										<JXBox padding="none" border={false} key={event.id} style={{backgroundColor: 'transparent', borderRadius: 0, position: 'relative', paddingLeft: '32px', borderLeft: index < container.trackingEvents.length - 1 ? '2px solid var(--border)' : 'none', paddingBottom: index < container.trackingEvents.length - 1 ? 3 : 0}}>
-											<JXBox padding="none" border={false} style={{position: 'absolute', left: '-9px', top: '0px', width: '16px', height: '16px', borderRadius: '50%', backgroundColor: (event as any).completed ? 'var(--success)' : 'var(--accent-gold)', border: '2px solid var(--background)'}} />
+											<JXBox padding="none" border={false} style={{position: 'absolute', left: '-9px', top: '0px', width: '16px', height: '16px', borderRadius: '50%', backgroundColor: (event).completed ? 'var(--success)' : 'var(--accent-gold)', border: '2px solid var(--background)'}} />
 											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', marginBottom: '4px', alignItems: 'start'}}>
 												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-													<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+													<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
 														{event.status}
 													</JXBox>
-													{(event as any).vesselName && (
-														<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
-															🚢 {(event as any).vesselName}
+													{(event).vesselName && (
+														<JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginTop: '4px'}}>
+															🚢 {(event).vesselName}
 														</JXBox>
 													)}
 												</JXBox>
 												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', alignItems: 'center'}}>
-													<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+													<JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
 														{new Date(event.eventDate).toLocaleString()}
 													</JXBox>
 													<Button
@@ -2243,18 +2177,18 @@ function ContainerDetailPageContent() {
 												</JXBox>
 											</JXBox>
 											{event.location && (
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginBottom: '4px'}}>
 													📍 {event.location}
 												</JXBox>
 											)}
 											{event.description && (
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+												<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginBottom: '4px'}}>
 													{event.description}
 												</JXBox>
 											)}
-											{(event as any).source && (
+											{(event).source && (
 												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '8px'}}>
-													<TrackingSourceBadge source={(event as any).source} size="sm" />
+													<TrackingSourceBadge source={(event).source} size="sm" />
 												</JXBox>
 											)}
 										</JXBox>
@@ -2346,9 +2280,9 @@ function ContainerDetailPageContent() {
 				  size="sm"
 				>
 					<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px', paddingTop: '16px', paddingBottom: '16px'}}>
-						<h6 className="text-sm font-semibold" style={{fontWeight: 700, color: 'black'}}>
+						<h2 className="text-sm font-semibold" style={{fontWeight: 700, color: 'black'}}>
 							Container QR Code
-						</h6>
+						</h2>
 						<JXBox padding="none" border={false} style={{padding: '16px', backgroundColor: 'white', borderRadius: '16px', border: '1px solid #eee'}}>
 							<QRCode
 								value={`${window.location.origin}/tracking?container=${container.containerNumber}`}
@@ -2358,16 +2292,16 @@ function ContainerDetailPageContent() {
 							/>
 						</JXBox>
 						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, textAlign: 'center'}}>
-							<p className="text-sm leading-relaxed" style={{fontWeight: 700, fontSize: '1.1rem', color: 'black'}}>
+							<p className="text-lg leading-relaxed" style={{fontWeight: 700, color: 'black'}}>
 								{container.containerNumber}
 							</p>
 							{container.trackingNumber && (
-								<p className="text-sm leading-relaxed" style={{color: 'gray', fontSize: '0.9rem'}}>
+								<p className="text-sm leading-relaxed" style={{color: 'gray'}}>
 									Tracking: {container.trackingNumber}
 								</p>
 							)}
 						</JXBox>
-						<p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'gray', textAlign: 'center', maxWidth: '80%'}}>
+						<p className="text-[0.8125rem] leading-relaxed" style={{color: 'gray', textAlign: 'center', maxWidth: '80%'}}>
 							Scan to view container status and tracking details on mobile.
 						</p>
 						<Button
@@ -2384,8 +2318,8 @@ function ContainerDetailPageContent() {
 				<Modal
 				  open={duplicateModalOpen}
 				  onClose={() => !duplicating && setDuplicateModalOpen(false)}
-				  title={<div style={{color: 'var(--text-primary)', fontWeight: 700, fontSize: '1.25rem', display: 'flex', alignItems: 'center', gap: '12px'}}><JXBox padding="none" border={false} style={{width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-							<Copy className="w-5 h-5" style={{ color: 'var(--accent-gold)' }} />
+				  title={<div className="text-xl" style={{color: 'var(--text-primary)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '12px'}}><JXBox padding="none" border={false} style={{width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+							<Copy className="w-5 h-5" style={{ color: 'var(--accent-gold-text)' }} />
 						</JXBox>
 						Duplicate Container</div>}
 				  size="sm"
@@ -2405,7 +2339,7 @@ function ContainerDetailPageContent() {
 							variant="primary"
 							onClick={handleDuplicateContainer}
 							disabled={duplicating || !newContainerNumber.trim()}
-							style={{backgroundColor: 'var(--accent-gold)', color: 'white'}}
+							style={{backgroundColor: 'var(--accent-gold)', color: 'var(--accent-gold-foreground)'}}
 						>
 							{duplicating ? (
 								<>
@@ -2423,24 +2357,24 @@ function ContainerDetailPageContent() {
 				>
 
 						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
-							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)', fontSize: '0.95rem', lineHeight: 1.6}}>
+							<JXBox padding="none" border={false} className="text-base" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)', lineHeight: 1.6}}>
 								Create a copy of container <strong>{container.containerNumber}</strong> with all settings.
 							</JXBox>
 							
 							<JXBox padding="none" border={false} style={{padding: '16px', borderRadius: '8px', backgroundColor: 'rgba(99, 102, 241, 0.1)', border: '1px solid rgba(99, 102, 241, 0.3)'}}>
-								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
+								<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
 									<strong style={{ color: 'var(--text-primary)' }}>What will be copied:</strong>
 								</JXBox>
-								<JXBox padding="none" border={false} component="ul" style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '8px', paddingLeft: '20px', fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
+								<JXBox padding="none" border={false} component="ul" className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '8px', paddingLeft: '20px', color: 'var(--text-secondary)'}}>
 									<li>Vessel and voyage information</li>
 									<li>Shipping line and ports</li>
 									<li>Dates and capacity settings</li>
 									<li>Notes and preferences</li>
 								</JXBox>
-								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '12px', fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
+								<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '12px', color: 'var(--text-secondary)'}}>
 									<strong style={{ color: 'var(--text-primary)' }}>What won&apos;t be copied:</strong>
 								</JXBox>
-								<JXBox padding="none" border={false} component="ul" style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px', paddingLeft: '20px', fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
+								<JXBox padding="none" border={false} component="ul" className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px', paddingLeft: '20px', color: 'var(--text-secondary)'}}>
 									<li>Assigned shipments</li>
 									<li>Expenses and invoices</li>
 									<li>Documents and tracking events</li>
@@ -2449,24 +2383,13 @@ function ContainerDetailPageContent() {
 							</JXBox>
 
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-								<JXBox padding="none" border={false} component="label" style={{backgroundColor: 'transparent', borderRadius: 0, display: 'block', fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '8px'}}>
-									New Container Number <span style={{ color: 'var(--error)' }}>*</span>
-								</JXBox>
-								<input
+								<FormField
 									type="text"
+									label="New Container Number"
 									value={newContainerNumber}
 									onChange={(e) => setNewContainerNumber(e.target.value)}
 									placeholder="e.g., ABCU9876543"
 									disabled={duplicating}
-									style={{
-										width: '100%',
-										padding: '10px 12px',
-										borderRadius: '8px',
-										border: '1px solid var(--border)',
-										backgroundColor: 'var(--background)',
-										color: 'var(--text-primary)',
-										fontSize: '0.95rem',
-									}}
 									autoFocus
 								/>
 							</JXBox>
@@ -2502,7 +2425,7 @@ function ContainerDetailPageContent() {
 				>
 
 						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '24px'}}>
-							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)', fontSize: '0.95rem', lineHeight: 1.6}}>
+							<JXBox padding="none" border={false} className="text-base" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)', lineHeight: 1.6}}>
 								This is a container-wide batch shortcut for container <strong>{container.containerNumber}</strong>. Shipment Billing tabs remain the primary place to review and generate invoices one shipment at a time.
 							</JXBox>
 
@@ -2513,34 +2436,34 @@ function ContainerDetailPageContent() {
 								</JXBox>
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '8px'}}>
 									<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', fontSize: '0.875rem'}}>
+										<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
 											Total Shipments:
 										</JXBox>
-										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.875rem'}}>
+										<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
 											{container.shipments.length}
 										</JXBox>
 									</JXBox>
 									<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', fontSize: '0.875rem'}}>
+										<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
 											Unique Customers:
 										</JXBox>
-										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.875rem'}}>
+										<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
 											{new Set(container.shipments.map(s => s.user?.id)).size}
 										</JXBox>
 									</JXBox>
 									<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', fontSize: '0.875rem'}}>
+										<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
 											Container Expenses:
 										</JXBox>
-										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.875rem'}}>
+										<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
 											{formatCurrency(container.totals.expenses)}
 										</JXBox>
 									</JXBox>
 									<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', fontSize: '0.875rem'}}>
+										<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
 											Expense per Vehicle:
 										</JXBox>
-										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.875rem'}}>
+										<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
 											{formatCurrency(
 												container.shipments.length > 0
 													? container.totals.expenses / container.shipments.length
@@ -2552,7 +2475,7 @@ function ContainerDetailPageContent() {
 							</JXBox>
 
 							{/* Info */}
-							<JXBox padding="none" border={false} style={{padding: '16px', backgroundColor: 'rgba(var(--info-rgb), 0.1)', border: '1px solid rgba(var(--info-rgb), 0.3)', borderRadius: '8px', fontSize: '0.875rem', color: 'var(--text-secondary)', lineHeight: 1.6}}>
+							<JXBox padding="none" border={false} className="text-[0.875rem]" style={{padding: '16px', backgroundColor: 'rgba(var(--info-rgb), 0.1)', border: '1px solid rgba(var(--info-rgb), 0.3)', borderRadius: '8px', color: 'var(--text-secondary)', lineHeight: 1.6}}>
 								<strong>What this batch action does:</strong>
 								<ul style={{ margin: '8px 0', paddingLeft: '20px' }}>
 									<li>Processes approved uninvoiced shipment charges across this container</li>
@@ -2568,7 +2491,7 @@ function ContainerDetailPageContent() {
 				<Modal
 				  open={deleteModalOpen}
 				  onClose={() => !deleting && setDeleteModalOpen(false)}
-				  title={<div style={{color: 'var(--text-primary)', fontWeight: 700, fontSize: '1.25rem', display: 'flex', alignItems: 'center', gap: '12px'}}><JXBox padding="none" border={false} style={{width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'rgba(var(--error-rgb), 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+				  title={<div className="text-xl" style={{color: 'var(--text-primary)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '12px'}}><JXBox padding="none" border={false} style={{width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'rgba(var(--error-rgb), 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
 							<AlertTriangle className="w-5 h-5" style={{ color: 'var(--error)' }} />
 						</JXBox>
 						Delete Container</div>}
@@ -2607,7 +2530,7 @@ function ContainerDetailPageContent() {
 				>
 
 						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
-							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)', fontSize: '0.95rem', lineHeight: 1.6}}>
+							<JXBox padding="none" border={false} className="text-base" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)', lineHeight: 1.6}}>
 								Are you sure you want to delete container <strong>{container.containerNumber}</strong>?
 							</JXBox>
 							
@@ -2616,10 +2539,10 @@ function ContainerDetailPageContent() {
 									<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'start', gap: '12px'}}>
 										<AlertTriangle className="w-5 h-5 flex-shrink-0 mt-0.5" style={{ color: 'var(--error)' }} />
 										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--error)', fontSize: '0.875rem', marginBottom: '4px'}}>
+											<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--error)', marginBottom: '4px'}}>
 												Warning: Container has {container.shipments.length} assigned shipment{container.shipments.length !== 1 ? 's' : ''}
 											</JXBox>
-											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8rem', color: 'var(--text-secondary)'}}>
+											<JXBox padding="none" border={false} className="text-[0.8125rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
 												You must remove all shipments from this container before deleting it.
 											</JXBox>
 										</JXBox>
@@ -2629,10 +2552,10 @@ function ContainerDetailPageContent() {
 
 							{container.shipments.length === 0 && (
 								<JXBox padding="none" border={false} style={{padding: '16px', borderRadius: '8px', backgroundColor: 'rgba(251, 191, 36, 0.1)', border: '1px solid rgba(251, 191, 36, 0.3)'}}>
-									<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
+									<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
 										<strong style={{ color: 'var(--text-primary)' }}>This action cannot be undone.</strong> This will permanently delete:
 									</JXBox>
-									<JXBox padding="none" border={false} component="ul" style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '8px', paddingLeft: '20px', fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
+									<JXBox padding="none" border={false} component="ul" className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '8px', paddingLeft: '20px', color: 'var(--text-secondary)'}}>
 										<li>Container details and tracking information</li>
 										<li>All tracking events ({container.trackingEvents?.length || 0} events)</li>
 										<li>All expenses ({container.expenses.length} expenses)</li>
@@ -2649,8 +2572,8 @@ function ContainerDetailPageContent() {
 				<Modal
 				  open={assignShipmentModalOpen}
 				  onClose={() => !assigningShipments && setAssignShipmentModalOpen(false)}
-				  title={<div style={{color: 'var(--text-primary)', fontWeight: 700, fontSize: '1.25rem', display: 'flex', alignItems: 'center', gap: '12px'}}><JXBox padding="none" border={false} style={{width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-							<Package className="w-5 h-5" style={{ color: 'var(--accent-gold)' }} />
+				  title={<div className="text-xl" style={{color: 'var(--text-primary)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '12px'}}><JXBox padding="none" border={false} style={{width: '40px', height: '40px', borderRadius: '50%', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+							<Package className="w-5 h-5" style={{ color: 'var(--accent-gold-text)' }} />
 						</JXBox>
 						Assign Shipments to Container</div>}
 				  size="md"
@@ -2670,7 +2593,7 @@ function ContainerDetailPageContent() {
 							variant="primary"
 							onClick={handleAssignShipments}
 							disabled={selectedShipmentIds.length === 0 || assigningShipments}
-							style={{backgroundColor: 'var(--accent-gold)', color: 'white'}}
+							style={{backgroundColor: 'var(--accent-gold)', color: 'var(--accent-gold-foreground)'}}
 						>
 							{assigningShipments ? (
 								<>
@@ -2688,7 +2611,7 @@ function ContainerDetailPageContent() {
 				>
 
 						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
-							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)', fontSize: '0.95rem', lineHeight: 1.6}}>
+							<JXBox padding="none" border={false} className="text-base" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)', lineHeight: 1.6}}>
 								Select shipments to assign to container <strong>{container.containerNumber}</strong>.
 							</JXBox>
 
@@ -2696,27 +2619,27 @@ function ContainerDetailPageContent() {
 							<JXBox padding="none" border={false} style={{padding: '16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', borderRadius: '8px'}}>
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '8px'}}>
 									<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', fontSize: '0.875rem'}}>
+										<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
 											Current Vehicles:
 										</JXBox>
-										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)', fontSize: '0.875rem'}}>
+										<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
 											{container.currentCount} / {container.maxCapacity}
 										</JXBox>
 									</JXBox>
 									<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', fontSize: '0.875rem'}}>
+										<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
 											Remaining Capacity:
 										</JXBox>
-										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--success)', fontSize: '0.875rem'}}>
+										<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--success)'}}>
 											{container.maxCapacity - container.currentCount}
 										</JXBox>
 									</JXBox>
 									{selectedShipmentIds.length > 0 && (
 										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between'}}>
-											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', fontSize: '0.875rem'}}>
+											<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
 												Selected:
 											</JXBox>
-											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--accent-gold)', fontSize: '0.875rem'}}>
+											<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--accent-gold-text)'}}>
 												{selectedShipmentIds.length} shipment{selectedShipmentIds.length !== 1 ? 's' : ''}
 											</JXBox>
 										</JXBox>
@@ -2741,67 +2664,46 @@ function ContainerDetailPageContent() {
 									<JXBox padding="none" border={false} component="span" className="animate-spin" style={{backgroundColor: 'transparent', display: 'inline-block', width: '24px', height: '24px', border: '3px solid var(--border)', borderTopColor: 'var(--accent-gold)', borderRadius: '50%'}} />
 								</JXBox>
 							) : filteredAvailableShipments.length === 0 ? (
-								<JXBox padding="none" border={false} style={{padding: '24px', textAlign: 'center', color: 'var(--text-secondary)', fontSize: '0.875rem', backgroundColor: 'var(--background)', borderRadius: '8px', border: '1px solid var(--border)'}}>
+								<JXBox padding="none" border={false} className="text-[0.875rem]" style={{padding: '24px', textAlign: 'center', color: 'var(--text-secondary)', backgroundColor: 'var(--background)', borderRadius: '8px', border: '1px solid var(--border)'}}>
 									{shipmentSearchQuery ? 'No shipments match your search' : 'No available shipments found'}
 								</JXBox>
 							) : (
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', maxHeight: '40vh', overflow: 'auto', borderRadius: '8px', border: '1px solid var(--border)'}}>
-									<div className="w-full overflow-x-auto">
-										<table className="w-full border-collapse text-sm [&_td]:py-1.5 [&_th]:py-1.5">
-											<thead>
-												<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-													<th style={{backgroundColor: 'var(--background)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] w-10 px-2">
-														<input type="checkbox" ref={(el) => { if (el) el.indeterminate = selectedShipmentIds.length > 0 && selectedShipmentIds.length < filteredAvailableShipments.length; }} onChange={(e) => {
-																if (e.target.checked) {
-																	const remaining = container.maxCapacity - container.currentCount;
-																	setSelectedShipmentIds(filteredAvailableShipments.slice(0, remaining).map((s: any) => s.id));
-																} else {
-																	setSelectedShipmentIds([]);
-																}
-															}} checked={filteredAvailableShipments.length > 0 && selectedShipmentIds.length === filteredAvailableShipments.length} style={{color: 'var(--text-secondary)'}} className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-50" />
-													</th>
-													<th style={{fontWeight: 600, fontSize: '0.8rem', color: 'var(--text-secondary)', backgroundColor: 'var(--background)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Vehicle</th>
-													<th style={{fontWeight: 600, fontSize: '0.8rem', color: 'var(--text-secondary)', backgroundColor: 'var(--background)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">VIN</th>
-													<th style={{fontWeight: 600, fontSize: '0.8rem', color: 'var(--text-secondary)', backgroundColor: 'var(--background)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Customer</th>
-													<th style={{fontWeight: 600, fontSize: '0.8rem', color: 'var(--text-secondary)', backgroundColor: 'var(--background)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Status</th>
-												</tr>
-											</thead>
-											<tbody>
-												{filteredAvailableShipments.map((shipment: any) => {
-													const isSelected = selectedShipmentIds.includes(shipment.id);
-													const remaining = container.maxCapacity - container.currentCount;
-													const isDisabled = !isSelected && selectedShipmentIds.length >= remaining;
-													return (
-														<tr key={shipment.id} style={{cursor: isDisabled ? 'not-allowed' : 'pointer', opacity: isDisabled ? 0.5 : 1}} onClick={() => {
-																if (isDisabled) return;
-																setSelectedShipmentIds((prev) =>
-																	isSelected ? prev.filter((id) => id !== shipment.id) : [...prev, shipment.id]
-																);
-															}} className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-															<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] w-10 px-2">
-																<input type="checkbox" checked={isSelected} disabled={isDisabled} style={{color: 'var(--text-secondary)'}} className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-50" />
-															</th>
-															<th style={{fontSize: '0.875rem', color: 'var(--text-primary)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-																{shipment.vehicleMake} {shipment.vehicleModel}
-															</th>
-															<th style={{fontFamily: 'monospace', fontSize: '0.75rem', color: 'var(--text-secondary)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-																{shipment.vehicleVIN || 'N/A'}
-															</th>
-															<th style={{fontSize: '0.875rem', color: 'var(--text-primary)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-																{shipment.user?.name || shipment.user?.email || 'N/A'}
-															</th>
-															<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-																<StatusBadge
-																	status={shipment.status}
-																	size="sm"
-																/>
-															</th>
-														</tr>
-													);
-												})}
-											</tbody>
-										</table>
-									</div>
+									<DataTable
+										data={filteredAvailableShipments.map((shipment) => {
+											const isSelected = selectedShipmentIds.includes(shipment.id);
+											const remaining = container.maxCapacity - container.currentCount;
+											return { ...shipment, rowSelected: isSelected, rowDisabled: !isSelected && selectedShipmentIds.length >= remaining };
+										})}
+										keyField="id"
+										showToolbar={false}
+										showFooter={false}
+										zebraStripes={false}
+										enableColumnVisibility={false}
+										stickyHeader={false}
+										borderless
+										onRowClick={(row) => {
+											if (row.rowDisabled) return;
+											setSelectedShipmentIds((prev) =>
+												row.rowSelected ? prev.filter((id) => id !== row.id) : [...prev, row.id]
+											);
+										}}
+										getRowClassName={(row) => (row.rowDisabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer')}
+										columns={[
+											{
+												key: 'rowSelected',
+												header: '',
+												width: '40px',
+												render: (_, row) => (
+													<input type="checkbox" checked={row.rowSelected} disabled={row.rowDisabled} readOnly style={{ color: 'var(--text-secondary)' }} className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-50" />
+												),
+											},
+											{ key: 'vehicleMake', header: 'Vehicle', isRowHeader: true, render: (_, s) => <span className="text-sm text-[var(--text-primary)]">{s.vehicleMake} {s.vehicleModel}</span> },
+											{ key: 'vehicleVIN', header: 'VIN', render: (_, s) => <span className="font-mono text-xs text-[var(--text-secondary)]">{s.vehicleVIN || 'N/A'}</span> },
+											{ key: 'customer', header: 'Customer', render: (_, s) => <span className="text-sm text-[var(--text-primary)]">{s.user?.name || s.user?.email || 'N/A'}</span> },
+											{ key: 'status', header: 'Status', render: (_, s) => <StatusBadge status={s.status} size="sm" /> },
+										]}
+									/>
 								</JXBox>
 							)}
 						</JXBox>

@@ -4,28 +4,34 @@ import { useInView } from './useInView.ts';
 
 // Types for better clarity (optional in stripped environment but good for docs)
 type ObserverCallback = (entries: Partial<IntersectionObserverEntry>[], observer: IntersectionObserver) => void;
+type ObserverInstance = { observe: ReturnType<typeof mock.fn>; unobserve: ReturnType<typeof mock.fn>; disconnect: ReturnType<typeof mock.fn> };
+type HookHarnessOptions = Parameters<typeof useInView>[0];
+type HookHarnessHooks = NonNullable<Parameters<typeof useInView>[1]>;
 
 describe('useInView Hook', () => {
-  let originalIntersectionObserver: any;
-  let mockObserverInstance: any;
+  let originalIntersectionObserver: typeof global.IntersectionObserver;
+  let mockObserverInstance: ObserverInstance | null;
   let observerCallback: ObserverCallback | null = null;
 
   // Setup Mock IntersectionObserver
   before(() => {
     originalIntersectionObserver = global.IntersectionObserver;
 
-    // @ts-ignore
     global.IntersectionObserver = class MockIntersectionObserver {
-      constructor(callback: ObserverCallback, options?: IntersectionObserverInit) {
+      root = null;
+      rootMargin = '0px';
+      thresholds = [0];
+
+      constructor(callback: ObserverCallback) {
         observerCallback = callback;
-        mockObserverInstance = this;
+        mockObserverInstance = this as unknown as ObserverInstance;
       }
 
       observe = mock.fn();
       unobserve = mock.fn();
       disconnect = mock.fn();
-      takeRecords = mock.fn(() => []);
-    };
+      takeRecords = mock.fn(() => [] as IntersectionObserverEntry[]);
+    } as unknown as typeof IntersectionObserver;
   });
 
   after(() => {
@@ -38,22 +44,22 @@ describe('useInView Hook', () => {
   });
 
   // Helper to simulate hook execution
-  function setupHook(options?: any) {
+  function useHookHarness(options?: HookHarnessOptions) {
     const setState = mock.fn();
-    const useState = mock.fn((initial: any) => [initial, setState]);
+    const useState = mock.fn(<T,>(initial: T) => [initial, setState] as [T, typeof setState]);
 
     let effectCleanup: (() => void) | undefined;
-    const useEffect = mock.fn((cb: () => any) => {
-      effectCleanup = cb();
+    const useEffect = mock.fn((cb: () => void | (() => void)) => {
+      effectCleanup = cb() ?? undefined;
     });
 
     const ref = { current: { tagName: 'DIV' } }; // Mock element
     const useRef = mock.fn(() => ref);
 
-    const hooks = { useState, useEffect, useRef };
+    const hooks = { useState, useEffect, useRef } as unknown as HookHarnessHooks;
 
     // 1. Render hook
-    const result = useInView(options, hooks as any);
+    const result = useInView(options, hooks);
 
     // 2. Return tools to interact with the hook instance
     return {
@@ -68,8 +74,8 @@ describe('useInView Hook', () => {
       triggerIntersection: (isIntersecting: boolean) => {
         if (observerCallback && mockObserverInstance) {
           observerCallback(
-            [{ isIntersecting, target: ref.current } as any],
-            mockObserverInstance
+            [{ isIntersecting, target: ref.current as unknown as Element } as Partial<IntersectionObserverEntry>],
+            mockObserverInstance as unknown as IntersectionObserver
           );
         }
       }
@@ -77,13 +83,13 @@ describe('useInView Hook', () => {
   }
 
   it('should initialize with false state', () => {
-    const { result } = setupHook();
+    const { result } = useHookHarness();
     assert.strictEqual(result.isInView, false);
     assert.ok(result.ref.current);
   });
 
   it('should start observing on mount', () => {
-    const { useEffect, ref } = setupHook();
+    const { useEffect, ref } = useHookHarness();
 
     // useEffect should be called
     assert.strictEqual(useEffect.mock.calls.length, 1);
@@ -95,7 +101,7 @@ describe('useInView Hook', () => {
   });
 
   it('should set state to true when intersecting', () => {
-    const { setState, triggerIntersection } = setupHook();
+    const { setState, triggerIntersection } = useHookHarness();
 
     triggerIntersection(true);
 
@@ -104,7 +110,7 @@ describe('useInView Hook', () => {
   });
 
   it('should set state to false when not intersecting', () => {
-    const { setState, triggerIntersection } = setupHook();
+    const { setState, triggerIntersection } = useHookHarness();
 
     // First intersect to set true (though our mock useState doesn't update state returned by hook, we check calls)
     triggerIntersection(true);
@@ -117,7 +123,7 @@ describe('useInView Hook', () => {
   });
 
   it('should respect "once" option', () => {
-    const { setState, triggerIntersection } = setupHook({ once: true });
+    const { setState, triggerIntersection } = useHookHarness({ once: true });
 
     triggerIntersection(true);
 
@@ -125,6 +131,7 @@ describe('useInView Hook', () => {
     assert.strictEqual(setState.mock.calls[0].arguments[0], true);
 
     // Should verify disconnect was called
+    assert.ok(mockObserverInstance);
     assert.strictEqual(mockObserverInstance.disconnect.mock.calls.length, 1);
 
     // Subsequent intersection changes shouldn't matter if disconnected,
@@ -142,7 +149,7 @@ describe('useInView Hook', () => {
   });
 
   it('should disconnect observer on unmount', () => {
-    const { unmount } = setupHook();
+    const { unmount } = useHookHarness();
 
     assert.ok(mockObserverInstance);
     // Initial disconnect might be called if we had previous tests leaking, but beforeEach handles it.

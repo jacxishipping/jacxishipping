@@ -1,10 +1,10 @@
 'use client';
 import { formatMoney as formatCurrency } from '@/lib/format';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, useMemo } from 'react';
+import { useCallback, useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Clock, AlertCircle, TrendingUp } from 'lucide-react';
 import { Button, Breadcrumbs, PageHeader, DashboardPageSkeleton } from '@/components/design-system';
@@ -59,20 +59,11 @@ export default function AgingReportPage() {
   const [loading, setLoading] = useState(true);
   const [selectedBucket, setSelectedBucket] = useState<'current' | 'aging30' | 'aging60' | 'aging90'>('current');
 
-  useEffect(() => {
-    if (status === 'loading') return;
-    if (!session || session.user?.role !== 'admin') {
-      router.replace('/dashboard');
-      return;
-    }
-    fetchReport();
-  }, [session, status, router]);
-
-  const fetchReport = async () => {
+  const fetchReport = useCallback(async () => {
     try {
       setLoading(true);
       const response = await fetch('/api/reports/due-aging');
-      
+
       if (!response.ok) {
         throw new Error('Failed to fetch aging report');
       }
@@ -84,7 +75,30 @@ export default function AgingReportPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (status === 'loading') return;
+    if (!session || session.user?.role !== 'admin') {
+      router.replace('/dashboard');
+      return;
+    }
+    // Fetching an async resource; state updates happen in the promise callbacks.
+    void (async () => {
+      try {
+        const response = await fetch('/api/reports/due-aging');
+        if (!response.ok) {
+          throw new Error('Failed to fetch aging report');
+        }
+        const data = await response.json();
+        setReport(data);
+      } catch (error) {
+        console.error('Error fetching aging report:', error);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [session, status, router]);
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
@@ -118,7 +132,7 @@ export default function AgingReportPage() {
       render: (_, shipment) => (
         <Link
           href={`/dashboard/shipments/${shipment.id}`}
-          className="text-[var(--accent-gold)] hover:underline"
+          className="text-[var(--accent-gold-text)] hover:underline"
         >
           {shipment.trackingNumber || '—'}
         </Link>
@@ -219,21 +233,22 @@ export default function AgingReportPage() {
           title="Due Aging Report"
           description="Track overdue payments and accounts receivable by age bucket"
           actions={
-            <Link href="/dashboard/finance/reports">
-              <Button variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>
+            <Button href="/dashboard/finance/reports" variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>
                 Back
               </Button>
-            </Link>
           }
         />
 
         {/* Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Current (0-30 days) */}
-          <button
+          <Button
+            type="button"
+            variant="outline"
+            aria-pressed={selectedBucket === 'current'}
             onClick={() => setSelectedBucket('current')}
-            className={`text-left p-4 rounded-xl border-2 transition-all ${
-              selectedBucket === 'current' ? 'border-[var(--success)] bg-[rgba(var(--success-rgb),0.08)]' : 'border-[var(--border)] bg-[var(--panel)] hover:border-[rgba(var(--success-rgb),0.5)]'
+            className={`!h-auto !justify-start !rounded-xl !border-2 !p-4 !text-left !text-sm !font-normal !shadow-none !transition-all ${
+              selectedBucket === 'current' ? '!border-[var(--success)] !bg-[rgba(var(--success-rgb),0.08)]' : '!border-[var(--border)] !bg-[var(--panel)] hover:!border-[rgba(var(--success-rgb),0.5)]'
             }`}
           >
             <div className="flex items-center justify-between mb-2">
@@ -251,13 +266,16 @@ export default function AgingReportPage() {
             <p className="text-xs text-[var(--text-secondary)] mt-1">
               {report.summary.buckets.current.count} shipments
             </p>
-          </button>
+          </Button>
 
           {/* Aging 31-60 days */}
-          <button
+          <Button
+            type="button"
+            variant="outline"
+            aria-pressed={selectedBucket === 'aging30'}
             onClick={() => setSelectedBucket('aging30')}
-            className={`text-left p-4 rounded-xl border-2 transition-all ${
-              selectedBucket === 'aging30' ? 'border-[var(--warning)] bg-[rgba(var(--warning-rgb),0.08)]' : 'border-[var(--border)] bg-[var(--panel)] hover:border-[rgba(var(--warning-rgb),0.5)]'
+            className={`!h-auto !justify-start !rounded-xl !border-2 !p-4 !text-left !text-sm !font-normal !shadow-none !transition-all ${
+              selectedBucket === 'aging30' ? '!border-[var(--warning)] !bg-[rgba(var(--warning-rgb),0.08)]' : '!border-[var(--border)] !bg-[var(--panel)] hover:!border-[rgba(var(--warning-rgb),0.5)]'
             }`}
           >
             <div className="flex items-center justify-between mb-2">
@@ -275,13 +293,16 @@ export default function AgingReportPage() {
             <p className="text-xs text-[var(--text-secondary)] mt-1">
               {report.summary.buckets.aging30.count} shipments
             </p>
-          </button>
+          </Button>
 
           {/* Aging 61-90 days */}
-          <button
+          <Button
+            type="button"
+            variant="outline"
+            aria-pressed={selectedBucket === 'aging60'}
             onClick={() => setSelectedBucket('aging60')}
-            className={`text-left p-4 rounded-xl border-2 transition-all ${
-              selectedBucket === 'aging60' ? 'border-[var(--warning)] bg-[rgba(var(--warning-rgb),0.08)]' : 'border-[var(--border)] bg-[var(--panel)] hover:border-[rgba(var(--warning-rgb),0.5)]'
+            className={`!h-auto !justify-start !rounded-xl !border-2 !p-4 !text-left !text-sm !font-normal !shadow-none !transition-all ${
+              selectedBucket === 'aging60' ? '!border-[var(--warning)] !bg-[rgba(var(--warning-rgb),0.08)]' : '!border-[var(--border)] !bg-[var(--panel)] hover:!border-[rgba(var(--warning-rgb),0.5)]'
             }`}
           >
             <div className="flex items-center justify-between mb-2">
@@ -299,13 +320,16 @@ export default function AgingReportPage() {
             <p className="text-xs text-[var(--text-secondary)] mt-1">
               {report.summary.buckets.aging60.count} shipments
             </p>
-          </button>
+          </Button>
 
           {/* Aging 90+ days */}
-          <button
+          <Button
+            type="button"
+            variant="outline"
+            aria-pressed={selectedBucket === 'aging90'}
             onClick={() => setSelectedBucket('aging90')}
-            className={`text-left p-4 rounded-xl border-2 transition-all ${
-              selectedBucket === 'aging90' ? 'border-[var(--error)] bg-[rgba(var(--error-rgb),0.08)]' : 'border-[var(--border)] bg-[var(--panel)] hover:border-[rgba(var(--error-rgb),0.5)]'
+            className={`!h-auto !justify-start !rounded-xl !border-2 !p-4 !text-left !text-sm !font-normal !shadow-none !transition-all ${
+              selectedBucket === 'aging90' ? '!border-[var(--error)] !bg-[rgba(var(--error-rgb),0.08)]' : '!border-[var(--border)] !bg-[var(--panel)] hover:!border-[rgba(var(--error-rgb),0.5)]'
             }`}
           >
             <div className="flex items-center justify-between mb-2">
@@ -323,7 +347,7 @@ export default function AgingReportPage() {
             <p className="text-xs text-[var(--text-secondary)] mt-1">
               {report.summary.buckets.aging90.count} shipments
             </p>
-          </button>
+          </Button>
         </div>
 
         {/* Total Summary Panel */}
@@ -338,7 +362,7 @@ export default function AgingReportPage() {
                 Across {report.summary.totalShipments} shipments
               </p>
             </div>
-            <TrendingUp className="w-10 h-10 text-[var(--accent-gold)] opacity-70" />
+            <TrendingUp className="w-10 h-10 text-[var(--accent-gold-text)] opacity-70" />
           </div>
         </DashboardPanel>
 

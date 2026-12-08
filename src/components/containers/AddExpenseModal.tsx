@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { DollarSign } from 'lucide-react';
 import { Button, FormField, Modal, Select, toast } from '@/components/design-system';
 
@@ -60,11 +60,14 @@ export default function AddExpenseModal({
 	const [formData, setFormData] = useState(createInitialForm(initialExpense));
 	const isEditing = Boolean(initialExpense?.id);
 
-	useEffect(() => {
-		if (open) {
-			setFormData(createInitialForm(initialExpense));
-		}
-	}, [initialExpense, open]);
+	// Reset the form whenever the modal transitions to open (or the expense
+	// being edited changes while it is open). This is a render-phase state
+	// adjustment rather than an effect, so no extra render pass is committed.
+	const [formSource, setFormSource] = useState({ open, initialExpense });
+	if (formSource.open !== open || formSource.initialExpense !== initialExpense) {
+		setFormSource({ open, initialExpense });
+		if (open) setFormData(createInitialForm(initialExpense));
+	}
 
 	const handleChange = useCallback((field: string, value: string) => {
 		setFormData((prev) => ({ ...prev, [field]: value }));

@@ -31,11 +31,14 @@ import {
 import {
   PageHeader,
   Button,
+  BareSelect,
   DashboardPageSkeleton,
+  FormField,
   StatsCard,
   StatusBadge,
   toast,
 } from '@/components/design-system';
+import { DataTable } from '@/components/ui/DataTable';
 import {
   DashboardGrid,
   DashboardPanel,
@@ -56,7 +59,7 @@ type McpTool = {
   category: 'Search' | 'Tracking' | 'Operations' | 'Analytics' | 'Quotes';
   description: string;
   parameters: McpParameter[];
-  sampleArgs: Record<string, any>;
+  sampleArgs: Record<string, unknown>;
 };
 
 type McpResource = {
@@ -154,7 +157,7 @@ export default function McpDashboardPage() {
 
   // Playground state
   const [selectedToolName, setSelectedToolName] = useState<string>('search_vin');
-  const [toolArgs, setToolArgs] = useState<Record<string, any>>({
+  const [toolArgs, setToolArgs] = useState<Record<string, unknown>>({
     vin: 'JTEBU5JR4A5011946',
     includeTracking: true,
   });
@@ -163,7 +166,7 @@ export default function McpDashboardPage() {
     toolName: string;
     durationMs: number;
     summary: string;
-    result: any;
+    result: unknown;
   } | null>(null);
 
   // Security & Google OAuth state
@@ -193,8 +196,8 @@ export default function McpDashboardPage() {
         setGoogleClientSecretInput(json.settings.googleClientSecret || '');
         setAllowedDomainsInput(json.settings.allowedGoogleDomains || '*');
       }
-    } catch (err: any) {
-      toast.error(err?.message || 'Failed to load MCP dashboard');
+    } catch (err) {
+      toast.error((err instanceof Error && err.message) || 'Failed to load MCP dashboard');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -207,7 +210,10 @@ export default function McpDashboardPage() {
       router.replace('/dashboard');
       return;
     }
-    void fetchMcpDashboard();
+    const timer = setTimeout(() => {
+      void fetchMcpDashboard();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [canAccessMcp, fetchMcpDashboard, router, session, status]);
 
   const handleSelectTool = (tool: McpTool) => {
@@ -241,8 +247,8 @@ export default function McpDashboardPage() {
         setData({ ...data, logs: json.logs });
       }
       toast.success(`Executed ${selectedToolName} in ${json.durationMs}ms`);
-    } catch (err: any) {
-      toast.error(err?.message || 'Failed to execute MCP tool');
+    } catch (err) {
+      toast.error((err instanceof Error && err.message) || 'Failed to execute MCP tool');
     } finally {
       setExecutingTool(false);
     }
@@ -268,8 +274,8 @@ export default function McpDashboardPage() {
       }
       setShowApiKey(true);
       toast.success('Generated new MCP API key');
-    } catch (err: any) {
-      toast.error(err?.message || 'Failed to rotate API key');
+    } catch (err) {
+      toast.error((err instanceof Error && err.message) || 'Failed to rotate API key');
     } finally {
       setRotatingKey(false);
     }
@@ -305,8 +311,8 @@ export default function McpDashboardPage() {
         });
       }
       toast.success('MCP Gateway settings updated');
-    } catch (err: any) {
-      toast.error(err?.message || 'Failed to update settings');
+    } catch (err) {
+      toast.error((err instanceof Error && err.message) || 'Failed to update settings');
     } finally {
       setSavingSettings(false);
     }
@@ -431,19 +437,17 @@ export default function McpDashboardPage() {
         ].map((tab) => {
           const active = activeTab === tab.id;
           return (
-            <button
+            <Button
               key={tab.id}
               type="button"
+              variant={active ? 'primary' : 'outline'}
+              size="sm"
+              icon={tab.icon}
+              aria-pressed={active}
               onClick={() => setActiveTab(tab.id as ActiveTab)}
-              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all ${
-                active
-                  ? 'bg-[var(--accent-gold)] text-white shadow-sm'
-                  : 'bg-[var(--panel)] text-[var(--text-secondary)] border border-[var(--border)] hover:border-[var(--accent-gold)]/40 hover:text-[var(--text-primary)]'
-              }`}
             >
-              {tab.icon}
               {tab.label}
-            </button>
+            </Button>
           );
         })}
       </div>
@@ -463,17 +467,19 @@ export default function McpDashboardPage() {
                 {data.tools.map((tool) => {
                   const isSelected = tool.name === selectedToolName;
                   return (
-                    <button
+                    <Button
                       key={tool.name}
                       type="button"
+                      variant="ghost"
+                      aria-pressed={isSelected}
                       onClick={() => handleSelectTool(tool)}
-                      className={`w-full text-left rounded-xl p-3 border transition-all ${
+                      className={`!h-auto w-full !justify-start !rounded-xl !p-3 !text-left !font-normal ${
                         isSelected
-                          ? 'border-[var(--accent-gold)] bg-[rgba(var(--accent-gold-rgb),0.08)]'
-                          : 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--accent-gold)]/40'
+                          ? '!border-[var(--accent-gold)] !bg-[rgba(var(--accent-gold-rgb),0.08)]'
+                          : '!border-[var(--border)] !bg-[var(--background)] hover:!border-[var(--accent-gold)]/40'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex w-full items-center justify-between gap-2">
                         <span className="font-mono text-xs font-semibold text-[var(--text-primary)]">
                           {tool.name}()
                         </span>
@@ -484,7 +490,7 @@ export default function McpDashboardPage() {
                       <p className="mt-1 text-xs text-[var(--text-secondary)] line-clamp-2">
                         {tool.description}
                       </p>
-                    </button>
+                    </Button>
                   );
                 })}
               </div>
@@ -515,7 +521,10 @@ export default function McpDashboardPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {selectedTool.parameters.map((param) => (
                       <div key={param.name} className="space-y-1.5">
-                        <label className="flex items-center justify-between text-xs font-semibold text-[var(--text-primary)]">
+                        <label
+                          htmlFor={`tool-param-${param.name}`}
+                          className="flex items-center justify-between text-xs font-semibold text-[var(--text-primary)]"
+                        >
                           <span className="font-mono">
                             {param.name}
                             {param.required && (
@@ -527,7 +536,9 @@ export default function McpDashboardPage() {
                           </span>
                         </label>
                         {param.type === 'boolean' ? (
-                          <select
+                          <BareSelect
+                            id={`tool-param-${param.name}`}
+                            aria-label={param.name}
                             value={String(toolArgs[param.name] ?? true)}
                             onChange={(e) =>
                               setToolArgs({
@@ -535,15 +546,18 @@ export default function McpDashboardPage() {
                                 [param.name]: e.target.value === 'true',
                               })
                             }
-                            className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none"
-                          >
-                            <option value="true">true</option>
-                            <option value="false">false</option>
-                          </select>
+                            size="medium"
+                            options={[
+                              { value: 'true', label: 'true' },
+                              { value: 'false', label: 'false' },
+                            ]}
+                          />
                         ) : (
-                          <input
+                          <FormField
+                            id={`tool-param-${param.name}`}
+                            aria-label={param.name}
                             type={param.type === 'number' ? 'number' : 'text'}
-                            value={toolArgs[param.name] ?? ''}
+                            value={String(toolArgs[param.name] ?? '')}
                             placeholder={param.description}
                             onChange={(e) =>
                               setToolArgs({
@@ -554,7 +568,7 @@ export default function McpDashboardPage() {
                                     : e.target.value,
                               })
                             }
-                            className="w-full rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none"
+                            size="medium"
                           />
                         )}
                         <p className="text-[11px] text-[var(--text-secondary)]">
@@ -658,23 +672,25 @@ export default function McpDashboardPage() {
             ].map((item) => {
               const active = selectedPlatform === item.id;
               return (
-                <button
+                <Button
                   key={item.id}
                   type="button"
+                  variant="ghost"
+                  aria-pressed={active}
                   onClick={() => setSelectedPlatform(item.id as AgentPlatform)}
-                  className={`flex flex-col justify-between rounded-2xl border p-4 text-left transition-all ${
+                  className={`!flex !h-auto !flex-col !items-stretch !justify-between !rounded-2xl !border !p-4 !text-left !font-normal ${
                     active
-                      ? 'border-[var(--accent-gold)] bg-[rgba(var(--accent-gold-rgb),0.08)] shadow-sm'
-                      : 'border-[var(--border)] bg-[var(--panel)] hover:border-[var(--accent-gold)]/40'
+                      ? '!border-[var(--accent-gold)] !bg-[rgba(var(--accent-gold-rgb),0.08)]'
+                      : '!border-[var(--border)] !bg-[var(--panel)] hover:!border-[var(--accent-gold)]/40'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="rounded-md bg-[var(--background)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-gold)] border border-[var(--border)]">
+                  <div className="flex w-full items-center justify-between">
+                    <span className="rounded-md bg-[var(--background)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-gold-text)] border border-[var(--border)]">
                       {item.badge}
                     </span>
-                    <Sparkles className="h-4 w-4 text-[var(--accent-gold)]" />
+                    <Sparkles className="h-4 w-4 text-[var(--accent-gold-text)]" />
                   </div>
-                  <div className="mt-3">
+                  <div className="mt-3 w-full">
                     <div className="font-semibold text-sm text-[var(--text-primary)]">
                       {item.title}
                     </div>
@@ -682,7 +698,7 @@ export default function McpDashboardPage() {
                       {item.subtitle}
                     </div>
                   </div>
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -717,9 +733,9 @@ export default function McpDashboardPage() {
             >
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div className="space-y-4">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                     Method A: Custom GPT Actions (Recommended)
-                  </h4>
+                  </h2>
                   <ol className="list-decimal list-inside space-y-2.5 text-sm text-[var(--text-primary)]">
                     <li>
                       Open <strong>ChatGPT</strong> → <strong>Explore GPTs</strong> →{' '}
@@ -760,9 +776,9 @@ export default function McpDashboardPage() {
                 </div>
 
                 <div className="space-y-4">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                     Method B: Official Plugin Manifest (/.well-known/ai-plugin.json)
-                  </h4>
+                  </h2>
                   <p className="text-sm text-[var(--text-secondary)]">
                     Plugin stores and frameworks (ChatGPT Plugins, LibreChat, Dify,
                     LangChain, Flowise) automatically discover your plugin from:
@@ -1115,42 +1131,57 @@ response = client.chat.completions.create(
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <label className="block text-xs font-semibold text-[var(--text-primary)]">
+                    <label
+                      htmlFor="google-client-id"
+                      className="block text-xs font-semibold text-[var(--text-primary)]"
+                    >
                       Google Client ID (GOOGLE_CLIENT_ID)
                     </label>
-                    <input
+                    <FormField
+                      id="google-client-id"
                       type="text"
                       value={googleClientIdInput}
                       onChange={(e) => setGoogleClientIdInput(e.target.value)}
                       placeholder="xxxx.apps.googleusercontent.com"
-                      className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-xs font-mono text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none"
+                      className="!bg-[var(--background)] font-mono"
+                      size="small"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="block text-xs font-semibold text-[var(--text-primary)]">
+                    <label
+                      htmlFor="google-client-secret"
+                      className="block text-xs font-semibold text-[var(--text-primary)]"
+                    >
                       Google Client Secret (GOOGLE_CLIENT_SECRET)
                     </label>
-                    <input
+                    <FormField
+                      id="google-client-secret"
                       type="password"
                       value={googleClientSecretInput}
                       onChange={(e) => setGoogleClientSecretInput(e.target.value)}
                       placeholder="GOCSPX-••••••••••••••••"
-                      className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-xs font-mono text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none"
+                      className="!bg-[var(--background)] font-mono"
+                      size="small"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
                   <div className="space-y-1">
-                    <label className="block text-xs font-semibold text-[var(--text-primary)]">
+                    <label
+                      htmlFor="allowed-google-domains"
+                      className="block text-xs font-semibold text-[var(--text-primary)]"
+                    >
                       Allowed Google Domains / Emails
                     </label>
-                    <input
+                    <FormField
+                      id="allowed-google-domains"
                       type="text"
                       value={allowedDomainsInput}
                       onChange={(e) => setAllowedDomainsInput(e.target.value)}
                       placeholder="* or jacxishipping.com, gmail.com"
-                      className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-xs font-mono text-[var(--text-primary)] focus:border-[var(--accent-gold)] focus:outline-none"
+                      className="!bg-[var(--background)] font-mono"
+                      size="small"
                     />
                   </div>
                   <div className="flex items-center gap-2">
@@ -1247,17 +1278,19 @@ response = client.chat.completions.create(
               description="Choose whether external AI agents must present a valid API key or customer login code."
             >
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  aria-pressed={data.settings.authMode === 'required'}
                   onClick={() => handleUpdateSettings({ authMode: 'required' })}
-                  className={`flex flex-col rounded-xl border p-4 text-left transition-all ${
+                  className={`!flex !h-auto !flex-col !items-stretch !rounded-xl !border !p-4 !text-left !font-normal ${
                     data.settings.authMode === 'required'
-                      ? 'border-[var(--accent-gold)] bg-[rgba(var(--accent-gold-rgb),0.08)]'
-                      : 'border-[var(--border)] bg-[var(--background)]'
+                      ? '!border-[var(--accent-gold)] !bg-[rgba(var(--accent-gold-rgb),0.08)]'
+                      : '!border-[var(--border)] !bg-[var(--background)]'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <Lock className="h-5 w-5 text-[var(--accent-gold)]" />
+                  <div className="flex w-full items-center justify-between">
+                    <Lock className="h-5 w-5 text-[var(--accent-gold-text)]" />
                     {data.settings.authMode === 'required' && (
                       <StatusBadge status="success" label="ACTIVE" />
                     )}
@@ -1268,18 +1301,20 @@ response = client.chat.completions.create(
                   <p className="mt-1 text-xs text-[var(--text-secondary)]">
                     All MCP and AI endpoints require a valid Bearer token, X-API-Key header, or customer login code.
                   </p>
-                </button>
+                </Button>
 
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  aria-pressed={data.settings.authMode === 'optional'}
                   onClick={() => handleUpdateSettings({ authMode: 'optional' })}
-                  className={`flex flex-col rounded-xl border p-4 text-left transition-all ${
+                  className={`!flex !h-auto !flex-col !items-stretch !rounded-xl !border !p-4 !text-left !font-normal ${
                     data.settings.authMode === 'optional'
-                      ? 'border-[var(--accent-gold)] bg-[rgba(var(--accent-gold-rgb),0.08)]'
-                      : 'border-[var(--border)] bg-[var(--background)]'
+                      ? '!border-[var(--accent-gold)] !bg-[rgba(var(--accent-gold-rgb),0.08)]'
+                      : '!border-[var(--border)] !bg-[var(--background)]'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex w-full items-center justify-between">
                     <Unlock className="h-5 w-5 text-[var(--warning)]" />
                     {data.settings.authMode === 'optional' && (
                       // Round 3 C-4: a warning-coloured pill must not say
@@ -1294,7 +1329,7 @@ response = client.chat.completions.create(
                   <p className="mt-1 text-xs text-[var(--text-secondary)]">
                     Allows public chatbots to query VIN and container tracking without requiring an API key header.
                   </p>
-                </button>
+                </Button>
               </div>
             </DashboardPanel>
           </div>
@@ -1384,49 +1419,28 @@ response = client.chat.completions.create(
                 No MCP activity recorded yet. Run a tool in the Playground tab to see live logs.
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-sm">
-                  <thead>
-                    <tr className="border-b border-[var(--border)] text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                      <th className="py-3 px-4">Timestamp</th>
-                      <th className="py-3 px-4">Tool / Feature</th>
-                      <th className="py-3 px-4">Source</th>
-                      <th className="py-3 px-4">Query / Input</th>
-                      <th className="py-3 px-4">Result Summary</th>
-                      <th className="py-3 px-4">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--border)]">
-                    {data.logs.map((log) => (
-                      <tr key={log.id} className="hover:bg-[var(--background)]/60">
-                        <td className="py-3 px-4 text-xs text-[var(--text-secondary)] whitespace-nowrap">
-                          {new Date(log.createdAt).toLocaleString()}
-                        </td>
-                        <td className="py-3 px-4 font-mono text-xs font-semibold text-[var(--text-primary)]">
-                          {log.model || log.feature}
-                        </td>
-                        <td className="py-3 px-4 text-xs text-[var(--text-secondary)]">
-                          {log.provider}
-                        </td>
-                        <td className="py-3 px-4 font-mono text-xs text-[var(--text-primary)] max-w-xs truncate">
-                          {log.prompt}
-                        </td>
-                        <td className="py-3 px-4 text-xs text-[var(--text-secondary)]">
-                          {log.response}
-                        </td>
-                        <td className="py-3 px-4">
-                          {/* Round 3 C-1: badges inside tables are sm. */}
-                          <StatusBadge
-                            size="sm"
-                            status={log.status === 'SUCCESS' ? 'success' : 'error'}
-                            label={log.status}
-                          />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <DataTable
+                data={data.logs}
+                keyField="id"
+                showToolbar={false}
+                showFooter={false}
+                zebraStripes={false}
+                enableColumnVisibility={false}
+                forceTableView
+                columns={[
+                  { key: 'createdAt', header: 'Timestamp', render: (_, log) => <span className="whitespace-nowrap text-xs text-[var(--text-secondary)]">{new Date(log.createdAt).toLocaleString()}</span> },
+                  { key: 'model', header: 'Tool / Feature', render: (_, log) => <span className="font-mono text-xs font-semibold text-[var(--text-primary)]">{log.model || log.feature}</span> },
+                  { key: 'provider', header: 'Source', render: (_, log) => <span className="text-xs text-[var(--text-secondary)]">{log.provider}</span> },
+                  { key: 'prompt', header: 'Query / Input', className: 'max-w-xs', render: (_, log) => <span className="block max-w-xs truncate font-mono text-xs text-[var(--text-primary)]">{log.prompt}</span> },
+                  { key: 'response', header: 'Result Summary', render: (_, log) => <span className="text-xs text-[var(--text-secondary)]">{log.response}</span> },
+                  {
+                    key: 'status',
+                    header: 'Status',
+                    // Round 3 C-1: badges inside tables are sm.
+                    render: (_, log) => <StatusBadge size="sm" status={log.status === 'SUCCESS' ? 'success' : 'error'} label={log.status} />,
+                  },
+                ]}
+              />
             )}
           </DashboardPanel>
 
@@ -1446,7 +1460,7 @@ response = client.chat.completions.create(
                       <span className="font-semibold text-sm text-[var(--text-primary)]">
                         {res.name}
                       </span>
-                      <code className="text-xs font-mono text-[var(--accent-gold)]">
+                      <code className="text-xs font-mono text-[var(--accent-gold-text)]">
                         {res.uri}
                       </code>
                     </div>

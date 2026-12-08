@@ -77,7 +77,7 @@ function CollapsibleSection({
         className="w-full flex items-center justify-between px-4 py-3.5 text-left active:bg-[var(--background)] transition-colors"
       >
         <div className="flex items-center gap-2.5">
-          <span className="text-[var(--accent-gold)]">{icon}</span>
+          <span className="text-[var(--accent-gold-text)]">{icon}</span>
           <span className="text-sm font-semibold text-[var(--text-primary)]">{title}</span>
         </div>
         {open ? (
@@ -145,7 +145,7 @@ export default function ShipmentMobileDetail({
       {/* Back Navigation */}
       <Link
         href="/dashboard/shipments"
-        className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--accent-gold)] transition-colors"
+        className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] hover:text-[var(--accent-gold-text)] transition-colors"
       >
         <ArrowLeft className="h-3.5 w-3.5" />
         Back to Shipments
@@ -242,7 +242,7 @@ export default function ShipmentMobileDetail({
             value={
               <button
                 onClick={() => copyToClipboard(shipment.vehicleVIN!, 'VIN')}
-                className="inline-flex items-center gap-1 text-[var(--accent-gold)] hover:underline"
+                className="inline-flex items-center gap-1 text-[var(--accent-gold-text)] hover:underline"
               >
                 {shipment.vehicleVIN}
                 <Copy className="h-3 w-3" />
@@ -301,7 +301,7 @@ export default function ShipmentMobileDetail({
             <DetailRow
               label="Email"
               value={
-                <a href={`mailto:${shipment.user.email}`} className="text-[var(--accent-gold)] hover:underline">
+                <a href={`mailto:${shipment.user.email}`} className="text-[var(--accent-gold-text)] hover:underline">
                   {shipment.user.email}
                 </a>
               }
@@ -312,7 +312,7 @@ export default function ShipmentMobileDetail({
             <DetailRow
               label="Phone"
               value={
-                <a href={`tel:${shipment.user.phone}`} className="text-[var(--accent-gold)] hover:underline">
+                <a href={`tel:${shipment.user.phone}`} className="text-[var(--accent-gold-text)] hover:underline">
                   {shipment.user.phone}
                 </a>
               }
@@ -360,7 +360,7 @@ export default function ShipmentMobileDetail({
               value={
                 <button
                   onClick={() => copyToClipboard(shipment.container!.containerNumber!, 'Container')}
-                  className="inline-flex items-center gap-1 text-[var(--accent-gold)] hover:underline"
+                  className="inline-flex items-center gap-1 text-[var(--accent-gold-text)] hover:underline"
                 >
                   {shipment.container.containerNumber}
                   <Copy className="h-3 w-3" />
@@ -441,7 +441,7 @@ export default function ShipmentMobileDetail({
               rel="noopener noreferrer"
               className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] mb-2 last:mb-0 active:bg-[var(--panel)] transition-colors"
             >
-              <FileText className="h-4 w-4 text-[var(--accent-gold)] shrink-0" />
+              <FileText className="h-4 w-4 text-[var(--accent-gold-text)] shrink-0" />
               <span className="text-xs text-[var(--text-primary)] flex-1 truncate">
                 {doc.name || 'Document'}
               </span>
@@ -468,7 +468,7 @@ export default function ShipmentMobileDetail({
             href={`/dashboard/shipments/${shipment.id}?tab=map`}
             className="flex flex-col items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 hover:border-[var(--accent-gold)]/40 transition-all text-center"
           >
-            <MapPin className="h-5 w-5 text-[var(--accent-gold)]" />
+            <MapPin className="h-5 w-5 text-[var(--accent-gold-text)]" />
             <span className="text-xs text-[var(--text-primary)]">Live Map</span>
           </Link>
           <Link

@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { JXBox } from "@jacxishippingorg/jx-ui-react";
+import { JXBox } from "@/components/design-system/JxCompat";
 import { JacxiButton } from '@/components/design-system/JacxiButton';
 import { Bookmark, Plus, X, Check } from 'lucide-react';
-import { Button } from '@/components/design-system';
+import { Button, FormField } from '@/components/design-system';
 
 export interface FilterPreset<T = Record<string, any>> {
   id: string;
@@ -18,6 +18,7 @@ interface SavedFilterPresetsProps<T extends Record<string, any>> {
   currentFilters: T;
   onApplyPreset: (filters: T) => void;
   defaultPresets?: FilterPreset<T>[];
+  presentation?: 'inline' | 'menu';
 }
 
 const EMPTY_DEFAULT_PRESETS: FilterPreset<any>[] = [];
@@ -27,28 +28,34 @@ export function SavedFilterPresets<T extends Record<string, any>>({
   currentFilters,
   onApplyPreset,
   defaultPresets = EMPTY_DEFAULT_PRESETS,
+  presentation = 'inline',
 }: SavedFilterPresetsProps<T>) {
   const [presets, setPresets] = useState<FilterPreset<T>[]>([]);
   const [activePresetId, setActivePresetId] = useState<string | null>(null);
   const [isAdding, setIsAdding] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [newPresetName, setNewPresetName] = useState('');
 
   // Load presets from localStorage
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(`jacxi_filter_presets_${storageKey}`);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        const userCustomPresets = Array.isArray(parsed)
-          ? parsed.filter((p: FilterPreset<T>) => !p.isDefault)
-          : [];
-        setPresets([...defaultPresets, ...userCustomPresets]);
-      } else {
+    const loadPresets = () => {
+      try {
+        const stored = localStorage.getItem(`jacxi_filter_presets_${storageKey}`);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          const userCustomPresets = Array.isArray(parsed)
+            ? parsed.filter((p: FilterPreset<T>) => !p.isDefault)
+            : [];
+          setPresets([...defaultPresets, ...userCustomPresets]);
+        } else {
+          setPresets(defaultPresets);
+        }
+      } catch {
         setPresets(defaultPresets);
       }
-    } catch {
-      setPresets(defaultPresets);
-    }
+    };
+
+    loadPresets();
   }, [storageKey, defaultPresets]);
 
   // Save to localStorage
@@ -78,7 +85,7 @@ export function SavedFilterPresets<T extends Record<string, any>>({
     setIsAdding(false);
   };
 
-  const handleDeletePreset = (id: string, e: React.MouseEvent) => {
+  const handleDeletePreset = (id: string, e: React.MouseEvent | React.KeyboardEvent) => {
     e.stopPropagation();
     const updated = presets.filter((p) => p.id !== id);
     persistPresets(updated);
@@ -87,15 +94,15 @@ export function SavedFilterPresets<T extends Record<string, any>>({
     }
   };
 
-  return (
+  const presetList = (
     <JXBox
       padding="none"
       border={false}
-      className="hidden sm:flex items-center gap-2 flex-wrap py-1 !rounded-none !bg-transparent"
+      className={`${presentation === 'menu' ? 'flex' : 'hidden sm:flex'} items-center gap-2 flex-wrap py-1 !rounded-none !bg-transparent`}
       style={{ fontFamily: 'inherit' }}
     >
       <div className="flex items-center gap-1 mr-1">
-        <Bookmark size={14} style={{ color: 'var(--accent-gold)' }} />
+        <Bookmark size={14} style={{ color: 'var(--accent-gold-text)' }} />
         <span className="text-[0.75rem] font-bold text-[var(--text-secondary)]">
           Saved Views:
         </span>
@@ -103,12 +110,21 @@ export function SavedFilterPresets<T extends Record<string, any>>({
 
       {presets.map((preset) => {
         const isActive = activePresetId === preset.id;
+        const applyPreset = () => {
+          setActivePresetId(preset.id);
+          onApplyPreset(preset.filters);
+        };
         return (
           <div
             key={preset.id}
-            onClick={() => {
-              setActivePresetId(preset.id);
-              onApplyPreset(preset.filters);
+            role="button"
+            tabIndex={0}
+            onClick={applyPreset}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                applyPreset();
+              }
             }}
             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[0.75rem] font-semibold cursor-pointer transition-all duration-150 hover:-translate-y-px hover:border-[var(--accent-gold)]"
             style={{
@@ -120,7 +136,16 @@ export function SavedFilterPresets<T extends Record<string, any>>({
             <span>{preset.name}</span>
             {!preset.isDefault && (
               <span
+                role="button"
+                tabIndex={0}
+                aria-label={`Delete ${preset.name} view`}
                 onClick={(e) => handleDeletePreset(preset.id, e)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleDeletePreset(preset.id, e);
+                  }
+                }}
                 className="inline-flex items-center p-0.5 rounded opacity-70 hover:opacity-100 hover:bg-black/10"
               >
                 <X size={12} />
@@ -132,14 +157,16 @@ export function SavedFilterPresets<T extends Record<string, any>>({
 
       {isAdding ? (
         <form onSubmit={handleSaveCurrent} className="inline-flex items-center gap-1">
-          <input
+          <FormField
             type="text"
+            size="small"
+            aria-label="View name"
             placeholder="View name..."
             value={newPresetName}
             onChange={(e) => setNewPresetName(e.target.value)}
             autoFocus
+            className="text-xs"
             style={{
-              fontSize: '0.75rem',
               padding: '4px 8px',
               borderRadius: '6px',
               border: '1px solid var(--accent-gold)',
@@ -170,11 +197,38 @@ export function SavedFilterPresets<T extends Record<string, any>>({
           size="sm"
           onClick={() => setIsAdding(true)}
           icon={<Plus size={12} />}
-          className="!text-[0.72rem] !py-1 !px-2.5 !h-auto !rounded-lg !border-dashed"
+          className="!text-[0.75rem] !py-1 !px-2.5 !h-auto !rounded-lg !border-dashed"
         >
           Save Current Filter
         </Button>
       )}
     </JXBox>
   );
+
+  if (presentation === 'menu') {
+    return (
+      <div className="relative">
+        <Button
+          variant="outline"
+          size="sm"
+          aria-expanded={menuOpen}
+          aria-haspopup="menu"
+          icon={<Bookmark size={14} />}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          Saved
+        </Button>
+        {menuOpen && (
+          <div
+            role="menu"
+            className="absolute right-0 z-20 mt-1 w-[min(320px,80vw)] rounded-lg border border-[var(--border)] bg-[var(--panel)] p-2 shadow-lg"
+          >
+            {presetList}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return presetList;
 }

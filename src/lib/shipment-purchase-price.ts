@@ -12,6 +12,7 @@ export type SyncShipmentPurchasePriceInput = {
   vehicleLabel: string;
   vehicleVIN?: string | null;
   actorUserId: string;
+  paymentMode?: 'CASH' | 'DUE' | null;
 };
 
 export async function syncShipmentPurchasePriceEntries(
@@ -68,6 +69,29 @@ export async function syncShipmentPurchasePriceEntries(
         } as Prisma.InputJsonValue,
       },
     });
+
+    if (input.paymentMode === 'CASH') {
+      await db.ledgerEntry.create({
+        data: {
+          userId: input.userId,
+          shipmentId: input.shipmentId,
+          description: `Cash payment received for ${input.vehicleLabel}${vinSuffix}`,
+          type: 'CREDIT',
+          transactionInfoType: 'CAR_PAYMENT',
+          amount: purchaseAmount,
+          balance: 0,
+          createdBy: input.actorUserId,
+          notes: 'Auto-posted cash settlement from shipment purchase information',
+          metadata: {
+            isShipmentPurchasePayment: true,
+            ledgerCategory: 'PURCHASE_PRICE',
+            paymentType: 'payment_received',
+            paymentMode: 'CASH',
+            shipmentId: input.shipmentId,
+          } as Prisma.InputJsonValue,
+        },
+      });
+    }
 
     affectedUserIds.add(input.userId);
   }

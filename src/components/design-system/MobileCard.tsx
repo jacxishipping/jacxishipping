@@ -1,6 +1,6 @@
 'use client';
 
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { cn } from '@/lib/utils';
 
 interface MobileCardProps {

@@ -1,12 +1,11 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { 
   ArrowRight,
   BadgeDollarSign,
-  FileText, 
-  CheckCircle, 
+  CheckCircle,
   Container,
   RefreshCw,
   Search,
@@ -15,6 +14,7 @@ import {
   Plus, 
   Trash 
 } from 'lucide-react';
+import { Button, FormField } from '@/components/design-system';
 
 interface LogEntry {
   id: string;
@@ -50,7 +50,7 @@ export function ActivityLog({ logs }: ActivityLogProps) {
     return metadata as Record<string, unknown>;
   };
 
-  const getActionCategory = (action: string): ActivityCategory => {
+  const getActionCategory = useCallback((action: string): ActivityCategory => {
     switch (normalizeAction(action)) {
       case 'STATUS_CHANGE':
         return 'status';
@@ -71,9 +71,9 @@ export function ActivityLog({ logs }: ActivityLogProps) {
       default:
         return 'other';
     }
-  };
+  }, []);
 
-  const getActionMeta = (action: string) => {
+  const getActionMeta = useCallback((action: string) => {
     switch (normalizeAction(action)) {
       case 'CONTAINER_ASSIGNED':
         return {
@@ -127,7 +127,7 @@ export function ActivityLog({ logs }: ActivityLogProps) {
         return {
           label: 'Status Changed',
           color: 'rgba(var(--accent-gold-rgb), 0.14)',
-          textColor: 'var(--accent-gold)',
+          textColor: 'var(--accent-gold-text)',
         };
       case 'USER_REASSIGNED':
         return {
@@ -166,7 +166,7 @@ export function ActivityLog({ logs }: ActivityLogProps) {
           textColor: 'rgb(148, 163, 184)',
         };
     }
-  };
+  }, []);
 
   const getIcon = (action: string) => {
     switch (normalizeAction(action)) {
@@ -189,7 +189,7 @@ export function ActivityLog({ logs }: ActivityLogProps) {
       case 'EXPENSE_ADDED':
         return <BadgeDollarSign className="w-4 h-4 text-blue-500" />;
       case 'STATUS_CHANGE':
-        return <CheckCircle className="w-4 h-4 text-[var(--accent-gold)]" />;
+        return <CheckCircle className="w-4 h-4 text-[var(--accent-gold-text)]" />;
       case 'DELETE':
       case 'CONTAINER_REMOVED':
       case 'SHIPMENT_REMOVED':
@@ -231,7 +231,7 @@ export function ActivityLog({ logs }: ActivityLogProps) {
     return logDate >= threshold;
   };
 
-  const getMetadataSubtitles = (log: LogEntry) => {
+  const getMetadataSubtitles = useCallback((log: LogEntry) => {
     const metadata = getMetadataRecord(log.metadata);
     if (!metadata) {
       return [] as string[];
@@ -284,7 +284,7 @@ export function ActivityLog({ logs }: ActivityLogProps) {
     }
 
     return subtitles;
-  };
+  }, []);
 
   const formatTime = (isoString: string) => {
     return new Date(isoString).toLocaleString(undefined, {
@@ -311,13 +311,10 @@ export function ActivityLog({ logs }: ActivityLogProps) {
     }
 
     return Array.from(categories);
-  }, [logs]);
+  }, [logs, getActionCategory]);
 
-  useEffect(() => {
-    if (!availableCategories.includes(selectedCategory)) {
-      setSelectedCategory('all');
-    }
-  }, [availableCategories, selectedCategory]);
+  // A category that is no longer present falls back to 'all'.
+  const effectiveCategory = availableCategories.includes(selectedCategory) ? selectedCategory : 'all';
 
   useEffect(() => {
     if (typeof window === 'undefined') {
@@ -336,17 +333,20 @@ export function ActivityLog({ logs }: ActivityLogProps) {
         searchTerm?: string;
       };
 
-      if (parsed.selectedCategory) {
-        setSelectedCategory(parsed.selectedCategory);
-      }
+      const restoreSavedFilters = async () => {
+        if (parsed.selectedCategory) {
+          setSelectedCategory(parsed.selectedCategory);
+        }
 
-      if (parsed.selectedDateRange) {
-        setSelectedDateRange(parsed.selectedDateRange);
-      }
+        if (parsed.selectedDateRange) {
+          setSelectedDateRange(parsed.selectedDateRange);
+        }
 
-      if (typeof parsed.searchTerm === 'string') {
-        setSearchTerm(parsed.searchTerm);
-      }
+        if (typeof parsed.searchTerm === 'string') {
+          setSearchTerm(parsed.searchTerm);
+        }
+      };
+      void restoreSavedFilters();
     } catch {
       window.localStorage.removeItem(storageKey);
     }
@@ -371,7 +371,7 @@ export function ActivityLog({ logs }: ActivityLogProps) {
     const normalizedSearch = searchTerm.trim().toLowerCase();
 
     return logs.filter((log) => {
-      const categoryMatches = selectedCategory === 'all' || getActionCategory(log.action) === selectedCategory;
+      const categoryMatches = effectiveCategory === 'all' || getActionCategory(log.action) === effectiveCategory;
       const dateMatches = isLogInDateRange(log.timestamp, selectedDateRange);
       if (!categoryMatches || !dateMatches) {
         return false;
@@ -396,7 +396,7 @@ export function ActivityLog({ logs }: ActivityLogProps) {
 
       return searchableText.includes(normalizedSearch);
     });
-  }, [logs, searchTerm, selectedCategory, selectedDateRange]);
+  }, [logs, searchTerm, effectiveCategory, selectedDateRange, getActionCategory, getActionMeta, getMetadataSubtitles]);
 
   const renderValuePill = (value: string | null | undefined, variant: 'old' | 'new') => {
     if (!value) {
@@ -404,34 +404,52 @@ export function ActivityLog({ logs }: ActivityLogProps) {
     }
 
     return (
-      <span style={{height: 24, fontSize: '0.72rem', fontWeight: 600, backgroundColor: variant === 'old' ? 'rgba(239, 68, 68, 0.08)' : 'rgba(34, 197, 94, 0.08)', color: variant === 'old' ? 'rgb(248, 113, 113)' : 'rgb(74, 222, 128)', border: variant === 'old' ? '1px solid rgba(248, 113, 113, 0.18)' : '1px solid rgba(74, 222, 128, 0.18)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{value}</span>
+      <span style={{height: 24, fontWeight: 600, backgroundColor: variant === 'old' ? 'rgba(239, 68, 68, 0.08)' : 'rgba(34, 197, 94, 0.08)', color: variant === 'old' ? 'rgb(248, 113, 113)' : 'rgb(74, 222, 128)', border: variant === 'old' ? '1px solid rgba(248, 113, 113, 0.18)' : '1px solid rgba(74, 222, 128, 0.18)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{value}</span>
     );
   };
 
   return (
     <div>
-      <h6 style={{fontWeight: 600, marginBottom: '16px'}} className="text-[0.95rem] font-semibold leading-tight">
+      <p style={{fontWeight: 600, marginBottom: '16px'}} className="text-[1rem] font-semibold leading-tight">
         Activity Log
-      </h6>
+      </p>
 
       {availableCategories.length > 1 && (
         <div style={{display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px'}}>
           {availableCategories.map((category) => (
-            <button type="button" key={category} onClick={() => setSelectedCategory(category)} style={{fontWeight: 600, backgroundColor: selectedCategory === category ? 'rgba(var(--accent-gold-rgb), 0.14)' : 'transparent', color: selectedCategory === category ? 'var(--accent-gold)' : 'var(--text-secondary)', borderColor: selectedCategory === category ? 'rgba(var(--accent-gold-rgb), 0.28)' : 'var(--border)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-xs px-2.5 py-1 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{`${categoryLabels[category]}${category === 'all' ? ` (${logs.length})` : ` (${logs.filter((log) => getActionCategory(log.action) === category).length})`}`}</button>
+            <Button
+              type="button"
+              key={category}
+              variant="ghost"
+              size="sm"
+              aria-pressed={effectiveCategory === category}
+              onClick={() => setSelectedCategory(category)}
+              style={{fontWeight: 600, backgroundColor: effectiveCategory === category ? 'rgba(var(--accent-gold-rgb), 0.14)' : 'transparent', color: effectiveCategory === category ? 'var(--accent-gold)' : 'var(--text-secondary)', borderColor: effectiveCategory === category ? 'rgba(var(--accent-gold-rgb), 0.28)' : 'var(--border)'}}
+              className="!h-auto !min-w-0 !rounded-full !border !bg-[var(--background)] !text-[var(--text-primary)] gap-1 px-2.5 py-1 text-xs font-medium"
+            >{`${categoryLabels[category]}${category === 'all' ? ` (${logs.length})` : ` (${logs.filter((log) => getActionCategory(log.action) === category).length})`}`}</Button>
           ))}
         </div>
       )}
 
-      <div style={{marginBottom: '16px'}}><div className="relative"><span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]"><Search className="mr-2 h-4 w-4 text-[var(--text-secondary)]" /></span><input placeholder="Search actor, status, invoice fields, or container reference" value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} className="ds-form-field-control w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] px-2.5 py-1.5 text-[0.8125rem] pl-9 border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]" /></div></div>
+      <div style={{marginBottom: '16px'}}><FormField aria-label="Search activity" placeholder="Search actor, status, invoice fields, or container reference" value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} leftIcon={<Search className="h-4 w-4 text-[var(--text-secondary)]" />} /></div>
 
       <div style={{display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px'}}>
         {(['all', 'today', '7d', '30d'] as ActivityDateRange[]).map((range) => (
-          <button type="button" key={range} onClick={() => setSelectedDateRange(range)} style={{fontWeight: 600, backgroundColor: selectedDateRange === range ? 'rgba(59, 130, 246, 0.14)' : 'transparent', color: selectedDateRange === range ? 'rgb(96, 165, 250)' : 'var(--text-secondary)', borderColor: selectedDateRange === range ? 'rgba(96, 165, 250, 0.28)' : 'var(--border)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-xs px-2.5 py-1 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{getDateRangeLabel(range)}</button>
+          <Button
+            type="button"
+            key={range}
+            variant="ghost"
+            size="sm"
+            aria-pressed={selectedDateRange === range}
+            onClick={() => setSelectedDateRange(range)}
+            style={{fontWeight: 600, backgroundColor: selectedDateRange === range ? 'rgba(59, 130, 246, 0.14)' : 'transparent', color: selectedDateRange === range ? 'rgb(96, 165, 250)' : 'var(--text-secondary)', borderColor: selectedDateRange === range ? 'rgba(96, 165, 250, 0.28)' : 'var(--border)'}}
+            className="!h-auto !min-w-0 !rounded-full !border !bg-[var(--background)] !text-[var(--text-primary)] gap-1 px-2.5 py-1 text-xs font-medium"
+          >{getDateRangeLabel(range)}</Button>
         ))}
       </div>
       
       {filteredLogs.length === 0 ? (
-        <p style={{color: 'var(--text-secondary)', fontStyle: 'italic', fontSize: '0.875rem'}}>
+        <p className="text-sm italic" style={{color: 'var(--text-secondary)'}}>
           {logs.length === 0 ? 'No activity recorded yet.' : 'No activity matches the selected filter.'}
         </p>
       ) : (
@@ -448,7 +466,7 @@ export function ActivityLog({ logs }: ActivityLogProps) {
               <div><span className="block text-[0.875rem] font-medium text-[var(--text-primary)]">{
                   <div style={{display: 'flex', flexDirection: 'column', gap: '8px'}}>
                     <div style={{display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap'}}>
-                      <span style={{height: 22, fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.02em', backgroundColor: actionMeta.color, color: actionMeta.textColor, border: '1px solid rgba(255,255,255,0.06)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{actionMeta.label}</span>
+                      <span style={{height: 22, fontWeight: 700, letterSpacing: '0.02em', backgroundColor: actionMeta.color, color: actionMeta.textColor, border: '1px solid rgba(255,255,255,0.06)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{actionMeta.label}</span>
                     </div>
                     <p style={{color: 'var(--text-primary)', fontWeight: 500}} className="text-[0.875rem]">
                       {log.description}

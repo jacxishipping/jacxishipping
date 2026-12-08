@@ -196,7 +196,7 @@ export default function PortalWorkspaceShell({ children }: PortalWorkspaceShellP
           className="flex flex-col items-start md:flex-row md:items-center" style={{ display: 'flex', justifyContent: 'space-between', gap: hasPortalWorkspace ? 12 : 16 }}
         >
           <div style={{ display: 'grid', gap: hasPortalWorkspace ? 2.8 : 4 }}>
-            <p style={{ fontSize: '0.75rem', letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
+            <p className="text-xs" style={{ letterSpacing: '0.18em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
               {portalId ? 'Partner Workspace' : 'Partner Portal'}
             </p>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
@@ -214,14 +214,14 @@ export default function PortalWorkspaceShell({ children }: PortalWorkspaceShellP
                   {portalId ? brand.companyLabel : 'Shared Customer Portal'}
                 </p>
                 {portalId ? (
-                  <p style={{ fontSize: hasPortalWorkspace ? '0.78rem' : '0.82rem', color: 'var(--text-secondary)' }}>
+                  <p className="text-[0.78rem]" style={{ color: 'var(--text-secondary)' }}>
                     {portal?.name || 'Portal Workspace'}
                   </p>
                 ) : null}
               </div>
             </div>
             {hasPortalWorkspace ? (
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.82rem', maxWidth: 780 }}>
+              <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)', maxWidth: 780 }}>
                 Access: {portalAccessLabel}
               </p>
             ) : (
@@ -232,16 +232,12 @@ export default function PortalWorkspaceShell({ children }: PortalWorkspaceShellP
           </div>
 
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <Link href="/portal" style={{ textDecoration: 'none' }}>
-              <Button variant={pathname === '/portal' ? 'primary' : 'outline'} size="sm">
+            <Button href="/portal" variant={pathname === '/portal' ? 'primary' : 'outline'} size="sm">
                 <ArrowBackOutlinedIcon size={16} />
                 My Portals
               </Button>
-            </Link>
             {portalId ? (
-              <Link href={`${portalBaseHref}/shipments` || '/'} style={{ textDecoration: 'none' }}>
-                <Button variant="outline" size="sm">Open Shipments</Button>
-              </Link>
+              <Button href={`${portalBaseHref}/shipments` || '/'} variant="outline" size="sm">Open Shipments</Button>
             ) : null}
           </div>
         </div>
@@ -262,7 +258,7 @@ export default function PortalWorkspaceShell({ children }: PortalWorkspaceShellP
                     style={{ display: 'flex', alignItems: 'center', gap: 8, paddingLeft: 10.8, paddingRight: 10.8, paddingTop: 7.6, paddingBottom: 7.6, borderRadius: 7992, whiteSpace: 'nowrap', flexShrink: 0, border: '1px solid', borderColor: active ? brand.accentColor : 'var(--border)', backgroundColor: active ? `rgba(${brand.accentRgb}, 0.10)` : 'var(--panel)', color: active ? brand.accentColor : 'var(--text-primary)' }}
                   >
                     {item.icon}
-                    <p style={{ fontSize: '0.85rem', fontWeight: 600 }}>{item.label}</p>
+                    <p className="text-[0.85rem] font-semibold">{item.label}</p>
                   </div>
                 </Link>
               );
@@ -281,39 +277,39 @@ export default function PortalWorkspaceShell({ children }: PortalWorkspaceShellP
               style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'var(--panel)', boxShadow: '0 18px 40px rgba(var(--text-primary-rgb),0.08)', display: 'grid', gap: 12 }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                <p style={{ fontSize: '0.82rem', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
+                <p className="text-[0.82rem]" style={{ letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
                   Workspace
                 </p>
               </div>
               <div>
-                <p style={{ fontSize: '1.1rem', fontWeight: 800 }}>{brand.companyLabel}</p>
-                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                <p className="text-[1.1rem] font-extrabold">{brand.companyLabel}</p>
+                <p className="text-[0.85rem]" style={{ color: 'var(--text-secondary)' }}>
                   {portal?.name || 'Partner-facing view of your shared operations'}
                 </p>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
                 <div style={{ padding: 10, borderRadius: 16, backgroundColor: `rgba(${brand.accentRgb}, 0.08)` }}>
-                  <p style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text-secondary)' }}>
+                  <p className="text-[0.7rem] uppercase" style={{ letterSpacing: '0.12em', color: 'var(--text-secondary)' }}>
                     Shipments
                   </p>
-                  <p style={{ fontSize: '1.1rem', fontWeight: 700 }}>{portal?._count?.shipmentAssignments || 0}</p>
+                  <p className="text-[1.1rem] font-bold">{portal?._count?.shipmentAssignments || 0}</p>
                 </div>
-                <div style={{ padding: 10, borderRadius: 16, backgroundColor: 'rgba(var(--accent-rgb),0.10)' }}>
-                  <p style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text-secondary)' }}>
+                <div style={{ padding: 10, borderRadius: 16, backgroundColor: 'rgba(var(--accent-gold-rgb),0.10)' }}>
+                  <p className="text-[0.7rem] uppercase" style={{ letterSpacing: '0.12em', color: 'var(--text-secondary)' }}>
                     Customers
                   </p>
-                  <p style={{ fontSize: '1.1rem', fontWeight: 700 }}>{portal?._count?.customers || 0}</p>
+                  <p className="text-[1.1rem] font-bold">{portal?._count?.customers || 0}</p>
                 </div>
                 <div style={{ padding: 10, borderRadius: 16, backgroundColor: `rgba(${brand.accentRgb}, 0.08)` }}>
-                  <p style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text-secondary)' }}>
+                  <p className="text-[0.7rem] uppercase" style={{ letterSpacing: '0.12em', color: 'var(--text-secondary)' }}>
                     Access
                   </p>
-                  <p style={{ fontSize: '0.85rem', fontWeight: 700, overflowWrap: 'anywhere' }}>{portalAccessLabel}</p>
+                  <p className="text-[0.85rem] font-bold" style={{ overflowWrap: 'anywhere' }}>{portalAccessLabel}</p>
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 10, borderRadius: 16, backgroundColor: 'rgba(var(--text-primary-rgb),0.04)' }}>
                 <LayersOutlinedIcon size={18} style={{ color: 'var(--text-secondary)' }} />
-                <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+                <p className="text-[0.85rem]" style={{ color: 'var(--text-secondary)' }}>
                   Finance access: <strong style={{ color: 'var(--text-primary)' }}>Read-only</strong>
                 </p>
               </div>
@@ -329,7 +325,7 @@ export default function PortalWorkspaceShell({ children }: PortalWorkspaceShellP
                       style={{ display: 'flex', alignItems: 'center', gap: 10, paddingLeft: 12, paddingRight: 12, paddingTop: 10.8, paddingBottom: 10.8, borderRadius: 20, border: '1px solid', borderColor: active ? brand.accentColor : 'var(--border)', backgroundColor: active ? `rgba(${brand.accentRgb}, 0.10)` : 'transparent', color: active ? brand.accentColor : 'var(--text-primary)', transition: 'all 0.18s ease', '--portal-accent': brand.accentColor, '--portal-accent-rgb': brand.accentRgb } as React.CSSProperties}
                     >
                       {item.icon}
-                      <p style={{ fontSize: '0.92rem', fontWeight: 600 }}>{item.label}</p>
+                      <p className="text-[0.92rem] font-semibold">{item.label}</p>
                     </div>
                   </Link>
                 );

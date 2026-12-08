@@ -1,12 +1,12 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef, useSyncExternalStore } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   SHIPMENT_WORKFLOW_STAGE_OPTIONS,
   type ShipmentWorkflowStage,
 } from '@/lib/shipment-workflow-stage';
-import { Calendar, Camera, ChevronDown, ChevronUp, DollarSign, Funnel, History, Package, Search, Truck, User, X } from 'lucide-react';
+import { Calendar, Camera, DollarSign, Funnel, History, Package, Search, Truck, User, X } from 'lucide-react';
 import { BarcodeScannerModal } from '@/components/ui/BarcodeScannerModal';
 import { triggerHaptic } from '@/lib/haptics';
 import { Button, FormField, Select } from '@/components/design-system';
@@ -55,6 +55,22 @@ const ITEM_STATUSES = [
   { value: 'IN_TRANSIT', label: 'In Transit' },
 ];
 
+function subscribeToHydration() {
+  return () => {};
+}
+
+function readRecentSearches(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem('jacxi_recent_searches') || '[]');
+    return Array.isArray(stored)
+      ? stored.filter((term): term is string => typeof term === 'string').slice(0, 5)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 export default function SmartSearch({
   onSearch,
   onScan,
@@ -70,42 +86,36 @@ export default function SmartSearch({
   defaultType = 'all',
   showScanner = true,
 }: SmartSearchProps) {
+  const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
   const [query, setQuery] = useState('');
   const [showFilters, setShowFilters] = useState(false);
   const [scannerOpen, setScannerOpen] = useState(false);
-  const [recentSearches, setRecentSearches] = useState<string[]>([]);
-  const [isFocused, setIsFocused] = useState(false);
+  const [recentSearches, setRecentSearches] = useState<string[]>(readRecentSearches);
+  const recentSearchesRef = useRef(recentSearches);
   const [filters, setFilters] = useState<SearchFilters>({
     query: '',
     type: defaultType,
   });
   const [isSearching, setIsSearching] = useState(false);
 
-  // Load recent searches from localStorage
-  useEffect(() => {
+  const saveRecentSearch = useCallback((term: string) => {
+    const trimmed = term.trim();
+    if (!trimmed || trimmed.length < 2) return;
+    const updated = [
+      trimmed,
+      ...recentSearchesRef.current.filter((search) => search.toLowerCase() !== trimmed.toLowerCase()),
+    ].slice(0, 5);
+    recentSearchesRef.current = updated;
+    setRecentSearches(updated);
     try {
-      const stored = localStorage.getItem('jacxi_recent_searches');
-      if (stored) {
-        setRecentSearches(JSON.parse(stored));
-      }
+      localStorage.setItem('jacxi_recent_searches', JSON.stringify(updated));
     } catch {
-      // ignore
+      // Recent searches remain available in memory when storage is unavailable.
     }
   }, []);
 
-  const saveRecentSearch = (term: string) => {
-    const trimmed = term.trim();
-    if (!trimmed || trimmed.length < 2) return;
-    try {
-      const updated = [trimmed, ...recentSearches.filter(s => s.toLowerCase() !== trimmed.toLowerCase())].slice(0, 5);
-      setRecentSearches(updated);
-      localStorage.setItem('jacxi_recent_searches', JSON.stringify(updated));
-    } catch {
-      // ignore
-    }
-  };
-
   const clearRecentSearches = () => {
+    recentSearchesRef.current = [];
     setRecentSearches([]);
     try {
       localStorage.removeItem('jacxi_recent_searches');
@@ -135,7 +145,7 @@ export default function SmartSearch({
     }
     onSearch(newFilters);
     setTimeout(() => setIsSearching(false), 300);
-  }, [onSearch, recentSearches]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [onSearch, saveRecentSearch]);
 
   // Debounced search
   useEffect(() => {
@@ -174,13 +184,13 @@ export default function SmartSearch({
       <div style={{position: 'relative'}}>
         <div className="relative flex flex-col gap-2 sm:flex-row sm:items-center">
           <div className="relative" style={{flex: '1 1 auto', minWidth: 0}}><span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{isSearching ? (
-                      <span role="status" aria-label="Loading" style={{width: 20, height: 20, borderTopColor: 'var(--accent-gold)', color: 'var(--accent-gold)'}} className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-[var(--border)]" />
+                      <span role="status" aria-label="Loading" style={{width: 20, height: 20, borderTopColor: 'var(--accent-gold)', color: 'var(--accent-gold-text)'}} className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-[var(--border)]" />
                     ) : (
                       <Search className="h-5 w-5" style={{ color: 'rgba(var(--text-secondary-rgb), 0.5)' }}/>
                     )}</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={placeholder} aria-label={placeholder} className={`ds-form-field-control w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] px-3 py-2 text-base sm:text-[0.875rem] pl-9 border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)] ${hasActiveFilters ? 'sm:pr-[290px]' : 'sm:pr-[210px]'}`} /></div>
           <div className="flex items-center gap-2 sm:absolute sm:right-2 sm:top-1/2 sm:-translate-y-1/2">
             {showScanner && (
-              <Button onClick={() => setScannerOpen(true)} title="Scan QR Code or VIN Barcode" aria-label="Scan QR Code or VIN Barcode" className="!min-h-11 !min-w-11" style={{paddingLeft: '10px', paddingRight: '10px', fontSize: '0.8125rem', fontWeight: 600, borderColor: 'rgba(var(--accent-gold-rgb), 0.35)', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.08)', color: 'var(--accent-gold-text)', display: 'flex', alignItems: 'center', gap: '4px'}} variant="outline" size="sm">
+              <Button onClick={() => setScannerOpen(true)} title="Scan QR Code or VIN Barcode" aria-label="Scan QR Code or VIN Barcode" className="!min-h-11 !min-w-11 !text-[0.8125rem]" style={{paddingLeft: '10px', paddingRight: '10px', fontWeight: 600, borderColor: 'rgba(var(--accent-gold-rgb), 0.35)', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.08)', color: 'var(--accent-gold-text)', display: 'flex', alignItems: 'center', gap: '4px'}} variant="outline" size="sm">
                 <Camera className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Scan</span>
               </Button>
@@ -193,42 +203,44 @@ export default function SmartSearch({
             <Button onClick={() => setShowFilters(!showFilters)} style={{borderColor: showFilters ? 'rgba(var(--accent-gold-rgb), 0.4)' : 'var(--border)', backgroundColor: showFilters ? 'rgba(var(--accent-gold-rgb), 0.15)' : 'transparent', color: 'var(--text-primary)'}} variant={showFilters ? 'primary' : 'outline'} size="sm" icon={<Funnel className="h-4 w-4"/>} iconPosition="start">
               Filters
               {activeFiltersCount > 0 && (
-                <span style={{marginLeft: '8px', height: 20, fontSize: '0.75rem', backgroundColor: 'var(--accent-gold)', color: 'var(--background)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{activeFiltersCount}</span>
+                <span style={{marginLeft: '8px', height: 20, backgroundColor: 'var(--accent-gold)', color: 'var(--background)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-xs px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{activeFiltersCount}</span>
               )}
             </Button>
           </div>
         </div>
 
         {/* Recent Searches Suggestions */}
-        {recentSearches.length > 0 && !query && (
+        {hydrated && recentSearches.length > 0 && !query && (
           <div style={{display: 'flex', alignItems: 'center', gap: '8px', marginTop: '8px', overflowX: 'auto', paddingBottom: '4px'}}>
             <div style={{display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0}}>
-              <History style={{fontSize: 14, color: 'var(--text-secondary)'}} />
-              <p style={{fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)'}}>
+              <History className="text-sm" style={{color: 'var(--text-secondary)'}} />
+              <p className="text-xs" style={{fontWeight: 600, color: 'var(--text-secondary)'}}>
                 Recent:
               </p>
             </div>
             {recentSearches.map((term) => (
-              <button type="button" key={term} onClick={() => {
+              <Button type="button" variant="outline" size="sm" key={term} onClick={() => {
                   triggerHaptic('light');
                   setQuery(term);
                   handleSearch({ ...filters, query: term });
-                }} style={{fontSize: '0.75rem', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.08)', color: 'var(--text-primary)', border: '1px solid rgba(var(--accent-gold-rgb), 0.2)', cursor: 'pointer'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{term}</button>
+                }} style={{backgroundColor: 'rgba(var(--accent-gold-rgb), 0.08)', color: 'var(--text-primary)', border: '1px solid rgba(var(--accent-gold-rgb), 0.2)', cursor: 'pointer'}} className="!h-auto !rounded-full !font-medium !text-xs !px-2 !py-0.5">{term}</Button>
             ))}
-            <button
+            <Button
               type="button"
+              variant="ghost"
+              size="sm"
               onClick={clearRecentSearches}
-              className="text-[11px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline flex-shrink-0 ml-1 cursor-pointer"
+              className="!h-auto !px-0 !text-[11px] !font-normal text-[var(--text-secondary)] hover:text-[var(--text-primary)] underline flex-shrink-0 ml-1 cursor-pointer"
             >
               Clear
-            </button>
+            </Button>
           </div>
         )}
 
         {/* Quick Type Filter */}
         {showTypeFilter && (
           <div style={{display: 'flex', alignItems: 'center', gap: '8px', marginTop: '12px'}}>
-            <p style={{fontSize: '0.875rem', color: 'var(--text-secondary)'}} className="text-[0.875rem]">
+            <p style={{color: 'var(--text-secondary)'}} className="text-sm">
               Search in:
             </p>
             {[
@@ -237,7 +249,7 @@ export default function SmartSearch({
               { value: 'items', label: 'Items', icon: Package },
               ...(showUserFilter ? [{ value: 'users', label: 'Users', icon: User }] : []),
             ].map(({ value, label, icon: Icon }) => (
-              <Button key={value} onClick={() => updateFilter('type', value as 'all' | 'shipments' | 'items' | 'users')} style={{fontSize: '0.875rem', fontWeight: 500, borderColor: filters.type === value ? 'rgba(var(--accent-gold-rgb), 0.4)' : 'var(--border)', backgroundColor: filters.type === value ? 'rgba(var(--accent-gold-rgb), 0.15)' : 'rgba(var(--panel-rgb), 0.5)', color: filters.type === value ? 'var(--accent-gold)' : 'var(--text-secondary)'}} variant={filters.type === value ? 'primary' : 'outline'} size="sm" icon={<Icon className="h-4 w-4"/>} iconPosition="start">
+              <Button key={value} onClick={() => updateFilter('type', value as 'all' | 'shipments' | 'items' | 'users')} style={{fontWeight: 500, borderColor: filters.type === value ? 'rgba(var(--accent-gold-rgb), 0.4)' : 'var(--border)', backgroundColor: filters.type === value ? 'rgba(var(--accent-gold-rgb), 0.15)' : 'rgba(var(--panel-rgb), 0.5)', color: filters.type === value ? 'var(--accent-gold)' : 'var(--text-secondary)'}} variant={filters.type === value ? 'primary' : 'outline'} size="sm" icon={<Icon className="h-4 w-4"/>} iconPosition="start">
                 {label}
               </Button>
             ))}
@@ -247,14 +259,14 @@ export default function SmartSearch({
         {showWorkflowStageFilter && filters.type === 'shipments' && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.18 }}>
             <div style={{display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', marginTop: '12px'}}>
-              <p style={{fontSize: '0.875rem', color: 'var(--text-secondary)'}} className="text-[0.875rem]">
+              <p style={{color: 'var(--text-secondary)'}} className="text-sm">
                 Workflow stage:
               </p>
-              <Button onClick={() => updateFilter('workflowStage', undefined)} style={{fontSize: '0.875rem', fontWeight: 500, borderColor: filters.workflowStage ? 'var(--border)' : 'rgba(var(--accent-gold-rgb), 0.4)', backgroundColor: filters.workflowStage ? 'rgba(var(--panel-rgb), 0.5)' : 'rgba(var(--accent-gold-rgb), 0.15)', color: filters.workflowStage ? 'var(--text-secondary)' : 'var(--accent-gold)'}} variant={filters.workflowStage ? 'outline' : 'primary'} size="sm">
+              <Button onClick={() => updateFilter('workflowStage', undefined)} style={{fontWeight: 500, borderColor: filters.workflowStage ? 'var(--border)' : 'rgba(var(--accent-gold-rgb), 0.4)', backgroundColor: filters.workflowStage ? 'rgba(var(--panel-rgb), 0.5)' : 'rgba(var(--accent-gold-rgb), 0.15)', color: filters.workflowStage ? 'var(--text-secondary)' : 'var(--accent-gold)'}} variant={filters.workflowStage ? 'outline' : 'primary'} size="sm">
                 All stages
               </Button>
               {SHIPMENT_WORKFLOW_STAGE_OPTIONS.map((stageOption) => (
-                <Button key={stageOption.value} onClick={() => updateFilter('workflowStage', stageOption.value)} style={{fontSize: '0.875rem', fontWeight: 500, borderColor: filters.workflowStage === stageOption.value
+                <Button key={stageOption.value} onClick={() => updateFilter('workflowStage', stageOption.value)} style={{fontWeight: 500, borderColor: filters.workflowStage === stageOption.value
                         ? 'rgba(var(--accent-gold-rgb), 0.4)'
                         : 'var(--border)', backgroundColor: filters.workflowStage === stageOption.value
                         ? 'rgba(var(--accent-gold-rgb), 0.15)'
@@ -275,12 +287,12 @@ export default function SmartSearch({
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3 }} style={{ overflow: 'hidden' }}>
         <div style={{padding: '24px', backgroundColor: 'var(--panel)', border: '1px solid var(--border)', borderRadius: '24px'}}>
           <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px'}}>
-            <h6 style={{fontSize: '1.125rem', fontWeight: 600, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px'}} className="text-[0.95rem] font-semibold leading-tight">
-              <Funnel className="h-5 w-5" style={{ color: 'var(--accent-gold)' }}/>
+            <h6 style={{fontWeight: 600, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px'}} className="text-lg font-semibold leading-tight">
+              <Funnel className="h-5 w-5" style={{ color: 'var(--accent-gold-text)' }}/>
               Advanced Filters
             </h6>
             {activeFiltersCount > 0 && (
-              <Button onClick={clearFilters} style={{fontSize: '0.875rem', color: 'var(--accent-gold-text)'}} variant="outline" size="sm">
+              <Button onClick={clearFilters} style={{color: 'var(--accent-gold-text)'}} variant="outline" size="sm">
                 Clear all filters
               </Button>
             )}
@@ -304,26 +316,26 @@ export default function SmartSearch({
             {showDateFilter && (
               <FormField label="Date From" type="date" value={filters.dateFrom || ''} onChange={(e) => updateFilter('dateFrom', e.target.value)} InputLabelProps={{
                   shrink: true,
-                }} leftIcon={<Calendar className="h-4 w-4" style={{ color: 'var(--accent-gold)' }}/>} />
+                }} leftIcon={<Calendar className="h-4 w-4" style={{ color: 'var(--accent-gold-text)' }}/>} />
             )}
 
             {/* Date To */}
             {showDateFilter && (
               <FormField label="Date To" type="date" value={filters.dateTo || ''} onChange={(e) => updateFilter('dateTo', e.target.value)} InputLabelProps={{
                   shrink: true,
-                }} leftIcon={<Calendar className="h-4 w-4" style={{ color: 'var(--accent-gold)' }}/>} />
+                }} leftIcon={<Calendar className="h-4 w-4" style={{ color: 'var(--accent-gold-text)' }}/>} />
             )}
 
             {/* Min Price */}
             {showPriceFilter && filters.type !== 'users' && (
               <FormField label="Min Price" type="number" value={filters.minPrice || ''} onChange={(e) => updateFilter('minPrice', e.target.value)} placeholder="0" InputLabelProps={{
-                }} inputProps={{min: 0}} leftIcon={<DollarSign className="h-4 w-4" style={{ color: 'var(--accent-gold)' }}/>} />
+                }} inputProps={{min: 0}} leftIcon={<DollarSign className="h-4 w-4" style={{ color: 'var(--accent-gold-text)' }}/>} />
             )}
 
             {/* Max Price */}
             {showPriceFilter && filters.type !== 'users' && (
               <FormField label="Max Price" type="number" value={filters.maxPrice || ''} onChange={(e) => updateFilter('maxPrice', e.target.value)} placeholder="10000" InputLabelProps={{
-                }} inputProps={{min: 0}} leftIcon={<DollarSign className="h-4 w-4" style={{ color: 'var(--accent-gold)' }}/>} />
+                }} inputProps={{min: 0}} leftIcon={<DollarSign className="h-4 w-4" style={{ color: 'var(--accent-gold-text)' }}/>} />
             )}
           </div>
 
@@ -331,26 +343,26 @@ export default function SmartSearch({
           <motion.div initial={false} animate={{ opacity: hasActiveFilters ? 1 : 0, visibility: hasActiveFilters ? 'visible' : 'hidden' }} transition={{ duration: 0.3 }}>
               <div style={{marginTop: '16px', padding: '12px', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.1)', border: '1px solid rgba(var(--accent-gold-rgb), 0.3)', borderRadius: '16px'}}>
                 <div style={{display: 'flex', alignItems: 'start', gap: '8px'}}>
-                  <Funnel className="h-4 w-4" style={{ color: 'var(--accent-gold)' }}/>
+                  <Funnel className="h-4 w-4" style={{ color: 'var(--accent-gold-text)' }}/>
                   <div style={{flex: 1}}>
-                    <p style={{fontSize: '0.875rem', fontWeight: 500, color: 'var(--accent-gold-text)', marginBottom: '8px'}} className="text-[0.875rem]">
+                    <p style={{fontWeight: 500, color: 'var(--accent-gold-text)', marginBottom: '8px'}} className="text-sm">
                       Active Filters:
                     </p>
                     <div style={{display: 'flex', flexWrap: 'wrap', gap: '8px'}}>
                       {query && (
-                        <span style={{backgroundColor: 'rgba(var(--accent-gold-rgb), 0.2)', color: 'var(--accent-gold-text)', fontSize: '0.75rem'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)]">{`Query: "${query}"`}</span>
+                        <span style={{backgroundColor: 'rgba(var(--accent-gold-rgb), 0.2)', color: 'var(--accent-gold-text)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-xs px-2 py-0.5 border border-[var(--border)]">{`Query: "${query}"`}</span>
                       )}
                       {filters.status && (
-                        <span style={{backgroundColor: 'rgba(var(--accent-gold-rgb), 0.2)', color: 'var(--accent-gold-text)', fontSize: '0.75rem'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)]">{`Status: ${filters.status}`}</span>
+                        <span style={{backgroundColor: 'rgba(var(--accent-gold-rgb), 0.2)', color: 'var(--accent-gold-text)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-xs px-2 py-0.5 border border-[var(--border)]">{`Status: ${filters.status}`}</span>
                       )}
                       {filters.delivery && (
-                        <span style={{backgroundColor: 'rgba(var(--accent-gold-rgb), 0.2)', color: 'var(--accent-gold-text)', fontSize: '0.75rem'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)]">{filters.delivery === 'delivered' ? 'Delivered' : 'Not Delivered'}</span>
+                        <span style={{backgroundColor: 'rgba(var(--accent-gold-rgb), 0.2)', color: 'var(--accent-gold-text)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-xs px-2 py-0.5 border border-[var(--border)]">{filters.delivery === 'delivered' ? 'Delivered' : 'Not Delivered'}</span>
                       )}
                       {(filters.dateFrom || filters.dateTo) && (
-                        <span style={{backgroundColor: 'rgba(var(--accent-gold-rgb), 0.2)', color: 'var(--accent-gold-text)', fontSize: '0.75rem'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)]">Date Range</span>
+                        <span style={{backgroundColor: 'rgba(var(--accent-gold-rgb), 0.2)', color: 'var(--accent-gold-text)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-xs px-2 py-0.5 border border-[var(--border)]">Date Range</span>
                       )}
                       {(filters.minPrice || filters.maxPrice) && (
-                        <span style={{backgroundColor: 'rgba(var(--accent-gold-rgb), 0.2)', color: 'var(--accent-gold-text)', fontSize: '0.75rem'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)]">Price Range</span>
+                        <span style={{backgroundColor: 'rgba(var(--accent-gold-rgb), 0.2)', color: 'var(--accent-gold-text)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-xs px-2 py-0.5 border border-[var(--border)]">Price Range</span>
                       )}
                     </div>
                   </div>

@@ -6,9 +6,8 @@ import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import Sidebar from '@/components/dashboard/Sidebar';
 import Header from '@/components/dashboard/Header';
 import { BottomNavigation } from '@/components/mobile/BottomNavigation';
-import { KeyboardShortcutHelp } from '@/components/design-system';
 import { SessionProvider } from '@/components/providers/SessionProvider';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+
 
 import { LenisWrapperProvider, useLenisWrapper } from '@/components/providers/LenisWrapperProvider';
 import { ConfirmActionProvider } from '@/components/ui/ConfirmActionProvider';
@@ -21,13 +20,14 @@ import AdminCopilotDrawer from '@/components/dashboard/AdminCopilotDrawer';
 function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
+  const [previousPathname, setPreviousPathname] = useState(pathname);
   const mainContentRef = useRef<HTMLElement>(null);
   const { registerWrapper, unregisterWrapper } = useLenisWrapper();
 
-  // Auto-close mobile drawer when route changes
-  useEffect(() => {
+  if (previousPathname !== pathname) {
+    setPreviousPathname(pathname);
     setMobileOpen(false);
-  }, [pathname]);
+  }
 
   // Support mobile menu drawer events (e.g. from mobile bottom navigation)
   useEffect(() => {
@@ -55,20 +55,19 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
   }, [registerWrapper, unregisterWrapper]);
 
   return (
-    <JXBox
-      padding="none"
-      border={false}
-      className="dashboard-surface-root flex h-[100vh] flex-col overflow-hidden bg-[var(--background)] text-[var(--text-primary)] transition-colors duration-200 !rounded-none"
+    <div
+      className="dashboard-surface-root flex h-[100vh] flex-col overflow-hidden bg-[var(--background)] text-[var(--text-primary)] transition-colors duration-200"
       style={{ fontFamily: 'var(--font-inter)' }}
     >
       {/* Header */}
-      <Header onMenuClick={() => setMobileOpen(!mobileOpen)} />
+      <Header
+        onMenuClick={() => setMobileOpen((previous) => !previous)}
+        mobileMenuOpen={mobileOpen}
+      />
 
       {/* Content Area with Sidebar */}
-      <JXBox
-        padding="none"
-        border={false}
-        className="flex min-h-0 flex-1 overflow-hidden !rounded-none !bg-transparent"
+      <div
+        className="flex min-h-0 flex-1 overflow-hidden bg-transparent"
         style={{ fontFamily: 'inherit' }}
       >
         {/* Sidebar */}
@@ -76,15 +75,16 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 
         {/* Main Content - This is the scroll container for Lenis */}
         <main
+          id="main-content"
           ref={mainContentRef}
           className="dashboard-scroll min-h-0 min-w-0 flex-1 overflow-auto bg-[var(--background)] pb-[calc(76px+env(safe-area-inset-bottom,0px))] md:pb-0"
         >
           {children}
         </main>
-      </JXBox>
+      </div>
 
       {/* Mobile Bottom Navigation */}
-      <BottomNavigation />
+      <BottomNavigation mobileMenuOpen={mobileOpen} />
 
       {/* Multitasking Workspace Tray */}
       <WorkspaceTray />
@@ -97,7 +97,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 
       {/* Omnipresent Admin AI Copilot Chatbot */}
       <AdminCopilotDrawer />
-    </JXBox>
+    </div>
   );
 }
 

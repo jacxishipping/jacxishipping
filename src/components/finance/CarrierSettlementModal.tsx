@@ -92,9 +92,22 @@ export default function CarrierSettlementModal({
   const [payoutCurrency, setPayoutCurrency] = useState<'USD' | 'AED' | 'AFN'>('USD');
   const [fxRate, setFxRate] = useState<string>('1.0');
   const [paymentMethod, setPaymentMethod] = useState<string>('Wire Transfer');
-  const [reference, setReference] = useState<string>(`SETTLE-${Date.now().toString().slice(-6)}`);
-  const [settlementDate, setSettlementDate] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [reference, setReference] = useState<string>('');
+  const [settlementDate, setSettlementDate] = useState<string>('');
   const [notes, setNotes] = useState<string>('');
+  // Session the form was last initialised for; a new open session gets fresh defaults.
+  const [formSession, setFormSession] = useState(0);
+
+  // Default reference/date are generated when the modal opens, not during render.
+  useEffect(() => {
+    if (!open) return;
+    const timer = setTimeout(() => {
+      setReference(`SETTLE-${Date.now().toString().slice(-6)}`);
+      setSettlementDate(new Date().toISOString().split('T')[0]);
+      setFormSession((session) => session + 1);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [open]);
 
   // Fetch unsettled items & history
   const loadData = useCallback(async () => {
@@ -129,7 +142,10 @@ export default function CarrierSettlementModal({
 
   useEffect(() => {
     if (open) {
-      loadData();
+      const timer = setTimeout(() => {
+        void loadData();
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [open, loadData]);
 
@@ -296,7 +312,7 @@ export default function CarrierSettlementModal({
       size="lg"
       title={
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Receipt style={{ fontSize: 24, color: 'var(--accent-gold)' }} />
+          <Receipt className="text-2xl text-[var(--accent-gold-text)]" />
           <span>Carrier Settlement & Statement of Account (SOA)</span>
         </div>
       }
@@ -339,36 +355,34 @@ export default function CarrierSettlementModal({
         <div style={{ display: 'flex', borderBottom: '1px solid var(--border)', gap: '16px' }}>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'settle'}
             onClick={() => setActiveTab('settle')}
+            className="cursor-pointer border-b-2 bg-transparent px-3 py-2 text-sm"
             style={{
-              padding: '8px 12px',
-              borderBottom: activeTab === 'settle' ? '2px solid var(--accent-gold)' : 'none',
-              fontWeight: activeTab === 'settle' ? 600 : 400,
-              color: activeTab === 'settle' ? 'var(--accent-gold)' : 'var(--text-secondary)',
-              background: 'none',
+              borderBottomColor: activeTab === 'settle' ? 'var(--accent-gold)' : 'transparent',
               borderTop: 'none',
               borderLeft: 'none',
               borderRight: 'none',
-              cursor: 'pointer',
-              fontSize: '0.875rem',
+              fontWeight: activeTab === 'settle' ? 600 : 400,
+              color: activeTab === 'settle' ? 'var(--accent-gold-text)' : 'var(--text-secondary)',
             }}
           >
             Settle Payables ({unsettledEntries.length} Pending)
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={activeTab === 'history'}
             onClick={() => setActiveTab('history')}
+            className="cursor-pointer border-b-2 bg-transparent px-3 py-2 text-sm"
             style={{
-              padding: '8px 12px',
-              borderBottom: activeTab === 'history' ? '2px solid var(--accent-gold)' : 'none',
-              fontWeight: activeTab === 'history' ? 600 : 400,
-              color: activeTab === 'history' ? 'var(--accent-gold)' : 'var(--text-secondary)',
-              background: 'none',
+              borderBottomColor: activeTab === 'history' ? 'var(--accent-gold)' : 'transparent',
               borderTop: 'none',
               borderLeft: 'none',
               borderRight: 'none',
-              cursor: 'pointer',
-              fontSize: '0.875rem',
+              fontWeight: activeTab === 'history' ? 600 : 400,
+              color: activeTab === 'history' ? 'var(--accent-gold-text)' : 'var(--text-secondary)',
             }}
           >
             Settlement History & Prior SOAs ({settlementHistory.length})
@@ -381,7 +395,7 @@ export default function CarrierSettlementModal({
             <div style={{ border: '1px solid var(--border)', borderRadius: '8px', overflow: 'hidden' }}>
               <div
                 style={{
-                  background: 'var(--surface-muted, #1a2234)',
+                  background: 'var(--background, #1a2234)',
                   padding: '10px 14px',
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -397,13 +411,13 @@ export default function CarrierSettlementModal({
                     onChange={toggleSelectAll}
                     style={{ cursor: 'pointer' }}
                   />
-                  <label htmlFor="select-all-entries" style={{ fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer' }}>
+                  <label htmlFor="select-all-entries" className="text-[0.8125rem]" style={{ fontWeight: 600, cursor: 'pointer' }}>
                     Select All Incurred Legs & Charges ({unsettledEntries.length})
                   </label>
                 </div>
-                <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
-                  Selected: <strong style={{ color: 'var(--accent-gold)' }}>{selectedEntryIds.size}</strong> items ·{' '}
-                  <strong style={{ color: 'var(--accent-gold)' }}>{formatCurrency(selectedTotalUSD)}</strong> USD
+                <div className="text-[0.8125rem] text-[var(--text-secondary)]">
+                  Selected: <strong className="text-[var(--accent-gold-text)]">{selectedEntryIds.size}</strong> items ·{' '}
+                  <strong className="text-[var(--accent-gold-text)]">{formatCurrency(selectedTotalUSD)}</strong> USD
                 </div>
               </div>
 
@@ -439,17 +453,18 @@ export default function CarrierSettlementModal({
                             type="checkbox"
                             checked={isChecked}
                             onChange={() => {}} // Controlled by container onClick
+                            aria-label={`Select ${entry.description}`}
                             style={{ cursor: 'pointer' }}
                           />
                           <div>
-                            <div style={{ fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-primary)' }}>
+                            <div className="text-[0.8125rem] font-medium text-[var(--text-primary)]">
                               {entry.description}
                             </div>
-                            <div style={{ display: 'flex', gap: '8px', fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                            <div className="text-xs text-[var(--text-secondary)]" style={{ display: 'flex', gap: '8px', marginTop: '2px' }}>
                               <span>{new Date(entry.transactionDate).toLocaleDateString()}</span>
                               {entry.reference && <span>• Ref: {entry.reference}</span>}
                               {fxMeta?.originalCurrency && fxMeta.originalCurrency !== 'USD' && fxMeta.originalAmount && (
-                                <span style={{ color: 'var(--accent-gold)' }}>
+                                <span style={{ color: 'var(--accent-gold-text)' }}>
                                   ({fxMeta.originalAmount.toLocaleString()} {fxMeta.originalCurrency} @ {fxMeta.fxRate || 1})
                                 </span>
                               )}
@@ -457,7 +472,7 @@ export default function CarrierSettlementModal({
                           </div>
                         </div>
                         <div style={{ textAlign: 'right' }}>
-                          <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--success, #10b981)' }}>
+                          <div className="text-sm font-semibold" style={{ color: 'var(--success, #10b981)' }}>
                             {formatCurrency(entry.amount)}
                           </div>
                         </div>
@@ -481,11 +496,11 @@ export default function CarrierSettlementModal({
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 600, fontSize: '0.875rem' }}>
-                  <ArrowRightLeft className="w-4 h-4 text-[var(--accent-gold)]" />
+                <div className="text-sm font-semibold" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <ArrowRightLeft className="w-4 h-4 text-[var(--accent-gold-text)]" />
                   <span>Settlement Currency & Exchange Rate</span>
                 </div>
-                <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
+                <div className="text-[0.8125rem] text-[var(--text-secondary)]">
                   Total Selected: <strong>{formatCurrency(selectedTotalUSD)} USD</strong>
                 </div>
               </div>
@@ -509,8 +524,8 @@ export default function CarrierSettlementModal({
                   size="small"
                 />
                 <div style={{ textAlign: 'right', display: 'flex', flexDirection: 'column' }}>
-                  <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Carrier Payout Amount</span>
-                  <span style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--accent-gold)' }}>
+                  <span className="text-xs text-[var(--text-secondary)]">Carrier Payout Amount</span>
+                  <span className="text-xl font-extrabold text-[var(--accent-gold-text)]">
                     {calculatedPayout.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{' '}
                     {payoutCurrency}
                   </span>
@@ -564,7 +579,7 @@ export default function CarrierSettlementModal({
         ) : (
           /* Settlement History & Past Statements */
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
+            <div className="text-[0.8125rem] text-[var(--text-secondary)]">
               Completed carrier payouts and historical settlement vouchers:
             </div>
             {settlementHistory.length === 0 ? (
@@ -585,18 +600,18 @@ export default function CarrierSettlementModal({
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
-                        background: 'var(--surface-muted, #1a2234)',
+                        background: 'var(--background, #1a2234)',
                       }}
                     >
                       <div>
-                        <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                        <div className="text-sm font-semibold text-[var(--text-primary)]">
                           {item.description}
                         </div>
-                        <div style={{ display: 'flex', gap: '12px', fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '2px' }}>
+                        <div className="text-xs text-[var(--text-secondary)]" style={{ display: 'flex', gap: '12px', marginTop: '2px' }}>
                           <span>{new Date(item.transactionDate).toLocaleDateString()}</span>
                           {meta?.paymentMethod && <span>• Method: {meta.paymentMethod}</span>}
                           {meta?.payoutCurrency && meta.payoutCurrency !== 'USD' && meta.payoutAmount && (
-                            <span style={{ color: 'var(--accent-gold)' }}>
+                            <span style={{ color: 'var(--accent-gold-text)' }}>
                               • Disbursed: {meta.payoutAmount.toLocaleString()} {meta.payoutCurrency} (@ {meta.fxRate || 1})
                             </span>
                           )}
@@ -607,7 +622,7 @@ export default function CarrierSettlementModal({
                       </div>
 
                       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                        <span style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--error, #ef4444)' }}>
+                        <span className="text-base font-bold" style={{ color: 'var(--error, #ef4444)' }}>
                           {formatCurrency(item.amount)}
                         </span>
                         <Button

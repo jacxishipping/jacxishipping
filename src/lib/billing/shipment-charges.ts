@@ -639,6 +639,8 @@ export function normalizePaymentMethod(method?: string | null): PaymentMethod {
   const known: PaymentMethod[] = [
     'CREDIT_CARD',
     'DEBIT_CARD',
+    'CASH',
+    'CHECK',
     'BANK_TRANSFER',
     'PAYPAL',
     'STRIPE',
@@ -660,6 +662,9 @@ export function normalizePaymentMethod(method?: string | null): PaymentMethod {
     case 'ACH':
     case 'BANK':
     case 'CASH':
+      return PaymentMethod.CASH;
+    case 'CHECK':
+      return PaymentMethod.CHECK;
     default:
       return PaymentMethod.BANK_TRANSFER;
   }

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { useState, useEffect } from 'react';
 import { Button, StatusBadge } from '@/components/design-system';
 import { ArrowRight, Calendar, MapPin, Truck } from 'lucide-react';
@@ -57,7 +57,7 @@ export default function ShipmentCard({
 					component="article"
 					surface="elevated"
 					padding="none"
-					className="flex w-full min-w-0 flex-col gap-[8.8px] !rounded-lg p-2 sm:p-2.5 box-border text-[var(--text-primary)] jx-elevation-1 jx-spring hover:-translate-y-0.5 hover:!border-[rgba(var(--accent-gold-rgb),0.4)] transition-all duration-200"
+					className="flex w-full min-w-0 flex-col gap-[8.8px] !rounded-lg p-2 sm:p-2.5 box-border text-[var(--text-primary)] hover:-translate-y-0.5 hover:!border-[rgba(var(--accent-gold-rgb),0.4)] transition-all duration-200"
 					style={{
 						border: '1px solid var(--border)',
 						background: 'var(--panel)',
@@ -67,11 +67,11 @@ export default function ShipmentCard({
 					{/* Header: Vehicle Info & Status */}
 					<div className="flex min-w-0 justify-between gap-2">
 						<div className="min-w-0 flex-1 overflow-hidden">
-							<span className="block truncate text-[0.75rem] sm:text-[0.8rem] font-semibold text-[var(--text-primary)]">
+							<span className="block truncate text-[0.75rem] sm:text-[0.8125rem] font-semibold text-[var(--text-primary)]">
 								{vehicleInfo}
 							</span>
 							{vehicleVIN && (
-								<span className="mt-[1.6px] block truncate text-[0.6rem] sm:text-[0.65rem] text-[var(--text-secondary)]">
+								<span className="mt-[1.6px] block truncate text-[0.625rem] sm:text-[0.625rem] text-[var(--text-secondary)]">
 									VIN: {vehicleVIN}
 								</span>
 							)}
@@ -85,10 +85,10 @@ export default function ShipmentCard({
 
 					{/* Vehicle Details */}
 					<div className="flex min-w-0 flex-col gap-1">
-						<span className="block text-[0.6rem] sm:text-[0.65rem] uppercase tracking-[0.18em] text-[var(--text-secondary)]">
+						<span className="block text-[0.625rem] sm:text-[0.625rem] uppercase tracking-[0.18em] text-[var(--text-secondary)]">
 							Vehicle Type
 						</span>
-						<span className="truncate text-[0.72rem] sm:text-[0.78rem] font-medium text-[var(--text-primary)]">
+						<span className="truncate text-[0.75rem] sm:text-[0.75rem] font-medium text-[var(--text-primary)]">
 							{vehicleType}
 						</span>
 					</div>
@@ -99,9 +99,9 @@ export default function ShipmentCard({
 							{/* Container Number and Status */}
 							<div className="flex min-w-0 items-center justify-between gap-2">
 								<div className="flex min-w-0 flex-1 items-center gap-1">
-									<Truck className="h-4 w-4" style={{ color: 'var(--accent-gold)' }}/>
+									<Truck className="h-4 w-4 text-[var(--accent-gold-text)]"/>
 									<Link href={`/dashboard/containers/${containerId}`} style={{ textDecoration: 'none', minWidth: 0, overflow: 'hidden' }}>
-										<span className="truncate text-[0.7rem] sm:text-[0.75rem] font-semibold text-[var(--accent-gold-text)] hover:underline">
+										<span className="truncate text-[0.6875rem] sm:text-[0.75rem] font-semibold text-[var(--accent-gold-text)] hover:underline">
 											{container.containerNumber}
 										</span>
 									</Link>
@@ -119,10 +119,10 @@ export default function ShipmentCard({
 							{typeof container.progress === 'number' && (
 								<div className="flex min-w-0 flex-col gap-[2.4px]">
 									<div className="flex items-center justify-between">
-										<span className="text-[0.6rem] sm:text-[0.65rem] uppercase tracking-[0.15em] text-[var(--text-secondary)]">
+										<span className="text-[0.625rem] sm:text-[0.625rem] uppercase tracking-[0.15em] text-[var(--text-secondary)]">
 											Shipping Progress
 										</span>
-										<span className="text-[0.65rem] sm:text-[0.7rem] font-semibold text-[var(--accent-gold-text)]">
+										<span className="text-[0.625rem] sm:text-[0.6875rem] font-semibold text-[var(--accent-gold-text)]">
 											{container.progress}%
 										</span>
 									</div>
@@ -145,7 +145,7 @@ export default function ShipmentCard({
 							{container.currentLocation && (
 								<div className="flex min-w-0 items-center gap-1">
 									<MapPin className="h-3.5 w-3.5" style={{ color: 'var(--text-secondary)' }}/>
-									<span className="truncate text-[0.65rem] sm:text-[0.7rem] text-[var(--text-secondary)]">
+									<span className="truncate text-[0.625rem] sm:text-[0.6875rem] text-[var(--text-secondary)]">
 										{container.currentLocation}
 									</span>
 								</div>
@@ -154,14 +154,14 @@ export default function ShipmentCard({
 							{/* Vessel and ETA */}
 							<div className="flex min-w-0 flex-col gap-1">
 								{container.vesselName && (
-									<span className="truncate text-[0.65rem] sm:text-[0.7rem] text-[var(--text-secondary)]">
+									<span className="truncate text-[0.625rem] sm:text-[0.6875rem] text-[var(--text-secondary)]">
 										<span style={{ fontWeight: 600 }}>Vessel:</span> {container.vesselName}
 									</span>
 								)}
 								{container.estimatedArrival && (
 									<div className="flex min-w-0 items-center gap-1">
 										<Calendar className="h-3.5 w-3.5" style={{ color: 'var(--text-secondary)' }}/>
-										<span className="truncate text-[0.65rem] sm:text-[0.7rem] text-[var(--text-secondary)]">
+										<span className="truncate text-[0.625rem] sm:text-[0.6875rem] text-[var(--text-secondary)]">
 											ETA: {new Date(container.estimatedArrival).toLocaleDateString()}
 										</span>
 									</div>
@@ -178,7 +178,7 @@ export default function ShipmentCard({
 							size="sm"
 							icon={<ArrowRight className="h-3.5 w-3.5"/>}
 							iconPosition="end"
-							className="!min-w-0 !p-0 !text-[0.65rem] sm:!text-[0.7rem] !font-semibold !normal-case !text-[var(--accent-gold-text)] shrink-0"
+							className="!min-w-0 !p-0 !text-[0.625rem] sm:!text-[0.6875rem] !font-semibold !normal-case !text-[var(--accent-gold-text)] shrink-0"
 						>
 							View Details
 						</Button>

@@ -41,28 +41,18 @@ export default function Vehicle360Viewer({
 }: Vehicle360ViewerProps) {
   const frameCount = photos.length;
   const canSpin = frameCount > 1;
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [rawActiveIndex, setActiveIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isScrubbing, setIsScrubbing] = useState(false);
   const dragStartXRef = useRef<number | null>(null);
   const dragStartIndexRef = useRef(0);
 
-  useEffect(() => {
-    if (frameCount === 0) {
-      setActiveIndex(0);
-      setIsPlaying(false);
-      return;
-    }
-
-    setActiveIndex((currentIndex) => Math.min(currentIndex, frameCount - 1));
-
-    if (!canSpin) {
-      setIsPlaying(false);
-    }
-  }, [canSpin, frameCount]);
+  // Derive the clamped index during render instead of syncing it from an effect.
+  const activeIndex = frameCount === 0 ? 0 : Math.min(rawActiveIndex, frameCount - 1);
+  const playbackActive = isPlaying && canSpin;
 
   useEffect(() => {
-    if (!isPlaying || !canSpin) return;
+    if (!playbackActive) return;
 
     const intervalId = window.setInterval(() => {
       setActiveIndex((currentIndex) => wrapIndex(currentIndex + 1, frameCount));
@@ -71,7 +61,7 @@ export default function Vehicle360Viewer({
     return () => {
       window.clearInterval(intervalId);
     };
-  }, [canSpin, frameCount, isPlaying]);
+  }, [frameCount, playbackActive]);
 
   if (frameCount === 0) {
     return null;
@@ -249,7 +239,7 @@ export default function Vehicle360Viewer({
                 type="button"
                 onClick={() => stepFrame(-1)}
                 disabled={!canSpin}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)] transition hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:w-10"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)] transition hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold-text)] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:w-10"
                 aria-label="Previous frame"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -267,7 +257,7 @@ export default function Vehicle360Viewer({
                 type="button"
                 onClick={() => stepFrame(1)}
                 disabled={!canSpin}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)] transition hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:w-10"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)] transition hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold-text)] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:w-10"
                 aria-label="Next frame"
               >
                 <ChevronRight className="h-4 w-4" />
@@ -320,7 +310,7 @@ export default function Vehicle360Viewer({
                   setIsPlaying(false);
                   setActiveIndex(0);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold-text)]"
               >
                 <RotateCw className="h-3.5 w-3.5" />
                 Reset
@@ -376,7 +366,7 @@ export default function Vehicle360Viewer({
                   setIsPlaying(false);
                   setActiveIndex(0);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold-text)]"
               >
                 <RotateCw className="h-3.5 w-3.5" />
                 Reset

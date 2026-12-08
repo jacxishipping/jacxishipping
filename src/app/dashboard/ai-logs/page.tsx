@@ -1,12 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import { AlertTriangle, Bot, Clock, Filter, RefreshCcw, Search as SearchIcon, ShieldCheck, XCircle } from 'lucide-react';
-import { Button, DashboardPageSkeleton, EmptyState, FormField, Modal, PageHeader, Select, StatsCard, StatusBadge, toast } from '@/components/design-system';
-import { DashboardGrid, DashboardPanel, DashboardSurface } from '@/components/dashboard/DashboardSurface';
+import { AlertTriangle, Clock, Filter, RefreshCcw, Search as SearchIcon, XCircle } from 'lucide-react';
+import { Button, DashboardPageSkeleton, FormField, Modal, PageHeader, Select, StatusBadge, toast } from '@/components/design-system';
+import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { hasPermission } from '@/lib/rbac';
 
@@ -107,7 +107,10 @@ export default function AiLogsPage() {
       router.replace('/dashboard');
       return;
     }
-    void fetchLogs();
+    const timer = setTimeout(() => {
+      void fetchLogs();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [canViewAiLogs, fetchLogs, router, session, status]);
 
   const handleRefresh = async () => {
@@ -162,8 +165,8 @@ export default function AiLogsPage() {
         sortable: true,
         render: (_, log) => (
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', fontWeight: 600}}>{formatFeatureLabel(log.feature)}</p>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>{log.model || 'N/A'}</p>
+            <p className="text-[0.875rem] leading-relaxed font-semibold">{formatFeatureLabel(log.feature)}</p>
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{log.model || 'N/A'}</p>
           </JXBox>
         ),
       },
@@ -186,8 +189,8 @@ export default function AiLogsPage() {
         sortable: true,
         render: (_, log) => (
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', fontWeight: 600}}>{log.provider}</p>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.72rem', color: 'var(--text-secondary)'}}>
+            <p className="text-[0.8125rem] leading-relaxed font-semibold">{log.provider}</p>
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
               {log.provider === 'rules' ? 'Fallback' : 'Live provider'}
             </p>
           </JXBox>
@@ -198,8 +201,8 @@ export default function AiLogsPage() {
         header: 'Entity',
         render: (_, log) => (
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem'}}>{log.entityType || 'N/A'}</p>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>{truncateText(log.entityId, 18)}</p>
+            <p className="text-[0.8125rem] leading-relaxed">{log.entityType || 'N/A'}</p>
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{truncateText(log.entityId, 18)}</p>
           </JXBox>
         ),
       },
@@ -209,8 +212,8 @@ export default function AiLogsPage() {
         sortable: true,
         render: (_, log) => (
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem'}}>{new Date(log.createdAt).toLocaleDateString()}</p>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.72rem', color: 'var(--text-secondary)'}}>{new Date(log.createdAt).toLocaleTimeString()}</p>
+            <p className="text-[0.8125rem] leading-relaxed">{new Date(log.createdAt).toLocaleDateString()}</p>
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{new Date(log.createdAt).toLocaleTimeString()}</p>
           </JXBox>
         ),
       },
@@ -222,12 +225,15 @@ export default function AiLogsPage() {
           return reason ? (
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '6px', alignItems: 'flex-start', maxWidth: '260px'}}>
               {log.provider === 'rules' ? <Clock className="w-4 h-4 text-[var(--warning)]" /> : <AlertTriangle className="w-4 h-4 text-[var(--error)]" />}
-              <p className="text-sm leading-relaxed" style={{fontSize: '0.78rem', color: log.provider === 'rules' ? 'var(--warning)' : 'var(--error)'}}>
+              <p
+                className="text-xs leading-relaxed"
+                style={{ color: log.provider === 'rules' ? 'var(--warning)' : 'var(--error)' }}
+              >
                 {truncateText(reason, 120)}
               </p>
             </JXBox>
           ) : (
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.78rem', color: 'var(--text-secondary)'}}>No issue reported</p>
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">No issue reported</p>
           );
         },
       },
@@ -235,7 +241,7 @@ export default function AiLogsPage() {
         key: 'prompt',
         header: 'Prompt',
         render: (_, log) => (
-          <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)'}}>{truncateText(log.prompt, 90)}</p>
+          <p className="text-[0.8125rem] leading-relaxed text-[var(--text-secondary)]">{truncateText(log.prompt, 90)}</p>
         ),
       },
       {
@@ -271,6 +277,12 @@ export default function AiLogsPage() {
         showBreadcrumbs
         title="AI Interaction Logs"
         description="Browse prompt and response traces for dashboard briefs, shipment drafts, and extraction workflows."
+        meta={[
+          { label: 'Logs', value: stats.total },
+          { label: 'TokenRouter', value: stats.tokenRouterCount },
+          { label: 'Fallbacks', value: stats.fallbackCount },
+          { label: 'Non-success', value: stats.failedCount },
+        ]}
         actions={
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
             <Button variant="outline" size="sm" onClick={clearFilters} icon={<XCircle className="w-4 h-4" />}>
@@ -283,11 +295,9 @@ export default function AiLogsPage() {
         }
       />
 
-      <DashboardPanel
-        title="Filter AI Activity"
-        description="Filter by feature domain, entity type, or review reason"
-      >
-        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '16px'}}>
+      <section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+        <div className="flex flex-col gap-3 border-b border-[var(--border)] px-3 py-3">
+        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
           {quickFilters.map((filter) => (
             <Button
               key={filter.id}
@@ -301,54 +311,25 @@ export default function AiLogsPage() {
           ))}
         </JXBox>
 
-        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px', marginBottom: '24px'}} className="grid-cols-1 md:grid-cols-3">
+        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}} className="grid-cols-1 md:grid-cols-3">
           <Select label="Feature" options={[{ value: "", label: 'All' }, ...featureOptions.map((option) => ({ value: option, label: formatFeatureLabel(option) }))]} value={feature} size="small" onChange={(val) => setFeature(val as string)} />
           <Select label="Entity Type" options={[{ value: "", label: 'All' }, { value: "SHIPMENT", label: 'Shipment' }, { value: "CONTAINER", label: 'Container' }, { value: "DOCUMENT", label: 'Document' }]} value={entityType} size="small" onChange={(val) => setEntityType(val as string)} />
           <FormField label="Entity ID" value={entityId} onChange={(event) => setEntityId(event.target.value)} placeholder="Filter by exact entity id" leftIcon={<SearchIcon className="mr-2 h-4 w-4 text-[var(--text-secondary)]" />} size="small" />
         </JXBox>
-
-        <DashboardGrid className="grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
-          <StatsCard title="Total Logs" value={stats.total} icon={<Bot className="w-5 h-5" />} variant="default" />
-          <StatsCard title="TokenRouter AI" value={stats.tokenRouterCount} icon={<ShieldCheck className="w-5 h-5" />} variant="success" />
-          <StatsCard title="Fallback Runs" value={stats.fallbackCount} icon={<Bot className="w-5 h-5" />} variant="warning" />
-          <StatsCard title="Non-Success Status" value={stats.failedCount} icon={<AlertTriangle className="w-5 h-5" />} variant="error" />
-        </DashboardGrid>
-
-        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '24px', display: 'grid', gap: '16px'}} className="grid-cols-1 grid lg:grid-cols-[1.25fr_0.75fr]">
-          <JXBox padding="none" border={false} style={{padding: '16px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--background)'}}>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '6px'}}>
-              Current View
-            </p>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)'}}>
-              Showing {visibleLogs.length} of {logs.length} logs
-            </p>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
-              {stats.featureCount} feature areas in the latest activity. Use quick filters for live provider runs, fallbacks, or logs needing review.
-            </p>
-          </JXBox>
-
-          <JXBox padding="none" border={false} style={{padding: '16px', borderRadius: '16px', border: stats.latestFailure ? '1px solid rgba(245, 158, 11, 0.35)' : '1px solid var(--border)', backgroundColor: stats.latestFailure ? 'rgba(245, 158, 11, 0.08)' : 'var(--background)'}}>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '6px'}}>
-              Latest Attention Item
-            </p>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)'}}>
-              {stats.latestFailure ? formatFeatureLabel(stats.latestFailure.feature) : 'No issues in the latest logs'}
-            </p>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
-              {stats.latestFailure ? truncateText(getLogFailureReason(stats.latestFailure), 150) : 'TokenRouter and fallback activity will appear here when review is needed.'}
-            </p>
-          </JXBox>
-        </JXBox>
-      </DashboardPanel>
-
-      <DashboardPanel title="Recent AI Activity" description="Latest persisted interactions matching your filters">
+        </div>
+        <div className="min-w-0 p-3">
+        <p className="mb-3 text-sm text-[var(--text-secondary)]">
+          Showing {visibleLogs.length} of {logs.length} logs
+          {stats.latestFailure ? ` · ${formatFeatureLabel(stats.latestFailure.feature)} needs attention` : ''}
+        </p>
         <DataTable
           data={visibleLogs}
           columns={aiLogColumns}
           keyField="id"
           onRowClick={(log) => setSelectedLog(log)}
         />
-      </DashboardPanel>
+        </div>
+      </section>
 
       {/* Modal Inspector */}
       <Modal
@@ -367,53 +348,53 @@ export default function AiLogsPage() {
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '12px'}} className="grid-cols-1 md:grid-cols-3">
               <JXBox padding="none" border={false} style={{padding: '12px', border: '1px solid var(--border)', borderRadius: '16px', backgroundColor: 'var(--background)'}}>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Status</p>
+                <p className="text-[0.6875rem] leading-relaxed" style={{textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Status</p>
                 <StatusBadge status={selectedLog.status === 'SUCCESS' ? 'success' : selectedLog.status === 'FALLBACK' ? 'warning' : 'error'} />
               </JXBox>
               <JXBox padding="none" border={false} style={{padding: '12px', border: '1px solid var(--border)', borderRadius: '16px', backgroundColor: 'var(--background)'}}>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Provider</p>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.88rem', fontWeight: 700}}>{selectedLog.provider}</p>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>{selectedLog.model || 'No model recorded'}</p>
+                <p className="text-[0.6875rem] leading-relaxed" style={{textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Provider</p>
+                <p className="text-[0.875rem] leading-relaxed font-bold">{selectedLog.provider}</p>
+                <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{selectedLog.model || 'No model recorded'}</p>
               </JXBox>
               <JXBox padding="none" border={false} style={{padding: '12px', border: '1px solid var(--border)', borderRadius: '16px', backgroundColor: 'var(--background)'}}>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Created</p>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.88rem', fontWeight: 700}}>{new Date(selectedLog.createdAt).toLocaleString()}</p>
+                <p className="text-[0.6875rem] leading-relaxed" style={{textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Created</p>
+                <p className="text-[0.875rem] leading-relaxed font-bold">{new Date(selectedLog.createdAt).toLocaleString()}</p>
               </JXBox>
             </JXBox>
             {getLogFailureReason(selectedLog) && (
               <JXBox padding="none" border={false} style={{padding: '12px', borderRadius: '16px', border: '1px solid rgba(245, 158, 11, 0.35)', backgroundColor: 'rgba(245, 158, 11, 0.08)', display: 'flex', gap: '8px', alignItems: 'flex-start'}}>
                 <AlertTriangle className="w-4 h-4" style={{ color: 'rgb(180, 83, 9)', marginTop: 2 }} />
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', color: 'rgb(146, 64, 14)', marginBottom: '4px'}}>
+                  <p className="text-xs leading-relaxed font-bold" style={{textTransform: 'uppercase', color: 'rgb(146, 64, 14)', marginBottom: '4px'}}>
                     Review reason
                   </p>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', color: 'rgb(146, 64, 14)'}}>
+                  <p className="text-[0.875rem] leading-relaxed" style={{color: 'rgb(146, 64, 14)'}}>
                     {getLogFailureReason(selectedLog)}
                   </p>
                 </JXBox>
               </JXBox>
             )}
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-              <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Prompt</p>
-              <JXBox padding="none" border={false} component="pre" style={{whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontSize: '0.8rem', padding: '16px', backgroundColor: 'var(--background)', borderRadius: '16px', border: '1px solid var(--border)', maxHeight: '200px', overflowY: 'auto'}}>
+              <p className="text-xs leading-relaxed font-bold" style={{textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Prompt</p>
+              <JXBox padding="none" border={false} component="pre" className="text-[0.8125rem]" style={{whiteSpace: 'pre-wrap', wordBreak: 'break-word', padding: '16px', backgroundColor: 'var(--background)', borderRadius: '16px', border: '1px solid var(--border)', maxHeight: '200px', overflowY: 'auto'}}>
                 {selectedLog.prompt}
               </JXBox>
             </JXBox>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-              <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Response</p>
-              <JXBox padding="none" border={false} component="pre" style={{whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontSize: '0.8rem', padding: '16px', backgroundColor: 'var(--background)', borderRadius: '16px', border: '1px solid var(--border)', maxHeight: '200px', overflowY: 'auto'}}>
+              <p className="text-xs leading-relaxed font-bold" style={{textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Response</p>
+              <JXBox padding="none" border={false} component="pre" className="text-[0.8125rem]" style={{whiteSpace: 'pre-wrap', wordBreak: 'break-word', padding: '16px', backgroundColor: 'var(--background)', borderRadius: '16px', border: '1px solid var(--border)', maxHeight: '200px', overflowY: 'auto'}}>
                 {selectedLog.response || 'N/A'}
               </JXBox>
             </JXBox>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-              <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Request Payload</p>
-              <JXBox padding="none" border={false} component="pre" style={{whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontSize: '0.8rem', padding: '16px', backgroundColor: 'var(--background)', borderRadius: '16px', border: '1px solid var(--border)', maxHeight: '160px', overflowY: 'auto'}}>
+              <p className="text-xs leading-relaxed font-bold" style={{textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Request Payload</p>
+              <JXBox padding="none" border={false} component="pre" className="text-[0.8125rem]" style={{whiteSpace: 'pre-wrap', wordBreak: 'break-word', padding: '16px', backgroundColor: 'var(--background)', borderRadius: '16px', border: '1px solid var(--border)', maxHeight: '160px', overflowY: 'auto'}}>
                 {JSON.stringify(selectedLog.requestPayload, null, 2)}
               </JXBox>
             </JXBox>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-              <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Response Payload</p>
-              <JXBox padding="none" border={false} component="pre" style={{whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontSize: '0.8rem', padding: '16px', backgroundColor: 'var(--background)', borderRadius: '16px', border: '1px solid var(--border)', maxHeight: '160px', overflowY: 'auto'}}>
+              <p className="text-xs leading-relaxed font-bold" style={{textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Response Payload</p>
+              <JXBox padding="none" border={false} component="pre" className="text-[0.8125rem]" style={{whiteSpace: 'pre-wrap', wordBreak: 'break-word', padding: '16px', backgroundColor: 'var(--background)', borderRadius: '16px', border: '1px solid var(--border)', maxHeight: '160px', overflowY: 'auto'}}>
                 {JSON.stringify(selectedLog.responsePayload, null, 2)}
               </JXBox>
             </JXBox>

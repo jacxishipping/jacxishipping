@@ -25,10 +25,9 @@ export function Toaster() {
           border: '1px solid var(--border)',
           borderRadius: '16px',
           padding: '16px',
-          fontSize: '0.875rem',
           fontWeight: 500,
         },
-        className: 'toast-notification',
+        className: 'toast-notification text-[0.875rem]',
       }}
     />
   );

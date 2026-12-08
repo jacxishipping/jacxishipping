@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { 
   X, 
   Download, 
@@ -43,16 +43,20 @@ export default function InvoicePreviewModal({
   open,
   onClose,
 }: InvoicePreviewModalProps) {
-  const [iframeLoaded, setIframeLoaded] = useState(false);
-  const [loadError, setLoadError] = useState(false);
+  const [iframeState, setIframeState] = useState<{ invoiceKey: string; loaded: boolean; error: boolean }>({
+    invoiceKey: '',
+    loaded: false,
+    error: false,
+  });
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  useEffect(() => {
-    if (open) {
-      setIframeLoaded(false);
-      setLoadError(false);
-    }
-  }, [open, invoiceId]);
+  // Reset the iframe load/error state when the modal opens for a new invoice,
+  // derived during render instead of synced through an effect.
+  const invoiceKey = `${open ? invoiceId ?? '' : ''}`;
+  const iframeLoaded = iframeState.invoiceKey === invoiceKey && iframeState.loaded;
+  const loadError = iframeState.invoiceKey === invoiceKey && iframeState.error;
+  const setIframeLoaded = (loaded: boolean) => setIframeState({ invoiceKey, loaded, error: false });
+  const setLoadError = (error: boolean) => setIframeState({ invoiceKey, loaded: false, error });
 
   if (!open || !invoiceId) return null;
 
@@ -113,15 +117,15 @@ export default function InvoicePreviewModal({
       <div 
         className="flex items-center justify-between px-4 py-3 border-b shrink-0 flex-wrap gap-2"
         style={{
-          backgroundColor: 'var(--surface)',
+          backgroundColor: 'var(--panel)',
           borderColor: 'var(--border)',
           color: 'var(--text-primary)',
         }}
       >
         {/* Left: Invoice Identity & Badges */}
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-[rgba(var(--accent-gold-rgb),0.12)] border border-[rgba(var(--accent-gold-rgb),0.3)] flex items-center justify-center text-[var(--accent-gold)] shrink-0">
-            <Receipt className="w-5 h-5 text-[var(--accent-gold)]" />
+          <div className="w-10 h-10 rounded-xl bg-[rgba(var(--accent-gold-rgb),0.12)] border border-[rgba(var(--accent-gold-rgb),0.3)] flex items-center justify-center text-[var(--accent-gold-text)] shrink-0">
+            <Receipt className="w-5 h-5 text-[var(--accent-gold-text)]" />
           </div>
 
           <div className="min-w-0">
@@ -150,7 +154,7 @@ export default function InvoicePreviewModal({
               {totalAmount !== undefined && totalAmount !== null && (
                 <>
                   <span>•</span>
-                  <span className="font-semibold text-[var(--accent-gold)]">
+                  <span className="font-semibold text-[var(--accent-gold-text)]">
                     Total: <strong className="font-mono text-sm">{formatCurrency(totalAmount)}</strong>
                   </span>
                 </>
@@ -165,10 +169,10 @@ export default function InvoicePreviewModal({
           <button
             type="button"
             onClick={handlePrint}
-            className="p-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1.5 text-xs font-semibold"
+            className="p-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1.5 text-xs font-semibold"
             title="Print Official Invoice"
           >
-            <Printer className="w-4 h-4 text-[var(--accent-gold)]" />
+            <Printer className="w-4 h-4 text-[var(--accent-gold-text)]" />
             <span className="hidden sm:inline">Print</span>
           </button>
 
@@ -176,7 +180,7 @@ export default function InvoicePreviewModal({
           <button
             type="button"
             onClick={handleDownload}
-            className="p-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1.5 text-xs font-semibold"
+            className="p-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1.5 text-xs font-semibold"
             title="Download PDF Invoice"
           >
             <Download className="w-4 h-4" />
@@ -186,7 +190,7 @@ export default function InvoicePreviewModal({
           {/* Open full invoice details page */}
           <a
             href={`/dashboard/invoices/${invoiceId}`}
-            className="p-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1.5 text-xs font-semibold"
+            className="p-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1.5 text-xs font-semibold"
             title="Open Full Invoice View"
           >
             <ExternalLink className="w-4 h-4" />
@@ -209,7 +213,7 @@ export default function InvoicePreviewModal({
       <div 
         className="flex-1 overflow-hidden p-2 sm:p-4 relative flex flex-col"
         style={{
-          backgroundColor: 'var(--surface-subtle)',
+          backgroundColor: 'var(--background)',
         }}
       >
         <div 
@@ -218,7 +222,7 @@ export default function InvoicePreviewModal({
         >
           {/* Loading state skeleton */}
           {!iframeLoaded && !loadError && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-[var(--surface)] text-[var(--text-secondary)] gap-3 z-10">
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-[var(--panel)] text-[var(--text-secondary)] gap-3 z-10">
               <div className="w-9 h-9 rounded-full border-2 border-[var(--accent-gold)] border-t-transparent animate-spin" />
               <div className="text-center">
                 <p className="text-sm font-bold text-[var(--text-primary)]">Rendering Official Jacxi Invoice</p>
@@ -249,7 +253,7 @@ export default function InvoicePreviewModal({
                   href={pdfUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="px-4 py-2 rounded-xl text-xs font-bold border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--surface-hover)]"
+                  className="px-4 py-2 rounded-xl text-xs font-bold border border-[var(--border)] text-[var(--text-primary)] hover:bg-[var(--border)]"
                 >
                   Open in New Window
                 </a>

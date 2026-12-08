@@ -1,12 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import { AdminRoute } from '@/components/auth/AdminRoute';
 import { ArrowLeft, Download, Loader2, Ship, Anchor, Calendar, MapPin, AlertCircle, ChevronRight, ChevronLeft } from 'lucide-react';
-import { PageHeader, Button, toast, EmptyState, SkeletonCard, SkeletonTable, Tooltip, StatusBadge, FormField, MilestoneStepper } from '@/components/design-system';
+import { PageHeader, Button, toast, FormField, BareSelect, MilestoneStepper } from '@/components/design-system';
 import { DashboardSurface, DashboardPanel } from '@/components/dashboard/DashboardSurface';
 
 const steps = ['Basic Info', 'Shipping Details', 'Ports', 'Dates', 'Additional Info'];
@@ -15,6 +14,16 @@ interface CompanyOption {
   id: string;
   name: string;
   code?: string | null;
+}
+
+interface TrackingEventInput {
+  status: string;
+  location?: string;
+  vesselName?: string;
+  description?: string;
+  eventDate: string;
+  completed: boolean;
+  source?: string;
 }
 
 export default function NewContainerPage() {
@@ -42,7 +51,7 @@ export default function NewContainerPage() {
     maxCapacity: 4,
     notes: '',
     autoTrackingEnabled: true,
-    trackingEvents: [] as any[],
+    trackingEvents: [] as TrackingEventInput[],
     progress: 0,
     currentLocation: '',
   });
@@ -235,7 +244,7 @@ export default function NewContainerPage() {
             <DashboardPanel
               title={
                 <div className="flex items-center gap-2">
-                  <Ship className="h-5 w-5 text-[var(--accent-gold)]" />
+                  <Ship className="h-5 w-5 text-[var(--accent-gold-text)]" />
                   <span>Basic Information</span>
                 </div>
               }
@@ -282,21 +291,19 @@ export default function NewContainerPage() {
                     <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
                       Container Company *
                     </label>
-                    <select
+                    <BareSelect
                       id="companyId"
                       name="companyId"
                       value={formData.companyId}
                       onChange={handleChange}
                       required
-                      className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-sm text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.25)] focus:border-[var(--accent-gold)]"
-                    >
-                      <option value="">Select a company...</option>
-                      {companies.map((company) => (
-                        <option key={company.id} value={company.id}>
-                          {company.name}{company.code ? ` (${company.code})` : ''}
-                        </option>
-                      ))}
-                    </select>
+                      size="medium"
+                      placeholder="Select a company..."
+                      options={companies.map((company) => ({
+                        value: company.id,
+                        label: `${company.name}${company.code ? ` (${company.code})` : ''}`,
+                      }))}
+                    />
                     <p className="mt-1 text-xs text-[var(--text-secondary)]">
                       All container and shipment expenses will post to this company ledger.
                     </p>
@@ -340,7 +347,7 @@ export default function NewContainerPage() {
             <DashboardPanel
               title={
                 <div className="flex items-center gap-2">
-                  <Anchor className="h-5 w-5 text-[var(--accent-gold)]" />
+                  <Anchor className="h-5 w-5 text-[var(--accent-gold-text)]" />
                   <span>Shipping Details</span>
                 </div>
               }
@@ -383,7 +390,7 @@ export default function NewContainerPage() {
             <DashboardPanel
               title={
                 <div className="flex items-center gap-2">
-                  <MapPin className="h-5 w-5 text-[var(--accent-gold)]" />
+                  <MapPin className="h-5 w-5 text-[var(--accent-gold-text)]" />
                   <span>Ports</span>
                 </div>
               }
@@ -453,7 +460,7 @@ export default function NewContainerPage() {
             <DashboardPanel
               title={
                 <div className="flex items-center gap-2">
-                  <Calendar className="h-5 w-5 text-[var(--accent-gold)]" />
+                  <Calendar className="h-5 w-5 text-[var(--accent-gold-text)]" />
                   <span>Important Dates</span>
                 </div>
               }
@@ -514,7 +521,7 @@ export default function NewContainerPage() {
                     name="autoTrackingEnabled"
                     checked={formData.autoTrackingEnabled}
                     onChange={(e) => setFormData(prev => ({ ...prev, autoTrackingEnabled: e.target.checked }))}
-                    className="w-4 h-4 text-[var(--accent-gold)] border-[var(--border)] rounded focus:ring-[rgba(var(--accent-gold-rgb),0.3)]"
+                    className="w-4 h-4 text-[var(--accent-gold-text)] border-[var(--border)] rounded focus:ring-[rgba(var(--accent-gold-rgb),0.3)]"
                   />
                   <label htmlFor="autoTrackingEnabled" className="text-sm font-medium text-[var(--text-primary)]">
                     Enable automatic tracking updates
@@ -555,7 +562,7 @@ export default function NewContainerPage() {
                   type="button"
                   onClick={handleNext}
                   disabled={loading || (activeStep === 0 && (!formData.containerNumber || !formData.companyId))}
-                  className="bg-[var(--accent-gold)] hover:bg-[var(--accent-gold)] text-white font-semibold shadow-sm"
+                  className="bg-[var(--accent-gold)] hover:bg-[var(--accent-gold)] text-[var(--accent-gold-foreground)] font-semibold shadow-sm"
                 >
                   Next
                   <ChevronRight className="w-4 h-4 ml-2" />
@@ -564,7 +571,7 @@ export default function NewContainerPage() {
                 <Button
                   type="submit"
                   disabled={loading || !formData.containerNumber || !formData.companyId}
-                  className="bg-[var(--accent-gold)] hover:bg-[var(--accent-gold)] text-white font-semibold shadow-sm"
+                  className="bg-[var(--accent-gold)] hover:bg-[var(--accent-gold)] text-[var(--accent-gold-foreground)] font-semibold shadow-sm"
                 >
                   {loading ? 'Creating...' : 'Create Container'}
                 </Button>

@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { DollarSign, TrendingUp, TrendingDown, Layers, Receipt, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { formatMoney as formatCurrency } from '@/lib/format';
 
@@ -45,14 +45,14 @@ export function ContainerProfitabilityCard({
     <JXBox
       surface="elevated"
       padding="none"
-      className="p-5 !rounded-xl !border-[var(--border)] !bg-[var(--panel)] jx-elevation-1 jx-spring"
+      className="p-5 !rounded-xl !border-[var(--border)] !bg-[var(--panel)]"
       style={{ fontFamily: 'inherit' }}
     >
       {/* Header */}
       <div className="flex justify-between items-center mb-5">
         <div className="flex items-center gap-2">
-          <DollarSign size={18} style={{ color: 'var(--accent-gold)' }} />
-          <span className="font-bold text-[0.95rem] text-[var(--text-primary)]">
+          <DollarSign size={18} style={{ color: 'var(--accent-gold-text)' }} />
+          <span className="font-bold text-[1rem] text-[var(--text-primary)]">
             Container Unit Economics &amp; Profitability
           </span>
         </div>
@@ -60,17 +60,17 @@ export function ContainerProfitabilityCard({
           className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[0.75rem] font-bold"
           style={{
             backgroundColor: isHealthyMargin
-              ? 'rgba(34, 197, 94, 0.12)'
+              ? 'rgba(var(--success-rgb), 0.12)'
               : isProfitable
-              ? 'rgba(234, 179, 8, 0.12)'
-              : 'rgba(239, 68, 68, 0.12)',
-            color: isHealthyMargin ? '#16a34a' : isProfitable ? '#b45309' : '#dc2626',
+              ? 'rgba(var(--warning-rgb), 0.12)'
+              : 'rgba(var(--error-rgb), 0.12)',
+            color: isHealthyMargin ? 'var(--success-dark)' : isProfitable ? 'var(--warning-dark)' : 'var(--error-dark)',
             border: `1px solid ${
               isHealthyMargin
-                ? 'rgba(34, 197, 94, 0.3)'
+                ? 'rgba(var(--success-rgb), 0.3)'
                 : isProfitable
-                ? 'rgba(234, 179, 8, 0.3)'
-                : 'rgba(239, 68, 68, 0.3)'
+                ? 'rgba(var(--warning-rgb), 0.3)'
+                : 'rgba(var(--error-rgb), 0.3)'
             }`,
           }}
         >
@@ -99,10 +99,10 @@ export function ContainerProfitabilityCard({
               Total Cargo Revenue
             </span>
           </div>
-          <div className="text-[1.25rem] font-extrabold text-[#16a34a]">
+          <div className="text-[1.25rem] font-extrabold text-[var(--success)]">
             {formatCurrency(totalRevenue)}
           </div>
-          <span className="block text-[0.7rem] text-[var(--text-secondary)] mt-0.5">
+          <span className="block text-[0.6875rem] text-[var(--text-secondary)] mt-0.5">
             {itemRevenues.length > 0 ? `${itemRevenues.length} freight invoices` : 'Estimated manifest total'}
           </span>
         </JXBox>
@@ -117,7 +117,7 @@ export function ContainerProfitabilityCard({
           <div className="text-[1.25rem] font-extrabold text-[var(--error)]">
             {formatCurrency(totalExpenses)}
           </div>
-          <span className="block text-[0.7rem] text-[var(--text-secondary)] mt-0.5">
+          <span className="block text-[0.6875rem] text-[var(--text-secondary)] mt-0.5">
             Ocean + Drayage + Port fees
           </span>
         </JXBox>
@@ -127,15 +127,15 @@ export function ContainerProfitabilityCard({
           padding="none"
           className="p-3.5 !rounded-lg shadow-none"
           style={{
-            backgroundColor: isProfitable ? 'rgba(34, 197, 94, 0.04)' : 'rgba(239, 68, 68, 0.04)',
-            border: `1px solid ${isProfitable ? 'rgba(34, 197, 94, 0.2)' : 'rgba(239, 68, 68, 0.2)'}`,
+            backgroundColor: isProfitable ? 'rgba(var(--success-rgb), 0.04)' : 'rgba(var(--error-rgb), 0.04)',
+            border: `1px solid ${isProfitable ? 'rgba(var(--success-rgb), 0.2)' : 'rgba(var(--error-rgb), 0.2)'}`,
           }}
         >
           <div className="flex items-center gap-1.5 mb-1">
             {isProfitable ? (
-              <TrendingUp size={15} style={{ color: '#16a34a' }} />
+              <TrendingUp size={15} style={{ color: 'var(--success)' }} />
             ) : (
-              <TrendingDown size={15} style={{ color: '#ef4444' }} />
+              <TrendingDown size={15} style={{ color: 'var(--error)' }} />
             )}
             <span className="text-[0.75rem] font-semibold text-[var(--text-secondary)]">
               Net Operating Margin
@@ -144,15 +144,15 @@ export function ContainerProfitabilityCard({
           <div
             className={[
               'text-[1.25rem] font-extrabold',
-              isProfitable ? 'text-[#16a34a]' : 'text-[var(--error)]',
+              isProfitable ? 'text-[var(--success)]' : 'text-[var(--error)]',
             ].join(' ')}
           >
             {formatCurrency(netProfit)}
           </div>
           <span
             className={[
-              'block text-[0.7rem] font-bold mt-0.5',
-              isProfitable ? 'text-[#16a34a]' : 'text-[var(--error)]',
+              'block text-[0.6875rem] font-bold mt-0.5',
+              isProfitable ? 'text-[var(--success)]' : 'text-[var(--error)]',
             ].join(' ')}
           >
             {marginPercent.toFixed(1)}% gross margin
@@ -167,20 +167,20 @@ export function ContainerProfitabilityCard({
         </span>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           <div>
-            <span className="block text-[0.72rem] text-[var(--text-secondary)]">Ocean Freight</span>
-            <div className="text-[0.85rem] font-bold">{formatCurrency(oceanFreightCost)}</div>
+            <span className="block text-[0.75rem] text-[var(--text-secondary)]">Ocean Freight</span>
+            <div className="text-[0.875rem] font-bold">{formatCurrency(oceanFreightCost)}</div>
           </div>
           <div>
-            <span className="block text-[0.72rem] text-[var(--text-secondary)]">Drayage / Hauling</span>
-            <div className="text-[0.85rem] font-bold">{formatCurrency(drayageCost)}</div>
+            <span className="block text-[0.75rem] text-[var(--text-secondary)]">Drayage / Hauling</span>
+            <div className="text-[0.875rem] font-bold">{formatCurrency(drayageCost)}</div>
           </div>
           <div>
-            <span className="block text-[0.72rem] text-[var(--text-secondary)]">Terminal Handling</span>
-            <div className="text-[0.85rem] font-bold">{formatCurrency(terminalHandlingCost)}</div>
+            <span className="block text-[0.75rem] text-[var(--text-secondary)]">Terminal Handling</span>
+            <div className="text-[0.875rem] font-bold">{formatCurrency(terminalHandlingCost)}</div>
           </div>
           <div>
-            <span className="block text-[0.72rem] text-[var(--text-secondary)]">Customs &amp; Port Fees</span>
-            <div className="text-[0.85rem] font-bold">{formatCurrency(customsCost)}</div>
+            <span className="block text-[0.75rem] text-[var(--text-secondary)]">Customs &amp; Port Fees</span>
+            <div className="text-[0.875rem] font-bold">{formatCurrency(customsCost)}</div>
           </div>
         </div>
       </JXBox>

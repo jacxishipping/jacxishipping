@@ -98,7 +98,7 @@ const cardStyles: Record<StageState, string> = {
 
 const badgeStyles: Record<StageState, string> = {
   pending: 'border-[var(--border)] bg-[var(--background)] text-[var(--text-secondary)]',
-  current: 'border-[rgba(var(--accent-gold-rgb),0.45)] bg-[rgba(var(--accent-gold-rgb),0.16)] text-[var(--accent-gold)]',
+  current: 'border-[rgba(var(--accent-gold-rgb),0.45)] bg-[rgba(var(--accent-gold-rgb),0.16)] text-[var(--accent-gold-text)]',
   complete: 'border-[rgba(34,197,94,0.35)] bg-[rgba(34,197,94,0.14)] text-[rgb(34,197,94)]',
 };
 

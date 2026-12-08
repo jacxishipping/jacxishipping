@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, Calendar, CheckCircle2, Clock, Copy, MapPin, Package, Search, Ship, XCircle, Camera, Plus, Minus, Layers, List, Loader2 } from 'lucide-react';
@@ -58,6 +58,15 @@ const formatDisplayDate = (value?: string) => {
 
 const RECENT_TRACKING_KEY = 'jacxi.recentTrackingNumbers';
 
+function subscribeToTrackingStorage(onChange: () => void) {
+	window.addEventListener('storage', onChange);
+	return () => window.removeEventListener('storage', onChange);
+}
+
+function subscribeToHydration() {
+	return () => {};
+}
+
 function getStoredTrackingNumbers() {
 	if (typeof window === 'undefined') return [];
 	try {
@@ -76,7 +85,16 @@ export default function DashboardTrackingPage() {
 	const [trackingDetails, setTrackingDetails] = useState<TrackingDetails | null>(null);
 	const [isLoading, setIsLoading] = useState(false);
 	const [errorMessage, setErrorMessage] = useState<string | null>(null);
-	const [recentTrackingNumbers, setRecentTrackingNumbers] = useState<string[]>([]);
+	const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
+	const storedTrackingNumbers = useSyncExternalStore(
+		subscribeToTrackingStorage,
+		getStoredTrackingNumbers,
+		() => []
+	);
+	// Local edits win over storage; until hydration the server-rendered (empty)
+	// list is shown so markup matches.
+	const [editedTrackingNumbers, setEditedTrackingNumbers] = useState<string[] | null>(null);
+	const recentTrackingNumbers = hydrated ? editedTrackingNumbers ?? storedTrackingNumbers : [];
 	const [scannerOpen, setScannerOpen] = useState(false);
 	const [showRouteMap, setShowRouteMap] = useState(false);
 	const [batchMode, setBatchMode] = useState(false);
@@ -90,18 +108,14 @@ export default function DashboardTrackingPage() {
 		}
 	}, [status, router]);
 
-	useEffect(() => {
-		setRecentTrackingNumbers(getStoredTrackingNumbers());
-	}, []);
-
 	const saveRecentTrackingNumber = (value: string) => {
 		const next = [value, ...recentTrackingNumbers.filter((item) => item.toLowerCase() !== value.toLowerCase())].slice(0, 6);
-		setRecentTrackingNumbers(next);
+		setEditedTrackingNumbers(next);
 		window.localStorage.setItem(RECENT_TRACKING_KEY, JSON.stringify(next));
 	};
 
 	const clearRecentTrackingNumbers = () => {
-		setRecentTrackingNumbers([]);
+		setEditedTrackingNumbers([]);
 		window.localStorage.removeItem(RECENT_TRACKING_KEY);
 	};
 
@@ -226,7 +240,7 @@ export default function DashboardTrackingPage() {
 			<DashboardPanel title="Track Shipment" description="Enter container or tracking number">
 				{/* Batch Mode Toggle */}
 				<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px'}}>
-					<p className="text-sm leading-relaxed" style={{fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-secondary)'}}>
+					<p className="text-xs leading-relaxed" style={{fontWeight: 600, color: 'var(--text-secondary)'}}>
 						{batchMode ? 'Batch Tracking Mode' : 'Single Tracking Mode'}
 					</p>
 					<Button
@@ -259,6 +273,7 @@ export default function DashboardTrackingPage() {
 											setBatchNumbers(next);
 										}}
 										placeholder={`Container or tracking #${idx + 1}`}
+										aria-label={`Container or tracking number ${idx + 1}`}
 										leftIcon={<Search style={{ fontSize: 20, color: 'var(--text-secondary)' }} />}
 										onKeyPress={(e) => {
 											if (e.key === 'Enter' && !batchLoading) {
@@ -271,6 +286,7 @@ export default function DashboardTrackingPage() {
 									<Button
 										variant="ghost"
 										size="sm"
+										aria-label={`Remove tracking number ${idx + 1}`}
 										icon={<Minus className="w-4 h-4 text-[var(--error)]" />}
 										onClick={() => {
 											setBatchNumbers(prev => prev.filter((_, i) => i !== idx));
@@ -313,16 +329,16 @@ export default function DashboardTrackingPage() {
 													<Clock className="w-4 h-4 text-[var(--text-secondary)] shrink-0" />
 												)}
 												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, minWidth: '0px'}}>
-													<p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+													<p className="text-sm leading-relaxed" style={{fontWeight: 600, color: 'var(--text-primary)'}}>
 														{result.number}
 													</p>
 													{result.error && (
-														<p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--error)'}}>
+														<p className="text-xs leading-relaxed" style={{color: 'var(--error)'}}>
 															{result.error}
 														</p>
 													)}
 													{result.details && (
-														<p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+														<p className="text-xs leading-relaxed" style={{color: 'var(--text-secondary)'}}>
 															{result.details.origin || 'N/A'} → {result.details.destination || 'N/A'}
 															{result.details.shipmentStatus && ` • ${result.details.shipmentStatus.replace(/_/g, ' ')}`}
 														</p>
@@ -359,6 +375,7 @@ export default function DashboardTrackingPage() {
 							value={trackingNumber}
 							onChange={(e) => setTrackingNumber(e.target.value)}
 							placeholder="Container or tracking number"
+							aria-label="Container or tracking number"
 							leftIcon={<Search style={{ fontSize: 20, color: 'var(--text-secondary)' }} />}
 							onKeyPress={(e) => {
 								if (e.key === 'Enter') {
@@ -389,7 +406,7 @@ export default function DashboardTrackingPage() {
 				<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '16px', display: 'grid', gap: '16px'}} className="grid-cols-1 grid lg:grid-cols-[1.2fr_0.8fr]">
 					<JXBox padding="none" border={false} style={{padding: '16px', border: '1px solid var(--border)', borderRadius: '16px', backgroundColor: 'var(--background)'}}>
 						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '10px'}}>
-							<p className="text-sm leading-relaxed" style={{fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-secondary)'}}>
+							<p className="text-xs leading-relaxed" style={{fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-secondary)'}}>
 								Recent lookups
 							</p>
 							{recentTrackingNumbers.length > 0 && (
@@ -399,7 +416,7 @@ export default function DashboardTrackingPage() {
 							)}
 						</JXBox>
 						{recentTrackingNumbers.length === 0 ? (
-							<p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--text-secondary)'}}>
+							<p className="text-[0.8125rem] leading-relaxed" style={{color: 'var(--text-secondary)'}}>
 								Successful tracking searches will appear here for fast repeat checks.
 							</p>
 						) : (
@@ -421,13 +438,13 @@ export default function DashboardTrackingPage() {
 					</JXBox>
 
 					<JXBox padding="none" border={false} style={{padding: '16px', border: '1px solid var(--border)', borderRadius: '16px', backgroundColor: 'var(--background)'}}>
-						<p className="text-sm leading-relaxed" style={{fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '8px'}}>
+						<p className="text-xs leading-relaxed" style={{fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '8px'}}>
 							Tracking readiness
 						</p>
-						<p className="text-sm leading-relaxed" style={{fontSize: '0.84rem', color: 'var(--text-primary)', fontWeight: 700}}>
+						<p className="text-sm leading-relaxed" style={{color: 'var(--text-primary)', fontWeight: 700}}>
 							Container number, booking number, or carrier tracking ID
 						</p>
-						<p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
+						<p className="text-[0.8125rem] leading-relaxed" style={{color: 'var(--text-secondary)', marginTop: '4px'}}>
 							Results include carrier milestones, route, ETA, and progress when the provider returns those fields.
 						</p>
 					</JXBox>
@@ -436,7 +453,7 @@ export default function DashboardTrackingPage() {
 				{errorMessage && (
 					<JXBox padding="none" border={false} style={{marginTop: '16px', padding: '16px', borderRadius: '16px', border: '1px solid rgba(239, 68, 68, 0.3)', backgroundColor: 'rgba(239, 68, 68, 0.1)', display: 'flex', alignItems: 'start', gap: '12px'}}>
 						<AlertCircle style={{ fontSize: 18, color: 'rgb(239, 68, 68)', flexShrink: 0 }} />
-						<p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', color: 'rgb(239, 68, 68)'}}>
+						<p className="text-sm leading-relaxed" style={{color: 'rgb(239, 68, 68)'}}>
 							{errorMessage}
 						</p>
 					</JXBox>
@@ -477,10 +494,10 @@ export default function DashboardTrackingPage() {
 					<DashboardPanel title="Container Details" description="Current status and information">
 						<DashboardGrid className="grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-								<p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+								<p className="text-[0.6875rem] leading-relaxed" style={{fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-secondary)', marginBottom: '4px'}}>
 									Container Number
 								</p>
-								<p className="text-sm leading-relaxed" style={{fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', wordBreak: 'break-all'}}>
+								<p className="text-base leading-relaxed" style={{fontWeight: 700, color: 'var(--text-primary)', wordBreak: 'break-all'}}>
 									{trackingDetails.containerNumber}
 								</p>
 								<Button
@@ -493,14 +510,14 @@ export default function DashboardTrackingPage() {
 									Copy
 								</Button>
 								{trackingDetails.company?.name && (
-									<p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
+									<p className="text-xs leading-relaxed" style={{color: 'var(--text-secondary)', marginTop: '4px'}}>
 										Carrier: {trackingDetails.company.name}
 									</p>
 								)}
 							</JXBox>
 
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-								<p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+								<p className="text-[0.6875rem] leading-relaxed" style={{fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-secondary)', marginBottom: '4px'}}>
 									Status
 								</p>
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px'}}>
@@ -509,24 +526,24 @@ export default function DashboardTrackingPage() {
 							</JXBox>
 
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-								<p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+								<p className="text-[0.6875rem] leading-relaxed" style={{fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-secondary)', marginBottom: '4px'}}>
 									Current Location
 								</p>
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '4px'}}>
 									<MapPin style={{ fontSize: 16, color: 'var(--text-secondary)' }} />
-									<p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', color: 'var(--text-primary)'}}>
+									<p className="text-sm leading-relaxed" style={{color: 'var(--text-primary)'}}>
 										{trackingDetails.currentLocation || 'Not available'}
 									</p>
 								</JXBox>
 							</JXBox>
 
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-								<p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+								<p className="text-[0.6875rem] leading-relaxed" style={{fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-secondary)', marginBottom: '4px'}}>
 									Estimated Arrival
 								</p>
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '4px'}}>
 									<Calendar style={{ fontSize: 16, color: 'var(--text-secondary)' }} />
-									<p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', color: 'var(--text-primary)'}}>
+									<p className="text-sm leading-relaxed" style={{color: 'var(--text-primary)'}}>
 										{formatDisplayDate(trackingDetails.estimatedArrival) || 'Not available'}
 									</p>
 								</JXBox>
@@ -536,28 +553,28 @@ export default function DashboardTrackingPage() {
 						{/* Route Information */}
 						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '24px', display: 'grid', gap: '16px'}} className="grid-cols-1 sm:grid-cols-3">
 							<JXBox padding="none" border={false} style={{padding: '16px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--background)'}}>
-								<p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+								<p className="text-[0.6875rem] leading-relaxed" style={{fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
 									Origin
 								</p>
-								<p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', color: 'var(--text-primary)'}}>
+								<p className="text-sm leading-relaxed" style={{color: 'var(--text-primary)'}}>
 									{trackingDetails.origin || 'Not available'}
 								</p>
 							</JXBox>
 
 							<JXBox padding="none" border={false} style={{padding: '16px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--background)'}}>
-								<p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+								<p className="text-[0.6875rem] leading-relaxed" style={{fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
 									Destination
 								</p>
-								<p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', color: 'var(--text-primary)'}}>
+								<p className="text-sm leading-relaxed" style={{color: 'var(--text-primary)'}}>
 									{trackingDetails.destination || 'Not available'}
 								</p>
 							</JXBox>
 
 							<JXBox padding="none" border={false} style={{padding: '16px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--background)'}}>
-								<p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+								<p className="text-[0.6875rem] leading-relaxed" style={{fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
 									Container Type
 								</p>
-								<p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', color: 'var(--text-primary)'}}>
+								<p className="text-sm leading-relaxed" style={{color: 'var(--text-primary)'}}>
 									{trackingDetails.containerType || 'Not available'}
 								</p>
 							</JXBox>
@@ -567,10 +584,10 @@ export default function DashboardTrackingPage() {
 						{progressValue !== null && (
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '24px'}}>
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px'}}>
-									<p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+									<p className="text-[0.8125rem] leading-relaxed" style={{fontWeight: 600, color: 'var(--text-primary)'}}>
 										Shipment Progress
 									</p>
-									<p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', fontWeight: 700, color: 'var(--accent-gold)'}}>
+									<p className="text-[0.8125rem] leading-relaxed" style={{fontWeight: 700, color: 'var(--accent-gold-text)'}}>
 										{progressValue}%
 									</p>
 								</JXBox>
@@ -602,7 +619,7 @@ export default function DashboardTrackingPage() {
 												</JXBox>
 
 												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, flex: 1, minWidth: '0px'}}>
-													<p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px'}}>
+													<p className="text-sm leading-relaxed" style={{fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px'}}>
 														{event.status}
 													</p>
 													
@@ -610,21 +627,21 @@ export default function DashboardTrackingPage() {
 														{event.location && (
 															<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '4px'}}>
 																<MapPin style={{ fontSize: 14, color: 'var(--text-secondary)' }} />
-																<p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+																<p className="text-xs leading-relaxed" style={{color: 'var(--text-secondary)'}}>
 																	{event.location}
 																</p>
 															</JXBox>
 														)}
 														<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '4px'}}>
 															<Clock style={{ fontSize: 14, color: 'var(--text-secondary)' }} />
-															<p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+															<p className="text-xs leading-relaxed" style={{color: 'var(--text-secondary)'}}>
 																{event.displayTimestamp}
 															</p>
 														</JXBox>
 													</JXBox>
 
 													{event.description && (
-														<p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
+														<p className="text-xs leading-relaxed" style={{color: 'var(--text-secondary)', marginTop: '4px'}}>
 															{event.description}
 														</p>
 													)}

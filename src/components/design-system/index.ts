@@ -10,6 +10,8 @@
 // Form Components
 export { default as FormField } from './FormField';
 export { default as Select } from './Select';
+export { default as BareSelect } from './BareSelect';
+export type { BareSelectProps } from './BareSelect';
 export { default as Autocomplete } from './Autocomplete';
 export type { AutocompleteOption, AutocompleteProps } from './Autocomplete';
 export type { SelectOption, SelectProps } from './Select';

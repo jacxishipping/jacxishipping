@@ -1,13 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { DashboardSurface, DashboardPanel, DashboardGrid, DashboardHeader } from '@/components/dashboard/DashboardSurface';
-import { Button, ConfirmDialog, EmptyState, FormField, Select, Skeleton, SkeletonParagraph, SkeletonTable, toast } from '@/components/design-system';
+import { BareSelect, Button, ConfirmDialog, EmptyState, FormField, Select, Skeleton, SkeletonTable, toast } from '@/components/design-system';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { Download } from 'lucide-react';
-import { ChevronDown } from 'lucide-react';
 import { exportShipments } from '@/lib/export';
 import { Package as Inventory2OutlinedIcon, ClipboardCheck as AssignmentTurnedInOutlinedIcon, CircleCheck as CheckCircleOutlineOutlinedIcon, Truck as LocalShippingOutlinedIcon, User as PersonOutlineOutlinedIcon, Eye as VisibilityOutlinedIcon } from 'lucide-react';
 
@@ -93,7 +91,7 @@ export default function PortalShipmentsPage() {
   const [bulkUnassignTargets, setBulkUnassignTargets] = useState<string[] | null>(null);
   const [lastRefreshedAt, setLastRefreshedAt] = useState<Date | null>(null);
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       setLoading(true);
       const [shipmentsResponse, customersResponse] = await Promise.all([
@@ -127,11 +125,14 @@ export default function PortalShipmentsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [portalId]);
 
   useEffect(() => {
-    void fetchData();
-  }, [portalId]);
+    const load = async () => {
+      await fetchData();
+    };
+    void load();
+  }, [fetchData]);
 
   const filteredAssignments = useMemo(() => {
     const value = query.trim().toLowerCase();
@@ -171,7 +172,7 @@ export default function PortalShipmentsPage() {
     return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 4);
   }, [assignments]);
 
-  const handleLinkCustomer = async (shipmentId: string) => {
+  const handleLinkCustomer = useCallback(async (shipmentId: string) => {
     try {
       setSavingId(shipmentId);
       const response = await fetch(`/api/partner-portals/${portalId}/shipments/${shipmentId}`, {
@@ -194,7 +195,7 @@ export default function PortalShipmentsPage() {
     } finally {
       setSavingId(null);
     }
-  };
+  }, [portalId, selectedCustomers, fetchData]);
 
   const runBulkAction = async (
     action: 'UNASSIGN' | 'LINK_CUSTOMER' | 'SET_NOTES' | 'CLEAR_NOTES',
@@ -285,10 +286,10 @@ export default function PortalShipmentsPage() {
         const readiness = getPortalReadiness(portal, row);
         return (
           <span
-           
+            className="text-xs"
             role="status"
             aria-label={readiness.label}
-            style={{ paddingLeft: 9.6, paddingRight: 9.6, paddingTop: 3.6, paddingBottom: 3.6, borderRadius: 7992, display: 'inline-flex', alignItems: 'center', backgroundColor: readiness.tone === 'ready' ? 'rgba(34,197,94,0.12)' : 'rgba(245,158,11,0.14)', color: readiness.tone === 'ready' ? 'var(--success)' : 'var(--warning)', fontSize: '0.75rem', fontWeight: 700 }}
+            style={{ paddingLeft: 9.6, paddingRight: 9.6, paddingTop: 3.6, paddingBottom: 3.6, borderRadius: 7992, display: 'inline-flex', alignItems: 'center', backgroundColor: readiness.tone === 'ready' ? 'rgba(34,197,94,0.12)' : 'rgba(245,158,11,0.14)', color: readiness.tone === 'ready' ? 'var(--success)' : 'var(--warning)', fontWeight: 700 }}
           >
             {readiness.label}
           </span>
@@ -301,7 +302,7 @@ export default function PortalShipmentsPage() {
       render: (_, row) => {
         const noteSource = getAssignmentNoteSource(row);
         return (
-          <div style={{ paddingLeft: 9.6, paddingRight: 9.6, paddingTop: 3.6, paddingBottom: 3.6, borderRadius: 7992, display: 'inline-flex', alignItems: 'center', backgroundColor: noteSource.tone === 'manual' ? 'rgba(var(--brand-primary-rgb),0.12)' : noteSource.tone === 'default' ? 'rgba(59,130,246,0.12)' : 'rgba(var(--text-primary-rgb),0.08)', color: noteSource.tone === 'manual' ? 'var(--brand-primary)' : noteSource.tone === 'default' ? 'var(--info)' : 'var(--text-secondary)', fontSize: '0.75rem', fontWeight: 700 }}>
+          <div className="text-xs" style={{ paddingLeft: 9.6, paddingRight: 9.6, paddingTop: 3.6, paddingBottom: 3.6, borderRadius: 7992, display: 'inline-flex', alignItems: 'center', backgroundColor: noteSource.tone === 'manual' ? 'rgba(var(--portal-accent-rgb),0.12)' : noteSource.tone === 'default' ? 'rgba(59,130,246,0.12)' : 'rgba(var(--text-primary-rgb),0.08)', color: noteSource.tone === 'manual' ? 'var(--portal-accent)' : noteSource.tone === 'default' ? 'var(--info)' : 'var(--text-secondary)', fontWeight: 700 }}>
             {noteSource.label}
           </div>
         );
@@ -312,19 +313,14 @@ export default function PortalShipmentsPage() {
       header: 'Link To Customer',
       render: (_, row) => (
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', minWidth: 280 }}>
-          <div className="relative min-w-0 flex-1">
-            <select
+          <div className="min-w-0 flex-1">
+            <BareSelect
               value={selectedCustomers[row.shipment.id] || ''}
               onChange={(event) => setSelectedCustomers((prev) => ({ ...prev, [row.shipment.id]: event.target.value }))}
               aria-label="Link to customer"
-              className="ds-select-control w-full appearance-none rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors px-2.5 py-1.5 text-[0.8125rem] pr-9 border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]"
-            >
-              <option value="">Unassigned</option>
-              {customers.map((customer) => (
-                <option key={customer.id} value={customer.id}>{customer.name}</option>
-              ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" aria-hidden="true" />
+              options={[{ value: '', label: 'Unassigned' }, ...customers.map((customer) => ({ value: customer.id, label: customer.name }))]}
+              className="w-full"
+            />
           </div>
           <Button variant="outline" size="sm" onClick={() => void handleLinkCustomer(row.shipment.id)} disabled={savingId === row.shipment.id}>
             {savingId === row.shipment.id ? 'Saving...' : 'Save'}
@@ -338,16 +334,14 @@ export default function PortalShipmentsPage() {
       align: 'right',
       render: (_, row) => (
         <div style={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'nowrap', whiteSpace: 'nowrap' }} onClick={(e) => e.stopPropagation()}>
-          <Link href={`/portal/${portalId}/shipments/${row.shipment.id}`} style={{ textDecoration: 'none' }}>
-            <Button variant="outline" size="sm">
+          <Button href={`/portal/${portalId}/shipments/${row.shipment.id}`} variant="outline" size="sm">
               <VisibilityOutlinedIcon size={16} />
               View
             </Button>
-          </Link>
         </div>
       ),
     },
-  ], [customers, portal, portalId, savingId, selectedCustomers]);
+  ], [customers, portal, portalId, savingId, selectedCustomers, handleLinkCustomer]);
 
   return (
     <DashboardSurface>
@@ -362,7 +356,7 @@ export default function PortalShipmentsPage() {
         actions={
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             {lastRefreshedAt ? (
-              <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }} aria-live="polite">
+              <p className="text-[0.78rem] text-[var(--text-secondary)]" aria-live="polite">
                 Updated {lastRefreshedAt.toLocaleTimeString()}
               </p>
             ) : null}
@@ -388,9 +382,7 @@ export default function PortalShipmentsPage() {
             <Button variant="outline" size="sm" onClick={() => void fetchData()} disabled={loading}>
               Refresh
             </Button>
-            <Link href={`/portal/${portalId}/customers`} style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm">Open Customers</Button>
-            </Link>
+            <Button href={`/portal/${portalId}/customers`} variant="outline" size="sm">Open Customers</Button>
           </div>
         }
       />
@@ -416,29 +408,29 @@ export default function PortalShipmentsPage() {
       ) : (
         <>
           <DashboardGrid className="grid-cols-1 gap-3 md:grid-cols-3 xl:grid-cols-5">
-            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--brand-primary-rgb),0.08)', display: 'grid', gap: 6 }}>
-              <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Assigned Units</p>
-              <p style={{ fontSize: '1.55rem', fontWeight: 800 }}>{filteredAssignments.length}</p>
+            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--portal-accent-rgb),0.08)', display: 'grid', gap: 6 }}>
+              <p className="text-[0.76rem]" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Assigned Units</p>
+              <p className="text-[1.55rem]" style={{ fontWeight: 800 }}>{filteredAssignments.length}</p>
               <LocalShippingOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
-            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--accent-rgb),0.08)', display: 'grid', gap: 6 }}>
-              <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Customer Linked</p>
-              <p style={{ fontSize: '1.55rem', fontWeight: 800 }}>{linkedCount}</p>
+            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--accent-gold-rgb),0.08)', display: 'grid', gap: 6 }}>
+              <p className="text-[0.76rem]" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Customer Linked</p>
+              <p className="text-[1.55rem]" style={{ fontWeight: 800 }}>{linkedCount}</p>
               <AssignmentTurnedInOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
             <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--text-primary-rgb),0.05)', display: 'grid', gap: 6 }}>
-              <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Needs Handoff</p>
-              <p style={{ fontSize: '1.55rem', fontWeight: 800 }}>{unlinkedCount}</p>
+              <p className="text-[0.76rem]" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Needs Handoff</p>
+              <p className="text-[1.55rem]" style={{ fontWeight: 800 }}>{unlinkedCount}</p>
               <PersonOutlineOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
             <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(245,158,11,0.08)', display: 'grid', gap: 6 }}>
-              <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Active Statuses</p>
-              <p style={{ fontSize: '1.55rem', fontWeight: 800 }}>{uniqueStatuses}</p>
+              <p className="text-[0.76rem]" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Active Statuses</p>
+              <p className="text-[1.55rem]" style={{ fontWeight: 800 }}>{uniqueStatuses}</p>
               <Inventory2OutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
             <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(34,197,94,0.08)', display: 'grid', gap: 6 }}>
-              <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Ready Now</p>
-              <p style={{ fontSize: '1.55rem', fontWeight: 800 }}>{readyCount}</p>
+              <p className="text-[0.76rem]" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Ready Now</p>
+              <p className="text-[1.55rem]" style={{ fontWeight: 800 }}>{readyCount}</p>
               <CheckCircleOutlineOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
           </DashboardGrid>
@@ -455,10 +447,10 @@ export default function PortalShipmentsPage() {
                   style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 14, backgroundColor: 'var(--panel)', display: 'grid', gap: 10 }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
-                    <p style={{ fontSize: '0.8rem', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
+                    <p className="text-[0.8rem]" style={{ letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
                       Bulk actions
                     </p>
-                    <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                    <p className="text-[0.8rem] text-[var(--text-secondary)]">
                       Select rows in the table below, then apply an action to all of them at once.
                     </p>
                   </div>
@@ -495,12 +487,12 @@ export default function PortalShipmentsPage() {
                         : `Apply to ${selectedShipmentIds.length} selected`}
                     </Button>
                     {selectedShipmentIds.length === 0 && !bulkBusy ? (
-                      <p style={{ fontSize: '0.8rem', color: 'var(--warning)', fontWeight: 600 }} role="status">
+                      <p className="text-[0.8rem]" style={{ color: 'var(--warning)', fontWeight: 600 }} role="status">
                         Select shipments using the checkboxes in the table to enable this.
                       </p>
                     ) : null}
                   </div>
-                  <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                  <p className="text-[0.78rem] text-[var(--text-secondary)]">
                     Tip: use the checkboxes in the table and the toolbar that appears above it to remove shipments from the portal in bulk. Removing a shipment only unassigns it from this portal — the shipment itself stays untouched in the main system.
                   </p>
                 </div>
@@ -531,41 +523,41 @@ export default function PortalShipmentsPage() {
 
             <DashboardPanel title="Assignment Board" description="Use customer mapping to turn shared logistics into partner-owned workload.">
               <div style={{ display: 'grid', gap: 16 }}>
-                <div style={{ padding: 14, borderRadius: 20, backgroundColor: 'rgba(var(--brand-primary-rgb),0.07)' }}>
-                  <p style={{ fontSize: '0.75rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Coverage</p>
-                  <p style={{ fontSize: '1.45rem', fontWeight: 800 }}>{assignments.length === 0 ? '0%' : `${Math.round((assignments.filter((assignment) => assignment.partnerCustomer).length / assignments.length) * 100)}%`}</p>
-                  <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                <div style={{ padding: 14, borderRadius: 20, backgroundColor: 'rgba(var(--portal-accent-rgb),0.07)' }}>
+                  <p className="text-xs" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Coverage</p>
+                  <p className="text-[1.45rem]" style={{ fontWeight: 800 }}>{assignments.length === 0 ? '0%' : `${Math.round((assignments.filter((assignment) => assignment.partnerCustomer).length / assignments.length) * 100)}%`}</p>
+                  <p className="text-[0.82rem] text-[var(--text-secondary)]">
                     {assignments.filter((assignment) => assignment.partnerCustomer).length} of {assignments.length} shipments are already linked to portal customers.
                   </p>
                 </div>
 
                 <div style={{ display: 'grid', gap: 10 }}>
-                  <p style={{ fontSize: '0.8rem', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Top customer destinations</p>
+                  <p className="text-[0.8rem]" style={{ letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Top customer destinations</p>
                   {topCustomers.length === 0 ? (
                     <div style={{ color: 'var(--text-secondary)' }}>No shipment links have been created yet.</div>
                   ) : (
                     topCustomers.map(([name, count]) => (
                       <div key={name} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, padding: 10, borderRadius: 16, backgroundColor: 'rgba(var(--text-primary-rgb),0.04)' }}>
-                        <p style={{ fontSize: '0.92rem', fontWeight: 600 }}>{name}</p>
-                        <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{count} linked</p>
+                        <p className="text-[0.92rem]" style={{ fontWeight: 600 }}>{name}</p>
+                        <p className="text-[0.82rem] text-[var(--text-secondary)]">{count} linked</p>
                       </div>
                     ))
                   )}
                 </div>
 
                 <div style={{ display: 'grid', gap: 10 }}>
-                  <p style={{ fontSize: '0.8rem', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Recent portal-visible units</p>
+                  <p className="text-[0.8rem]" style={{ letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Recent portal-visible units</p>
                   {assignments.slice(0, 4).map((assignment) => (
                     <div key={assignment.id} style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12, display: 'grid', gap: 3.2 }}>
-                      <p style={{ fontSize: '0.92rem', fontWeight: 700 }}>{formatShipmentLabel(assignment.shipment)}</p>
-                      <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{formatStatusLabel(assignment.shipment.status)}</p>
-                      <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                      <p className="text-[0.92rem]" style={{ fontWeight: 700 }}>{formatShipmentLabel(assignment.shipment)}</p>
+                      <p className="text-[0.8rem] text-[var(--text-secondary)]">{formatStatusLabel(assignment.shipment.status)}</p>
+                      <p className="text-[0.8rem] text-[var(--text-secondary)]">
                         {assignment.partnerCustomer?.name || 'Awaiting portal customer link'}
                       </p>
-                      <p style={{ fontSize: '0.8rem', color: getAssignmentNoteSource(assignment).tone === 'manual' ? 'var(--brand-primary)' : getAssignmentNoteSource(assignment).tone === 'default' ? 'var(--info)' : 'var(--text-secondary)', fontWeight: 700 }}>
+                      <p className="text-[0.8rem]" style={{ color: getAssignmentNoteSource(assignment).tone === 'manual' ? 'var(--portal-accent)' : getAssignmentNoteSource(assignment).tone === 'default' ? 'var(--info)' : 'var(--text-secondary)', fontWeight: 700 }}>
                         {getAssignmentNoteSource(assignment).label}
                       </p>
-                      <p style={{ fontSize: '0.8rem', color: getPortalReadiness(portal, assignment).tone === 'ready' ? 'var(--success)' : 'var(--warning)', fontWeight: 700 }}>
+                      <p className="text-[0.8rem]" style={{ color: getPortalReadiness(portal, assignment).tone === 'ready' ? 'var(--success)' : 'var(--warning)', fontWeight: 700 }}>
                         {getPortalReadiness(portal, assignment).label}
                       </p>
                     </div>

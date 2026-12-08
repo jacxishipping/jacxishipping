@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown } from 'lucide-react';
-import { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { useTheme } from '@/hooks/useTheme';
 
 /**
@@ -59,6 +59,9 @@ export default function Select({
   size = 'medium',
 }: SelectProps) {
   const { density } = useTheme();
+  const generatedId = useId();
+  const controlId = id ?? generatedId;
+  const helperTextId = `${controlId}-helper-text`;
   const isCompact = density === 'compact';
   const fieldSize = size === 'medium' && isCompact ? 'small' : size;
 
@@ -73,11 +76,9 @@ export default function Select({
       {/* Label */}
       {label ? (
         <label
-          htmlFor={id}
-          className="block font-medium"
+          htmlFor={controlId}
+          className={`block font-medium ${isCompact ? 'text-[0.775rem]' : 'text-[0.875rem]'} ${error ? 'text-[var(--error)]' : 'text-[var(--text-primary)]'}`}
           style={{
-            fontSize: isCompact ? '0.775rem' : '0.875rem',
-            color: error ? 'var(--error)' : 'var(--text-primary)',
             marginBottom: isCompact ? '0.175rem' : '0.5rem',
           }}
         >
@@ -98,21 +99,22 @@ export default function Select({
           </span>
         )}
         <select
-          id={id}
+          id={controlId}
           value={value === '' || value === undefined ? '' : String(value)}
           onChange={handleChange}
           disabled={disabled}
           aria-invalid={error || undefined}
+          aria-describedby={helperText ? helperTextId : undefined}
           className={[
-            'ds-select-control w-full appearance-none rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors',
-            fieldSize === 'small' ? 'px-2.5 py-1.5 text-[0.8125rem]' : 'px-3 py-2 text-[0.875rem]',
+            'ds-select-control w-full appearance-none rounded-[var(--radius-control)] border bg-[var(--panel)] text-[var(--text-primary)] outline-none transition-colors',
+            fieldSize === 'small' ? 'h-[32px] px-2.5 text-[0.8125rem]' : 'h-[40px] px-3 text-[0.875rem]',
             leftIcon ? 'pl-9' : '',
             'pr-9',
             value === '' ? 'text-[var(--text-secondary)]' : '',
             error
               ? 'border-[var(--error)] focus:border-[var(--error)] focus:ring-2 focus:ring-[rgba(var(--error-rgb),0.2)]'
               : 'border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]',
-            disabled ? 'opacity-50' : '',
+            disabled ? 'cursor-not-allowed opacity-50' : '',
           ]
             .filter(Boolean)
             .join(' ')}
@@ -141,6 +143,7 @@ export default function Select({
       {/* Helper Text */}
       {helperText && (
         <span
+          id={helperTextId}
           className={[
             'mt-1 block text-[0.75rem]',
             error ? 'text-[var(--error)]' : 'text-[var(--text-secondary)]',

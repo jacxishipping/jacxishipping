@@ -18,7 +18,7 @@ import {
   Image as ImageIcon
 } from 'lucide-react';
 import { DashboardPanel } from '@/components/dashboard/DashboardSurface';
-import { Button, toast } from '@/components/design-system';
+import { Button, FormField, toast } from '@/components/design-system';
 import { useSiteBranding } from '@/hooks/useSiteBranding';
 
 interface BrandingSettingsCardProps {
@@ -28,11 +28,19 @@ interface BrandingSettingsCardProps {
 export function BrandingSettingsCard({ canEdit = true }: BrandingSettingsCardProps) {
   const { branding, updateBranding, resetBranding, uploadLogo, isLoading } = useSiteBranding();
 
-  const [form, setForm] = useState({
-    companyName: branding.companyName || 'JACXI SHIPPING',
-    companyTagline: branding.companyTagline || 'Vehicle Logistics',
-    logoUrl: branding.logoUrl || '/main-logo.png',
-  });
+  // Edits are tracked per field (undefined = untouched) and merged over the
+  // saved branding during render, so prop updates never need an effect.
+  const [formEdits, setFormEdits] = useState<{
+    companyName?: string;
+    companyTagline?: string;
+    logoUrl?: string;
+  }>({});
+  const form = {
+    companyName: formEdits.companyName ?? (branding.companyName || 'JACXI SHIPPING'),
+    companyTagline: formEdits.companyTagline ?? (branding.companyTagline || 'Vehicle Logistics'),
+    logoUrl: formEdits.logoUrl ?? (branding.logoUrl || '/main-logo.png'),
+  };
+  const setForm = (update: (prev: typeof form) => typeof form) => setFormEdits(update(form));
 
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [localPreviewUrl, setLocalPreviewUrl] = useState<string | null>(null);
@@ -41,14 +49,6 @@ export function BrandingSettingsCard({ canEdit = true }: BrandingSettingsCardPro
   const [dragOver, setDragOver] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-  useEffect(() => {
-    setForm({
-      companyName: branding.companyName || 'JACXI SHIPPING',
-      companyTagline: branding.companyTagline || 'Vehicle Logistics',
-      logoUrl: branding.logoUrl || '/main-logo.png',
-    });
-  }, [branding.companyName, branding.companyTagline, branding.logoUrl]);
 
   useEffect(() => {
     return () => {
@@ -110,6 +110,7 @@ export function BrandingSettingsCard({ canEdit = true }: BrandingSettingsCardPro
         headerLogoUrl: finalLogoUrl,
       });
 
+      setFormEdits({});
       setPendingFile(null);
       setLocalPreviewUrl(null);
       toast.success('Company logo & branding successfully updated all across dashboard, sign in, invoices, and receipts!');
@@ -131,6 +132,7 @@ export function BrandingSettingsCard({ canEdit = true }: BrandingSettingsCardPro
     try {
       setSaving(true);
       await resetBranding();
+      setFormEdits({});
       setPendingFile(null);
       setLocalPreviewUrl(null);
       toast.success('Branding reset to default Jacxi logo');
@@ -165,7 +167,7 @@ export function BrandingSettingsCard({ canEdit = true }: BrandingSettingsCardPro
               <div>
                 <div className="flex items-center justify-between pb-3 border-b border-white/10 text-xs text-slate-400 font-medium">
                   <span className="flex items-center gap-1.5">
-                    <Layout className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
+                    <Layout className="w-3.5 h-3.5 text-[var(--accent-gold-text)]" />
                     Dashboard Header & Sidebar View
                   </span>
                   <span className="px-1.5 py-0.5 rounded text-[10px] bg-white/10 text-slate-300">
@@ -190,7 +192,7 @@ export function BrandingSettingsCard({ canEdit = true }: BrandingSettingsCardPro
                     <span className="hidden sm:inline-block px-2 py-1 rounded-md bg-white/5 border border-white/10 text-slate-300 font-mono text-[11px]">
                       /dashboard
                     </span>
-                    <div className="w-7 h-7 rounded-full bg-[var(--accent-gold)]/20 border border-[var(--accent-gold)] flex items-center justify-center text-[var(--accent-gold)] text-xs font-bold">
+                    <div className="w-7 h-7 rounded-full bg-[var(--accent-gold)]/20 border border-[var(--accent-gold)] flex items-center justify-center text-[var(--accent-gold-text)] text-xs font-bold">
                       {(form.companyName || 'J').charAt(0)}
                     </div>
                   </div>
@@ -199,7 +201,7 @@ export function BrandingSettingsCard({ canEdit = true }: BrandingSettingsCardPro
 
               <div className="pt-2 border-t border-white/5 text-[11px] text-slate-400 flex items-center justify-between">
                 <span>Top bar & collapsed drawer</span>
-                <span className="text-[var(--accent-gold)] font-medium">Active Display</span>
+                <span className="text-[var(--accent-gold-text)] font-medium">Active Display</span>
               </div>
             </div>
 
@@ -208,7 +210,7 @@ export function BrandingSettingsCard({ canEdit = true }: BrandingSettingsCardPro
               <div>
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100 text-xs text-slate-500 font-medium">
                   <span className="flex items-center gap-1.5">
-                    <FileText className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
+                    <FileText className="w-3.5 h-3.5 text-[var(--accent-gold-text)]" />
                     Invoices, Receipts & Sign In Portal
                   </span>
                   <span className="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 text-slate-700 font-semibold">
@@ -296,7 +298,7 @@ export function BrandingSettingsCard({ canEdit = true }: BrandingSettingsCardPro
               } ${!canEdit ? 'opacity-60 cursor-not-allowed' : ''}`}
             >
               <div className="flex flex-col items-center justify-center gap-2.5">
-                <div className="p-3 rounded-xl bg-[rgba(var(--accent-gold-rgb),0.1)] text-[var(--accent-gold)]">
+                <div className="p-3 rounded-xl bg-[rgba(var(--accent-gold-rgb),0.1)] text-[var(--accent-gold-text)]">
                   <UploadCloud className="w-6 h-6" />
                 </div>
                 <div>
@@ -321,28 +323,40 @@ export function BrandingSettingsCard({ canEdit = true }: BrandingSettingsCardPro
           {/* Form Fields: Logo URL, Company Name, Tagline */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="md:col-span-1">
-              <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
-                Company Display Name
-              </label>
-              <input value={form.companyName} onChange={(e) => setForm((prev) => ({ ...prev, companyName: e.target.value }))} placeholder="e.g. JACXI SHIPPING" disabled={!canEdit || saving} className="ds-form-field-control w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] px-2.5 py-1.5 text-[0.8125rem] border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]" />
+              <FormField
+                label="Company Display Name"
+                value={form.companyName}
+                onChange={(e) => setForm((prev) => ({ ...prev, companyName: e.target.value }))}
+                placeholder="e.g. JACXI SHIPPING"
+                disabled={!canEdit || saving}
+                size="small"
+              />
             </div>
 
             <div className="md:col-span-1">
-              <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
-                Tagline / Caption
-              </label>
-              <input value={form.companyTagline} onChange={(e) => setForm((prev) => ({ ...prev, companyTagline: e.target.value }))} placeholder="e.g. Vehicle Logistics" disabled={!canEdit || saving} className="ds-form-field-control w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] px-2.5 py-1.5 text-[0.8125rem] border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]" />
+              <FormField
+                label="Tagline / Caption"
+                value={form.companyTagline}
+                onChange={(e) => setForm((prev) => ({ ...prev, companyTagline: e.target.value }))}
+                placeholder="e.g. Vehicle Logistics"
+                disabled={!canEdit || saving}
+                size="small"
+              />
             </div>
 
             <div className="md:col-span-1">
-              <label className="block text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5">
-                Logo Public Path / URL
-              </label>
-              <input value={form.logoUrl} onChange={(e) => {
+              <FormField
+                label="Logo Public Path / URL"
+                value={form.logoUrl}
+                onChange={(e) => {
                   setPendingFile(null);
                   setLocalPreviewUrl(null);
                   setForm((prev) => ({ ...prev, logoUrl: e.target.value }));
-                }} placeholder="/main-logo.png or https://..." disabled={!canEdit || saving} className="ds-form-field-control w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] px-2.5 py-1.5 text-[0.8125rem] border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]" />
+                }}
+                placeholder="/main-logo.png or https://..."
+                disabled={!canEdit || saving}
+                size="small"
+              />
             </div>
           </div>
 

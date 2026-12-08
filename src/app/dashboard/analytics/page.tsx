@@ -1,6 +1,6 @@
 'use client';
 import { formatMoney as formatCurrency } from '@/lib/format';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -150,65 +150,85 @@ export default function AnalyticsPage() {
     }
   };
 
+  const completedDispatches = useMemo(() => {
+    return (data?.dispatchesByStatus ?? [])
+      .filter((item) => item.status === 'COMPLETED')
+      .reduce((total, item) => total + item.count, 0);
+  }, [data]);
+
   const summaryCards = useMemo(() => {
     if (!data?.summary) return [];
     const summary = data.summary;
     return [
       {
-        label: 'Total Shipments',
+        label: 'Shipments',
         value: summary.totalShipments,
         icon: <Package style={{ fontSize: 18 }} />,
         description: 'All shipments recorded',
-        variant: 'default',
+        variant: 'default' as const,
       },
+      {
+        label: 'Revenue',
+        value: formatCurrency(summary.totalRevenue),
+        icon: <TrendingUp style={{ fontSize: 18 }} />,
+        description: 'Paid invoices',
+        variant: 'success' as const,
+      },
+      {
+        label: 'Dispatch spend',
+        value: formatCurrency(summary.totalDispatchSpend),
+        icon: <HandCoins style={{ fontSize: 18 }} />,
+        description: 'Logged dispatch expenses',
+        variant: 'secondary' as const,
+      },
+      {
+        label: 'Completed dispatches',
+        value: completedDispatches,
+        icon: <Activity style={{ fontSize: 18 }} />,
+        description: 'Closed dispatches',
+        variant: 'success' as const,
+      },
+    ];
+  }, [completedDispatches, data]);
+
+  const secondaryCards = useMemo(() => {
+    if (!data?.summary) return [];
+    const summary = data.summary;
+    return [
       {
         label: 'Active Shipments',
         value: summary.activeShipments,
         icon: <Activity style={{ fontSize: 18 }} />,
         description: 'Dispatching or in transit',
-        variant: 'info',
-      },
-      {
-        label: 'Total Revenue',
-        value: formatCurrency(summary.totalRevenue),
-        icon: <TrendingUp style={{ fontSize: 18 }} />,
-        description: 'Paid invoices',
-        variant: 'success',
+        variant: 'info' as const,
       },
       {
         label: 'Active Dispatches',
         value: summary.activeDispatches,
         icon: <Truck style={{ fontSize: 18 }} />,
         description: 'Pending to port handoff',
-        variant: 'warning',
-      },
-      {
-        label: 'Dispatch Spend',
-        value: formatCurrency(summary.totalDispatchSpend),
-        icon: <HandCoins style={{ fontSize: 18 }} />,
-        description: 'Logged dispatch expenses',
-        variant: 'secondary',
-      },
-      {
-        label: 'Team Admins',
-        value: summary.adminUsers,
-        icon: <UserIcon style={{ fontSize: 18 }} />,
-        description: 'Dashboard access',
-        variant: 'secondary',
+        variant: 'warning' as const,
       },
       {
         label: 'Overdue Invoices',
         value: summary.overdueInvoices,
         icon: <AlertTriangle style={{ fontSize: 18 }} />,
         description: 'Past due date',
-        variant: 'error',
+        variant: 'error' as const,
       },
       {
         label: 'Active Containers',
         value: summary.activeContainers,
         icon: <Layers style={{ fontSize: 18 }} />,
-        description: 'Assigned & active',
-        variant: 'warning',
+        description: 'Assigned and active',
+        variant: 'warning' as const,
+      },
+      {
+        label: 'Team Admins',
+        value: summary.adminUsers,
+        icon: <UserIcon style={{ fontSize: 18 }} />,
+        description: 'Dashboard access',
+        variant: 'secondary' as const,
       },
     ];
   }, [data]);
@@ -263,20 +283,13 @@ export default function AnalyticsPage() {
     );
   }
 
-  const headerMeta = [
-    { label: 'Shipments', value: data?.summary?.totalShipments ?? 0 },
-    { label: 'Revenue', value: formatCurrency(data?.summary?.totalRevenue ?? 0) },
-    { label: 'Admins', value: data?.summary?.adminUsers ?? 0 },
-  ];
-
   return (
     <ProtectedRoute>
       <DashboardSurface>
         <PageHeader
           showBreadcrumbs
           title="Analytics"
-          description="Financial and operational intelligence updated in real time"
-          meta={headerMeta}
+          description="Volume and revenue. Stuck work stays on the dashboard queue."
           actions={
             <Button
               variant="outline"
@@ -296,17 +309,16 @@ export default function AnalyticsPage() {
         </JXBox>
       )}
 
-      <DashboardGrid className="grid-cols-1 md:grid-cols-2 xl:grid-cols-3">
-        {summaryCards.map((card, index) => (
+      <DashboardGrid className="grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+        {summaryCards.map((card) => (
           <StatsCard
             key={card.label}
             icon={card.icon}
             title={card.label}
             value={card.value}
             subtitle={card.description}
-            variant={card.variant as any}
+            variant={card.variant}
             size="md"
-            delay={index * 0.1}
           />
         ))}
       </DashboardGrid>
@@ -324,6 +336,25 @@ export default function AnalyticsPage() {
               </LineChart>
             </ResponsiveContainer>
           </JXBox>
+        </DashboardPanel>
+
+        <DashboardPanel title="Dispatch status mix" description="Current workflow distribution" fullHeight>
+          <div className="flex flex-col gap-2">
+            {(data.dispatchesByStatus || []).map((item) => (
+              <div
+                key={item.status}
+                className="flex items-center justify-between gap-3 rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 py-2.5"
+              >
+                <p className="text-sm font-semibold text-[var(--text-primary)]">
+                  {getDispatchStatusLabel(item.status)}
+                </p>
+                <p className="text-sm font-semibold tabular-nums text-[var(--text-primary)]">{item.count}</p>
+              </div>
+            ))}
+            {(data.dispatchesByStatus || []).length === 0 && (
+              <p className="text-sm text-[var(--text-secondary)]">No dispatch activity recorded yet.</p>
+            )}
+          </div>
         </DashboardPanel>
 
         <DashboardPanel title="Revenue (USD)" description="Paid invoices (six months)" fullHeight>
@@ -360,25 +391,20 @@ export default function AnalyticsPage() {
           </JXBox>
         </DashboardPanel>
 
-        <DashboardPanel title="Dispatch status mix" description="Current workflow distribution" fullHeight>
-          <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '12px'}} className="grid-cols-1 grid sm:grid-cols-[1fr_1fr]">
-            {(data.dispatchesByStatus || []).map((item) => (
-              <JXBox padding="none" border={false} key={item.status} style={{border: '1px solid var(--border)', borderRadius: '16px', padding: '16px', backgroundColor: 'var(--panel)'}}>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.16em', color: 'var(--text-secondary)'}}>
-                  {getDispatchStatusLabel(item.status)}
-                </p>
-                <p className="text-sm leading-relaxed" style={{fontSize: '1.6rem', fontWeight: 700, marginTop: '4px'}}>
-                  {item.count}
-                </p>
-              </JXBox>
-            ))}
-            {(data.dispatchesByStatus || []).length === 0 && (
-              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', fontSize: '0.95rem'}}>
-                No dispatch activity recorded yet.
-              </JXBox>
-            )}
-          </JXBox>
-        </DashboardPanel>
+      </DashboardGrid>
+
+      <DashboardGrid className="grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+        {secondaryCards.map((card) => (
+          <StatsCard
+            key={card.label}
+            icon={card.icon}
+            title={card.label}
+            value={card.value}
+            subtitle={card.description}
+            variant={card.variant}
+            size="sm"
+          />
+        ))}
       </DashboardGrid>
     </DashboardSurface>
     </ProtectedRoute>

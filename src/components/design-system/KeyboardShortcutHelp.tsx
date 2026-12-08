@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { Keyboard } from 'lucide-react';
 import Modal from './Modal';
 import { useKeyboardShortcut, ShortcutRegistry } from '@/lib/hooks/useKeyboardShortcut';
@@ -75,7 +75,7 @@ export default function KeyboardShortcutHelp() {
       size="lg"
       title={
         <div className="flex items-center gap-3">
-          <Keyboard className="h-5 w-5 text-[var(--accent-gold)]" />
+          <Keyboard className="h-5 w-5 text-[var(--accent-gold-text)]" />
           <h3 className="font-bold text-[var(--text-primary)]">
             Keyboard Shortcuts
           </h3>

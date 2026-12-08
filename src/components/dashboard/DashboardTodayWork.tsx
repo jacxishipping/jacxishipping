@@ -59,12 +59,32 @@ type RecentActivityItem = {
 
 type DashboardTodayWorkProps = {
   role?: string;
+  variant?: 'full' | 'queue';
   workItems: TodayWorkItem[];
   overdueInvoicesCount: number;
   pendingInvoicesCount: number;
   failedAiJobsCount: number;
   recentActivity: RecentActivityItem[];
 };
+
+function queueOpenLabel(item: TodayWorkItem) {
+  if (item.type === 'dispatch') return 'Open dispatch';
+  if (item.type === 'container') return 'Open container';
+  if (item.type === 'transit') return 'Open transit';
+  if (item.href.includes('invoice')) return 'Open invoice';
+  return 'Open shipment';
+}
+
+function queuePillClass(item: TodayWorkItem) {
+  const label = item.severityLabel.toLowerCase();
+  if (item.ageDays > 7 || label.includes('overdue') || label.includes('demurrage') || label.includes('risk')) {
+    return 'bg-[var(--error-light)] text-[var(--error-dark)]';
+  }
+  if (item.type === 'released' || label.includes('released')) {
+    return 'bg-[var(--info-light)] text-[var(--info-dark)]';
+  }
+  return 'bg-[var(--warning-light)] text-[var(--warning-dark)]';
+}
 
 function formatActivityTime(value: string) {
   const date = new Date(value);
@@ -77,6 +97,7 @@ function formatActivityTime(value: string) {
 
 export default function DashboardTodayWork({
   role,
+  variant = 'full',
   workItems,
   overdueInvoicesCount,
   pendingInvoicesCount,
@@ -166,51 +187,51 @@ export default function DashboardTodayWork({
       : null,
   ].filter(Boolean) as Array<{ label: string; href: string; icon: ReactNode }>;
 
-  const baseFocusCards = [
-    {
-      label: 'Urgent Work',
-      value: displayedWorkItems.length,
-      detail: displayedWorkItems.length > 0 ? 'Open exceptions in view' : 'No operational exceptions',
-      tone: displayedWorkItems.length > 0
-        ? 'bg-[var(--warning-light)] text-[var(--warning-dark)]'
-        : 'bg-[var(--success-light)] text-[var(--success-dark)]',
-      href: '#top-exceptions-list',
-    },
-    {
-      label: 'Overdue Invoices',
-      value: overdueInvoicesCount,
-      detail: overdueInvoicesCount > 0 ? 'Payment follow-up needed' : 'No overdue invoices',
-      tone: overdueInvoicesCount > 0
-        ? 'bg-[var(--error-light)] text-[var(--error-dark)]'
-        : 'bg-[var(--success-light)] text-[var(--success-dark)]',
-      href: '/dashboard/invoices?status=OVERDUE',
-    },
-    {
-      label: 'Pending Invoices',
-      value: pendingInvoicesCount,
-      detail: pendingInvoicesCount > 0 ? 'Awaiting payment or review' : 'No pending invoices',
-      tone: pendingInvoicesCount > 0
-        ? 'bg-[var(--warning-light)] text-[var(--warning-dark)]'
-        : 'bg-[var(--success-light)] text-[var(--success-dark)]',
-      href: '/dashboard/invoices?status=PENDING',
-    },
-    {
-      label: 'AI Failures',
-      value: failedAiJobsCount,
-      detail: failedAiJobsCount > 0 ? 'Check AI logs/settings' : 'AI jobs healthy',
-      tone: failedAiJobsCount > 0
-        ? 'bg-[var(--error-light)] text-[var(--error-dark)]'
-        : 'bg-[var(--success-light)] text-[var(--success-dark)]',
-      href: '/dashboard/ai-logs',
-    },
-  ];
-
   const focusCards = useMemo(() => {
+    const cards = [
+      {
+        label: 'Urgent Work',
+        value: displayedWorkItems.length,
+        detail: displayedWorkItems.length > 0 ? 'Open exceptions in view' : 'No operational exceptions',
+        tone: displayedWorkItems.length > 0
+          ? 'bg-[var(--warning-light)] text-[var(--warning-dark)]'
+          : 'bg-[var(--success-light)] text-[var(--success-dark)]',
+        href: '#top-exceptions-list',
+      },
+      {
+        label: 'Overdue Invoices',
+        value: overdueInvoicesCount,
+        detail: overdueInvoicesCount > 0 ? 'Payment follow-up needed' : 'No overdue invoices',
+        tone: overdueInvoicesCount > 0
+          ? 'bg-[var(--error-light)] text-[var(--error-dark)]'
+          : 'bg-[var(--success-light)] text-[var(--success-dark)]',
+        href: '/dashboard/invoices?status=OVERDUE',
+      },
+      {
+        label: 'Pending Invoices',
+        value: pendingInvoicesCount,
+        detail: pendingInvoicesCount > 0 ? 'Awaiting payment or review' : 'No pending invoices',
+        tone: pendingInvoicesCount > 0
+          ? 'bg-[var(--warning-light)] text-[var(--warning-dark)]'
+          : 'bg-[var(--success-light)] text-[var(--success-dark)]',
+        href: '/dashboard/invoices?status=PENDING',
+      },
+      {
+        label: 'AI Failures',
+        value: failedAiJobsCount,
+        detail: failedAiJobsCount > 0 ? 'Check AI logs/settings' : 'AI jobs healthy',
+        tone: failedAiJobsCount > 0
+          ? 'bg-[var(--error-light)] text-[var(--error-dark)]'
+          : 'bg-[var(--success-light)] text-[var(--success-dark)]',
+        href: '/dashboard/ai-logs',
+      },
+    ];
+
     if (perspective === 'finance') {
-      return [baseFocusCards[1], baseFocusCards[2], baseFocusCards[0], baseFocusCards[3]];
+      return [cards[1], cards[2], cards[0], cards[3]];
     }
-    return baseFocusCards;
-  }, [baseFocusCards, perspective]);
+    return cards;
+  }, [displayedWorkItems.length, overdueInvoicesCount, pendingInvoicesCount, failedAiJobsCount, perspective]);
 
   const handleOpenNotification = (e: React.MouseEvent, item: TodayWorkItem) => {
     e.preventDefault();
@@ -233,6 +254,52 @@ export default function DashboardTodayWork({
   };
 
   const activePerspectiveMeta = DASHBOARD_PERSPECTIVES.find((p) => p.id === perspective) || DASHBOARD_PERSPECTIVES[0];
+
+  if (variant === 'queue') {
+    return (
+      <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+        <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-3">
+          <div className="min-w-0">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">Needs attention</h2>
+            <p className="text-xs text-[var(--text-secondary)]">Open the record, resolve it, then come back.</p>
+          </div>
+        </div>
+        {displayedWorkItems.length === 0 ? (
+          <EmptyState
+            icon={<AlertTriangle />}
+            title="Nothing waiting"
+            description="Stuck shipments, containers, and dispatches show up here."
+          />
+        ) : (
+          <ul>
+            {displayedWorkItems.map((item) => (
+              <li key={item.id} className="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3 last:border-b-0">
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-sm font-medium text-[var(--text-primary)]">{item.title}</div>
+                  <div className="truncate text-xs text-[var(--text-secondary)]">{item.subtitle}</div>
+                </div>
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${queuePillClass(item)}`}>
+                  {item.severityLabel}
+                </span>
+                <span className="w-10 shrink-0 text-right text-xs tabular-nums text-[var(--text-secondary)]">{item.ageDays}d</span>
+                <Button href={item.href} variant="ghost" size="sm">{queueOpenLabel(item)}</Button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <ShipmentQuickPeek
+          shipmentId={peekShipmentId}
+          open={Boolean(peekShipmentId)}
+          onClose={() => setPeekShipmentId(null)}
+        />
+        <ContainerQuickPeek
+          containerId={peekContainerId}
+          open={Boolean(peekContainerId)}
+          onClose={() => setPeekContainerId(null)}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-3">
@@ -280,7 +347,7 @@ export default function DashboardTodayWork({
             <span>Exceptions ({displayedWorkItems.length})</span>
             {perspective !== 'all' && (
               <span 
-                className="px-1.5 py-0.5 rounded text-[9px] font-bold tracking-normal uppercase"
+                className="px-1.5 py-0.5 rounded text-[10px] font-bold tracking-normal uppercase"
                 style={{ backgroundColor: activePerspectiveMeta.badgeBg, color: activePerspectiveMeta.color }}
               >
                 {activePerspectiveMeta.shortLabel} Spotlight
@@ -382,7 +449,7 @@ export default function DashboardTodayWork({
                       {item.type === 'released' && item.shipmentId && (
                         <Link
                           href={`/dashboard/transits/new?shipmentId=${item.shipmentId}`}
-                          className="flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg bg-[var(--accent-gold)] text-white font-semibold hover:opacity-90 transition-all shadow-xs"
+                          className="flex items-center gap-1 px-2.5 py-1 text-xs rounded-lg bg-[var(--accent-gold)] text-[var(--accent-gold-foreground)] font-semibold hover:opacity-90 transition-all shadow-xs"
                           title="Assign to final transit leg"
                         >
                           <Route className="h-3.5 w-3.5" />
@@ -420,7 +487,7 @@ export default function DashboardTodayWork({
                         title="Send SMS/WhatsApp notification or nudge"
                         aria-label="Send notification"
                         style={{ fontFamily: 'inherit' }}
-                          className="!inline-flex !min-h-11 !min-w-11 !items-center !justify-center !rounded-lg !border !border-[var(--border)] !bg-transparent !p-1.5 !text-xs !text-[var(--text-secondary)] shadow-none transition-all duration-200 hover:!border-[var(--border-hover)] hover:!bg-[var(--background)] hover:!text-[var(--text-primary)] focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] cursor-pointer"
+                          className="!inline-flex !min-h-11 !min-w-11 !items-center !justify-center !rounded-lg !border !border-[var(--border)] !bg-transparent !p-1.5 !text-xs !text-[var(--text-secondary)] shadow-none transition-all duration-200 hover:!border-[var(--accent-gold)] hover:!bg-[var(--background)] hover:!text-[var(--text-primary)] focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] cursor-pointer"
                         >
                           <MessageSquare className="h-3.5 w-3.5" />
                         </JacxiButton>
@@ -477,7 +544,7 @@ export default function DashboardTodayWork({
                 href={activity.href}
                 className="flex min-h-[32px] items-center gap-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors py-1.5"
               >
-                <Bot className="h-3 w-3 text-[var(--accent-gold)] shrink-0" />
+                <Bot className="h-3 w-3 text-[var(--accent-gold-text)] shrink-0" />
                 <span className="truncate">{activity.label}: {activity.description}</span>
                 <span className="ml-auto shrink-0 text-[10px] opacity-60">{formatActivityTime(activity.timestamp)}</span>
               </Link>

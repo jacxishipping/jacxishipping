@@ -3,13 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { JXBox, JXDivider, JXAvatar } from "@jacxishippingorg/jx-ui-react";
-import { JacxiButton } from '@/components/design-system/JacxiButton';
+import { JXBox, JXDivider, JXAvatar } from "@/components/design-system/JxCompat";
+import { Button, JacxiButton } from '@/components/design-system';
 import {
   Settings,
   LogOut,
   User,
   Menu as MenuIcon,
+  X,
   Plus as AddIcon,
   Keyboard as KeyboardIcon,
   Search as SearchIcon,
@@ -26,9 +27,12 @@ import GlobalSearch from "@/components/dashboard/GlobalSearch";
 import { hasPermission, type Permission } from "@/lib/rbac";
 import { useTheme } from "@/hooks/useTheme";
 import { openUniversalShipmentExport } from "@/components/shipments/UniversalShipmentExportModal";
+import QuickCalculatorButton from "@/components/dashboard/QuickCalculatorButton";
+import OnboardingTour from "@/components/onboarding/OnboardingTour";
 
 interface HeaderProps {
   onMenuClick?: () => void;
+  mobileMenuOpen?: boolean;
   pageTitle?: string;
 }
 
@@ -131,24 +135,25 @@ function HeaderMenuItem({
   className?: string;
 }) {
   return (
-    <button
+    <Button
       type="button"
       role="menuitem"
+      size="sm"
       onClick={onClick}
       className={[
-        "flex w-full items-center px-4 py-2.5 text-left text-[0.875rem] transition-colors",
+        "!h-auto !w-full !justify-start !gap-0 !rounded-none !border-0 !bg-transparent !px-4 !py-2.5 !text-left !text-[0.875rem] !font-normal hover:!brightness-100 transition-colors",
         danger
-          ? "text-[var(--error)] hover:bg-[rgba(var(--error-rgb),0.1)]"
-          : "text-[var(--text-primary)] hover:bg-[rgba(var(--border-rgb),0.4)]",
+          ? "!text-[var(--error)] hover:!bg-[rgba(var(--error-rgb),0.1)]"
+          : "!text-[var(--text-primary)] hover:!bg-[rgba(var(--border-rgb),0.4)]",
         className,
       ].filter(Boolean).join(" ")}
     >
       {children}
-    </button>
+    </Button>
   );
 }
 
-export default function Header({ onMenuClick, pageTitle }: HeaderProps) {
+export default function Header({ onMenuClick, mobileMenuOpen = false, pageTitle }: HeaderProps) {
   const { density } = useTheme();
   const isCompact = density === "compact";
   const { data: session } = useSession();
@@ -205,7 +210,7 @@ export default function Header({ onMenuClick, pageTitle }: HeaderProps) {
 
   return (
     <header
-      className="sticky top-0 z-[1020] border-b border-[var(--border)] bg-[var(--panel)] shadow-[0_8px_16px_rgba(var(--text-primary-rgb),0.06)]"
+      className="sticky top-0 z-[1020] border-b border-[var(--border)] bg-[var(--panel)] shadow-none"
     >
       <div
         className="flex items-center px-3 py-0 text-[var(--text-primary)] sm:px-5"
@@ -216,12 +221,14 @@ export default function Header({ onMenuClick, pageTitle }: HeaderProps) {
           type="button"
           variant="outline"
           tone="primary"
-          aria-label="Open mobile menu"
+          aria-label={mobileMenuOpen ? "Close mobile menu" : "Open mobile menu"}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="dashboard-mobile-navigation"
           onClick={onMenuClick}
           style={{ fontFamily: "inherit" }}
           className="mr-2 flex md:hidden !h-11 !w-11 !min-h-11 !min-w-11 items-center justify-center !rounded-lg !border-0 !bg-transparent !p-1.5 !text-[var(--text-primary)] transition-colors duration-200 hover:!bg-[rgba(var(--accent-gold-rgb),0.1)] focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] !shadow-none"
         >
-          <MenuIcon className="h-[22px] w-[22px]" />
+          {mobileMenuOpen ? <X className="h-[22px] w-[22px]" /> : <MenuIcon className="h-[22px] w-[22px]" />}
         </JacxiButton>
 
         {/* Logo/Title */}
@@ -304,7 +311,7 @@ export default function Header({ onMenuClick, pageTitle }: HeaderProps) {
                 triggerLabel="Quick Actions"
               >
                 <JXBox padding="none" border={false} className="px-4 py-3 pb-2 !rounded-none !bg-transparent" style={{ fontFamily: "inherit" }}>
-                  <span className="text-[0.7rem] font-semibold uppercase text-[var(--text-secondary)]">
+                  <span className="text-[0.6875rem] font-semibold uppercase text-[var(--text-secondary)]">
                     Create New
                   </span>
                 </JXBox>
@@ -326,12 +333,12 @@ export default function Header({ onMenuClick, pageTitle }: HeaderProps) {
                     openUniversalShipmentExport();
                   }}
                 >
-                  <span className="mr-3 flex min-w-9 items-center text-[var(--accent-gold)]">
+                  <span className="mr-3 flex min-w-9 items-center text-[var(--accent-gold-text)]">
                     <FileSpreadsheet style={{ width: 20, height: 20 }} />
                   </span>
                   <span>
                     <span className="block text-[0.875rem] font-medium">Export Shipments</span>
-                    <span className="block text-[0.72rem] text-[var(--text-secondary)]">Excel / CSV download</span>
+                    <span className="block text-[0.75rem] text-[var(--text-secondary)]">Excel / CSV download</span>
                   </span>
                 </HeaderMenuItem>
               </HeaderMenu>
@@ -352,6 +359,20 @@ export default function Header({ onMenuClick, pageTitle }: HeaderProps) {
               >
                 <Download style={{ width: 20, height: 20 }} />
               </JacxiButton>
+            </span>
+          </Tooltip>
+
+          {session?.user?.role && session.user.role !== "user" && (
+            <Tooltip title="Rate calculator">
+              <span className="hidden md:inline-flex">
+                <QuickCalculatorButton compact />
+              </span>
+            </Tooltip>
+          )}
+
+          <Tooltip title="Start interactive tour">
+            <span className="hidden md:inline-flex">
+              <OnboardingTour role={session?.user?.role} compact />
             </span>
           </Tooltip>
 

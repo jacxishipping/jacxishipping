@@ -15,7 +15,7 @@ import {
   QrCode,
   Sparkles
 } from 'lucide-react';
-import { JXBox } from "@jacxishippingorg/jx-ui-react";
+import { JXBox } from "@/components/design-system/JxCompat";
 import { JacxiButton } from '@/components/design-system/JacxiButton';
 import { toast } from '@/components/design-system';
 import { openUniversalShipmentExport } from '@/components/shipments/UniversalShipmentExportModal';
@@ -91,16 +91,16 @@ export function BatchActionsHUD({
   };
 
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-2xl animate-slide-up">
+    <div className="mb-3 w-full">
       <JXBox
         surface="elevated"
         padding="none"
-        className="flex flex-wrap items-center justify-between gap-3 p-3 px-4 !rounded-2xl !bg-[var(--panel)] !border-2 !border-[var(--accent-gold)] jx-elevation-3 jx-spring shadow-2xl backdrop-blur-lg"
+        className="flex flex-wrap items-center justify-between gap-3 p-3 px-4 !rounded-2xl !bg-[var(--panel)] !border-2 !border-[var(--accent-gold)] shadow-2xl backdrop-blur-lg"
         style={{ fontFamily: 'inherit' }}
       >
         {/* Selection Count Badge */}
         <div className="flex items-center gap-2.5">
-          <div className="flex items-center justify-center w-7 h-7 rounded-xl bg-[var(--accent-gold)] text-white font-bold text-xs shadow-sm">
+          <div className="flex items-center justify-center w-7 h-7 rounded-xl bg-[var(--accent-gold)] text-[var(--accent-gold-foreground)] font-bold text-xs shadow-sm">
             {selectedItems.length}
           </div>
           <div>
@@ -125,7 +125,7 @@ export function BatchActionsHUD({
             className="flex items-center gap-1.5 !h-auto !min-h-0 !px-3 !py-1.5 !rounded-xl !border !border-[var(--border)] !bg-[var(--background)] hover:!border-[var(--accent-gold)] !text-xs !font-semibold !text-[var(--text-primary)] shadow-sm"
             title="Batch Print 4x6 Thermal Yard QR Stickers"
           >
-            <QrCode className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
+            <QrCode className="w-3.5 h-3.5 text-[var(--accent-gold-text)]" />
             <span>Thermal Badges</span>
           </JacxiButton>
 
@@ -138,6 +138,7 @@ export function BatchActionsHUD({
               onClick={onBulkAssignContainer}
               style={{ fontFamily: 'inherit' }}
               className="flex items-center gap-1.5 !h-auto !min-h-0 !px-3 !py-1.5 !rounded-xl !border !border-[var(--border)] !bg-[var(--background)] hover:!border-[var(--accent-gold)] !text-xs !font-semibold !text-[var(--text-primary)] shadow-sm"
+              aria-label="Assign selected items to a container"
             >
               <Package className="w-3.5 h-3.5 text-amber-500" />
               <span>Assign Container</span>
@@ -181,6 +182,7 @@ export function BatchActionsHUD({
             style={{ fontFamily: 'inherit' }}
             className="!h-auto !min-h-0 !p-1.5 !rounded-xl !border-0 !bg-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)] hover:!bg-[var(--background)] ml-1 !shadow-none"
             title="Deselect all"
+            aria-label="Deselect all"
           >
             <X className="w-4 h-4" />
           </JacxiButton>

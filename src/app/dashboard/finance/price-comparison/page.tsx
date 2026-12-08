@@ -1,9 +1,8 @@
 'use client';
 import { formatMoney as formatCurrency } from '@/lib/format';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import Link from 'next/link';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
@@ -29,6 +28,7 @@ import {
   StatsCard,
   toast,
 } from '@/components/design-system';
+import { DataTable } from '@/components/ui/DataTable';
 import CompanyPriceComparisonFilters, {
   countActiveFilters,
   type ComparisonFiltersState,
@@ -169,7 +169,7 @@ function RateCell({
         {formatCurrency(value)}
       </JXBox>
       {delta !== null && delta !== 0 && referenceRate !== undefined && referenceRate !== null && (
-        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '2px', fontSize: '0.7rem', color: delta < 0 ? 'rgb(22, 163, 74)' : 'rgb(220, 38, 38)'}}>
+        <JXBox padding="none" border={false} className="mt-0.5 text-[0.6875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: delta < 0 ? 'rgb(22, 163, 74)' : 'rgb(220, 38, 38)'}}>
           {formatSignedCurrency(delta)}
         </JXBox>
       )}
@@ -222,7 +222,7 @@ export default function CompanyPriceComparisonPage() {
   const vehicleTypes = DEFAULT_SHIPPING_RATE_CONFIG.vehicleTypes;
   const vehicleMultiplier = vehicleTypes.find((type) => type.id === vehicleTypeId)?.multiplier || 1;
 
-  const fetchCompanies = async () => {
+  const fetchCompanies = useCallback(async () => {
     try {
       setLoading(true);
       const params = new URLSearchParams({ active: 'true' });
@@ -251,11 +251,14 @@ export default function CompanyPriceComparisonPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [typeFilter]);
 
   useEffect(() => {
-    void fetchCompanies();
-  }, [typeFilter]);
+    const timer = setTimeout(() => {
+      void fetchCompanies();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [fetchCompanies]);
 
   const destinationOptions = useMemo(() => (
     [...new Set(companies.map((company) => company.destinationLabel).filter(Boolean))].sort()
@@ -269,12 +272,10 @@ export default function CompanyPriceComparisonPage() {
       .filter((company) => !destinationFilter || company.destinationLabel === destinationFilter);
   }, [companies, destinationFilter, onlyWithPriceLists, selectedCompanyIds]);
 
-  useEffect(() => {
-    if (referenceCompanyId && !visibleCompanies.some((company) => company.id === referenceCompanyId)) {
-      setReferenceCompanyId('');
-      setDisplayMode('absolute');
-    }
-  }, [referenceCompanyId, visibleCompanies]);
+  const referenceCompanyVisible = !referenceCompanyId
+    || visibleCompanies.some((company) => company.id === referenceCompanyId);
+  const effectiveReferenceCompanyId = referenceCompanyVisible ? referenceCompanyId : '';
+  const effectiveDisplayMode: DisplayMode = referenceCompanyVisible ? displayMode : 'absolute';
 
   const sideBySideCandidates = useMemo(() => (
     companies.filter((company) => !onlyWithPriceLists || company.hasPriceList)
@@ -292,8 +293,12 @@ export default function CompanyPriceComparisonPage() {
       ? sideBySideRightId
       : sideBySideCandidates.find((company) => company.id !== nextLeft)?.id || '';
 
-    if (nextLeft !== sideBySideLeftId) setSideBySideLeftId(nextLeft);
-    if (nextRight !== sideBySideRightId) setSideBySideRightId(nextRight);
+    if (nextLeft === sideBySideLeftId && nextRight === sideBySideRightId) return;
+    const timer = setTimeout(() => {
+      setSideBySideLeftId(nextLeft);
+      setSideBySideRightId(nextRight);
+    }, 0);
+    return () => clearTimeout(timer);
   }, [sideBySideCandidates, sideBySideLeftId, sideBySideRightId, viewMode]);
 
   const comparisonFilterOptions = useMemo(() => ({
@@ -528,20 +533,23 @@ export default function CompanyPriceComparisonPage() {
     key: K,
     value: ComparisonFiltersState[K],
   ) => {
-    switch (key) {
-      case 'typeFilter': setTypeFilter(value as typeof typeFilter); break;
-      case 'search': setSearch(value as string); break;
-      case 'stateFilter': setStateFilter(value as string); break;
-      case 'destinationFilter': setDestinationFilter(value as string); break;
-      case 'vehicleTypeId': setVehicleTypeId(value as string); break;
-      case 'referenceCompanyId': setReferenceCompanyId(value as string); break;
-      case 'displayMode': setDisplayMode(value as DisplayMode); break;
-      case 'sortBy': setSortBy(value as ComparisonSortKey); break;
-      case 'minSpread': setMinSpread(value as string); break;
-      case 'differencesOnly': setDifferencesOnly(value as boolean); break;
-      case 'onlyWithPriceLists': setOnlyWithPriceLists(value as boolean); break;
-      case 'completeCoverageOnly': setCompleteCoverageOnly(value as boolean); break;
-    }
+    // Each setter is typed with the field's exact type from
+    // ComparisonFiltersState, so dispatching on the key needs no cast.
+    const applyFilter: { [P in keyof ComparisonFiltersState]: (next: ComparisonFiltersState[P]) => void } = {
+      typeFilter: setTypeFilter,
+      search: setSearch,
+      stateFilter: setStateFilter,
+      destinationFilter: setDestinationFilter,
+      vehicleTypeId: setVehicleTypeId,
+      referenceCompanyId: setReferenceCompanyId,
+      displayMode: setDisplayMode,
+      sortBy: setSortBy,
+      minSpread: setMinSpread,
+      differencesOnly: setDifferencesOnly,
+      onlyWithPriceLists: setOnlyWithPriceLists,
+      completeCoverageOnly: setCompleteCoverageOnly,
+    };
+    applyFilter[key](value);
   };
 
   const handleResetFilters = () => {
@@ -649,22 +657,22 @@ export default function CompanyPriceComparisonPage() {
   };
 
   const renderLegendBar = () => (
-    <JXBox padding="none" border={false} style={{marginBottom: '12px', paddingLeft: '10px', paddingRight: '10px', paddingTop: '8px', paddingBottom: '8px', borderRadius: '12px', border: '1px solid var(--border)', background: 'var(--background)', fontSize: '0.82rem', color: 'var(--text-secondary)', display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center'}}>
+    <JXBox padding="none" border={false} style={{marginBottom: '12px', paddingLeft: '10px', paddingRight: '10px', paddingTop: '8px', paddingBottom: '8px', borderRadius: '12px', border: '1px solid var(--border)', background: 'var(--background)', color: 'var(--text-secondary)', display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center'}} className="text-[0.8125rem]">
       <JXBox padding="none" border={false} component="span" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)'}}>
         {viewMode === 'side-by-side'
           ? `Duel view · ${sideBySideCandidates.length} available compan${sideBySideCandidates.length === 1 ? 'y' : 'ies'}`
           : `${comparisonRows.length} ${viewMode === 'state' ? 'state' : 'lane'} row${comparisonRows.length === 1 ? '' : 's'} · ${visibleCompanies.length} compan${visibleCompanies.length === 1 ? 'y' : 'ies'}`}
       </JXBox>
       {vehicleMultiplier !== 1 && (
-        <JXBox padding="none" border={false} component="span" style={{paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '7992px', fontSize: '0.72rem', fontWeight: 600, backgroundColor: 'rgba(var(--accent-gold-rgb), 0.1)', color: 'var(--accent-gold)', border: '1px solid rgba(var(--accent-gold-rgb), 0.25)'}}>
+        <JXBox padding="none" border={false} component="span" style={{paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '7992px', fontWeight: 600, backgroundColor: 'rgba(var(--accent-gold-rgb), 0.1)', color: 'var(--accent-gold-text)', border: '1px solid rgba(var(--accent-gold-rgb), 0.25)'}} className="text-[0.75rem]">
           {vehicleMultiplier}x vehicle adjustment
         </JXBox>
       )}
       <JXBox padding="none" border={false} component="span" style={{backgroundColor: 'transparent', borderRadius: 0, marginLeft: 'auto', display: 'inline-flex', gap: '6px', alignItems: 'center'}}>
-        <JXBox padding="none" border={false} component="span" style={{paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '7992px', fontSize: '0.72rem', fontWeight: 600, color: 'rgb(22, 163, 74)', backgroundColor: 'rgba(22, 163, 74, 0.08)', border: '1px solid rgba(22, 163, 74, 0.2)'}}>
+        <JXBox padding="none" border={false} component="span" style={{paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '7992px', fontWeight: 600, color: 'rgb(22, 163, 74)', backgroundColor: 'rgba(22, 163, 74, 0.08)', border: '1px solid rgba(22, 163, 74, 0.2)'}} className="text-[0.75rem]">
           Lowest
         </JXBox>
-        <JXBox padding="none" border={false} component="span" style={{paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '7992px', fontSize: '0.72rem', fontWeight: 600, color: 'rgb(220, 38, 38)', backgroundColor: 'rgba(220, 38, 38, 0.06)', border: '1px solid rgba(220, 38, 38, 0.15)'}}>
+        <JXBox padding="none" border={false} component="span" style={{paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '7992px', fontWeight: 600, color: 'rgb(220, 38, 38)', backgroundColor: 'rgba(220, 38, 38, 0.06)', border: '1px solid rgba(220, 38, 38, 0.15)'}} className="text-[0.75rem]">
           Highest
         </JXBox>
       </JXBox>
@@ -694,84 +702,83 @@ export default function CompanyPriceComparisonPage() {
     return (
       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', border: '1px solid var(--border)', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.06)'}}>
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, maxHeight: '620px', overflow: 'auto'}}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
-            <thead>
-              <tr style={{ background: 'var(--panel)', borderBottom: '1px solid var(--border)' }}>
-                <th style={{ textAlign: 'left', padding: '12px 14px', minWidth: 220, position: 'sticky', top: 0, left: 0, background: 'var(--panel)', zIndex: 3, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-secondary)' }}>
-                  {matrixViewMode === 'state' ? 'State' : 'Lane'}
-                </th>
-                {visibleCompanies.map((company) => (
-                  <th key={company.id} style={{ textAlign: 'right', padding: '12px 14px', minWidth: 150, position: 'sticky', top: 0, background: 'var(--panel)', zIndex: 2 }}>
-                    <Link href={`/dashboard/finance/companies/${company.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700}}>{company.name}</JXBox>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.72rem', color: 'var(--text-secondary)', fontWeight: 500}}>{company.destinationLabel}</JXBox>
-                    </Link>
-                  </th>
-                ))}
-                <th style={{ textAlign: 'right', padding: '12px 14px', minWidth: 100, position: 'sticky', top: 0, background: 'var(--panel)', zIndex: 2, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-secondary)' }}>Spread</th>
-                <th style={{ textAlign: 'center', padding: '12px 14px', minWidth: 90, position: 'sticky', top: 0, background: 'var(--panel)', zIndex: 2, fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-secondary)' }}>Coverage</th>
-              </tr>
-            </thead>
-            <tbody>
-              {comparisonRows.length > 0 ? comparisonRows.map((row, rowIndex) => {
-                const comparableRates = Object.values(row.rates).filter((value): value is number => value !== null);
-                const hasMultipleRates = comparableRates.length > 1;
-                const referenceRate = referenceCompanyId ? row.rates[referenceCompanyId] ?? null : undefined;
-                const rowBg = rowIndex % 2 === 0 ? 'var(--background)' : 'rgba(var(--text-primary-rgb), 0.015)';
-
-                return (
-                  <tr
-                    key={row.key}
-                    style={{ borderBottom: '1px solid var(--border)', background: rowBg, transition: 'background 0.15s ease' }}
-                    onMouseEnter={(event) => { event.currentTarget.style.background = 'rgba(var(--accent-gold-rgb), 0.05)'; }}
-                    onMouseLeave={(event) => { event.currentTarget.style.background = rowBg; }}
-                  >
-                    <td style={{ padding: '10px 14px', position: 'sticky', left: 0, background: 'inherit', zIndex: 1 }}>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700}}>{row.label}</JXBox>
-                      {matrixViewMode === 'lane' && (
-                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.72rem', color: 'var(--text-secondary)'}}>{row.stateCode}</JXBox>
-                      )}
-                    </td>
-                    {visibleCompanies.map((company) => (
-                      <td key={`${row.key}-${company.id}`} style={{ padding: '10px 14px', textAlign: 'right' }}>
-                        <RateCell
-                          value={row.rates[company.id] ?? null}
-                          minRate={row.minRate}
-                          maxRate={row.maxRate}
-                          hasMultipleRates={hasMultipleRates}
-                          referenceRate={referenceRate}
-                          displayMode={displayMode}
-                        />
-                      </td>
-                    ))}
-                    <td style={{ padding: '10px 14px', textAlign: 'right' }}>
-                      <SpreadBar spread={row.spread} maxSpread={tableMaxSpread} />
-                    </td>
-                    <td style={{ padding: '10px 14px', textAlign: 'center' }}>
-                      <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '7992px', fontSize: '0.78rem', fontWeight: row.coverageCount < visibleCompanies.length ? 700 : 500, color: row.coverageCount < visibleCompanies.length ? 'rgb(180, 130, 0)' : 'var(--text-secondary)', backgroundColor: row.coverageCount < visibleCompanies.length ? 'rgba(234, 179, 8, 0.12)' : 'transparent', border: row.coverageCount < visibleCompanies.length ? '1px solid rgba(234, 179, 8, 0.25)' : '1px solid transparent'}}>
-                        {row.coverageCount}/{visibleCompanies.length}
-                      </JXBox>
-                    </td>
-                  </tr>
-                );
-              }) : (
-                <tr>
-                  <td colSpan={visibleCompanies.length + 3}>
-                    <EmptyState
-                      icon={<GitCompareArrows />}
-                      title="No matching rows"
-                      description="Try loosening filters, selecting more companies, or uploading price lists on company ledger pages."
-                      action={
-                        <Button variant="outline" size="sm" onClick={() => { handleResetFilters(); setShowFilters(true); }}>
-                          Adjust filters
-                        </Button>
-                      }
+          <DataTable
+            data={comparisonRows}
+            keyField="key"
+            showToolbar={false}
+            showFooter={false}
+            zebraStripes={false}
+            enableColumnVisibility={false}
+            stickyFirstColumn
+            forceTableView
+            borderless
+            tableClassName="text-sm"
+            emptyState={
+              <EmptyState
+                icon={<GitCompareArrows />}
+                title="No matching rows"
+                description="Try loosening filters, selecting more companies, or uploading price lists on company ledger pages."
+                action={
+                  <Button variant="outline" size="sm" onClick={() => { handleResetFilters(); setShowFilters(true); }}>
+                    Adjust filters
+                  </Button>
+                }
+              />
+            }
+            columns={[
+              {
+                key: 'label',
+                header: matrixViewMode === 'state' ? 'State' : 'Lane',
+                width: '220px',
+                render: (_, row) => (
+                  <>
+                    <span className="font-bold">{row.label}</span>
+                    {matrixViewMode === 'lane' && <span className="block text-xs text-[var(--text-secondary)]">{row.stateCode}</span>}
+                  </>
+                ),
+              },
+              ...visibleCompanies.map((company) => ({
+                key: `company-${company.id}`,
+                header: company.name,
+                align: 'right' as const,
+                width: '150px',
+                render: (_: unknown, row: (typeof comparisonRows)[number]) => {
+                  const comparableRates = Object.values(row.rates).filter((value): value is number => value !== null);
+                  const referenceRate = effectiveReferenceCompanyId ? row.rates[effectiveReferenceCompanyId] ?? null : undefined;
+                  return (
+                    <RateCell
+                      value={row.rates[company.id] ?? null}
+                      minRate={row.minRate}
+                      maxRate={row.maxRate}
+                      hasMultipleRates={comparableRates.length > 1}
+                      referenceRate={referenceRate}
+                      displayMode={effectiveDisplayMode}
                     />
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                  );
+                },
+              })),
+              { key: 'spread', header: 'Spread', align: 'right', width: '100px', render: (_, row) => <SpreadBar spread={row.spread} maxSpread={tableMaxSpread} /> },
+              {
+                key: 'coverageCount',
+                header: 'Coverage',
+                align: 'center',
+                width: '90px',
+                render: (_, row) => (
+                  <span
+                    className="inline-flex rounded-full px-[6px] py-[2px] text-xs"
+                    style={{
+                      fontWeight: row.coverageCount < visibleCompanies.length ? 700 : 500,
+                      color: row.coverageCount < visibleCompanies.length ? 'rgb(180, 130, 0)' : 'var(--text-secondary)',
+                      backgroundColor: row.coverageCount < visibleCompanies.length ? 'rgba(234, 179, 8, 0.12)' : 'transparent',
+                      border: row.coverageCount < visibleCompanies.length ? '1px solid rgba(234, 179, 8, 0.25)' : '1px solid transparent',
+                    }}
+                  >
+                    {row.coverageCount}/{visibleCompanies.length}
+                  </span>
+                ),
+              },
+            ]}
+          />
         </JXBox>
       </JXBox>
     );
@@ -822,20 +829,22 @@ export default function CompanyPriceComparisonPage() {
         <JXBox padding="none" border={false} style={{position: 'sticky', top: '0px', zIndex: 15, border: '1px solid var(--border)', borderRadius: '12px', backgroundColor: 'var(--panel)', boxShadow: '0 12px 28px rgba(var(--text-primary-rgb),0.08)', overflow: 'hidden'}}>
           <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-[var(--border)]">
             {comparisonTabs.map((tab, index) => (
-              <button
+              <Button
                 key={tab.label}
                 type="button"
                 role="tab"
                 id={`comparison-tab-${index}`}
                 aria-selected={activeTab === index}
                 aria-controls={`comparison-tabpanel-${index}`}
+                variant="ghost"
+                icon={tab.icon}
                 onClick={() => handleTabChange(null, index)}
-                className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === index ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+                className={`shrink-0 whitespace-nowrap !h-auto !rounded-none !border-b-2 !px-3 !py-2.5 !text-sm font-medium transition-colors ${activeTab === index ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
               >
-                {tab.icon} {tab.label}
-              </button>
+                {tab.label}
+              </Button>
             ))}
-          
+
           </div>
         </JXBox>
 

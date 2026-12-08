@@ -2,7 +2,7 @@
 
 
 import { formatMoney as formatCurrency } from '@/lib/format';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 
 import { useSession } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -10,8 +10,8 @@ import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, DollarSign, AlertCircle, CheckCircle, Package } from 'lucide-react';
 import AdminRoute from '@/components/auth/AdminRoute';
-import { DashboardSurface, DashboardPanel } from '@/components/dashboard/DashboardSurface';
-import { Button, FormPageSkeleton, PageHeader, toast } from '@/components/design-system';
+import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
+import { BareSelect, Button, FormField, FormPageSkeleton, PageHeader, toast } from '@/components/design-system';
 
 interface Shipment {
   id: string;
@@ -52,15 +52,6 @@ function AddExpensePageContent() {
   const [success, setSuccess] = useState('');
   const [loadingShipments, setLoadingShipments] = useState(true);
 
-  useEffect(() => {
-    if (status === 'loading') return;
-    if (!session || session.user?.role !== 'admin') {
-      router.replace('/dashboard');
-      return;
-    }
-    fetchShipments();
-  }, [session, status, router]);
-
   const fetchShipments = async () => {
     try {
       setLoadingShipments(true);
@@ -75,6 +66,18 @@ function AddExpensePageContent() {
       setLoadingShipments(false);
     }
   };
+
+  useEffect(() => {
+    if (status === 'loading') return;
+    if (!session || session.user?.role !== 'admin') {
+      router.replace('/dashboard');
+      return;
+    }
+    const timer = setTimeout(() => {
+      void fetchShipments();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [session, status, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -164,42 +167,39 @@ function AddExpensePageContent() {
           title="Add Expense"
           description="Add a cost or expense to a shipment"
           actions={
-            <Link href={shipmentIdParam ? `/dashboard/shipments/${shipmentIdParam}` : '/dashboard/finance'}>
-              <Button variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>
+            <Button href={shipmentIdParam ? `/dashboard/shipments/${shipmentIdParam}` : '/dashboard/finance'} variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>
                 Back
               </Button>
-            </Link>
           }
         />
 
-        <form onSubmit={handleSubmit} className="space-y-6 max-w-3xl">
-          {/* Shipment Selection Panel */}
-          <DashboardPanel title="Select Shipment" description="Choose the vehicle or shipment to apply this expense to">
-            <div>
+        <form onSubmit={handleSubmit} className="mx-auto max-w-3xl overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+          <div className="border-b border-[var(--border)] px-4 py-4">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">Shipment</h2>
+            <p className="mb-3 text-xs text-[var(--text-secondary)]">Choose the vehicle this expense belongs to.</p>
               <label htmlFor="shipment" className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-2">
                 Shipment <span className="text-[var(--error)]">*</span>
               </label>
-              <select
+              <BareSelect
                 id="shipment"
                 value={selectedShipmentId}
                 onChange={(e) => setSelectedShipmentId(e.target.value)}
                 disabled={!!shipmentIdParam}
-                className="w-full px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.25)] focus:border-[var(--accent-gold)] text-sm transition-colors"
                 required
-              >
-                <option value="">Select a shipment...</option>
-                {shipments.map((shipment) => (
-                  <option key={shipment.id} value={shipment.id}>
-                    {shipment.trackingNumber} - {shipment.vehicleMake} {shipment.vehicleModel} ({shipment.user.name || shipment.user.email})
-                  </option>
-                ))}
-              </select>
+                size="medium"
+                options={[
+                  { value: '', label: 'Select a shipment...' },
+                  ...shipments.map((shipment) => ({
+                    value: shipment.id,
+                    label: `${shipment.trackingNumber} - ${shipment.vehicleMake} ${shipment.vehicleModel} (${shipment.user.name || shipment.user.email})`,
+                  })),
+                ]}
+              />
               {shipmentIdParam && (
                 <p className="mt-2 text-xs text-[var(--text-secondary)]">
                   Shipment pre-selected from URL
                 </p>
               )}
-            </div>
 
             {selectedShipment && (
               <div className="mt-4 p-4 rounded-xl bg-[rgba(var(--info-rgb),0.08)] border border-[rgba(var(--info-rgb),0.25)]">
@@ -216,42 +216,39 @@ function AddExpensePageContent() {
                 </div>
               </div>
             )}
-          </DashboardPanel>
+          </div>
 
-          {/* Expense Details Panel */}
           {selectedShipmentId && (
-            <DashboardPanel title="Expense Details" description="Define the amount, category, and payment handling mode">
+            <div className="px-4 py-4">
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">Expense</h2>
+              <p className="mb-3 text-xs text-[var(--text-secondary)]">Amount, category, and how the payment is handled.</p>
               <div className="space-y-4">
                 <div>
                   <label htmlFor="expenseType" className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-2">
                     Expense Type <span className="text-[var(--error)]">*</span>
                   </label>
-                  <select
+                  <BareSelect
                     id="expenseType"
                     value={expenseType}
                     onChange={(e) => setExpenseType(e.target.value)}
-                    className="w-full px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.25)] focus:border-[var(--accent-gold)] text-sm transition-colors"
                     required
-                  >
-                    {expenseTypes.map((type) => (
-                      <option key={type.value} value={type.value}>
-                        {type.label}
-                      </option>
-                    ))}
-                  </select>
+                    size="medium"
+                    options={expenseTypes}
+                  />
                 </div>
 
                 <div>
                   <label htmlFor="description" className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-2">
                     Description <span className="text-[var(--error)]">*</span>
                   </label>
-                  <input
+                  <FormField
                     type="text"
                     id="description"
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="e.g., Port clearance fee at Dubai Port"
-                    className="w-full px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.25)] focus:border-[var(--accent-gold)] text-sm transition-colors"
+                    aria-label="Description"
+                    className="rounded-xl"
                     required
                   />
                 </div>
@@ -260,22 +257,19 @@ function AddExpensePageContent() {
                   <label htmlFor="amount" className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-2">
                     Amount (USD) <span className="text-[var(--error)]">*</span>
                   </label>
-                  <div className="relative">
-                    <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none">
-                      <DollarSign className="h-4 w-4 text-[var(--text-secondary)]" />
-                    </div>
-                    <input
-                      type="number"
-                      id="amount"
-                      step="0.01"
-                      min="0.01"
-                      value={amount}
-                      onChange={(e) => setAmount(e.target.value)}
-                      placeholder="0.00"
-                      className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.25)] focus:border-[var(--accent-gold)] text-sm transition-colors"
-                      required
-                    />
-                  </div>
+                  <FormField
+                    type="number"
+                    id="amount"
+                    step="0.01"
+                    min="0.01"
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    placeholder="0.00"
+                    aria-label="Amount (USD)"
+                    leftIcon={<DollarSign className="h-4 w-4" />}
+                    className="rounded-xl"
+                    required
+                  />
                 </div>
 
                 {/* Payment Mode */}
@@ -319,13 +313,15 @@ function AddExpensePageContent() {
                   <label htmlFor="notes" className="block text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-2">
                     Notes (Optional)
                   </label>
-                  <textarea
+                  <FormField
                     id="notes"
+                    multiline
                     rows={3}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Additional notes about this expense..."
-                    className="w-full px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)] placeholder-[var(--text-secondary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.25)] focus:border-[var(--accent-gold)] text-sm transition-colors"
+                    aria-label="Notes (Optional)"
+                    className="rounded-xl"
                   />
                 </div>
 
@@ -345,7 +341,7 @@ function AddExpensePageContent() {
                   </div>
                 </div>
               </div>
-            </DashboardPanel>
+            </div>
           )}
 
           {/* Error/Success Messages */}
@@ -370,15 +366,13 @@ function AddExpensePageContent() {
           {/* Submit Button */}
           {selectedShipmentId && (
             <div className="flex justify-end gap-3 pt-2">
-              <Link href={shipmentIdParam ? `/dashboard/shipments/${shipmentIdParam}` : '/dashboard/finance'}>
-                <Button
+              <Button href={shipmentIdParam ? `/dashboard/shipments/${shipmentIdParam}` : '/dashboard/finance'}
                   type="button"
                   variant="outline"
                   disabled={loading}
                 >
                   Cancel
                 </Button>
-              </Link>
               <Button
                 type="submit"
                 variant="primary"

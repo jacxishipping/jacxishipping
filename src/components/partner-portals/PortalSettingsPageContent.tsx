@@ -77,7 +77,7 @@ function PortalSwitch({ checked, disabled, onChange, label }: {
           }}
         />
       </span>
-      <span style={{ fontSize: '0.875rem', color: 'var(--text-primary)' }}>{label}</span>
+      <span className="text-sm" style={{ color: 'var(--text-primary)' }}>{label}</span>
     </button>
   );
 }
@@ -184,17 +184,16 @@ export default function PortalSettingsPageContent() {
         ]}
         actions={
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <a
+            <Button
               href={portal?.customDomainVerifiedAt && portal?.customDomain ? `https://${portal.customDomain}` : `/portal-site/${portalId}`}
               target={portal?.customDomainVerifiedAt && portal?.customDomain ? '_blank' : undefined}
               rel={portal?.customDomainVerifiedAt && portal?.customDomain ? 'noreferrer' : undefined}
-              style={{ textDecoration: 'none' }}
+              variant="outline"
+              size="sm"
             >
-              <Button variant="outline" size="sm">Open Public Site</Button>
-            </a>
-            <Link href={`/portal/${portalId}/members`} style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm">Back To Members</Button>
-            </Link>
+              Open Public Site
+            </Button>
+            <Button href={`/portal/${portalId}/members`} variant="outline" size="sm">Back To Members</Button>
           </div>
         }
       />
@@ -215,12 +214,12 @@ export default function PortalSettingsPageContent() {
 
             <DashboardPanel title="Operational Defaults" description="Use portal-level defaults to shape partner notifications and customer assignment behavior.">
               <div style={{ display: 'grid', gap: 16 }}>
-                <div style={{ padding: 14, borderRadius: 20, backgroundColor: 'rgba(var(--brand-primary-rgb),0.07)', display: 'grid', gap: 8 }}>
+                <div style={{ padding: 14, borderRadius: 20, backgroundColor: 'rgba(var(--portal-accent-rgb),0.07)', display: 'grid', gap: 8 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <NotificationsActiveOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
-                    <p style={{ fontSize: '0.92rem', fontWeight: 700 }}>Shipment Assignment Alerts</p>
+                    <p className="text-[0.92rem]" style={{ fontWeight: 700 }}>Shipment Assignment Alerts</p>
                   </div>
-                  <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>
                     Notify portal members when a new shipment is assigned into this workspace.
                   </p>
                   <PortalSwitch
@@ -231,12 +230,12 @@ export default function PortalSettingsPageContent() {
                   />
                 </div>
 
-                <div style={{ padding: 14, borderRadius: 20, backgroundColor: 'rgba(var(--accent-rgb),0.08)', display: 'grid', gap: 8 }}>
+                <div style={{ padding: 14, borderRadius: 20, backgroundColor: 'rgba(var(--accent-gold-rgb),0.08)', display: 'grid', gap: 8 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <AltRouteOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
-                    <p style={{ fontSize: '0.92rem', fontWeight: 700 }}>Single-Customer Auto Link</p>
+                    <p className="text-[0.92rem]" style={{ fontWeight: 700 }}>Single-Customer Auto Link</p>
                   </div>
-                  <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>
                     When this portal has exactly one customer, automatically link newly assigned shipments to that customer.
                   </p>
                   <PortalSwitch
@@ -250,12 +249,12 @@ export default function PortalSettingsPageContent() {
                 <div style={{ padding: 14, borderRadius: 20, backgroundColor: 'rgba(15,23,42,0.05)', display: 'grid', gap: 10 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <StickyNote2OutlinedIcon style={{ color: 'var(--text-secondary)' }} />
-                    <p style={{ fontSize: '0.92rem', fontWeight: 700 }}>Default Shipment Notes</p>
+                    <p className="text-[0.92rem]" style={{ fontWeight: 700 }}>Default Shipment Notes</p>
                   </div>
-                  <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>
                     Pre-fill notes when a shipment is newly assigned into this portal and no specific note is provided.
                   </p>
-                  <FormField placeholder="Example: Confirm customer handoff within 24 hours and keep delivery milestones updated." value={defaultShipmentNotesDraft} onChange={(event) => setDefaultShipmentNotesDraft(event.target.value)} disabled={!canManageSettings || savingOperationalSettings} minRows={3} />
+                  <FormField aria-label="Default shipment notes" placeholder="Example: Confirm customer handoff within 24 hours and keep delivery milestones updated." value={defaultShipmentNotesDraft} onChange={(event) => setDefaultShipmentNotesDraft(event.target.value)} disabled={!canManageSettings || savingOperationalSettings} minRows={3} />
                   <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
                     <Button variant="outline" size="sm" onClick={() => void handleSaveOperationalSettings({ defaultShipmentNotes: defaultShipmentNotesDraft })} disabled={!canManageSettings || savingOperationalSettings}>
                       Save Default Notes
@@ -266,9 +265,9 @@ export default function PortalSettingsPageContent() {
                 <div style={{ padding: 14, borderRadius: 20, backgroundColor: 'rgba(34,197,94,0.08)', display: 'grid', gap: 8 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <CheckCircleOutlineOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
-                    <p style={{ fontSize: '0.92rem', fontWeight: 700 }}>Ready-State Rule</p>
+                    <p className="text-[0.92rem]" style={{ fontWeight: 700 }}>Ready-State Rule</p>
                   </div>
-                  <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
+                  <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>
                     Control whether a shipment must be linked to a portal customer before portal staff can treat it as ready.
                   </p>
                   <PortalSwitch
@@ -288,29 +287,29 @@ export default function PortalSettingsPageContent() {
                 <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
                   <PaletteOutlinedIcon style={{ color: 'var(--text-secondary)', marginTop: 2.4 }} />
                   <div>
-                    <p style={{ fontSize: '0.92rem', fontWeight: 700 }}>Brand identity stays separate</p>
-                    <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>Logo, label, color, and custom-domain changes now live in settings, not inside the member administration surface.</p>
+                    <p className="text-[0.92rem]" style={{ fontWeight: 700 }}>Brand identity stays separate</p>
+                    <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>Logo, label, color, and custom-domain changes now live in settings, not inside the member administration surface.</p>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
                   <ImageOutlinedIcon style={{ color: 'var(--text-secondary)', marginTop: 2.4 }} />
                   <div>
-                    <p style={{ fontSize: '0.92rem', fontWeight: 700 }}>Logo uploads stay portal-scoped</p>
-                    <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>Portal admins can upload a logo directly without relying on external links.</p>
+                    <p className="text-[0.92rem]" style={{ fontWeight: 700 }}>Logo uploads stay portal-scoped</p>
+                    <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>Portal admins can upload a logo directly without relying on external links.</p>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
                   <VerifiedUserOutlinedIcon style={{ color: 'var(--text-secondary)', marginTop: 2.4 }} />
                   <div>
-                    <p style={{ fontSize: '0.92rem', fontWeight: 700 }}>Settings are admin-controlled</p>
-                    <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>Portal staff can view the current setup, but only admins can change it.</p>
+                    <p className="text-[0.92rem]" style={{ fontWeight: 700 }}>Settings are admin-controlled</p>
+                    <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>Portal staff can view the current setup, but only admins can change it.</p>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
                   <TuneOutlinedIcon style={{ color: 'var(--text-secondary)', marginTop: 2.4 }} />
                   <div>
-                    <p style={{ fontSize: '0.92rem', fontWeight: 700 }}>Future settings have a home now</p>
-                    <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>As the portal grows, this page can keep absorbing partner-visible defaults without overloading members or shipment screens.</p>
+                    <p className="text-[0.92rem]" style={{ fontWeight: 700 }}>Future settings have a home now</p>
+                    <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>As the portal grows, this page can keep absorbing partner-visible defaults without overloading members or shipment screens.</p>
                   </div>
                 </div>
               </div>
@@ -319,20 +318,20 @@ export default function PortalSettingsPageContent() {
             <DashboardPanel title="Behavior Summary" description="How these settings affect the live partner workflow.">
               <div style={{ display: 'grid', gap: 12 }}>
                 <div>
-                  <p style={{ fontSize: '0.8rem', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Notification policy</p>
-                  <p style={{ fontSize: '0.95rem', fontWeight: 700 }}>{portal?.notifyOnShipmentAssigned ? 'Portal members are notified when shipments are assigned.' : 'Shipment assignment notifications are muted for this portal.'}</p>
+                  <p className="text-[0.8rem]" style={{ letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Notification policy</p>
+                  <p className="text-[0.95rem]" style={{ fontWeight: 700 }}>{portal?.notifyOnShipmentAssigned ? 'Portal members are notified when shipments are assigned.' : 'Shipment assignment notifications are muted for this portal.'}</p>
                 </div>
                 <div>
-                  <p style={{ fontSize: '0.8rem', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Customer assignment default</p>
-                  <p style={{ fontSize: '0.95rem', fontWeight: 700 }}>{portal?.autoAssignToSingleCustomer ? 'New shipments auto-link when exactly one portal customer exists.' : 'New shipments arrive unlinked and require manual customer selection.'}</p>
+                  <p className="text-[0.8rem]" style={{ letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Customer assignment default</p>
+                  <p className="text-[0.95rem]" style={{ fontWeight: 700 }}>{portal?.autoAssignToSingleCustomer ? 'New shipments auto-link when exactly one portal customer exists.' : 'New shipments arrive unlinked and require manual customer selection.'}</p>
                 </div>
                 <div>
-                  <p style={{ fontSize: '0.8rem', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Default notes</p>
-                  <p style={{ fontSize: '0.95rem', fontWeight: 700 }}>{portal?.defaultShipmentNotes?.trim() ? portal.defaultShipmentNotes : 'No default assignment note is configured.'}</p>
+                  <p className="text-[0.8rem]" style={{ letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Default notes</p>
+                  <p className="text-[0.95rem]" style={{ fontWeight: 700 }}>{portal?.defaultShipmentNotes?.trim() ? portal.defaultShipmentNotes : 'No default assignment note is configured.'}</p>
                 </div>
                 <div>
-                  <p style={{ fontSize: '0.8rem', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Ready-state rule</p>
-                  <p style={{ fontSize: '0.95rem', fontWeight: 700 }}>{portal?.requireCustomerLinkForReady ? 'Shipments stay waiting until a portal customer is linked.' : 'Shipments can be treated as ready even before a portal customer is linked.'}</p>
+                  <p className="text-[0.8rem]" style={{ letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Ready-state rule</p>
+                  <p className="text-[0.95rem]" style={{ fontWeight: 700 }}>{portal?.requireCustomerLinkForReady ? 'Shipments stay waiting until a portal customer is linked.' : 'Shipments can be treated as ready even before a portal customer is linked.'}</p>
                 </div>
               </div>
             </DashboardPanel>

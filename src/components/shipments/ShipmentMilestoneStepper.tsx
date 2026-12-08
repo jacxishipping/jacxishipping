@@ -178,15 +178,15 @@ export default function ShipmentMilestoneStepper({
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-[var(--border)]">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-gold)]">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-gold-text)]">
               Logistics Lifecycle
             </span>
-            <span className="inline-flex items-center rounded-full bg-[rgba(var(--accent-gold-rgb),0.12)] border border-[rgba(var(--accent-gold-rgb),0.3)] px-2 py-0.5 text-[10px] font-bold text-[var(--accent-gold)]">
+            <span className="inline-flex items-center rounded-full bg-[rgba(var(--accent-gold-rgb),0.12)] border border-[rgba(var(--accent-gold-rgb),0.3)] px-2 py-0.5 text-[10px] font-bold text-[var(--accent-gold-text)]">
               {progressPercent}% Completed
             </span>
           </div>
           <h3 className="mt-0.5 text-base font-semibold text-[var(--text-primary)]">
-            Stage: <span className="text-[var(--accent-gold)]">{activeStage.title}</span>
+            Stage: <span className="text-[var(--accent-gold-text)]">{activeStage.title}</span>
           </h3>
         </div>
 
@@ -208,7 +208,7 @@ export default function ShipmentMilestoneStepper({
               <button
                 type="button"
                 onClick={() => onOpenTab('timeline')}
-                className="flex items-center gap-1 font-medium text-[var(--accent-gold)] hover:underline"
+                className="flex items-center gap-1 font-medium text-[var(--accent-gold-text)] hover:underline"
               >
                 <Clock className="h-3.5 w-3.5" />
                 Full History &rarr;
@@ -265,7 +265,7 @@ export default function ShipmentMilestoneStepper({
                     className={cn(
                       'text-[10px] font-bold tracking-tight uppercase px-1.5 py-0.5 rounded',
                       isComplete && 'text-emerald-500 bg-emerald-500/10',
-                      isCurrent && 'text-[var(--accent-gold)] bg-[rgba(var(--accent-gold-rgb),0.15)] font-extrabold',
+                      isCurrent && 'text-[var(--accent-gold-text)] bg-[rgba(var(--accent-gold-rgb),0.15)] font-extrabold',
                       isPending && 'text-[var(--text-secondary)]'
                     )}
                   >
@@ -277,7 +277,7 @@ export default function ShipmentMilestoneStepper({
                 <h4
                   className={cn(
                     'text-xs font-semibold leading-tight line-clamp-1',
-                    isCurrent ? 'text-[var(--accent-gold)]' : isComplete ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'
+                    isCurrent ? 'text-[var(--accent-gold-text)]' : isComplete ? 'text-[var(--text-primary)]' : 'text-[var(--text-secondary)]'
                   )}
                   title={stage.title}
                 >

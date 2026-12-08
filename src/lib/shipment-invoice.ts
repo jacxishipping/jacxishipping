@@ -1,6 +1,7 @@
 import { LineItemType, Prisma } from '@prisma/client';
 import { prisma } from '@/lib/db';
 import { roundToCents } from '@/lib/financial/money';
+import { normalizeInvoiceExpenseDescription } from '@/lib/invoice-ledger-sync';
 
 type DbClient = Prisma.TransactionClient | typeof prisma;
 
@@ -142,20 +143,48 @@ export async function addExpenseLineItemToShipmentInvoice(
   const quantity = lineItemData.quantity ?? 1;
   const unitPrice = lineItemData.amount / quantity;
 
-  await db(client).invoiceLineItem.create({
-    data: {
+  const normalizedDescription = normalizeInvoiceExpenseDescription(lineItemData.description);
+  const existingLineItems = await db(client).invoiceLineItem.findMany({
+    where: {
       invoiceId: invoice.id,
       shipmentId,
-      description: lineItemData.description,
-      type: lineItemData.type,
-      quantity,
-      unitPrice,
-      amount: lineItemData.amount,
-      expenseSource: lineItemData.expenseSource,
     },
+    select: { id: true, description: true, amount: true },
   });
+  const existingLineItem = existingLineItems.find((lineItem) =>
+    normalizeInvoiceExpenseDescription(lineItem.description) === normalizedDescription
+  );
 
-  const newSubtotal = invoice.subtotal + lineItemData.amount;
+  if (existingLineItem) {
+    await db(client).invoiceLineItem.update({
+      where: { id: existingLineItem.id },
+      data: {
+        description: lineItemData.description,
+        type: lineItemData.type,
+        quantity,
+        unitPrice,
+        amount: lineItemData.amount,
+        expenseSource: lineItemData.expenseSource,
+      },
+    });
+  } else {
+    await db(client).invoiceLineItem.create({
+      data: {
+        invoiceId: invoice.id,
+        shipmentId,
+        description: lineItemData.description,
+        type: lineItemData.type,
+        quantity,
+        unitPrice,
+        amount: lineItemData.amount,
+        expenseSource: lineItemData.expenseSource,
+      },
+    });
+  }
+
+  const newSubtotal = existingLineItem
+    ? roundToCents(invoice.subtotal - existingLineItem.amount + lineItemData.amount)
+    : roundToCents(invoice.subtotal + lineItemData.amount);
   const newTotal = recalculateInvoiceTotal(newSubtotal, invoice.discount ?? 0, invoice.tax ?? 0);
 
   await db(client).userInvoice.update({

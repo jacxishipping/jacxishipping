@@ -26,7 +26,13 @@ const navItems: NavItemDef[] = [
   { icon: Menu, label: 'Menu', href: '#menu', isMenuToggle: true },
 ];
 
-export function BottomNavigation({ onMenuClick }: { onMenuClick?: () => void }) {
+export function BottomNavigation({
+  onMenuClick,
+  mobileMenuOpen = false,
+}: {
+  onMenuClick?: () => void;
+  mobileMenuOpen?: boolean;
+}) {
   const pathname = usePathname();
   const { data: session, status } = useSession();
   const [overdueInvoices, setOverdueInvoices] = useState(0);
@@ -101,6 +107,8 @@ export function BottomNavigation({ onMenuClick }: { onMenuClick?: () => void }) 
                     : '!text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'
                 )}
                 aria-label={overdueInvoices > 0 ? `Open navigation menu, ${overdueInvoices} overdue invoices` : 'Open navigation menu'}
+                aria-expanded={mobileMenuOpen}
+                aria-controls="dashboard-mobile-navigation"
               >
                 {isActive && (
                   <div
@@ -147,6 +155,7 @@ export function BottomNavigation({ onMenuClick }: { onMenuClick?: () => void }) 
             <Link
               key={item.href}
               href={item.href}
+              aria-current={isActive ? 'page' : undefined}
               className={cn(
                 'relative flex flex-1 flex-col items-center justify-center h-full min-w-0 px-1 py-1 transition-all duration-150 active:scale-95 touch-target',
                 isActive

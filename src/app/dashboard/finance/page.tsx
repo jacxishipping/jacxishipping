@@ -6,8 +6,6 @@ import { hasPermission } from '@/lib/rbac';
 import Link from 'next/link';
 import {
   DashboardSurface,
-  DashboardHeader,
-  DashboardPanel,
   DashboardGrid
 } from '@/components/dashboard/DashboardSurface';
 import UserBalancesTable from './UserBalancesTable';
@@ -195,43 +193,38 @@ async function FinanceOverview({ userId, isAdmin }: { userId: string | undefined
                 )}
             </DashboardGrid>
 
-            {/* Quick Actions & User Balances */}
-            <DashboardGrid className={isAdmin ? "grid-cols-1 lg:grid-cols-3" : "grid-cols-1"}>
-                
-                {/* Quick Actions */}
-                <DashboardPanel
-                    title="Quick Actions"
-                    className={showOutstandingBalances ? "lg:col-span-1" : "lg:col-span-3"}
-                >
-                    <div className="grid grid-cols-1 gap-3">
+            <div className={showOutstandingBalances ? 'grid grid-cols-1 gap-3 lg:grid-cols-3' : 'grid grid-cols-1'}>
+                <section className={`min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)] ${showOutstandingBalances ? 'lg:col-span-1' : ''}`}>
+                    <div className="border-b border-[var(--border)] px-4 py-3">
+                        <h2 className="text-sm font-semibold text-[var(--text-primary)]">Open a ledger</h2>
+                    </div>
+                    <div className={showOutstandingBalances ? 'grid grid-cols-1' : 'grid grid-cols-1 sm:grid-cols-2'}>
                         {visibleQuickActions.map((action) => (
-                            <Link key={action.href} href={action.href}>
-                                <div className="p-4 rounded-xl border border-border bg-panel hover:border-[var(--accent-gold)] hover:shadow-lg transition-all cursor-pointer group">
-                                    <div className="flex items-center gap-3 mb-2">
-                                        <div className="w-9 h-9 rounded-lg border border-border bg-[rgba(var(--accent-gold-rgb),0.12)] flex items-center justify-center text-[var(--accent-gold)] group-hover:scale-110 transition-transform">
-                                            {action.icon}
-                                        </div>
-                                        <span className="font-semibold text-primary">{action.label}</span>
-                                    </div>
-                                    <p className="text-xs text-muted-foreground">{action.description}</p>
-                                </div>
+                            <Link
+                                key={action.href}
+                                href={action.href}
+                                className="flex items-start gap-3 border-b border-[var(--border)] px-4 py-3 no-underline transition-colors last:border-b-0 hover:bg-[var(--background)]"
+                            >
+                                <span className="mt-0.5 text-[var(--accent-gold-text)]">{action.icon}</span>
+                                <span className="min-w-0">
+                                    <span className="block text-sm font-semibold text-[var(--text-primary)]">{action.label}</span>
+                                    <span className="block text-xs leading-5 text-[var(--text-secondary)]">{action.description}</span>
+                                </span>
                             </Link>
                         ))}
                     </div>
-                </DashboardPanel>
+                </section>
 
-                {/* Top User Balances (Admin Only) */}
                 {showOutstandingBalances && (
-                    <DashboardPanel 
-                        title="Outstanding Balances" 
-                        description="Top users with dues"
-                        className="lg:col-span-2"
-                        noBodyPadding
-                    >
+                    <section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)] lg:col-span-2">
+                        <div className="border-b border-[var(--border)] px-4 py-3">
+                            <h2 className="text-sm font-semibold text-[var(--text-primary)]">Outstanding balances</h2>
+                            <p className="text-xs text-[var(--text-secondary)]">Largest open balances. Open a name to see the ledger.</p>
+                        </div>
                         <UserBalancesTable data={data.userBalances} />
-                    </DashboardPanel>
+                    </section>
                 )}
-            </DashboardGrid>
+            </div>
         </>
     );
 }
@@ -247,14 +240,12 @@ export default async function FinancePage() {
             <PageHeader 
                 showBreadcrumbs
                 title="Accounting & Finance"
-                description="Manage client ledgers, payment records, and financial accounting reports"
+                description="Where money sits, and what still needs a payment or a transfer."
                 actions={
                     isAdmin && (
-                        <Link href="/dashboard/finance/record-payment" style={{ textDecoration: 'none' }}>
-                            <Button variant="primary" icon={<PlusCircle className="w-4 h-4" />}>
+                        <Button href="/dashboard/finance/record-payment" variant="primary" icon={<PlusCircle className="w-4 h-4" />}>
                                 Record Payment
                             </Button>
-                        </Link>
                     )
                 }
             />

@@ -1,7 +1,7 @@
 'use client';
 
 import { formatMoney } from '@/lib/format';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 
 import { Suspense, useCallback, useEffect, useState, use } from 'react';
 import Link from 'next/link';
@@ -40,6 +40,8 @@ import {
 import {
   PageHeader,
   Button,
+  FormField,
+  Select,
   DetailPageSkeleton,
   EmptyState,
   StatsCard,
@@ -127,26 +129,29 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const tabParam = searchParams.get('tab');
-  const [activeTab, setActiveTab] = useState(0);
+  const tabSlugs = ['overview', 'shipments', 'statement', 'notifications'];
+  // The tab lives in the URL (?tab=...), so it is derived during render and
+  // changed by navigating, never copied into state via an effect.
+  const activeTab = Math.max(0, tabSlugs.indexOf(tabParam || 'overview'));
+  const setActiveTab = (nextValue: number) => {
+    const nextParams = new URLSearchParams(searchParams.toString());
+    nextParams.set('tab', tabSlugs[nextValue] || tabSlugs[0]);
+    router.replace(`?${nextParams.toString()}`, { scroll: false });
+  };
 
   const { data: session, status } = useSession();
   const [user, setUser] = useState<UserDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [resetPasswordOpen, setResetPasswordOpen] = useState(false);
   const [savingCollections, setSavingCollections] = useState(false);
-  const [collectionForm, setCollectionForm] = useState({
-    status: 'CURRENT',
-    promiseToPayDate: '',
-    followUpDate: '',
-    notes: '',
-  });
-
-  useEffect(() => {
-    if (tabParam === 'shipments') setActiveTab(1);
-    else if (tabParam === 'statement') setActiveTab(2);
-    else if (tabParam === 'notifications') setActiveTab(3);
-    else if (tabParam === 'overview') setActiveTab(0);
-  }, [tabParam]);
+  // Edits are tracked per field (null = untouched) and merged over the saved
+  // collections during render, so a refetch cannot leave the form stale.
+  const [collectionDraft, setCollectionDraft] = useState<{
+    status: string;
+    promiseToPayDate: string;
+    followUpDate: string;
+    notes: string;
+  } | null>(null);
 
   const fetchUser = useCallback(async () => {
     try {
@@ -182,21 +187,11 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
       return;
     }
 
-    void fetchUser();
+    (async () => {
+      await fetchUser();
+    })();
   }, [id, session, status, router, fetchUser]);
 
-  useEffect(() => {
-    if (!user?.statement?.collections) {
-      return;
-    }
-
-    setCollectionForm({
-      status: user.statement.collections.status,
-      promiseToPayDate: toDateInputValue(user.statement.collections.promiseToPayDate),
-      followUpDate: toDateInputValue(user.statement.collections.followUpDate),
-      notes: user.statement.collections.notes || '',
-    });
-  }, [user?.statement?.collections]);
 
   if (loading || status === 'loading') {
     // Round 3 part 2 C-5: detail surface → DetailPageSkeleton (was a
@@ -212,9 +207,7 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
           description="The user you are looking for does not exist or has been removed."
           icon={<User className="w-12 h-12" />}
           action={
-            <Link href="/dashboard/users">
-              <Button variant="primary">Back to Users</Button>
-            </Link>
+            <Button href="/dashboard/users" variant="primary">Back to Users</Button>
           }
         />
       </DashboardSurface>
@@ -230,6 +223,16 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
     hasPermission(session?.user?.role, 'users:manage') ||
     hasPermission(session?.user?.role, 'customers:manage');
   const statement = user.statement;
+  const savedCollections = statement?.collections;
+  const collectionForm = {
+    status: collectionDraft?.status ?? savedCollections?.status ?? 'CURRENT',
+    promiseToPayDate: collectionDraft?.promiseToPayDate ?? toDateInputValue(savedCollections?.promiseToPayDate ?? null),
+    followUpDate: collectionDraft?.followUpDate ?? toDateInputValue(savedCollections?.followUpDate ?? null),
+    notes: collectionDraft?.notes ?? savedCollections?.notes ?? '',
+  };
+  const setCollectionForm = (
+    update: (current: typeof collectionForm) => typeof collectionForm
+  ) => setCollectionDraft(update(collectionForm));
   const agingCards = statement
     ? [
         { label: 'Current', value: statement.aging.current },
@@ -340,6 +343,7 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
       }
 
       await fetchUser();
+      setCollectionDraft(null);
       toast.success('Collections workflow updated');
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Failed to save collections workflow');
@@ -357,11 +361,9 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
         description={`Account: ${user.email} • Member since ${new Date(user.createdAt).toLocaleDateString()}`}
         actions={
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center'}}>
-            <Link href={backHref} style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>
+            <Button href={backHref} variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>
                 Back
               </Button>
-            </Link>
             {isCustomer && statement && (
               <>
                 <Button 
@@ -406,11 +408,9 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
                 >
                   Reset Password
                 </Button>
-                <Link href={`/dashboard/users/${id}/edit`} style={{ textDecoration: 'none' }}>
-                  <Button variant="primary" size="sm" icon={<Edit className="w-4 h-4" />}>
+                <Button href={`/dashboard/users/${id}/edit`} variant="primary" size="sm" icon={<Edit className="w-4 h-4" />}>
                     Edit Profile
                   </Button>
-                </Link>
               </>
             )}
           </JXBox>
@@ -420,67 +420,55 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
       {/* Standardized Tab Navigation Bar */}
       <JXBox padding="none" border={false} style={{border: '1px solid var(--border)', borderRadius: '14px', backgroundColor: 'var(--panel)', boxShadow: '0 4px 20px rgba(0,0,0,0.04)', overflow: 'hidden', marginBottom: '24px'}}>
         <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-[var(--border)]">
-          <button
+          <Button
             key={0}
-            type="button"
+            variant="ghost"
             role="tab"
             aria-selected={activeTab === 0}
-            onClick={() => { const newValue = 0; setActiveTab(newValue);
-            const slugs = ['overview', 'shipments', 'statement', 'notifications'];
-            const nextParams = new URLSearchParams(searchParams.toString());
-            nextParams.set('tab', slugs[newValue] || slugs[0]);
-            router.replace(`?${nextParams.toString()}`, { scroll: false }); }}
-            className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 0 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+            onClick={() => setActiveTab(0)}
+            icon={<User className="w-4 h-4" />}
+            className={`!h-auto shrink-0 whitespace-nowrap rounded-none border-b-2 px-3 py-2.5 !text-sm font-medium transition-colors ${activeTab === 0 ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
           >
-            {<User className="w-4 h-4" />} {"Overview & Profile"}
-          </button>
-          <button
+            Overview & Profile
+          </Button>
+          <Button
             key={1}
-            type="button"
+            variant="ghost"
             role="tab"
             aria-selected={activeTab === 1}
-            onClick={() => { const newValue = 1; setActiveTab(newValue);
-            const slugs = ['overview', 'shipments', 'statement', 'notifications'];
-            const nextParams = new URLSearchParams(searchParams.toString());
-            nextParams.set('tab', slugs[newValue] || slugs[0]);
-            router.replace(`?${nextParams.toString()}`, { scroll: false }); }}
-            className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 1 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+            onClick={() => setActiveTab(1)}
+            icon={<Package className="w-4 h-4" />}
+            className={`!h-auto shrink-0 whitespace-nowrap rounded-none border-b-2 px-3 py-2.5 !text-sm font-medium transition-colors ${activeTab === 1 ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
           >
-            {<Package className="w-4 h-4" />} {`Shipments (${user.shipments.length})`}
-          </button>
+            {`Shipments (${user.shipments.length})`}
+          </Button>
           {isCustomer && statement && (
-            <button
+            <Button
               key={2}
-              type="button"
+              variant="ghost"
               role="tab"
               aria-selected={activeTab === 2}
-              onClick={() => { const newValue = 2; setActiveTab(newValue);
-            const slugs = ['overview', 'shipments', 'statement', 'notifications'];
-            const nextParams = new URLSearchParams(searchParams.toString());
-            nextParams.set('tab', slugs[newValue] || slugs[0]);
-            router.replace(`?${nextParams.toString()}`, { scroll: false }); }}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 2 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+              onClick={() => setActiveTab(2)}
+              icon={<Receipt className="w-4 h-4" />}
+              className={`!h-auto shrink-0 whitespace-nowrap rounded-none border-b-2 px-3 py-2.5 !text-sm font-medium transition-colors ${activeTab === 2 ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
             >
-              {<Receipt className="w-4 h-4" />} {"Statement & Aging"}
-            </button>
+              Statement & Aging
+            </Button>
           )}
           {canNotifyCustomer && (
-            <button
+            <Button
               key={3}
-              type="button"
+              variant="ghost"
               role="tab"
               aria-selected={activeTab === 3}
-              onClick={() => { const newValue = 3; setActiveTab(newValue);
-            const slugs = ['overview', 'shipments', 'statement', 'notifications'];
-            const nextParams = new URLSearchParams(searchParams.toString());
-            nextParams.set('tab', slugs[newValue] || slugs[0]);
-            router.replace(`?${nextParams.toString()}`, { scroll: false }); }}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === 3 ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+              onClick={() => setActiveTab(3)}
+              icon={<Send className="w-4 h-4" />}
+              className={`!h-auto shrink-0 whitespace-nowrap rounded-none border-b-2 px-3 py-2.5 !text-sm font-medium transition-colors ${activeTab === 3 ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
             >
-              {<Send className="w-4 h-4" />} {"Direct Notifications"}
-            </button>
+              Direct Notifications
+            </Button>
           )}
-        
+
         </div>
       </JXBox>
 
@@ -531,13 +519,13 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
             <DashboardPanel title="Profile Details" className="lg:col-span-1">
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '24px'}}>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '16px', paddingBottom: '16px', borderBottom: '1px solid var(--border)'}}>
-                  <div className="w-14 h-14 rounded-full bg-gradient-to-br from-amber-500/20 to-amber-600/10 border border-[var(--accent-gold)]/30 flex items-center justify-center font-bold text-lg text-[var(--accent-gold)]">
+                  <div className="w-14 h-14 rounded-full bg-gradient-to-br from-amber-500/20 to-amber-600/10 border border-[var(--accent-gold)]/30 flex items-center justify-center font-bold text-lg text-[var(--accent-gold-text)]">
                     {(user.name || user.email).slice(0, 2).toUpperCase()}
                   </div>
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, minWidth: '0px'}}>
-                    <h6 className="text-sm font-bold">
+                    <p className="text-sm font-bold">
                       {user.name || 'No Name'}
-                    </h6>
+                    </p>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px'}}>
                       <StatusBadge
                         status={user.role}
@@ -603,7 +591,7 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
                   </div>
                   <div className="p-4 rounded-xl border border-[var(--border)] bg-[var(--background)]">
                     <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">Collections Status</span>
-                    <p className="text-sm font-bold text-[var(--accent-gold)] mt-1">
+                    <p className="text-sm font-bold text-[var(--accent-gold-text)] mt-1">
                       {statement?.collections?.status ? formatLabel(statement.collections.status) : 'Current'}
                     </p>
                     <span className="text-[10px] text-[var(--text-secondary)]">Receivables management</span>
@@ -612,7 +600,7 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
 
                 <div className="p-4 rounded-xl border border-[var(--border)] bg-[var(--background)] flex items-center justify-between">
                   <div>
-                    <h4 className="text-sm font-bold text-[var(--text-primary)]">Quick Actions</h4>
+                    <h2 className="text-sm font-bold text-[var(--text-primary)]">Quick Actions</h2>
                     <p className="text-xs text-[var(--text-secondary)]">Jump to specific workflow tools for this customer</p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -668,11 +656,9 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
               <Button variant="outline" size="sm" icon={<FileDown className="h-4 w-4" />} onClick={handleExportStatementPdf}>
                 Download PDF
               </Button>
-              <Link href={`/dashboard/invoices?userId=${user.id}&customer=${encodeURIComponent(user.name || user.email)}`}>
-                <Button variant="outline" size="sm" icon={<FileText className="h-4 w-4" />}>
+              <Button href={`/dashboard/invoices?userId=${user.id}&customer=${encodeURIComponent(user.name || user.email)}`} variant="outline" size="sm" icon={<FileText className="h-4 w-4" />}>
                   View All Invoices
                 </Button>
-              </Link>
             </JXBox>
           }
         >
@@ -710,53 +696,45 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
               </div>
 
               <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
-                <label className="block text-sm text-[var(--text-primary)]">
-                  <span className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">Collection Status</span>
-                  <select
-                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--panel)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none"
-                    value={collectionForm.status}
-                    disabled={!canManageCollections || savingCollections}
-                    onChange={(event) => setCollectionForm((current) => ({ ...current, status: event.target.value }))}
-                  >
-                    {['CURRENT', 'FOLLOW_UP', 'PROMISED_TO_PAY', 'IN_COLLECTIONS', 'ESCALATED', 'ON_HOLD'].map((value) => (
-                      <option key={value} value={value}>{formatLabel(value)}</option>
-                    ))}
-                  </select>
-                </label>
+                <Select
+                  label="Collection Status"
+                  value={collectionForm.status}
+                  disabled={!canManageCollections || savingCollections}
+                  onChange={(value) => setCollectionForm((current) => ({ ...current, status: String(value) }))}
+                  options={['CURRENT', 'FOLLOW_UP', 'PROMISED_TO_PAY', 'IN_COLLECTIONS', 'ESCALATED', 'ON_HOLD'].map((value) => ({
+                    value,
+                    label: formatLabel(value),
+                  }))}
+                />
 
-                <label className="block text-sm text-[var(--text-primary)]">
-                  <span className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">Promise To Pay Date</span>
-                  <input
-                    type="date"
-                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--panel)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none"
-                    value={collectionForm.promiseToPayDate}
-                    disabled={!canManageCollections || savingCollections}
-                    onChange={(event) => setCollectionForm((current) => ({ ...current, promiseToPayDate: event.target.value }))}
-                  />
-                </label>
+                <FormField
+                  label="Promise To Pay Date"
+                  type="date"
+                  value={collectionForm.promiseToPayDate}
+                  disabled={!canManageCollections || savingCollections}
+                  onChange={(event) => setCollectionForm((current) => ({ ...current, promiseToPayDate: event.target.value }))}
+                />
 
-                <label className="block text-sm text-[var(--text-primary)]">
-                  <span className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">Next Follow-Up Date</span>
-                  <input
-                    type="date"
-                    className="w-full rounded-lg border border-[var(--border)] bg-[var(--panel)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none"
-                    value={collectionForm.followUpDate}
-                    disabled={!canManageCollections || savingCollections}
-                    onChange={(event) => setCollectionForm((current) => ({ ...current, followUpDate: event.target.value }))}
-                  />
-                </label>
+                <FormField
+                  label="Next Follow-Up Date"
+                  type="date"
+                  value={collectionForm.followUpDate}
+                  disabled={!canManageCollections || savingCollections}
+                  onChange={(event) => setCollectionForm((current) => ({ ...current, followUpDate: event.target.value }))}
+                />
               </div>
 
-              <label className="mt-3 block text-sm text-[var(--text-primary)]">
-                <span className="mb-1 block text-xs font-semibold text-[var(--text-secondary)]">Collections Notes</span>
-                <textarea
-                  className="min-h-[80px] w-full rounded-lg border border-[var(--border)] bg-[var(--panel)] px-3 py-2 text-sm text-[var(--text-primary)] outline-none"
-                  value={collectionForm.notes}
-                  disabled={!canManageCollections || savingCollections}
-                  onChange={(event) => setCollectionForm((current) => ({ ...current, notes: event.target.value }))}
-                  placeholder="Promise-to-pay details, callback outcomes, or collection instructions..."
-                />
-              </label>
+              <FormField
+                className="mt-3"
+                label="Collections Notes"
+                multiline
+                minRows={3}
+                value={collectionForm.notes}
+                disabled={!canManageCollections || savingCollections}
+                onChange={(event) => setCollectionForm((current) => ({ ...current, notes: event.target.value }))}
+                placeholder="Promise-to-pay details, callback outcomes, or collection instructions..."
+                aria-label="Collections Notes"
+              />
             </div>
 
             {/* Invoice Timeline Table */}
@@ -784,7 +762,7 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
                     {statement.timeline.map((invoice) => (
                       <div key={invoice.id} className="grid grid-cols-12 items-center gap-2 px-3 py-2.5 text-sm hover:bg-[var(--background)] transition-colors">
                         <div className="col-span-4 min-w-0">
-                          <Link href={`/dashboard/invoices/${invoice.id}`} className="inline-flex items-center gap-1.5 font-bold font-mono text-[var(--accent-gold)] hover:underline">
+                          <Link href={`/dashboard/invoices/${invoice.id}`} className="inline-flex items-center gap-1.5 font-bold font-mono text-[var(--accent-gold-text)] hover:underline">
                             <FileText className="h-3.5 w-3.5" />
                             {invoice.invoiceNumber}
                           </Link>

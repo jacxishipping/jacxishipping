@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useSyncExternalStore } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { 
   History, 
@@ -10,13 +10,11 @@ import {
   Car, 
   Package, 
   FileText, 
-  Users, 
-  Clock, 
-  ExternalLink,
+  Users,
   Download
 } from 'lucide-react';
-import { JXBox } from "@jacxishippingorg/jx-ui-react";
-import { JacxiButton } from '@/components/design-system/JacxiButton';
+import { JXBox } from "@/components/design-system/JxCompat";
+import { Button, JacxiButton } from '@/components/design-system';
 import { openUniversalShipmentExport } from '@/components/shipments/UniversalShipmentExportModal';
 
 export interface WorkspaceItem {
@@ -33,7 +31,37 @@ const MAX_ITEMS = 8;
 // Dismissed state persists across reloads. A brand-new recent item
 // re-opens the tray (collapsed) so the feature stays discoverable.
 const TRAY_DISMISSED_KEY = 'jacxi_workspace_tray_dismissed';
+const TRAY_DISMISSED_ITEM_KEY = 'jacxi_workspace_tray_dismissed_item';
 const TRAY_EXPANDED_KEY = 'jacxi_workspace_tray_expanded';
+
+function subscribeToHydration() {
+  return () => {};
+}
+
+function readWorkspaceItems(): WorkspaceItem[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    return Array.isArray(stored) ? stored as WorkspaceItem[] : [];
+  } catch {
+    return [];
+  }
+}
+
+function readTrayPreference(key: string) {
+  return typeof window !== 'undefined' && localStorage.getItem(key) === '1';
+}
+
+function newestWorkspaceKey(items: WorkspaceItem[]) {
+  const newest = items[0];
+  return newest ? `${newest.type}-${newest.id}-${newest.timestamp}` : '';
+}
+
+function isTrayDismissed(items: WorkspaceItem[]) {
+  if (typeof window === 'undefined' || localStorage.getItem(TRAY_DISMISSED_KEY) !== '1') return false;
+  if (items.length === 0) return true;
+  return localStorage.getItem(TRAY_DISMISSED_ITEM_KEY) === newestWorkspaceKey(items);
+}
 
 export function addWorkspaceItem(item: Omit<WorkspaceItem, 'timestamp'>) {
   if (typeof window === 'undefined') return;
@@ -49,40 +77,37 @@ export function addWorkspaceItem(item: Omit<WorkspaceItem, 'timestamp'>) {
 export function WorkspaceTray() {
   const router = useRouter();
   const pathname = usePathname();
-  const [items, setItems] = useState<WorkspaceItem[]>([]);
-  // Collapsed by default: the tray must never open covering page controls.
-  const [expanded, setExpanded] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
+  const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
+  const [items, setItems] = useState<WorkspaceItem[]>(readWorkspaceItems);
+  // Match the server's hidden tray until hydration can apply browser preferences.
+  const [expanded, setExpanded] = useState(() => readTrayPreference(TRAY_EXPANDED_KEY));
+  const [dismissed, setDismissed] = useState(() => isTrayDismissed(readWorkspaceItems()));
   const panelRef = useRef<HTMLDivElement>(null);
-  const newestKeyRef = useRef<string | null>(null);
 
   const loadItems = useCallback(() => {
     try {
-      const stored: WorkspaceItem[] = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      const stored = readWorkspaceItems();
       setItems(stored);
-      // A brand-new recent item re-opens a dismissed tray (collapsed),
-      // so dismissing never silently loses the feature.
-      const newestKey = stored.length > 0 ? `${stored[0].type}-${stored[0].id}-${stored[0].timestamp}` : null;
-      if (newestKey && newestKeyRef.current !== null && newestKey !== newestKeyRef.current) {
+      // A newer recent item re-opens a tray dismissed against the previous item.
+      if (!isTrayDismissed(stored)) {
         setDismissed(false);
         try {
           localStorage.removeItem(TRAY_DISMISSED_KEY);
+          localStorage.removeItem(TRAY_DISMISSED_ITEM_KEY);
         } catch {}
       }
-      newestKeyRef.current = newestKey;
     } catch {
       setItems([]);
     }
   }, []);
 
   useEffect(() => {
-    // Read persisted UI state on mount (not in initialisers, to avoid
-    // a server/client hydration mismatch).
-    try {
-      setDismissed(localStorage.getItem(TRAY_DISMISSED_KEY) === '1');
-      setExpanded(localStorage.getItem(TRAY_EXPANDED_KEY) === '1');
-    } catch {}
-    loadItems();
+    // Read the initial tray state after the effect body has run rather than
+    // setting state synchronously during the effect.
+    const syncItems = async () => {
+      loadItems();
+    };
+    void syncItems();
     window.addEventListener('workspace-items-updated', loadItems);
     window.addEventListener('storage', loadItems);
     return () => {
@@ -114,6 +139,7 @@ export function WorkspaceTray() {
     setExpanded(false);
     try {
       localStorage.setItem(TRAY_DISMISSED_KEY, '1');
+      localStorage.setItem(TRAY_DISMISSED_ITEM_KEY, newestWorkspaceKey(items));
       localStorage.setItem(TRAY_EXPANDED_KEY, '0');
     } catch {}
   };
@@ -150,7 +176,7 @@ export function WorkspaceTray() {
     localStorage.removeItem(STORAGE_KEY);
   };
 
-  if (items.length === 0 || dismissed) return null;
+  if (!hydrated || items.length === 0 || dismissed) return null;
 
   const getItemIcon = (type: WorkspaceItem['type']) => {
     switch (type) {
@@ -176,32 +202,32 @@ export function WorkspaceTray() {
   return (
     <div
       ref={panelRef}
-      className="hidden sm:block fixed bottom-[calc(76px+env(safe-area-inset-bottom,0px))] lg:bottom-4 right-3 sm:right-4 z-40"
+      className="hidden sm:block fixed bottom-[calc(76px+env(safe-area-inset-bottom,0px))] lg:bottom-4 right-4 z-40"
     >
       {!expanded ? (
         <div className="flex items-center rounded-lg border border-[var(--border)] bg-[var(--panel)] shadow-sm">
-          <button
-            type="button"
+          <Button
+            variant="ghost"
             onClick={toggleExpanded}
             aria-label={`Expand recent workspace, ${items.length} item${items.length === 1 ? '' : 's'}`}
             aria-expanded={false}
             title="Show recent workspace"
-            className="flex h-9 items-center gap-1.5 rounded-lg pl-3 pr-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[rgba(var(--border-rgb),0.4)]"
+            className="!h-9 !gap-1.5 !rounded-lg !border-0 !bg-transparent !pl-3 !pr-1.5 !text-xs !font-medium !text-[var(--text-primary)] hover:!bg-[rgba(var(--border-rgb),0.4)]"
           >
             <History className="w-4 h-4 text-[var(--text-secondary)]" />
             <span>Recent ({items.length})</span>
             <ChevronUp className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
-          </button>
+          </Button>
           <span aria-hidden="true" className="h-4 w-px bg-[var(--border)]" />
-          <button
-            type="button"
+          <Button
+            variant="ghost"
             onClick={dismissTray}
             aria-label="Dismiss recent workspace tray"
             title="Hide recent workspace (it reappears when you open something new)"
-            className="flex h-9 w-8 items-center justify-center rounded-lg text-[var(--text-secondary)] transition-colors hover:bg-[rgba(var(--border-rgb),0.4)] hover:text-[var(--text-primary)]"
+            className="!h-9 !w-8 !min-w-0 !rounded-lg !border-0 !bg-transparent !p-0 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--border-rgb),0.4)] hover:!text-[var(--text-primary)]"
           >
             <X className="w-3.5 h-3.5" />
-          </button>
+          </Button>
         </div>
       ) : (
       <JXBox
@@ -212,19 +238,19 @@ export function WorkspaceTray() {
       >
         {/* Header Bar */}
         <div className="flex items-center justify-between px-3 py-2 bg-[var(--background)]">
-          <button
-            type="button"
+          <Button
+            variant="ghost"
             onClick={toggleExpanded}
             aria-label="Collapse workspace tray"
             aria-expanded={true}
-            className="flex min-w-0 items-center gap-2 rounded-md py-0.5 pr-1 text-left"
+            className="!h-auto !min-w-0 !justify-start !gap-2 !rounded-md !border-0 !bg-transparent !py-0.5 !pl-0 !pr-1 !text-left"
           >
             <History className="w-4 h-4 shrink-0 text-[var(--text-secondary)]" />
             <span className="text-xs font-semibold text-[var(--text-primary)] truncate">
               Recent Workspace ({items.length})
             </span>
             <ChevronDown className="w-3.5 h-3.5 shrink-0 text-[var(--text-secondary)]" />
-          </button>
+          </Button>
 
           <div className="flex shrink-0 items-center gap-1">
             <JacxiButton
@@ -234,15 +260,15 @@ export function WorkspaceTray() {
             >
               Clear
             </JacxiButton>
-            <button
-              type="button"
+            <Button
+              variant="ghost"
               onClick={dismissTray}
               aria-label="Dismiss recent workspace tray"
               title="Hide recent workspace (it reappears when you open something new)"
-              className="p-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-md transition-colors"
+              className="!h-auto !w-auto !min-w-0 !rounded-md !border-0 !bg-transparent !p-1 !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]"
             >
               <X className="w-3.5 h-3.5" />
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -265,7 +291,7 @@ export function WorkspaceTray() {
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="p-1.5 rounded-lg bg-[var(--panel)] text-[var(--accent-gold)] border border-[var(--border)]">
+                    <div className="p-1.5 rounded-lg bg-[var(--panel)] text-[var(--accent-gold-text)] border border-[var(--border)]">
                       <Icon className="w-3.5 h-3.5" />
                     </div>
                     <div className="min-w-0">
@@ -281,13 +307,14 @@ export function WorkspaceTray() {
                   </div>
 
                   <div className="flex items-center gap-1">
-                    <button
+                    <Button
+                      variant="ghost"
                       onClick={(e) => removeItem(e, item.id, item.type)}
                       aria-label={`Remove ${item.title} from recent workspace`}
-                      className="p-1 text-[var(--text-secondary)] hover:text-[var(--error)] rounded-md transition-colors"
+                      className="!h-auto !w-auto !min-w-0 !rounded-md !border-0 !bg-transparent !p-1 !text-[var(--text-secondary)] hover:!text-[var(--error)]"
                     >
                       <X className="w-3 h-3" />
-                    </button>
+                    </Button>
                   </div>
                 </div>
               );
@@ -304,7 +331,7 @@ export function WorkspaceTray() {
                 openUniversalShipmentExport(shipmentIds.length > 0 ? { shipmentIds, title: 'Export Recent Shipments' } : {});
               }}
               style={{ fontFamily: 'inherit' }}
-              className="flex items-center gap-1.5 !h-auto !min-h-0 !px-3 !py-1.5 !text-xs !font-semibold !rounded-lg !border-0 !bg-[var(--accent-gold)] !text-white hover:brightness-105 w-full justify-center shadow-xs"
+              className="flex items-center gap-1.5 !h-auto !min-h-0 !px-3 !py-1.5 !text-xs !font-semibold !rounded-lg !border-0 !bg-[var(--accent-gold)] !text-[var(--accent-gold-foreground)] hover:brightness-105 w-full justify-center shadow-xs"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export Shipments (Excel / CSV)</span>

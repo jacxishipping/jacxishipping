@@ -43,7 +43,7 @@ export default function SimpleLoginPageClient({ portal }: SimpleLoginPageClientP
 		}
 
 		return `/auth/signin${nextSearchParams.size ? `?${nextSearchParams.toString()}` : ''}`;
-	}, [callbackUrl, portal?.id]);
+	}, [callbackUrl, portal]);
 
 	const handleCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const sanitized = e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
@@ -85,7 +85,7 @@ export default function SimpleLoginPageClient({ portal }: SimpleLoginPageClientP
 	if (!portal) {
 		return (
 			<div
-				className="py-12 px-4 sm:py-20 sm:px-6 lg:px-8" style={{ minHeight: '100vh', backgroundColor: 'var(--background)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+				className="px-4 py-8 sm:px-6 lg:grid lg:min-h-[100vh] lg:place-items-center lg:px-8" style={{ minHeight: '100vh', backgroundColor: 'var(--background)' }}
 			>
 				<motion.div
 					// Start visible so SSR HTML is never blank; animation only from a small offset
@@ -95,7 +95,7 @@ export default function SimpleLoginPageClient({ portal }: SimpleLoginPageClientP
 					style={{ maxWidth: 448, width: '100%', position: 'relative', zIndex: 10 }}
 				>
 					<div
-						className="relative overflow-hidden rounded-[32px] border border-[rgba(var(--panel-rgb),0.9)] bg-[var(--panel)] p-8 shadow-[0_25px_60px_rgba(var(--text-primary-rgb),0.12)] sm:p-10"
+						className="relative overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)] p-8 shadow-[0_16px_48px_rgba(var(--text-primary-rgb),0.10)] sm:p-10"
 						style={{ position: 'relative', overflow: 'hidden' }}
 					>
 						<div style={{ position: 'relative', zIndex: 1 }}>
@@ -149,7 +149,7 @@ export default function SimpleLoginPageClient({ portal }: SimpleLoginPageClientP
 										placeholder="Enter your 8-character code"
 										autoComplete="off"
 										autoFocus
-										className="w-full rounded-2xl border border-[rgba(var(--panel-rgb),0.9)] bg-[var(--background)] py-2 pl-10 pr-10 text-center text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] placeholder:tracking-normal placeholder:font-medium hover:border-[var(--panel)] focus:border-2 focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]"
+										className="h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--panel)] pl-10 pr-10 text-center text-sm text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] placeholder:tracking-normal placeholder:font-medium hover:border-[var(--text-secondary)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.14)]"
 										style={{ letterSpacing: '0.28em', fontWeight: 600 }}
 									/>
 								</div>
@@ -158,7 +158,7 @@ export default function SimpleLoginPageClient({ portal }: SimpleLoginPageClientP
 							<button
 								type="submit"
 								disabled={isLoading || loginCode.length !== 8}
-								className="flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent-gold)] py-3 text-base font-semibold text-white transition-colors hover:bg-[var(--accent-gold)] hover:brightness-105 disabled:bg-[rgba(var(--accent-gold-rgb),0.5)] disabled:text-white/70"
+								className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[var(--accent-gold)] text-sm font-semibold text-[var(--text-primary)] transition-colors hover:brightness-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
 							>
 								{isLoading ? (
 									<span className="flex items-center gap-2">
@@ -181,7 +181,7 @@ export default function SimpleLoginPageClient({ portal }: SimpleLoginPageClientP
 								<button
 									
 									type="button"
-									onClick={() => router.push('/auth/signin')}
+									onClick={() => router.push(staffLoginHref)}
 									style={{ background: 'none', border: 'none', color: 'var(--accent-gold)', fontWeight: 500, cursor: 'pointer', fontSize: '0.875rem', textDecoration: 'underline', transition: 'color 0.2s ease' }}
 								>
 									Back to Sign In
@@ -196,7 +196,7 @@ export default function SimpleLoginPageClient({ portal }: SimpleLoginPageClientP
 
 	return (
 		<div
-			className="py-12 px-4 sm:py-20 sm:px-6 lg:px-8" style={{ minHeight: '100vh', background: `radial-gradient(circle at top left, rgba(${brand.accentRgb},0.22), transparent 26%), radial-gradient(circle at 82% 18%, rgba(${brand.accentRgb},0.12), transparent 22%), linear-gradient(180deg, #f8fafc 0%, #eef2f7 50%, #ffffff 100%)`, display: 'flex', alignItems: 'center', justifyContent: 'center', }}
+			className="px-4 py-8 sm:px-6 lg:grid lg:min-h-[100vh] lg:place-items-center lg:px-8" style={{ minHeight: '100vh', backgroundColor: 'var(--background)' }}
 		>
 			<motion.div
 				// Start visible so SSR HTML is never blank; animation only from a small offset
@@ -206,8 +206,8 @@ export default function SimpleLoginPageClient({ portal }: SimpleLoginPageClientP
 				style={{ maxWidth: 560, width: '100%', position: 'relative', zIndex: 10 }}
 			>
 				<div
-					className="relative overflow-hidden rounded-[40px] border border-[rgba(255,255,255,0.85)] bg-[rgba(255,255,255,0.9)] p-8 shadow-[0_30px_80px_rgba(var(--text-primary-rgb),0.14)] sm:p-12"
-					style={{ position: 'relative', backdropFilter: 'blur(18px)', overflow: 'hidden' }}
+					className="relative overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)] p-8 shadow-[0_16px_48px_rgba(var(--text-primary-rgb),0.10)] sm:p-12"
+					style={{ position: 'relative', overflow: 'hidden' }}
 				>
 					<div style={{ position: 'absolute', inset: 'auto -10% -26% auto', width: 220, height: 220, borderRadius: '50%', background: `radial-gradient(circle, rgba(${brand.accentRgb},0.24), rgba(${brand.accentRgb},0.02) 70%, transparent 75%)` }} />
 					<div style={{ position: 'relative', zIndex: 1 }}>
@@ -264,7 +264,7 @@ export default function SimpleLoginPageClient({ portal }: SimpleLoginPageClientP
 									placeholder="Enter 8-character code"
 									autoComplete="off"
 									autoFocus
-									className="w-full rounded-[28px] border-2 border-[rgba(var(--portal-accent-rgb),0.2)] bg-[rgba(255,255,255,0.88)] py-4 pl-14 pr-14 text-center text-[1.5rem] font-bold text-[var(--text-primary)] outline-none transition-colors placeholder:text-[1rem] placeholder:font-normal placeholder:tracking-normal placeholder:opacity-70 hover:border-[var(--portal-accent)] focus:border-[3px] focus:border-[var(--portal-accent)]"
+									className="h-12 w-full rounded-lg border border-[rgba(var(--portal-accent-rgb),0.28)] bg-[var(--panel)] pl-14 pr-14 text-center text-base font-semibold text-[var(--text-primary)] outline-none transition-colors placeholder:text-sm placeholder:font-normal placeholder:tracking-normal placeholder:opacity-70 hover:border-[var(--portal-accent)] focus:border-[var(--portal-accent)] focus:ring-2 focus:ring-[rgba(var(--portal-accent-rgb),0.14)]"
 									style={{ letterSpacing: '0.3em' }}
 								/>
 							</div>
@@ -276,8 +276,8 @@ export default function SimpleLoginPageClient({ portal }: SimpleLoginPageClientP
 						<button
 							type="submit"
 							disabled={isLoading || loginCode.length !== 8}
-							className="flex w-full items-center justify-center gap-2 rounded-[28px] bg-[linear-gradient(135deg,var(--portal-accent),rgba(var(--portal-accent-rgb),0.82))] py-4 text-lg font-extrabold text-white shadow-[0_18px_36px_rgba(var(--portal-accent-rgb),0.28)] transition-all hover:-translate-y-px hover:bg-[linear-gradient(135deg,var(--portal-accent),rgba(var(--portal-accent-rgb),0.88))] disabled:bg-[rgba(var(--portal-accent-rgb),0.45)] disabled:text-[rgba(255,255,255,0.88)]"
-							style={{ '--portal-accent': brand.accentColor, '--portal-accent-rgb': brand.accentRgb } as React.CSSProperties}
+							className="flex h-12 w-full items-center justify-center gap-2 rounded-lg text-sm font-semibold text-white transition-colors hover:brightness-[0.96] disabled:cursor-not-allowed disabled:opacity-60"
+							style={{ backgroundColor: brand.accentColor, '--portal-accent': brand.accentColor, '--portal-accent-rgb': brand.accentRgb } as React.CSSProperties}
 						>
 							{isLoading ? (
 								<span className="flex items-center gap-2 font-extrabold">

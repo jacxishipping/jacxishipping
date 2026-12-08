@@ -1,21 +1,11 @@
 import { Suspense } from 'react';
 import { auth } from '@/lib/auth';
-import { formatMoney } from '@/lib/format';
 import { prisma } from '@/lib/db';
 import { hasPermission } from '@/lib/rbac';
-import {
-    DashboardSurface,
-    DashboardHeader
-} from '@/components/dashboard/DashboardSurface';
-import DashboardKpiGrid from '@/components/dashboard/DashboardKpiGrid';
-import DashboardOperationsChart from '@/components/dashboard/DashboardOperationsChart';
+import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
 import DashboardTodayWork from '@/components/dashboard/DashboardTodayWork';
-import DashboardMore from '@/components/dashboard/DashboardMore';
-import QuickCalculatorButton from '@/components/dashboard/QuickCalculatorButton';
-import OnboardingTour from '@/components/onboarding/OnboardingTour';
 import CustomerDashboardSummary from '@/components/dashboard/CustomerDashboardSummary';
-import { getEffectiveAiProviderSettings, isAiProviderConfigured } from '@/lib/ai/provider-settings';
-import { DashboardPageSkeleton } from '@/components/design-system';
+import { Button, PageHeader } from '@/components/design-system';
 
 // Force dynamic rendering (requires database connection)
 export const dynamic = 'force-dynamic';
@@ -575,7 +565,7 @@ async function getDashboardWorkData(
             exceptions: dashboardExceptions,
         },
         todayWork: {
-            workItems: dashboardExceptions.slice(0, 4),
+            workItems: dashboardExceptions.slice(0, 8),
             recentActivity: recentShipmentActivity.map((activity) => ({
                 id: activity.id,
                 label: activity.action.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase()),
@@ -585,6 +575,56 @@ async function getDashboardWorkData(
             })),
         },
     };
+}
+
+type DashboardWorkSectionProps = {
+    role: string | undefined;
+    kpiDataPromise: ReturnType<typeof getDashboardKpiData>;
+    workDataPromise: ReturnType<typeof getDashboardWorkData>;
+};
+
+// Declared at module scope (not inside DashboardPage) so Suspense sees a
+// stable component identity instead of one recreated on every render.
+async function DashboardWorkSection({ role, kpiDataPromise, workDataPromise }: DashboardWorkSectionProps) {
+    const data = await workDataPromise;
+    const kpiData = await kpiDataPromise;
+
+    const attentionCount = data.agingMetrics.totalExceptions;
+
+    return (
+        <>
+            <div id="dashboard-header">
+                <PageHeader
+                    title="Dashboard"
+                    description="Work that is stuck, late, or at risk. Volume charts live on Analytics."
+                    meta={[
+                        {
+                            label: 'Needs attention',
+                            value: (
+                                <span className={attentionCount > 0 ? 'text-[var(--error)]' : undefined}>
+                                    {attentionCount}
+                                </span>
+                            ),
+                        },
+                    ]}
+                    actions={
+                        <Button href="/dashboard/analytics" variant="outline" size="sm">
+                            Analytics
+                        </Button>
+                    }
+                />
+            </div>
+            <DashboardTodayWork
+                variant="queue"
+                role={role}
+                workItems={data.todayWork.workItems}
+                overdueInvoicesCount={kpiData.overdueInvoicesCount}
+                pendingInvoicesCount={kpiData.pendingInvoicesCount}
+                failedAiJobsCount={kpiData.failedAiJobsCount}
+                recentActivity={data.todayWork.recentActivity}
+            />
+        </>
+    );
 }
 
 export default async function DashboardPage() {
@@ -597,10 +637,9 @@ export default async function DashboardPage() {
         return (
             <DashboardSurface className="gap-4 pt-3 pb-6">
                 <div id="dashboard-header">
-                    <DashboardHeader
+                    <PageHeader
                         title="My Dashboard"
-                        description="Your shipments, invoices and account overview."
-                        actions={<OnboardingTour role={role} />}
+                        description="Shipments in motion and invoices that still need payment."
                     />
                 </div>
                 <CustomerDashboardSummary role={role} />
@@ -619,141 +658,25 @@ export default async function DashboardPage() {
     // boundary below streams its own section as soon as its data is ready.
     const kpiDataPromise = getDashboardKpiData(session?.user?.id, options);
     const workDataPromise = getDashboardWorkData(session?.user?.id, options);
-    const aiEnabled = isAiProviderConfigured(await getEffectiveAiProviderSettings());
-
-    async function KpiSection() {
-        const data = await kpiDataPromise;
-        const aiBriefPayload = {
-            activeShipmentsCount: data.activeShipmentsCount,
-            activeContainersCount: data.activeContainersCount,
-            pendingRevenue: data.pendingRevenue,
-            activeDispatchesCount: data.activeDispatchesCount,
-            shipmentStats: data.shipmentStats.map((item) => ({
-                status: item.status,
-                count: item._count,
-            })),
-            dispatchStats: data.dispatchStats,
-        };
-
-        return (
-            <>
-                {/* Compact KPIs */}
-                <DashboardKpiGrid
-                    activeShipmentsCount={data.activeShipmentsCount}
-                    activeContainersCount={data.activeContainersCount}
-                    pendingRevenue={formatMoney(data.pendingRevenue)}
-                    shipmentTrend={data.shipmentTrend}
-                    canManageDispatches={data.canManageDispatches}
-                    activeDispatchesCount={data.activeDispatchesCount}
-                />
-
-                {/* Interactive Operations Pipeline & Movement Analytics */}
-                <DashboardOperationsChart
-                    trends={data.shipmentTrends}
-                    containerUtilization={data.containerUtilization}
-                    shipmentStats={data.shipmentStats}
-                />
-            </>
-        );
-    }
-
-    async function WorkSection() {
-        const data = await workDataPromise;
-        const kpiData = await kpiDataPromise;
-        const aiBriefPayload = {
-            activeShipmentsCount: kpiData.activeShipmentsCount,
-            activeContainersCount: kpiData.activeContainersCount,
-            pendingRevenue: kpiData.pendingRevenue,
-            activeDispatchesCount: kpiData.activeDispatchesCount,
-            shipmentStats: kpiData.shipmentStats.map((item) => ({
-                status: item.status,
-                count: item._count,
-            })),
-            dispatchStats: kpiData.dispatchStats,
-            agingMetrics: {
-                ...data.agingMetrics,
-                exceptions: data.agingMetrics.exceptions.map((item) => ({
-                    title: item.title,
-                    subtitle: item.subtitle,
-                    detail: item.detail,
-                    severityLabel: item.severityLabel,
-                    ageDays: item.ageDays,
-                })),
-            },
-            recentDispatches: data.recentDispatches.map((dispatch) => ({
-                referenceNumber: dispatch.referenceNumber,
-                statusLabel: dispatch.statusLabel,
-                origin: dispatch.origin,
-                destination: dispatch.destination,
-                shipmentCount: dispatch._count.shipments,
-                companyName: dispatch.company.name,
-            })),
-        };
-
-        return (
-            <>
-                {/* Light Priority Work */}
-                <DashboardTodayWork
-                    role={role}
-                    workItems={data.todayWork.workItems}
-                    overdueInvoicesCount={kpiData.overdueInvoicesCount}
-                    pendingInvoicesCount={kpiData.pendingInvoicesCount}
-                    failedAiJobsCount={kpiData.failedAiJobsCount}
-                    recentActivity={data.todayWork.recentActivity}
-                />
-
-                {/* Remaining sections are accessible here — trends, calculator, pipeline, AI */}
-                <DashboardMore
-                    aiEnabled={aiEnabled}
-                    aiBriefPayload={aiBriefPayload}
-                    canManageDispatches={kpiData.canManageDispatches}
-                    shipmentStats={kpiData.shipmentStats}
-                    activeDispatchesCount={kpiData.activeDispatchesCount}
-                />
-            </>
-        );
-    }
 
     return (
         <DashboardSurface className="gap-4 pt-3 pb-6">
             {/* Header — renders immediately, no data dependency */}
-            <div id="dashboard-header">
-                <DashboardHeader
-                    title="Overview"
-                    description="Exceptions, pipeline momentum, and revenue that need attention today."
-                    actions={
-                      <>
-                        <QuickCalculatorButton />
-                        <OnboardingTour />
-                      </>
-                    }
-                />
-            </div>
-
-            {/* KPI strip + chart stream as soon as the fast queries resolve */}
             <Suspense
                 fallback={
-                    <DashboardPageSkeleton />
-                }
-            >
-                <KpiSection />
-            </Suspense>
-
-            {/* Workflow exceptions + recent activity stream separately when the
-                heavier workflow-scan query completes */}
-            <Suspense
-                fallback={
-                    <div className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-4 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
-                        <div className="mb-3 h-4 w-40 animate-pulse rounded bg-[var(--border)]" />
-                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                            {Array.from({ length: 4 }).map((_, index) => (
-                                <div key={index} className="h-[72px] animate-pulse rounded-xl bg-[var(--background)]" />
-                            ))}
+                    <div className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+                        <div className="border-b border-[var(--border)] px-4 py-3">
+                            <div className="h-4 w-36 animate-pulse rounded bg-[var(--border)]" />
                         </div>
+                        {Array.from({ length: 4 }).map((_, index) => (
+                            <div key={index} className="border-b border-[var(--border)] px-4 py-3 last:border-b-0">
+                                <div className="h-4 w-2/3 animate-pulse rounded bg-[var(--border)]" />
+                            </div>
+                        ))}
                     </div>
                 }
             >
-                <WorkSection />
+                <DashboardWorkSection role={role} kpiDataPromise={kpiDataPromise} workDataPromise={workDataPromise} />
             </Suspense>
         </DashboardSurface>
     );

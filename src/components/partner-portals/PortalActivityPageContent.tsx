@@ -82,15 +82,13 @@ export default function PortalActivityPageContent({ mode }: PortalActivityPageCo
         title={portal ? `${portal.name} Activity` : 'Portal Activity'}
         description="View all portal membership and access-code activity."
         actions={
-          <Link href={backHref} style={{ textDecoration: 'none' }}>
-            <Button variant="outline" size="sm">{backLabel}</Button>
-          </Link>
+          <Button href={backHref} variant="outline" size="sm">{backLabel}</Button>
         }
       >
         <div style={{ display: 'grid', gap: 16 }}>
           <div className="grid grid-cols-1 md:grid-cols-[220px_minmax(0,1fr)]" style={{ display: 'grid', gap: 16 }}>
             <Select label="Action" value={actionFilter} onChange={(val) => setActionFilter(val as string)} options={[{ value: 'ALL', label: 'All actions' }, { value: 'CREATE', label: 'Create' }, { value: 'UPDATE', label: 'Update' }, { value: 'DELETE', label: 'Delete' }]} />
-            <FormField label="Actor" placeholder="Filter by actor name or email" value={actorFilter} onChange={(event) => setActorFilter(event.target.value)} />
+            <FormField label="Actor" aria-label="Actor" placeholder="Filter by actor name or email" value={actorFilter} onChange={(event) => setActorFilter(event.target.value)} />
           </div>
 
           {loading ? (

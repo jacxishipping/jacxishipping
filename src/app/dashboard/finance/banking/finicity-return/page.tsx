@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import Link from 'next/link';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { DashboardSurface, DashboardPanel } from '@/components/dashboard/DashboardSurface';
@@ -78,9 +78,7 @@ export default function FinicityReturnPage() {
           title="Finicity Connection"
           description="Finalizing your bank connection and syncing transactions into your ledger"
           actions={
-            <Link href="/dashboard/finance/banking" style={{ textDecoration: 'none' }}>
-              <Button variant="outline">Back to Banking</Button>
-            </Link>
+            <Button href="/dashboard/finance/banking" variant="outline">Back to Banking</Button>
           }
         >
           <JXBox padding="none" border={false} style={{padding: '16px', borderRadius: '16px', border: '1px solid var(--border)', background: state === 'error'

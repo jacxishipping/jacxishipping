@@ -1,9 +1,13 @@
 'use client';
 
-import type { ComponentProps, CSSProperties } from 'react';
-import { SpringButton } from '@jacxishippingorg/jx-ui-react';
+import type { ButtonHTMLAttributes, CSSProperties } from 'react';
+import { SpringButton } from '@/components/design-system/JxCompat';
 
-export type JacxiButtonProps = ComponentProps<typeof SpringButton>;
+export type JacxiButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  tone?: 'primary' | 'secondary' | 'success' | 'warning' | 'danger';
+  variant?: 'solid' | 'outline' | 'soft' | 'glass';
+  icon?: React.ReactNode;
+};
 
 /**
  * JacxiButton — the Jacxi-gold primary button.
@@ -22,11 +26,10 @@ export type JacxiButtonProps = ComponentProps<typeof SpringButton>;
  * SpringButton spreads extra props (including `style`) onto the `<button>`.
  * So for the primary tone this wrapper applies Jacxi gold via inline style,
  * using only the existing Jacxi CSS vars from `globals.css` — no new colour:
- *   - solid:   gold background, dark (slate-950) text — the dark-on-gold
- *              treatment the Track button already uses. White text on
- *              #D4AF37 would fail contrast, so `text-white` is dropped.
+ *   - solid:   gold background, navy text. Navy on #D4AF37 meets WCAG AAA,
+ *              so `text-white` is dropped.
  *   - outline: transparent background, gold border, theme-aware gold-dark
- *              text (`--accent-gold-text`: #8D7A1F light / #E2C265 dark).
+ *              text (`--accent-gold-text`: #6B5C17 light / #E2C265 dark).
  *   - soft:    gold-tinted background/border with gold-dark text.
  *   - glass:   SpringButton's glass primary is neutral slate, not indigo,
  *              so it is left untouched.
@@ -43,7 +46,7 @@ export type JacxiButtonProps = ComponentProps<typeof SpringButton>;
 const GOLD_SOLID: CSSProperties = {
   backgroundColor: 'var(--accent-gold)',
   borderColor: 'var(--accent-gold)',
-  color: '#FFFFFF', // White text on gold in light & dark themes
+  color: 'var(--accent-gold-foreground)',
 };
 
 const GOLD_OUTLINE: CSSProperties = {

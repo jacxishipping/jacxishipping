@@ -1,24 +1,20 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { 
-  Package, 
-  Car, 
-  Plus, 
-  Trash2, 
-  Layers, 
-  Scale, 
-  ArrowRight, 
-  CheckCircle2, 
-  AlertTriangle, 
-  RotateCcw, 
-  Printer, 
-  Download,
-  Info,
-  SlidersHorizontal,
+import {
+  Package,
+  Car,
+  Plus,
+  Trash2,
+  Layers,
+  Scale,
+  CheckCircle2,
+  AlertTriangle,
+  RotateCcw,
+  Printer,
   X
 } from 'lucide-react';
-import { toast } from '@/components/design-system';
+import { BareSelect, Button, IconButton, toast } from '@/components/design-system';
 
 export interface PlannedVehicle {
   id: string;
@@ -164,23 +160,25 @@ export function ContainerLoadPlanner({
           </span>
 
           {vehicle && (
-            <button
+            <IconButton
+              icon={<Trash2 className="w-3.5 h-3.5" />}
+              ariaLabel="Remove vehicle from slot"
+              title="Remove vehicle from slot"
+              variant="ghost"
+              size="sm"
+              className="!h-6 !w-6 !min-w-0 !p-1 !text-[var(--text-secondary)] hover:!text-[var(--error)]"
               onClick={(e) => {
                 e.stopPropagation();
                 clearSlot(slot);
               }}
-              className="p-1 text-[var(--text-secondary)] hover:text-[var(--error)] rounded transition-colors"
-              title="Remove vehicle from slot"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
+            />
           )}
         </div>
 
         {vehicle ? (
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <Car className="w-4 h-4 text-[var(--accent-gold)] shrink-0" />
+              <Car className="w-4 h-4 text-[var(--accent-gold-text)] shrink-0" />
               <p className="text-xs font-bold text-[var(--text-primary)] truncate">
                 {vehicle.year} {vehicle.make} {vehicle.model}
               </p>
@@ -210,7 +208,7 @@ export function ContainerLoadPlanner({
       {/* Top Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-[var(--border)] bg-[var(--background)]">
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-[var(--accent-gold)] text-white shadow-sm">
+          <div className="p-2 rounded-xl bg-[var(--accent-gold)] text-[var(--accent-gold-foreground)] shadow-sm">
             <Package className="w-5 h-5" />
           </div>
           <div>
@@ -218,7 +216,7 @@ export function ContainerLoadPlanner({
               <h2 className="text-base font-bold text-[var(--text-primary)]">
                 2D Visual Container Load Planner
               </h2>
-              <span className="px-2 py-0.5 text-xs font-mono font-bold rounded bg-[var(--panel)] border border-[var(--border)] text-[var(--accent-gold)]">
+              <span className="px-2 py-0.5 text-xs font-mono font-bold rounded bg-[var(--panel)] border border-[var(--border)] text-[var(--accent-gold-text)]">
                 {containerNumber}
               </span>
             </div>
@@ -232,39 +230,41 @@ export function ContainerLoadPlanner({
           {/* Container Selector Dropdown */}
           {containersList && containersList.length > 0 && onSelectContainer && (
             <div className="flex items-center gap-2 bg-[var(--panel)] px-3 py-1.5 rounded-xl border border-[var(--border)] shadow-sm hover:border-[var(--accent-gold)] transition-colors">
-              <Package className="w-3.5 h-3.5 text-[var(--accent-gold)] shrink-0" />
+              <Package className="w-3.5 h-3.5 text-[var(--accent-gold-text)] shrink-0" />
               <label htmlFor="planner-container-select" className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                 Container:
               </label>
-              <select
+              <BareSelect
                 id="planner-container-select"
                 value={selectedContainerId || containersList.find(c => c.containerNumber === containerNumber)?.id || ''}
                 onChange={(e) => onSelectContainer(e.target.value)}
-                className="bg-transparent text-xs font-mono font-bold text-[var(--text-primary)] outline-none cursor-pointer pr-1 py-0.5"
-              >
-                {containersList.map((c) => (
-                  <option key={c.id} value={c.id} className="bg-[var(--panel)] text-[var(--text-primary)] font-mono py-1">
-                    {c.containerNumber} {c.capacity ? `(${c.capacity})` : ''}
-                  </option>
-                ))}
-              </select>
+                className="!w-auto !bg-transparent !border-0 !px-0 !py-0.5 !pr-6 text-xs font-mono font-bold"
+                options={containersList.map((c) => ({
+                  value: c.id,
+                  label: `${c.containerNumber} ${c.capacity ? `(${c.capacity})` : ''}`,
+                }))}
+              />
             </div>
           )}
 
-          <button
+          <Button
+            variant="outline"
+            size="sm"
+            icon={<RotateCcw className="w-3.5 h-3.5" />}
+            className="!h-auto !min-w-0 !rounded-lg !px-3 !py-1.5 !text-xs !font-semibold !border-[var(--border)] !bg-[var(--panel)] !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]"
             onClick={resetPlanner}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--panel)] text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
           >
-            <RotateCcw className="w-3.5 h-3.5" />
             Reset Bays
-          </button>
+          </Button>
           {onClose && (
-            <button
+            <IconButton
+              icon={<X className="w-5 h-5" />}
+              ariaLabel="Close load planner"
+              variant="ghost"
+              size="sm"
+              className="!h-auto !w-auto !min-w-0 !rounded-lg !p-1.5 !text-[var(--text-secondary)] hover:!text-[var(--text-primary)] hover:!bg-[var(--panel)]"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--panel)]"
-            >
-              <X className="w-5 h-5" />
-            </button>
+            />
           )}
         </div>
       </div>
@@ -277,7 +277,7 @@ export function ContainerLoadPlanner({
             <span className="text-xs font-mono font-bold text-neutral-400">
               FRONT (NOSE WALL) ◄────────────────────────────────────────► REAR (DOOR END)
             </span>
-            <span className="text-xs font-bold text-[var(--accent-gold)]">
+            <span className="text-xs font-bold text-[var(--accent-gold-text)]">
               {Object.values(slots).filter(Boolean).length} / 4 BAYS LOADED
             </span>
           </div>
@@ -318,7 +318,7 @@ export function ContainerLoadPlanner({
               <span className="text-xs font-bold text-[var(--text-secondary)] uppercase">
                 Gross Vehicle Weight
               </span>
-              <Scale className="w-4 h-4 text-[var(--accent-gold)]" />
+              <Scale className="w-4 h-4 text-[var(--accent-gold-text)]" />
             </div>
             <p className="text-lg font-bold text-[var(--text-primary)]">
               {totalWeightKg.toLocaleString()} <span className="text-xs font-normal text-[var(--text-secondary)]">/ {MAX_PAYLOAD_KG.toLocaleString()} kg</span>
@@ -409,13 +409,15 @@ export function ContainerLoadPlanner({
                   {(['upper_front', 'upper_rear', 'lower_front', 'lower_rear'] as SlotKey[]).map((slot) => {
                     if (slots[slot]) return null;
                     return (
-                      <button
+                      <Button
                         key={slot}
+                        variant="outline"
+                        size="sm"
                         onClick={() => assignVehicleToSlot(slot, veh)}
-                        className="px-2 py-0.5 text-[9px] font-bold rounded bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--accent-gold)] hover:text-white transition-colors"
+                        className="!h-auto !min-w-0 !rounded !border-[var(--border)] !bg-[var(--background)] !px-2 !py-0.5 !text-[10px] !font-bold hover:!bg-[var(--accent-gold)] hover:!text-[var(--accent-gold-foreground)]"
                       >
                         + {slot.split('_')[0].toUpperCase()} {slot.split('_')[1].toUpperCase()}
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
@@ -428,25 +430,29 @@ export function ContainerLoadPlanner({
       {/* Footer Actions */}
       <div className="flex items-center justify-between p-4 border-t border-[var(--border)] bg-[var(--background)]">
         <div className="flex items-center gap-2">
-          <button
+          <Button
+            variant="outline"
+            size="sm"
+            icon={<Printer className="w-3.5 h-3.5" />}
+            className="!h-auto !min-w-0 !rounded-xl !px-3 !py-2 !text-xs !font-semibold !border-[var(--border)] !bg-[var(--panel)] !text-[var(--text-primary)] hover:!border-[var(--accent-gold)]"
             onClick={() => {
               window.print();
               toast.success('Printing loading bay manifest...');
             }}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--panel)] text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-gold)] transition-colors"
           >
-            <Printer className="w-3.5 h-3.5" />
             Print Bay Diagram
-          </button>
+          </Button>
         </div>
 
-        <button
+        <Button
+          variant="primary"
+          size="sm"
+          icon={<CheckCircle2 className="w-4 h-4" />}
+          className="!h-auto !min-w-0 !rounded-xl !px-6 !py-2 !text-xs !font-bold"
           onClick={handleSave}
-          className="flex items-center gap-1.5 px-6 py-2 rounded-xl bg-[var(--accent-gold)] text-white text-xs font-bold shadow-md hover:opacity-90 transition-opacity"
         >
-          <CheckCircle2 className="w-4 h-4" />
           Lock & Save Load Plan
-        </button>
+        </Button>
       </div>
     </div>
   );

@@ -1,10 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-import Link from 'next/link';
-import { CheckSquare, ChevronLeft, ChevronRight, Download, Kanban, LayoutGrid, Package, Plus, Square, Table2 } from 'lucide-react';
+import { ReactNode, useState } from 'react';
+import { CheckSquare, ChevronLeft, ChevronRight, Kanban, LayoutGrid, Package, Plus, Square, Table2 } from 'lucide-react';
 import ShipmentRow from '@/components/dashboard/ShipmentRow';
-import { DashboardPanel } from '@/components/dashboard/DashboardSurface';
 import { Button, EmptyState, SkeletonTable, toast } from '@/components/design-system';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { BatchActionsHUD, type BatchItem } from '@/components/dashboard/BatchActionsHUD';
@@ -12,7 +10,6 @@ import { CustomerNotificationModal, type CustomerNotificationPayload } from '@/c
 import { addWorkspaceItem } from '@/components/dashboard/WorkspaceTray';
 import { ShipmentKanbanBoard } from '@/components/shipments/ShipmentKanbanBoard';
 import { BatchAssignContainerModal } from '@/components/shipments/BatchAssignContainerModal';
-import { openUniversalShipmentExport } from '@/components/shipments/UniversalShipmentExportModal';
 import type { Shipment, ShipmentTableRow } from '@/components/shipments/shipment-list-types';
 
 export type ShipmentViewMode = 'cards' | 'table' | 'kanban';
@@ -47,6 +44,8 @@ type ShipmentsResultsPanelProps = {
 	onOpenQR?: (shipment: any) => void;
 	onClearFilters?: () => void;
 	onRefresh?: () => void;
+	search?: ReactNode;
+	filters?: ReactNode;
 };
 
 export default function ShipmentsResultsPanel({
@@ -74,6 +73,8 @@ export default function ShipmentsResultsPanel({
 	onOpenQR,
 	onClearFilters,
 	onRefresh,
+	search,
+	filters,
 }: ShipmentsResultsPanelProps) {
 	const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 	const [notificationPayload, setNotificationPayload] = useState<CustomerNotificationPayload | null>(null);
@@ -139,27 +140,11 @@ export default function ShipmentsResultsPanel({
 	};
 
 	return (
-		<DashboardPanel
-			title={
-				<div className="inline-flex items-center gap-2">
-					<span>Results</span>
-					<span className="inline-flex items-center justify-center rounded-full border border-[rgba(var(--accent-gold-rgb),0.25)] bg-[rgba(var(--accent-gold-rgb),0.12)] px-2 py-0.5 text-[0.72rem] font-bold tabular-nums leading-tight text-[var(--accent-gold-text)]">
-						{loading ? '…' : shipments.length}
-					</span>
-				</div>
-			}
-			description={
-				loading
-					? 'Loading shipments…'
-					: shipments.length
-						? `Showing ${shipments.length} shipment${shipments.length !== 1 ? 's' : ''}`
-						: 'No shipments found'
-			}
-			fullHeight
-			className="overflow-hidden"
-			bodyClassName="overflow-hidden"
-			actions={
-				<div className="flex items-center gap-2">
+		<section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+			<div className="flex flex-col gap-3 border-b border-[var(--border)] px-3 py-3">
+				<div className="flex flex-col gap-3 lg:flex-row lg:items-start">
+					<div className="min-w-0 flex-1">{search}</div>
+					<div className="flex shrink-0 items-center gap-2">
 					<div
 						role="tablist"
 						aria-label="Shipment view mode"
@@ -173,7 +158,7 @@ export default function ShipmentsResultsPanel({
 							onClick={() => handleViewModeChange('cards')}
 							className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(var(--accent-gold-rgb),0.35)] ${
 								viewMode === 'cards'
-									? 'bg-[var(--panel)] text-[var(--text-primary)] shadow-sm'
+									? 'bg-[var(--background)] text-[var(--text-primary)] shadow-sm'
 									: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
 							}`}
 							title="Card View"
@@ -189,7 +174,7 @@ export default function ShipmentsResultsPanel({
 							onClick={() => handleViewModeChange('table')}
 							className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(var(--accent-gold-rgb),0.35)] ${
 								viewMode === 'table'
-									? 'bg-[var(--panel)] text-[var(--text-primary)] shadow-sm'
+									? 'bg-[var(--background)] text-[var(--text-primary)] shadow-sm'
 									: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
 							}`}
 							title="Table / Bulk Mode"
@@ -205,7 +190,7 @@ export default function ShipmentsResultsPanel({
 							onClick={() => handleViewModeChange('kanban')}
 							className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(var(--accent-gold-rgb),0.35)] ${
 								viewMode === 'kanban'
-									? 'bg-[var(--panel)] text-[var(--text-primary)] shadow-sm'
+									? 'bg-[var(--background)] text-[var(--text-primary)] shadow-sm'
 									: 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
 							}`}
 							title="Pipeline Kanban Board"
@@ -214,24 +199,52 @@ export default function ShipmentsResultsPanel({
 							<span className="hidden sm:inline">Kanban</span>
 						</button>
 					</div>
-
-					{/* Quick Panel Export Button */}
-					<Button
-						variant="outline"
-						size="sm"
-						onClick={() => openUniversalShipmentExport({
-							shipmentIds: selectedIds.size > 0 ? Array.from(selectedIds) : undefined,
-							filters: searchQuery ? { query: searchQuery } : undefined,
-							title: selectedIds.size > 0 ? `Export Selected (${selectedIds.size}) Shipments` : 'Export Shipments',
-						})}
-						icon={<Download className="w-3.5 h-3.5 text-emerald-500" />}
-						iconPosition="start"
-					>
-						Export
-					</Button>
+						<span
+							className="inline-flex min-w-8 items-center justify-center rounded-full border border-[rgba(var(--accent-gold-rgb),0.25)] bg-[rgba(var(--accent-gold-rgb),0.12)] px-2 py-1 text-xs font-semibold tabular-nums text-[var(--accent-gold-text)]"
+							aria-label={loading ? 'Loading shipments' : `${shipments.length} shipments on this page`}
+						>
+							{loading ? '…' : shipments.length}
+						</span>
+					</div>
 				</div>
-			}
-		>
+				{filters}
+			</div>
+			<div className="min-w-0 p-3">
+			<BatchActionsHUD
+				selectedItems={selectedBatchItems}
+				entityName="Shipments"
+				onClearSelection={() => setSelectedIds(new Set())}
+				onBulkThermalPrint={() => {
+					window.print();
+					toast.success(`Printing batch thermal QR labels for ${selectedBatchItems.length} vehicles`);
+				}}
+				onBulkAssignContainer={canManageShipments ? () => setAssignContainerModalOpen(true) : undefined}
+				onBulkMessage={() => {
+					if (selectedBatchItems.length > 0) {
+						const batchPayloads = selectedBatchItems
+							.map((item) => shipments.find((s) => s.id === item.id))
+							.filter(Boolean)
+							.map((shipment) => ({
+								shipmentId: shipment!.id,
+								customerName: shipment!.user?.name || 'Customer',
+								customerEmail: shipment!.user?.email || '',
+								vehicleDetails: `${shipment!.vehicleYear || ''} ${shipment!.vehicleMake || ''} ${shipment!.vehicleModel || ''}`.trim() || 'Vehicle',
+								vin: shipment!.vehicleVIN || 'N/A',
+								containerNumber: shipment!.container?.containerNumber || 'PENDING',
+								portOfOrigin: shipment!.dispatch?.origin || 'US Export Yard',
+								destinationPort: shipment!.container?.currentLocation || 'Destination Port',
+								trackingLink: `${typeof window !== 'undefined' ? window.location.origin : ''}/tracking?vin=${shipment!.vehicleVIN || shipment!.id}`,
+								eta: shipment!.estimatedDelivery ? new Date(shipment!.estimatedDelivery).toLocaleDateString() : 'On Schedule',
+							}));
+						if (batchPayloads.length > 0) {
+							setNotificationPayload({
+								...batchPayloads[0],
+								batchRecipients: batchPayloads,
+							});
+						}
+					}
+				}}
+			/>
 			{loading ? (
 				<SkeletonTable rows={5} columns={6} />
 			) : shipments.length === 0 ? (
@@ -281,8 +294,6 @@ export default function ShipmentsResultsPanel({
 								onExport={onBulkExport}
 								bulkStatusOptions={bulkStatusOptions}
 								onBulkStatusChange={onBulkStatusChange}
-								currentPage={currentPage}
-								totalPages={totalPages}
 							/>
 						</div>
 					)}
@@ -316,10 +327,10 @@ export default function ShipmentsResultsPanel({
 					)}
 
 					{viewMode === 'cards' && (
-						<div style={{display: 'flex', flexDirection: 'column', gap: '10px', minWidth: 0, width: '100%', overflow: 'hidden'}}>
+						<div className="flex min-w-0 flex-col gap-3">
 							{/* Select All Quick Bar */}
 							{canUseBulkMode && shipments.length > 0 && (
-								<div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingLeft: '4px', paddingRight: '4px', paddingTop: '2px', paddingBottom: '2px'}}>
+								<div className="flex items-center justify-between px-1 py-0.5">
 									<button
 										type="button"
 										onClick={() => {
@@ -333,7 +344,7 @@ export default function ShipmentsResultsPanel({
 									>
 										{selectedIds.size === shipments.length ? (
 											<>
-												<CheckSquare className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
+												<CheckSquare className="w-3.5 h-3.5 text-[var(--accent-gold-text)]" />
 												<span>Deselect all ({shipments.length})</span>
 											</>
 										) : (
@@ -344,7 +355,7 @@ export default function ShipmentsResultsPanel({
 										)}
 									</button>
 									{selectedIds.size > 0 && (
-										<span className="text-xs font-bold text-[var(--accent-gold)]">
+										<span className="text-xs font-bold text-[var(--accent-gold-text)]">
 											{selectedIds.size} selected
 										</span>
 									)}
@@ -380,42 +391,6 @@ export default function ShipmentsResultsPanel({
 						</div>
 					)}
 
-					{/* Floating Batch Actions HUD */}
-					<BatchActionsHUD
-						selectedItems={selectedBatchItems}
-						entityName="Shipments"
-						onClearSelection={() => setSelectedIds(new Set())}
-						onBulkThermalPrint={() => {
-							window.print();
-							toast.success(`Printing batch thermal QR labels for ${selectedBatchItems.length} vehicles`);
-						}}
-						onBulkAssignContainer={canManageShipments ? () => setAssignContainerModalOpen(true) : undefined}
-						onBulkMessage={() => {
-							if (selectedBatchItems.length > 0) {
-								const batchPayloads = selectedBatchItems
-									.map((item) => shipments.find((s) => s.id === item.id))
-									.filter(Boolean)
-									.map((shipment) => ({
-										shipmentId: shipment!.id,
-										customerName: shipment!.user?.name || 'Customer',
-										customerEmail: shipment!.user?.email || '',
-										vehicleDetails: `${shipment!.vehicleYear || ''} ${shipment!.vehicleMake || ''} ${shipment!.vehicleModel || ''}`.trim() || 'Vehicle',
-										vin: shipment!.vehicleVIN || 'N/A',
-										containerNumber: shipment!.container?.containerNumber || 'PENDING',
-										portOfOrigin: shipment!.dispatch?.origin || 'US Export Yard',
-										destinationPort: shipment!.container?.currentLocation || 'Destination Port',
-										trackingLink: `${typeof window !== 'undefined' ? window.location.origin : ''}/tracking?vin=${shipment!.vehicleVIN || shipment!.id}`,
-										eta: shipment!.estimatedDelivery ? new Date(shipment!.estimatedDelivery).toLocaleDateString() : 'On Schedule',
-									}));
-								if (batchPayloads.length > 0) {
-									setNotificationPayload({
-										...batchPayloads[0],
-										batchRecipients: batchPayloads,
-									});
-								}
-							}
-						}}
-					/>
 
 					{/* Batch Container Assignment Modal */}
 					<BatchAssignContainerModal
@@ -470,6 +445,7 @@ export default function ShipmentsResultsPanel({
 					)}
 				</>
 			)}
-		</DashboardPanel>
+			</div>
+		</section>
 	);
 }

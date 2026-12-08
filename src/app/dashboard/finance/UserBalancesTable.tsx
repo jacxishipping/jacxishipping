@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { formatMoney } from '@/lib/format';
 
@@ -14,13 +15,14 @@ interface UserBalancesTableProps {
 }
 
 export default function UserBalancesTable({ data }: UserBalancesTableProps) {
+    const router = useRouter();
     const columns: Column<UserBalance>[] = [
         {
             key: 'userName',
             header: 'User',
             sortable: true,
             render: (_, row) => (
-                <div className="font-medium text-[var(--text-primary)]">{row.userName}</div>
+                <span className="font-medium text-[var(--text-primary)]">{row.userName}</span>
             )
         },
         {
@@ -45,7 +47,7 @@ export default function UserBalancesTable({ data }: UserBalancesTableProps) {
                     );
                 }
                 return (
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider" style={{ backgroundColor: 'rgba(var(--accent-gold-rgb), 0.12)', color: 'var(--accent-gold)' }}>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider" style={{ backgroundColor: 'rgba(var(--accent-gold-rgb), 0.12)', color: 'var(--accent-gold-text)' }}>
                         Credit
                     </span>
                 );
@@ -58,6 +60,8 @@ export default function UserBalancesTable({ data }: UserBalancesTableProps) {
             data={data}
             keyField="userId"
             columns={columns}
+            showToolbar={false}
+            onRowClick={(row) => router.push(`/dashboard/finance/admin/ledgers/${row.userId}`)}
         />
     );
 }

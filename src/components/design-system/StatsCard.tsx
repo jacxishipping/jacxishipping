@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from 'framer-motion';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { ReactNode, useState, useEffect } from 'react';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -79,14 +79,14 @@ export default function StatsCard({
 
 	const sizeConfig = isCompact
 		? {
-				sm: { iconSize: 26, padding: 1, fontSize: '0.95rem' },
-				md: { iconSize: 32, padding: 1.25, fontSize: '1.15rem' },
-				lg: { iconSize: 38, padding: 1.5, fontSize: '1.3rem' },
+				sm: { iconSize: 26, padding: 1, fontSizeClass: 'text-[0.95rem]' },
+				md: { iconSize: 32, padding: 1.25, fontSizeClass: 'text-[1.15rem]' },
+				lg: { iconSize: 38, padding: 1.5, fontSizeClass: 'text-[1.3rem]' },
 		  }
 		: {
-				sm: { iconSize: 36, padding: 1.5, fontSize: '1.125rem' },
-				md: { iconSize: 48, padding: 2, fontSize: '1.5rem' },
-				lg: { iconSize: 56, padding: 2.5, fontSize: '1.75rem' },
+				sm: { iconSize: 36, padding: 1.5, fontSizeClass: 'text-[1.125rem]' },
+				md: { iconSize: 48, padding: 2, fontSizeClass: 'text-[1.5rem]' },
+				lg: { iconSize: 56, padding: 2.5, fontSizeClass: 'text-[1.75rem]' },
 		  };
 
 	const colors = variantConfig[variant];
@@ -123,9 +123,9 @@ export default function StatsCard({
 				component="article"
 				surface="elevated"
 				padding="none"
-				className="stats-card relative z-[1] hover:z-[2] flex h-full w-full min-w-0 flex-wrap items-center overflow-hidden !bg-[var(--panel)] !border-[var(--border)] hover:!border-[rgba(var(--accent-gold-rgb),0.35)] jx-elevation-1"
+				className="stats-card relative z-[1] hover:z-[2] flex h-full w-full min-w-0 flex-wrap items-center overflow-hidden !bg-[var(--panel)] !border-[var(--border)] hover:!border-[rgba(var(--accent-gold-rgb),0.35)]"
 				style={{
-					borderRadius: isCompact ? '12px' : '16px',
+					borderRadius: isCompact ? '8px' : '10px',
 					padding: `${sizes.padding * 8}px`,
 					gap: isCompact ? '8px' : '12px',
 					transition: 'transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease',
@@ -149,10 +149,9 @@ export default function StatsCard({
 					</p>
 					<span
 						title={typeof value === 'string' && value.length > 12 ? value : undefined}
-						className="block w-full overflow-hidden text-ellipsis whitespace-nowrap font-semibold tabular-nums leading-[1.25] tracking-[-0.02em] text-[var(--text-primary)]"
-						style={{ fontSize: sizes.fontSize }}
+						className={`block w-full overflow-hidden text-ellipsis whitespace-nowrap font-semibold tabular-nums leading-[1.25] tracking-[-0.02em] text-[var(--text-primary)] ${sizes.fontSizeClass}`}
 					>
-						{compactValue || value}
+						{compactValue ?? value}
 					</span>
 					{subtitle && (
 						<p className="mt-0.5 line-clamp-3 text-[0.7rem] leading-snug text-[var(--text-secondary)] sm:text-[0.75rem] md:text-[0.8rem]">

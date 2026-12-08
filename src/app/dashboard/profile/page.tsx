@@ -1,7 +1,7 @@
 'use client';
 
 import { ChangeEvent, useEffect, useRef, useState } from 'react';
-import { JXBox, JXAvatar } from '@jacxishippingorg/jx-ui-react';
+import { JXBox, JXAvatar } from '@/components/design-system/JxCompat';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import {
@@ -318,21 +318,21 @@ export default function ProfilePage() {
 			<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingLeft: '16px', paddingRight: '16px', marginBottom: '24px'}}>
 				<DashboardGrid className="grid-cols-1 md:grid-cols-3">
 					<StatsCard
-						icon={<Mail style={{ fontSize: 18 }} />}
+						icon={<Mail className="text-[18px]" />}
 						title="Email"
 						value={profile.email}
 						variant="info"
 						size="md"
 					/>
 					<StatsCard
-						icon={<Shield style={{ fontSize: 18 }} />}
+						icon={<Shield className="text-[18px]" />}
 						title="Role"
 						value={profile.role.charAt(0).toUpperCase() + profile.role.slice(1)}
 						variant="success"
 						size="md"
 					/>
 					<StatsCard
-						icon={<Calendar style={{ fontSize: 18 }} />}
+						icon={<Calendar className="text-[18px]" />}
 						title="Member Since"
 						value={memberSince}
 						variant="default"
@@ -360,13 +360,13 @@ export default function ProfilePage() {
 												shape="circle"
 												size="lg"
 												gradientClass="from-[#D4AF37] to-[#96791F]"
-												className="!h-20 !w-20 !text-[2rem]"
+												className="!h-20 !w-20 !text-[1.5rem]"
 											/>
 											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '1.25rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px'}}>
+												<JXBox padding="none" border={false} className="text-xl" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px'}}>
 													{profile.name || 'User'}
 												</JXBox>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
+												<JXBox padding="none" border={false} className="text-sm" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
 													{profile.email}
 												</JXBox>
 												<input
@@ -374,6 +374,7 @@ export default function ProfilePage() {
 													type="file"
 													accept="image/jpeg,image/png,image/webp"
 													onChange={handleAvatarUpload}
+													aria-label="Upload profile photo"
 													className="sr-only"
 												/>
 												<Button
@@ -495,7 +496,7 @@ export default function ProfilePage() {
 								title="Security Tips"
 								description="Keep your account safe"
 							>
-								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', fontSize: '0.875rem', lineHeight: 1.6}}>
+								<JXBox padding="none" border={false} className="text-sm" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', lineHeight: 1.6}}>
 									<ul style={{ listStyle: 'disc', paddingLeft: '1.25rem', margin: 0 }}>
 										<li style={{ marginBottom: '0.5rem' }}>Use a strong, unique password</li>
 										<li style={{ marginBottom: '0.5rem' }}>Enable two-factor authentication</li>
@@ -584,12 +585,12 @@ export default function ProfilePage() {
 									{profile.loginCode ? (
 										<>
 											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '8px'}}>
+												<JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginBottom: '8px'}}>
 													Your Login Code
 												</JXBox>
 												<JXBox padding="none" border={false} style={{display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'var(--background)', border: '2px solid var(--accent-gold)', borderRadius: '16px', padding: '16px'}}>
-													<Key className="w-5 h-5" style={{ color: 'var(--accent-gold)' }} />
-													<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '1.5rem', fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'monospace', letterSpacing: '0.2em', flex: 1}}>
+													<Key className="w-5 h-5" style={{ color: 'var(--accent-gold-text)' }} />
+													<JXBox padding="none" border={false} className="text-2xl" style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'monospace', letterSpacing: '0.2em', flex: 1}}>
 														{formatLoginCode(profile.loginCode)}
 													</JXBox>
 													<Button
@@ -602,9 +603,9 @@ export default function ProfilePage() {
 													</Button>
 												</JXBox>
 											</JXBox>
-											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.5}}>
+											<JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', lineHeight: 1.5}}>
 												Use this code to login at{' '}
-												<JXBox padding="none" border={false} component="span" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--accent-gold)', fontWeight: 500}}>
+												<JXBox padding="none" border={false} component="span" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--accent-gold-text)', fontWeight: 500}}>
 													/auth/simple-login
 												</JXBox>
 												. Keep it secure and don't share it with others.
@@ -628,7 +629,7 @@ export default function ProfilePage() {
 									) : (
 										<>
 											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, textAlign: 'center', paddingTop: '16px', paddingBottom: '16px'}}>
-												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '16px'}}>
+												<JXBox padding="none" border={false} className="text-sm" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginBottom: '16px'}}>
 													No login code set yet
 												</JXBox>
 												{session?.user.role === 'admin' && (
@@ -643,7 +644,7 @@ export default function ProfilePage() {
 													</Button>
 												)}
 												{session?.user.role !== 'admin' && (
-													<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+													<JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
 														Contact an administrator to set up a login code
 													</JXBox>
 												)}
@@ -658,19 +659,19 @@ export default function ProfilePage() {
 							>
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
 									<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+										<JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginBottom: '4px'}}>
 											Account ID
 										</JXBox>
-										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-primary)', fontFamily: 'monospace'}}>
+										<JXBox padding="none" border={false} className="text-sm" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)', fontFamily: 'monospace'}}>
 											{profile.id.slice(0, 8)}...
 										</JXBox>
 									</JXBox>
 									<div aria-hidden="true" className="my-4 border-t border-[var(--border)]" style={{borderColor: 'var(--border)'}} />
 									<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+										<JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginBottom: '4px'}}>
 											Last Updated
 										</JXBox>
-										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-primary)'}}>
+										<JXBox padding="none" border={false} className="text-sm" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)'}}>
 											{new Date(profile.updatedAt).toLocaleDateString()}
 										</JXBox>
 									</JXBox>

@@ -5,6 +5,7 @@ import {
   type InputHTMLAttributes,
   type ReactNode,
   type TextareaHTMLAttributes,
+  useId,
 } from 'react';
 import { useTheme } from '@/hooks/useTheme';
 
@@ -32,6 +33,9 @@ type BaseProps = Omit<
   helperText?: string;
   leftIcon?: ReactNode;
   rightIcon?: ReactNode;
+  /** Interactive element on the right (e.g. a password visibility toggle).
+   * Unlike `rightIcon` it is not `pointer-events-none`. */
+  rightElement?: ReactNode;
   multiline?: boolean;
   rows?: number;
   /** MUI-compat: minimum visible rows for a multiline field. */
@@ -53,6 +57,7 @@ const FormField = forwardRef<HTMLInputElement | HTMLTextAreaElement, BaseProps>(
       helperText,
       leftIcon,
       rightIcon,
+      rightElement,
       multiline = false,
       rows,
       minRows,
@@ -69,15 +74,18 @@ const FormField = forwardRef<HTMLInputElement | HTMLTextAreaElement, BaseProps>(
     ref,
   ) {
     const { density } = useTheme();
+    const generatedId = useId();
+    const controlId = id ?? generatedId;
     const isCompact = density === 'compact';
-    const helperTextId = id ? `${id}-helper-text` : undefined;
+    const helperTextId = `${controlId}-helper-text`;
     const fieldSize = size || (isCompact ? 'small' : 'medium');
 
     const controlClass = [
-      'ds-form-field-control w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)]',
-      fieldSize === 'small' ? 'px-2.5 py-1.5 text-[0.8125rem]' : 'px-3 py-2 text-[0.875rem]',
+      'ds-form-field-control w-full rounded-[var(--radius-control)] border bg-[var(--panel)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)]',
+      // 16px on phones so iOS Safari does not zoom the page on focus.
+      fieldSize === 'small' ? 'h-[32px] px-2.5 text-base sm:!text-[0.8125rem]' : 'h-[40px] px-3 text-base sm:!text-[0.875rem]',
       leftIcon ? 'pl-9' : '',
-      rightIcon ? 'pr-9' : '',
+      rightIcon || rightElement ? 'pr-9' : '',
       error
         ? 'border-[var(--error)] focus:border-[var(--error)] focus:ring-2 focus:ring-[rgba(var(--error-rgb),0.2)]'
         : 'border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]',
@@ -88,7 +96,7 @@ const FormField = forwardRef<HTMLInputElement | HTMLTextAreaElement, BaseProps>(
       .join(' ');
 
     const shared = {
-      id,
+      id: controlId,
       required,
       disabled,
       'aria-describedby': [
@@ -104,7 +112,7 @@ const FormField = forwardRef<HTMLInputElement | HTMLTextAreaElement, BaseProps>(
       <div className="ds-form-field">
         {label ? (
           <label
-            htmlFor={id}
+            htmlFor={controlId}
             className="mb-1 block font-medium text-[var(--text-primary)]"
             style={{ fontSize: isCompact ? '0.775rem' : '0.875rem', marginBottom: isCompact ? '0.175rem' : '0.5rem' }}
           >
@@ -141,6 +149,11 @@ const FormField = forwardRef<HTMLInputElement | HTMLTextAreaElement, BaseProps>(
           {rightIcon && (
             <span className="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">
               {rightIcon}
+            </span>
+          )}
+          {rightElement && (
+            <span className="absolute right-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">
+              {rightElement}
             </span>
           )}
         </div>

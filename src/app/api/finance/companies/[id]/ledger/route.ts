@@ -106,6 +106,8 @@ export async function GET(
     const type = searchParams.get('type') || '';
     const source = searchParams.get('source') || '';
     const shipmentId = searchParams.get('shipmentId') || '';
+    const startDate = searchParams.get('startDate') || '';
+    const endDate = searchParams.get('endDate') || '';
 
     const where: Prisma.CompanyLedgerEntryWhereInput = { companyId: params.id };
 
@@ -120,6 +122,16 @@ export async function GET(
         { notes: { contains: search, mode: 'insensitive' } },
         { reference: { contains: search, mode: 'insensitive' } },
       ];
+    }
+
+    if (startDate || endDate) {
+      where.transactionDate = {};
+      if (startDate) {
+        (where.transactionDate as Prisma.DateTimeFilter).gte = new Date(`${startDate}T00:00:00.000Z`);
+      }
+      if (endDate) {
+        (where.transactionDate as Prisma.DateTimeFilter).lte = new Date(`${endDate}T23:59:59.999Z`);
+      }
     }
 
     if (shipmentId) {
@@ -146,7 +158,7 @@ export async function GET(
       }),
       prisma.companyLedgerEntry.groupBy({
         by: ['type'],
-        where: { companyId: params.id, type: { in: ['DEBIT', 'CREDIT'] } },
+        where,
         _sum: { amount: true },
       }),
       prisma.companyLedgerEntry.findFirst({

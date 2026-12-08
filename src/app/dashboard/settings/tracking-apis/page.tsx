@@ -14,11 +14,9 @@ export default function TrackingApisSettingsPage() {
         title="Tracking APIs & Diagnostics"
         description="Verify upstream tracking providers, test token renewal, and test container tracking pipelines."
         actions={
-          <Link href="/dashboard/settings?tab=tracking-apis" style={{ textDecoration: 'none' }}>
-            <Button variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>
+          <Button href="/dashboard/settings?tab=tracking-apis" variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>
               Back to Settings
             </Button>
-          </Link>
         }
       />
       <TrackingApisTab />

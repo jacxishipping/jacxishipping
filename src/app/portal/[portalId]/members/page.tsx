@@ -1,15 +1,13 @@
 'use client';
 
-import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { DashboardSurface, DashboardPanel, DashboardGrid, DashboardHeader } from '@/components/dashboard/DashboardSurface';
-import { Button, ConfirmDialog, EmptyState, FormField, Modal, Select, Skeleton, SkeletonTable, toast } from '@/components/design-system';
+import { Button, ConfirmDialog, EmptyState, FormField, Modal, Select, SkeletonTable, toast, BareSelect } from '@/components/design-system';
 import { PortalActivityList } from '@/components/partner-portals/PortalActivityList';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 import { Package as Inventory2OutlinedIcon, Users as PeopleOutlineIcon, Droplet as BrandingWatermarkOutlinedIcon, IdCard as BadgeOutlinedIcon, ShieldCheck as AdminPanelSettingsOutlinedIcon } from 'lucide-react';
-import { ChevronDown } from 'lucide-react';
 
 type PortalInfo = {
   id: string;
@@ -77,7 +75,7 @@ export default function PortalMembersPage() {
   const adminCount = memberships.filter((membership) => membership.role === 'ADMIN').length;
   const customerAppUsers = memberships.filter((membership) => membership.user.role === 'user').length;
 
-  const fetchMemberships = async () => {
+  const fetchMemberships = useCallback(async () => {
     try {
       setLoading(true);
       const response = await fetch(`/api/partner-portals/${portalId}/memberships`, { cache: 'no-store' });
@@ -104,11 +102,14 @@ export default function PortalMembersPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [portalId]);
 
   useEffect(() => {
-    void fetchMemberships();
-  }, [portalId]);
+    const timer = setTimeout(() => {
+      void fetchMemberships();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [fetchMemberships]);
 
   const handleCopyValue = async (value: string, label: string) => {
     try {
@@ -146,7 +147,7 @@ export default function PortalMembersPage() {
     </div>
   );
 
-  const handleUpdateMembershipRole = async (membership: PortalMembership) => {
+  const handleUpdateMembershipRole = useCallback(async (membership: PortalMembership) => {
     const nextRole = memberRoleDrafts[membership.id] || membership.role;
 
     if (!canManageMembers || nextRole === membership.role) {
@@ -174,7 +175,7 @@ export default function PortalMembersPage() {
     } finally {
       setSavingMembershipRoleId(null);
     }
-  };
+  }, [canManageMembers, fetchMemberships, memberRoleDrafts, portalId]);
 
   const handleRemoveMembership = async (membershipId: string) => {
     if (!canManageMembers) {
@@ -199,7 +200,7 @@ export default function PortalMembersPage() {
     }
   };
 
-  const handleRegenerateLoginCode = async (membership: PortalMembership) => {
+  const handleRegenerateLoginCode = useCallback(async (membership: PortalMembership) => {
     if (!canManageMembers) {
       return;
     }
@@ -226,7 +227,7 @@ export default function PortalMembersPage() {
     } finally {
       setRegeneratingLoginCodeMembershipId(null);
     }
-  };
+  }, [canManageMembers, portalId]);
 
   const handleInvitePortalUser = async () => {
     if (!canManageMembers) {
@@ -284,17 +285,14 @@ export default function PortalMembersPage() {
       key: 'role',
       header: 'Portal Role',
       render: (_, row) => canManageMembers ? (
-        <div style={{ minWidth: 140 }} className="relative">
-          <select
+        <div style={{ minWidth: 140 }}>
+          <BareSelect
             value={memberRoleDrafts[row.id] || row.role}
             onChange={(event) => setMemberRoleDrafts((prev) => ({ ...prev, [row.id]: event.target.value }))}
             aria-label="Portal role"
-            className="ds-select-control w-full appearance-none rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors px-2.5 py-1.5 text-[0.8125rem] pr-9 border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]"
-          >
-            <option value="ADMIN">ADMIN</option>
-            <option value="STAFF">STAFF</option>
-          </select>
-          <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" aria-hidden="true" />
+            options={[{ value: 'ADMIN', label: 'ADMIN' }, { value: 'STAFF', label: 'STAFF' }]}
+            className="w-full"
+          />
         </div>
       ) : row.role,
     },
@@ -331,7 +329,7 @@ export default function PortalMembersPage() {
         </div>
       ) : 'Read only',
     },
-  ], [canManageMembers, memberRoleDrafts, regeneratingLoginCodeMembershipId, removingMembershipId, savingMembershipRoleId]);
+  ], [canManageMembers, handleRegenerateLoginCode, handleUpdateMembershipRole, memberRoleDrafts, regeneratingLoginCodeMembershipId, removingMembershipId, savingMembershipRoleId]);
 
   return (
     <DashboardSurface>
@@ -355,9 +353,7 @@ export default function PortalMembersPage() {
             >
               Create Portal User
             </Button>
-            <Link href={`/portal/${portalId}/settings`} style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm">Open Settings</Button>
-            </Link>
+            <Button href={`/portal/${portalId}/settings`} variant="outline" size="sm">Open Settings</Button>
           </div>
         ) : undefined}
       />
@@ -385,19 +381,19 @@ export default function PortalMembersPage() {
 
             <DashboardPanel title="Access Snapshot" description="Keep an operational view of account ownership and recent portal changes.">
               <div style={{ display: 'grid', gap: 12 }}>
-                <div style={{ padding: 14, borderRadius: 20, backgroundColor: 'rgba(var(--brand-primary-rgb),0.07)' }}>
-                  <p style={{ fontSize: '0.75rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Admin Coverage</p>
-                  <p style={{ fontSize: '1.45rem', fontWeight: 800 }}>{adminCount}</p>
-                  <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>At least one portal admin is always preserved for access continuity.</p>
+                <div style={{ padding: 14, borderRadius: 20, backgroundColor: 'rgba(var(--portal-accent-rgb),0.07)' }}>
+                  <p className="text-xs" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Admin Coverage</p>
+                  <p className="text-[1.45rem]" style={{ fontWeight: 800 }}>{adminCount}</p>
+                  <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>At least one portal admin is always preserved for access continuity.</p>
                 </div>
                 <div style={{ display: 'grid', gap: 9.6 }}>
                   {memberships.slice(0, 4).map((membership) => (
                     <div key={membership.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, padding: 9.6, borderRadius: 16, backgroundColor: 'rgba(var(--text-primary-rgb),0.04)' }}>
                       <div>
-                        <p style={{ fontSize: '0.9rem', fontWeight: 700 }}>{membership.user.name || membership.user.email}</p>
-                        <p style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>{membership.user.email}</p>
+                        <p className="text-[0.9rem]" style={{ fontWeight: 700 }}>{membership.user.name || membership.user.email}</p>
+                        <p className="text-[0.76rem]" style={{ color: 'var(--text-secondary)' }}>{membership.user.email}</p>
                       </div>
-                      <div style={{ paddingLeft: 8.8, paddingRight: 8.8, paddingTop: 3.6, paddingBottom: 3.6, borderRadius: 7992, backgroundColor: membership.role === 'ADMIN' ? 'rgba(var(--brand-primary-rgb),0.12)' : 'rgba(var(--text-primary-rgb),0.06)', color: membership.role === 'ADMIN' ? 'var(--brand-primary)' : 'var(--text-secondary)', fontSize: '0.74rem', fontWeight: 700 }}>
+                      <div className="text-[0.74rem]" style={{ paddingLeft: 8.8, paddingRight: 8.8, paddingTop: 3.6, paddingBottom: 3.6, borderRadius: 7992, backgroundColor: membership.role === 'ADMIN' ? 'rgba(var(--portal-accent-rgb),0.12)' : 'rgba(var(--text-primary-rgb),0.06)', color: membership.role === 'ADMIN' ? 'var(--portal-accent)' : 'var(--text-secondary)', fontWeight: 700 }}>
                         {membership.role}
                       </div>
                     </div>
@@ -412,8 +408,8 @@ export default function PortalMembersPage() {
               <DashboardPanel title="Member Actions" description="Launch the member creation flow from a dedicated action instead of editing fields inline.">
                 <div style={{ display: 'grid', gap: 16 }}>
                   <div style={{ border: '1px solid rgba(var(--accent-gold-rgb), 0.24)', borderRadius: 20, padding: 18, display: 'grid', gap: 10, backgroundColor: 'rgba(var(--accent-gold-rgb), 0.08)' }}>
-                    <p style={{ fontSize: '1rem', fontWeight: 700 }}>Create New Portal User</p>
-                    <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
+                    <p className="text-base" style={{ fontWeight: 700 }}>Create New Portal User</p>
+                    <p className="text-[0.88rem]" style={{ color: 'var(--text-secondary)' }}>
                       Create a portal-ready user profile, assign the workspace role, and issue the initial access code from a single modal.
                     </p>
                     <div style={{ display: 'flex', justifyContent: 'flex-start' }}>
@@ -447,9 +443,7 @@ export default function PortalMembersPage() {
                   emptyDescription="Role changes, member invites, removals, and login-code refreshes will appear here."
                 />
                 <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}>
-                  <Link href={`/portal/${portalId}/activity`} style={{ textDecoration: 'none' }}>
-                    <Button variant="outline" size="sm">View All Activity</Button>
-                  </Link>
+                  <Button href={`/portal/${portalId}/activity`} variant="outline" size="sm">View All Activity</Button>
                 </div>
               </DashboardPanel>
             ) : null}
@@ -459,22 +453,22 @@ export default function PortalMembersPage() {
                 <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
                   <BadgeOutlinedIcon style={{ color: 'var(--text-secondary)', marginTop: 2.4 }} />
                   <div>
-                    <p style={{ fontSize: '0.92rem', fontWeight: 700 }}>Roles stay local to the portal</p>
-                    <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>Portal ADMIN and STAFF only affect this workspace, not the broader app.</p>
+                    <p className="text-[0.92rem]" style={{ fontWeight: 700 }}>Roles stay local to the portal</p>
+                    <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>Portal ADMIN and STAFF only affect this workspace, not the broader app.</p>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
                   <AdminPanelSettingsOutlinedIcon style={{ color: 'var(--text-secondary)', marginTop: 2.4 }} />
                   <div>
-                    <p style={{ fontSize: '0.92rem', fontWeight: 700 }}>Access codes are customer-friendly</p>
-                    <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>Portal admins can regenerate login codes for customer-style accounts without changing your main auth model.</p>
+                    <p className="text-[0.92rem]" style={{ fontWeight: 700 }}>Access codes are customer-friendly</p>
+                    <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>Portal admins can regenerate login codes for customer-style accounts without changing your main auth model.</p>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
                   <BrandingWatermarkOutlinedIcon style={{ color: 'var(--text-secondary)', marginTop: 2.4 }} />
                   <div>
-                    <p style={{ fontSize: '0.92rem', fontWeight: 700 }}>Branding moved into settings</p>
-                    <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>Logo upload, accent color, and company label now live on the dedicated Settings page so member management stays focused.</p>
+                    <p className="text-[0.92rem]" style={{ fontWeight: 700 }}>Branding moved into settings</p>
+                    <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>Logo upload, accent color, and company label now live on the dedicated Settings page so member management stays focused.</p>
                   </div>
                 </div>
               </div>
@@ -510,7 +504,7 @@ export default function PortalMembersPage() {
             }
           >
             <div style={{ paddingTop: 12, display: 'grid', gap: 16 }}>
-              <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
+              <p className="text-[0.9rem]" style={{ color: 'var(--text-secondary)' }}>
                 Create a portal-ready user profile and generate the initial access code in one step.
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2" style={{ display: 'grid', gap: 16 }}>

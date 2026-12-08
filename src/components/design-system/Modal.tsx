@@ -1,12 +1,13 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { JXBox } from "@jacxishippingorg/jx-ui-react";
+import { JXBox } from "@/components/design-system/JxCompat";
 import { JacxiButton } from './JacxiButton';
 import { X } from "lucide-react";
-import { ReactNode, useEffect, useRef } from "react";
+import { ReactNode, useId, useRef } from "react";
 import Tooltip from "./Tooltip";
 import { sxToStyle, type SxStyle } from "./sx";
+import { useDialogFocus } from "./useDialogFocus";
 
 /**
  * Modal Component — Jacxi modal shell on motion + JXBox.
@@ -63,28 +64,8 @@ export default function Modal({
   actionsSx,
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
-  const onCloseRef = useRef(onClose);
-  useEffect(() => {
-    onCloseRef.current = onClose;
-  }, [onClose]);
-
-  // Close on Escape + lock body scroll while open; focus the panel once on open if not already focused inside.
-  useEffect(() => {
-    if (!open) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCloseRef.current?.();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    if (panelRef.current && !panelRef.current.contains(document.activeElement)) {
-      panelRef.current.focus();
-    }
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [open]);
+  const titleId = useId();
+  useDialogFocus(panelRef, open, onClose);
 
   return (
     <AnimatePresence>
@@ -110,14 +91,15 @@ export default function Modal({
             ref={panelRef}
             role="dialog"
             aria-modal="true"
-            aria-label={typeof title === "string" ? title : undefined}
+            aria-labelledby={title ? titleId : undefined}
+            aria-label={title ? undefined : "Dialog"}
             tabIndex={-1}
             initial={{ opacity: 0, y: 24, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 24, scale: 0.98 }}
             transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
             className={[
-              "relative flex max-h-[calc(100%-16px)] w-full flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] shadow-[0_24px_60px_rgba(var(--text-primary-rgb),0.15),0_8px_16px_rgba(var(--text-primary-rgb),0.1)] outline-none sm:max-h-[calc(100%-40px)] sm:rounded-3xl",
+              "relative flex max-h-[calc(100%-16px)] w-full flex-col overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] shadow-[var(--shadow-overlay)] outline-none sm:max-h-[calc(100%-40px)] sm:rounded-xl",
               className,
             ]
               .filter(Boolean)
@@ -128,7 +110,13 @@ export default function Modal({
             {/* Header */}
             {(title || showCloseButton) && (
               <div className="ds-modal-title flex items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--panel)] px-4 py-3.5 sm:px-6 sm:py-5">
-                <JXBox padding="none" border={false} className="min-w-0 flex-1 !rounded-none !bg-transparent" style={{ fontFamily: "inherit" }}>
+                <JXBox
+                  id={titleId}
+                  padding="none"
+                  border={false}
+                  className="min-w-0 flex-1 !rounded-none !bg-transparent"
+                  style={{ fontFamily: "inherit" }}
+                >
                   {typeof title === "string" ? (
                     <h3 className="text-[1rem] font-semibold text-[var(--text-primary)] sm:text-[1.125rem]">
                       {title}
@@ -152,7 +140,7 @@ export default function Modal({
                         aria-label="Close modal"
                         onClick={onClose}
                         style={{ fontFamily: "inherit" }}
-                        className="!h-8 !w-8 !min-h-0 !min-w-0 !rounded-lg !border !border-[rgba(var(--border-rgb),0.6)] !bg-transparent !p-1.5 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--border-rgb),0.2)] hover:!text-[var(--text-primary)] !shadow-none"
+                        className="!h-11 !w-11 !min-h-11 !min-w-11 !rounded-lg !border !border-[rgba(var(--border-rgb),0.6)] !bg-transparent !p-1.5 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--border-rgb),0.2)] hover:!text-[var(--text-primary)] !shadow-none"
                       >
                         <X className="h-[18px] w-[18px]" />
                       </JacxiButton>

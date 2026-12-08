@@ -1,9 +1,9 @@
 'use client';
 
 import { useSession } from 'next-auth/react';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, useMemo, forwardRef, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { useCallback, useEffect, useState, useMemo, type CSSProperties } from 'react';
 import {
   Plus,
   Check,
@@ -16,90 +16,18 @@ import {
   ChevronRight,
   TrendingUp,
   TrendingDown,
-  DollarSign,
-  Truck,
   Trash2,
   Edit2,
   FileText,
   FileSpreadsheet,
-  BookOpen,
 } from 'lucide-react';
-import { Alert, Button, FormField, IconButton, Modal, PageHeader, Select, StatsCard, TableSkeleton, Tooltip, toast } from '@/components/design-system';
+import { Alert, Button, FormField, IconButton, Modal, PageHeader, Select, TableSkeleton, Tooltip, toast } from '@/components/design-system';
 import { DataTable, Column } from '@/components/ui/DataTable';
-import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
+import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { hasPermission } from '@/lib/rbac';
 import { formatMoney as formatCurrency } from '@/lib/format';
-
-/** Bare input with the Jacxi field look (no label) — search fields, table-cell editors. */
-const BareInput = forwardRef<HTMLInputElement | HTMLTextAreaElement, BareInputProps>(function BareInput(
-  { leftIcon, rightIcon, rightElement, error = false, helperText, size = 'small', multiline = false, rows, minRows, inputProps, className, style, ...rest },
-  ref,
-) {
-  const controlClass = [
-    'w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)]',
-    size === 'small' ? 'px-2.5 py-1.5 text-[0.8125rem]' : 'px-3 py-2 text-[0.875rem]',
-    leftIcon ? 'pl-9' : '',
-    rightIcon || rightElement ? 'pr-9' : '',
-    error
-      ? 'border-[var(--error)] focus:border-[var(--error)] focus:ring-2 focus:ring-[rgba(var(--error-rgb),0.2)]'
-      : 'border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]',
-    rest.disabled ? 'opacity-50' : '',
-    className,
-  ].filter(Boolean).join(' ');
-  return (
-    <div>
-      <div className="relative">
-        {leftIcon && (
-          <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{leftIcon}</span>
-        )}
-        {multiline ? (
-          <textarea
-            {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}
-            {...(inputProps as unknown as TextareaHTMLAttributes<HTMLTextAreaElement>)}
-            ref={ref as React.Ref<HTMLTextAreaElement>}
-            rows={rows ?? minRows ?? 3}
-            aria-invalid={error || undefined}
-            style={style}
-            className={`${controlClass} min-h-[80px] resize-y leading-[1.5]`}
-          />
-        ) : (
-          <input
-            {...rest}
-            {...inputProps}
-            ref={ref as React.Ref<HTMLInputElement>}
-            aria-invalid={error || undefined}
-            style={style}
-            className={controlClass}
-          />
-        )}
-        {rightIcon && (
-          <span className="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{rightIcon}</span>
-        )}
-        {rightElement && (
-          <span className="absolute right-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{rightElement}</span>
-        )}
-      </div>
-      {helperText && (
-        <p className="mt-0.5 text-[0.75rem]" style={{ color: error ? 'var(--error)' : 'var(--text-secondary)' }}>{helperText}</p>
-      )}
-    </div>
-  );
-});
-
-type BareInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & {
-  leftIcon?: ReactNode;
-  rightIcon?: ReactNode;
-  /** Interactive element on the right (e.g. password visibility toggle). */
-  rightElement?: ReactNode;
-  error?: boolean;
-  helperText?: ReactNode;
-  size?: 'small' | 'medium';
-  multiline?: boolean;
-  rows?: number;
-  minRows?: number;
-  inputProps?: InputHTMLAttributes<HTMLInputElement>;
-};
+import LedgerAttachmentField, { LedgerAttachment } from '@/components/finance/LedgerAttachmentField';
 
 
 interface LedgerEntry {
@@ -181,17 +109,9 @@ export default function LedgerPage() {
     amount: '',
     notes: '',
   });
+  const [attachment, setAttachment] = useState<LedgerAttachment | null>(null);
 
-  useEffect(() => {
-    if (status === 'loading') return;
-    if (!session) {
-      router.replace('/auth/signin');
-      return;
-    }
-    fetchLedgerEntries();
-  }, [session, status, page, filters, router]);
-
-  const fetchLedgerEntries = async () => {
+  const fetchLedgerEntries = useCallback(async () => {
     try {
       setLoading(true);
       const params = new URLSearchParams({
@@ -207,7 +127,7 @@ export default function LedgerPage() {
       });
 
       const response = await fetch(`/api/ledger?recalc=true&${params}`);
-      
+
       if (!response.ok) {
         throw new Error('Failed to fetch ledger entries');
       }
@@ -222,7 +142,46 @@ export default function LedgerPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [session, page, filters]);
+
+  useEffect(() => {
+    if (status === 'loading') return;
+    if (!session) {
+      router.replace('/auth/signin');
+      return;
+    }
+    // Fetching an async resource; state updates happen in the promise callbacks.
+    void (async () => {
+      try {
+        const params = new URLSearchParams({
+          ...(session.user?.id && { userId: session.user.id }),
+          page: page.toString(),
+          limit: '20',
+          ...(filters.search && { search: filters.search }),
+          ...(filters.type && { type: filters.type }),
+          ...(filters.source && { source: filters.source }),
+          ...(filters.transactionInfoType && { transactionInfoType: filters.transactionInfoType }),
+          ...(filters.startDate && { startDate: filters.startDate }),
+          ...(filters.endDate && { endDate: filters.endDate }),
+        });
+
+        const response = await fetch(`/api/ledger?recalc=true&${params}`);
+        if (!response.ok) {
+          throw new Error('Failed to fetch ledger entries');
+        }
+
+        const data = await response.json();
+        setEntries(data.entries);
+        setLedgerScope(data.scope === 'all' ? 'all' : data.scope === 'own' ? 'own' : 'single');
+        setSummary(data.summary);
+        setTotalPages(data.pagination.totalPages);
+      } catch (error) {
+        console.error('Error fetching ledger:', error);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [session, status, page, filters, router]);
 
   const handleExport = async (format: 'csv' | 'pdf' | 'excel') => {
     try {
@@ -280,7 +239,7 @@ export default function LedgerPage() {
     window.print();
   };
 
-  const handleDeleteEntry = async (entryId: string) => {
+  const handleDeleteEntry = useCallback(async (entryId: string) => {
     if (!window.confirm('Delete this transaction? This cannot be undone.')) {
       return;
     }
@@ -300,7 +259,7 @@ export default function LedgerPage() {
         description: error instanceof Error ? error.message : 'Please try again',
       });
     }
-  };
+  }, [fetchLedgerEntries]);
 
   const openEditEntry = (entry: LedgerEntry) => {
     setEditEntry(entry);
@@ -359,12 +318,18 @@ export default function LedgerPage() {
           transactionInfoType: formData.transactionInfoType,
           amount,
           notes: formData.notes,
+          metadata: attachment ? {
+            attachmentUrl: attachment.url,
+            attachmentName: attachment.name,
+            attachmentType: attachment.type,
+          } : undefined,
         }),
       });
 
       if (response.ok) {
         toast.success('Transaction added successfully');
         setShowAddModal(false);
+        setAttachment(null);
         setFormData({ description: '', type: 'DEBIT', transactionInfoType: 'SHIPPING_PAYMENT', amount: '', notes: '' });
         fetchLedgerEntries();
       } else {
@@ -419,7 +384,7 @@ export default function LedgerPage() {
             header: 'Customer',
             width: '18%',
             render: (_: unknown, row: LedgerEntry) => (
-              <span style={{ fontSize: '0.85rem', color: 'var(--text-primary)' }}>
+              <span className="text-sm" style={{ color: 'var(--text-primary)' }}>
                 {row.user?.name || row.user?.email || '—'}
               </span>
             ),
@@ -433,7 +398,7 @@ export default function LedgerPage() {
       width: '15%',
       className: 'whitespace-nowrap',
       render: (_, row) => (
-        <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+        <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
           {formatDate(row.transactionDate)}
         </span>
       )
@@ -451,35 +416,45 @@ export default function LedgerPage() {
         return (
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap'}}>
-              <p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', color: 'var(--text-primary)', fontWeight: 500}}>
+              <p className="text-sm leading-relaxed" style={{color: 'var(--text-primary)', fontWeight: 500}}>
                 {normalizeShipmentReference(row)}
               </p>
               {isBankImport && (
-                <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(59, 130, 246, 0.12)', color: '#2563eb', border: '1px solid rgba(59, 130, 246, 0.22)', textTransform: 'uppercase'}}>
+                <JXBox padding="none" border={false} component="span" className="text-[0.625rem]" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(59, 130, 246, 0.12)', color: '#2563eb', border: '1px solid rgba(59, 130, 246, 0.22)', textTransform: 'uppercase'}}>
                   Bank Import
                 </JXBox>
               )}
               {isPending && (
-                <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(234, 179, 8, 0.15)', color: '#ca8a04', border: '1px solid rgba(234, 179, 8, 0.3)', textTransform: 'uppercase'}}>
+                <JXBox padding="none" border={false} component="span" className="text-[0.625rem]" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(234, 179, 8, 0.15)', color: '#ca8a04', border: '1px solid rgba(234, 179, 8, 0.3)', textTransform: 'uppercase'}}>
                   Pending Invoice
                 </JXBox>
               )}
               {isInvoicePaid && (
-                <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(34, 197, 94, 0.15)', color: '#16a34a', border: '1px solid rgba(34, 197, 94, 0.3)', textTransform: 'uppercase'}}>
+                <JXBox padding="none" border={false} component="span" className="text-[0.625rem]" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(34, 197, 94, 0.15)', color: '#16a34a', border: '1px solid rgba(34, 197, 94, 0.3)', textTransform: 'uppercase'}}>
                   Invoice Paid
                 </JXBox>
               )}
             </JXBox>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: '4px', fontWeight: 600}}>
+            <p className="text-xs leading-relaxed" style={{color: 'var(--text-secondary)', marginTop: '4px', fontWeight: 600}}>
               {row.transactionInfoType ? transactionInfoTypeLabels[row.transactionInfoType] : 'Not specified'}
             </p>
             {row.notes && (
-              <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
+              <p className="text-xs leading-relaxed" style={{color: 'var(--text-secondary)', marginTop: '4px'}}>
                 {row.notes}
               </p>
             )}
+            {typeof row.metadata?.attachmentUrl === 'string' && (
+              <a
+                href={row.metadata.attachmentUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-1 inline-flex text-xs font-semibold text-[var(--accent-gold-text)] hover:underline"
+              >
+                Attachment: {typeof row.metadata.attachmentName === 'string' ? row.metadata.attachmentName : 'View file'}
+              </a>
+            )}
             {row.shipment && (
-              <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
+              <p className="text-xs leading-relaxed" style={{color: 'var(--text-secondary)', marginTop: '4px'}}>
                 {row.shipment.vehicleVIN
                   ? `VIN: ${row.shipment.vehicleVIN}`
                   : `${row.shipment.vehicleMake || ''} ${row.shipment.vehicleModel || ''}`.trim() || row.shipment.id}
@@ -496,7 +471,7 @@ export default function LedgerPage() {
       align: 'center' as const,
       width: '15%',
       render: (_, row) => (
-        <JXBox padding="none" border={false} style={{display: 'inline-flex', alignItems: 'center', gap: '4px', paddingLeft: '12px', paddingRight: '12px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '8px', fontSize: '0.75rem', fontWeight: 600, backgroundColor: row.type === 'DEBIT' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(34, 197, 94, 0.1)', color: row.type === 'DEBIT' ? '#ef4444' : '#22c55e'}}>
+        <JXBox padding="none" border={false} className="text-xs" style={{display: 'inline-flex', alignItems: 'center', gap: '4px', paddingLeft: '12px', paddingRight: '12px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '8px', fontWeight: 600, backgroundColor: row.type === 'DEBIT' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(34, 197, 94, 0.1)', color: row.type === 'DEBIT' ? '#ef4444' : '#22c55e'}}>
           {row.type === 'DEBIT' ? <TrendingDown size={14} /> : <TrendingUp size={14} />}
           {row.type}
         </JXBox>
@@ -509,7 +484,7 @@ export default function LedgerPage() {
       align: 'right' as const,
       width: '15%',
       render: (_, row) => (
-        <span style={{ fontSize: '0.9rem', fontWeight: 600, color: row.type === 'DEBIT' ? '#ef4444' : '#22c55e' }}>
+        <span className="text-sm" style={{ fontWeight: 600, color: row.type === 'DEBIT' ? '#ef4444' : '#22c55e' }}>
           {/* Money direction (Round 3 F4): DEBIT is money out (−, red),
               CREDIT is money in (+, green). */}
           {row.type === 'DEBIT' ? '−' : '+'}{formatCurrency(row.amount)}
@@ -523,7 +498,7 @@ export default function LedgerPage() {
       align: 'right' as const,
       width: '15%',
       render: (_, row) => (
-        <span style={{ fontSize: '0.9rem', fontWeight: 600, color: getBalanceColor(row.balance) }}>
+        <span className="text-sm" style={{ fontWeight: 600, color: getBalanceColor(row.balance) }}>
           {formatCurrency(row.balance)}
         </span>
       )
@@ -536,7 +511,7 @@ export default function LedgerPage() {
       render: (_: unknown, row: LedgerEntry) => (
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '4px', justifyContent: 'center', flexWrap: 'nowrap', whiteSpace: 'nowrap'}} onClick={(e) => e.stopPropagation()}>
           <Tooltip title="Edit transaction">
-            <IconButton icon={<Edit2 size={16} />} ariaLabel={`Edit ${row.description}`} variant="ghost" size="sm" onClick={() => openEditEntry(row)} style={{color: 'var(--accent-gold)'}} />
+            <IconButton icon={<Edit2 size={16} />} ariaLabel={`Edit ${row.description}`} variant="ghost" size="sm" onClick={() => openEditEntry(row)} style={{color: 'var(--accent-gold-text)'}} />
           </Tooltip>
           <Tooltip title="Delete transaction">
             <IconButton icon={<Trash2 size={16} />} ariaLabel={`Delete ${row.description}`} variant="ghost" size="sm" color="error" onClick={() => void handleDeleteEntry(row.id)} />
@@ -544,7 +519,7 @@ export default function LedgerPage() {
         </JXBox>
       ),
     }] : [])
-  ], [canManageLedger, ledgerScope]);
+  ], [canManageLedger, ledgerScope, handleDeleteEntry]);
 
   if (status === 'loading' || loading) {
     return (
@@ -552,7 +527,7 @@ export default function LedgerPage() {
         <DashboardSurface>
           <PageHeader
             title="General Ledger"
-            description="Detailed double-entry records and transaction reconciliation"
+            description="Journal of every debit and credit posted to this ledger."
             showBreadcrumbs
           />
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingLeft: '16px', paddingRight: '16px'}}>
@@ -568,8 +543,18 @@ export default function LedgerPage() {
       <DashboardSurface>
         <PageHeader
           title="General Ledger"
-          description="Detailed double-entry records and transaction reconciliation"
+          description="Journal of every debit and credit posted to this ledger."
           showBreadcrumbs
+          meta={[
+            {
+              label: 'Balance',
+              value: formatCurrency(Math.abs(summary.currentBalance)),
+              helper: summary.currentBalance > 0 ? 'Owed' : summary.currentBalance < 0 ? 'Credit' : 'Settled',
+            },
+            { label: 'Credits', value: formatCurrency(summary.totalCredit) },
+            { label: 'Debits', value: formatCurrency(summary.totalDebit) },
+            { label: 'Expenses', value: formatCurrency(summary.totalShipmentExpenses), helper: `Purchases ${formatCurrency(summary.totalShipmentPurchaseAmount)}` },
+          ]}
           actions={
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
               {isAdmin && (
@@ -579,7 +564,7 @@ export default function LedgerPage() {
                   onClick={() => setShowAddModal(true)}
                   icon={<Plus size={16} />}
                 >
-                  Add Transaction
+                  Post entry
                 </Button>
               )}
               <Button
@@ -610,111 +595,51 @@ export default function LedgerPage() {
           }
         />
 
-        {/* Stats Cards */}
-        <DashboardGrid className="grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
-          <StatsCard
-            icon={<TrendingUp size={22} />}
-            title="Total Credits"
-            value={formatCurrency(summary.totalCredit)}
-            subtitle="Amount paid into accounts"
-            variant="success"
-          />
-          <StatsCard
-            icon={<TrendingDown size={22} />}
-            title="Total Debits"
-            value={formatCurrency(summary.totalDebit)}
-            subtitle="Total amount charged"
-            variant="error"
-          />
-          <StatsCard
-            icon={<Truck size={22} />}
-            title="Shipment Purchases"
-            value={formatCurrency(summary.totalShipmentPurchaseAmount)}
-            subtitle="Total car purchase amount in ledger"
-            variant="default"
-          />
-          <StatsCard
-            icon={<DollarSign size={22} />}
-            title="Shipment Expenses"
-            value={formatCurrency(summary.totalShipmentExpenses)}
-            subtitle="All shipment expense debits"
-            variant="info"
-          />
-        </DashboardGrid>
-
-        {/* Filters Panel */}
-        <DashboardPanel
-          title="Filters & Search"
-          description="Filter ledger transactions by type, category, date range, or origin"
-          noBodyPadding={!showFilters}
-          actions={
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setShowFilters(!showFilters)}
-              icon={<Filter size={15} />}
-            >
-              {showFilters ? 'Hide Filters' : 'Show Filters'}
-            </Button>
-          }
-        >
-          {showFilters && (
-            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
-              <div className="min-w-0 flex-1"><BareInput placeholder="Search transactions..." value={filters.search} onChange={(e) => setFilters({ ...filters, search: e.target.value })} leftIcon={<Search size={18} style={{ marginRight: 8, color: 'var(--text-secondary)' }} />} size="small" /></div>
-              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}} className="grid-cols-1 sm:grid-cols-4">
-                <div className="min-w-0 flex-1"><Select label="Type" options={[{ value: "", label: 'All Types' }, { value: "DEBIT", label: 'Debit' }, { value: "CREDIT", label: 'Credit' }]} value={filters.type} size="small" onChange={(val) => setFilters({ ...filters, type: val as string })} /></div>
-                <div className="min-w-0 flex-1"><Select label="Source" options={[{ value: "", label: 'All Sources' }, { value: "BANK_IMPORT", label: 'Bank Imports' }, { value: "MANUAL", label: 'Manual Entries' }]} value={filters.source} size="small" onChange={(val) => setFilters({ ...filters, source: val as LedgerSourceFilter })} /></div>
-                <div className="min-w-0 flex-1"><Select label="Transaction Info" options={[{ value: "", label: 'All Transaction Types' }, ...Object.entries(transactionInfoTypeLabels).map(([value, label]) => ({ value, label }))]} value={filters.transactionInfoType} size="small" onChange={(val) => setFilters({ ...filters, transactionInfoType: val as string })} /></div>
-                <div className="min-w-0 flex-1"><FormField label="Start Date" type="date" value={filters.startDate} onChange={(e) => setFilters({ ...filters, startDate: e.target.value })} InputLabelProps={{ shrink: true }} size="small" /></div>
-              </JXBox>
-              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}} className="grid-cols-1 sm:grid-cols-4">
-                <div className="min-w-0 flex-1"><FormField label="End Date" type="date" value={filters.endDate} onChange={(e) => setFilters({ ...filters, endDate: e.target.value })} InputLabelProps={{ shrink: true }} size="small" /></div>
-              </JXBox>
-            </JXBox>
-          )}
-        </DashboardPanel>
-
-        {/* Transactions Table */}
-        <DashboardPanel
-          title="Transaction History"
-          description={`Showing ${entries.length} transaction${entries.length !== 1 ? 's' : ''}${filters.source === 'BANK_IMPORT' ? ' from bank imports' : filters.source === 'MANUAL' ? ' from manual entries' : ''}`}
-          fullHeight
-        >
-          <DataTable 
-            data={entries}
-            columns={columns}
-            keyField="id"
-          />
-
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '24px', paddingTop: '16px', borderTop: '1px solid var(--border)'}}>
-              <p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', color: 'var(--text-secondary)'}}>
-                Page {page} of {totalPages}
-              </p>
-              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px'}}>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setPage(p => Math.max(1, p - 1))}
-                  disabled={page === 1}
-                  icon={<ChevronLeft size={16} />}
-                >
-                  Previous
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-                  disabled={page === totalPages}
-                  icon={<ChevronRight size={16} />}
-                >
-                  Next
-                </Button>
-              </JXBox>
-            </JXBox>
-          )}
-        </DashboardPanel>
+        <section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+          <div className="flex flex-col gap-3 border-b border-[var(--border)] px-3 py-3">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+              <div className="min-w-0 flex-1">
+                <FormField aria-label="Search transactions" placeholder="Search transactions..." value={filters.search} onChange={(e) => setFilters({ ...filters, search: e.target.value })} leftIcon={<Search size={18} />} size="small" />
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowFilters(!showFilters)}
+                icon={<Filter size={15} />}
+              >
+                {showFilters ? 'Hide filters' : 'Filters'}
+              </Button>
+              <span className="inline-flex min-w-8 items-center justify-center self-start rounded-full border border-[rgba(var(--accent-gold-rgb),0.25)] bg-[rgba(var(--accent-gold-rgb),0.12)] px-2 py-1 text-xs font-semibold tabular-nums text-[var(--accent-gold-text)]">
+                {entries.length}
+              </span>
+            </div>
+            {showFilters && (
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <Select label="Type" options={[{ value: "", label: 'All Types' }, { value: "DEBIT", label: 'Debit' }, { value: "CREDIT", label: 'Credit' }]} value={filters.type} size="small" onChange={(val) => setFilters({ ...filters, type: val as string })} />
+                <Select label="Source" options={[{ value: "", label: 'All Sources' }, { value: "BANK_IMPORT", label: 'Bank Imports' }, { value: "MANUAL", label: 'Manual Entries' }]} value={filters.source} size="small" onChange={(val) => setFilters({ ...filters, source: val as LedgerSourceFilter })} />
+                <Select label="Transaction Info" options={[{ value: "", label: 'All Transaction Types' }, ...Object.entries(transactionInfoTypeLabels).map(([value, label]) => ({ value, label }))]} value={filters.transactionInfoType} size="small" onChange={(val) => setFilters({ ...filters, transactionInfoType: val as string })} />
+                <FormField label="Start Date" type="date" value={filters.startDate} onChange={(e) => setFilters({ ...filters, startDate: e.target.value })} InputLabelProps={{ shrink: true }} size="small" />
+                <FormField label="End Date" type="date" value={filters.endDate} onChange={(e) => setFilters({ ...filters, endDate: e.target.value })} InputLabelProps={{ shrink: true }} size="small" />
+              </div>
+            )}
+          </div>
+          <div className="min-w-0 p-3">
+            <DataTable
+              data={entries}
+              columns={columns}
+              keyField="id"
+            />
+            {totalPages > 1 && (
+              <div className="mt-4 flex items-center justify-between border-t border-[var(--border)] pt-3">
+                <p className="text-sm text-[var(--text-secondary)]">Page {page} of {totalPages}</p>
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} icon={<ChevronLeft size={16} />}>Previous</Button>
+                  <Button variant="outline" size="sm" onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages} icon={<ChevronRight size={16} />}>Next</Button>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
 
         {/* Add Transaction Modal */}
         <Modal
@@ -757,6 +682,11 @@ export default function LedgerPage() {
               <div className="min-w-0 flex-1"><FormField label="Amount * (USD)" type="number" value={formData.amount} onChange={(e) => setFormData({ ...formData, amount: e.target.value })} placeholder="0.00" inputProps={{ step: '0.01', min: '0.01' }} required size="small" /></div>
 
               <div className="min-w-0 flex-1"><FormField label="Notes (Optional)" value={formData.notes} onChange={(e) => setFormData({ ...formData, notes: e.target.value })} placeholder="Add any additional notes" multiline rows={3} size="small" /></div>
+
+              <div className="min-w-0 flex-1">
+                <div className="mb-2 text-sm font-semibold text-[var(--text-primary)]">Attachment</div>
+                <LedgerAttachmentField value={attachment} onChange={setAttachment} />
+              </div>
 
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '8px'}}>
                 <Button type="button" variant="outline" size="sm" onClick={() => setShowAddModal(false)}>

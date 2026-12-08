@@ -1,129 +1,16 @@
 'use client';
 import { formatMoney as formatCurrency } from '@/lib/format';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 
-import { useEffect, useMemo, useState, forwardRef, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Building2, ChevronDown, Download, GitCompareArrows, Pencil, Plus, ReceiptText, Search, Trash2 } from 'lucide-react';
+import { Download, GitCompareArrows, Pencil, Plus, ReceiptText, Search, Trash2 } from 'lucide-react';
 import PermissionRoute from '@/components/auth/PermissionRoute';
-import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
-import { Breadcrumbs, Button, FormField, IconButton, PageHeader, StatsCard, Tooltip, toast, Modal } from '@/components/design-system';
+import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
+import { Button, FormField, IconButton, PageHeader, Tooltip, toast, Modal, BareSelect } from '@/components/design-system';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { openUniversalShipmentExport } from '@/components/shipments/UniversalShipmentExportModal';
 
-/** Bare input with the Jacxi field look (no label) — search fields, table-cell editors. */
-const BareInput = forwardRef<HTMLInputElement | HTMLTextAreaElement, BareInputProps>(function BareInput(
-  { leftIcon, rightIcon, rightElement, error = false, helperText, size = 'small', multiline = false, rows, minRows, inputProps, className, style, ...rest },
-  ref,
-) {
-  const controlClass = [
-    'w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)]',
-    size === 'small' ? 'px-2.5 py-1.5 text-[0.8125rem]' : 'px-3 py-2 text-[0.875rem]',
-    leftIcon ? 'pl-9' : '',
-    rightIcon || rightElement ? 'pr-9' : '',
-    error
-      ? 'border-[var(--error)] focus:border-[var(--error)] focus:ring-2 focus:ring-[rgba(var(--error-rgb),0.2)]'
-      : 'border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]',
-    rest.disabled ? 'opacity-50' : '',
-    className,
-  ].filter(Boolean).join(' ');
-  return (
-    <div>
-      <div className="relative">
-        {leftIcon && (
-          <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{leftIcon}</span>
-        )}
-        {multiline ? (
-          <textarea
-            {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}
-            {...(inputProps as unknown as TextareaHTMLAttributes<HTMLTextAreaElement>)}
-            ref={ref as React.Ref<HTMLTextAreaElement>}
-            rows={rows ?? minRows ?? 3}
-            aria-invalid={error || undefined}
-            style={style}
-            className={`${controlClass} min-h-[80px] resize-y leading-[1.5]`}
-          />
-        ) : (
-          <input
-            {...rest}
-            {...inputProps}
-            ref={ref as React.Ref<HTMLInputElement>}
-            aria-invalid={error || undefined}
-            style={style}
-            className={controlClass}
-          />
-        )}
-        {rightIcon && (
-          <span className="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{rightIcon}</span>
-        )}
-        {rightElement && (
-          <span className="absolute right-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{rightElement}</span>
-        )}
-      </div>
-      {helperText && (
-        <p className="mt-0.5 text-[0.75rem]" style={{ color: error ? 'var(--error)' : 'var(--text-secondary)' }}>{helperText}</p>
-      )}
-    </div>
-  );
-});
-
-type BareInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & {
-  leftIcon?: ReactNode;
-  rightIcon?: ReactNode;
-  /** Interactive element on the right (e.g. password visibility toggle). */
-  rightElement?: ReactNode;
-  error?: boolean;
-  helperText?: ReactNode;
-  size?: 'small' | 'medium';
-  multiline?: boolean;
-  rows?: number;
-  minRows?: number;
-  inputProps?: InputHTMLAttributes<HTMLInputElement>;
-};
-
-
-/** Bare select with the Jacxi field look (no label) — filter dropdowns. Keeps the native event onChange. */
-function BareSelect({ options, placeholder, error = false, size = 'small', leftIcon, className, style, ...rest }: BareSelectProps) {
-  return (
-    <div className="relative">
-      {leftIcon && (
-        <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{leftIcon}</span>
-      )}
-      <select
-        {...rest}
-        aria-invalid={error || undefined}
-        style={style}
-        className={[
-          'w-full appearance-none rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors',
-          size === 'small' ? 'px-2.5 py-1.5 text-[0.8125rem]' : 'px-3 py-2 text-[0.875rem]',
-          leftIcon ? 'pl-9' : '',
-          'pr-9',
-          error
-            ? 'border-[var(--error)] focus:border-[var(--error)] focus:ring-2 focus:ring-[rgba(var(--error-rgb),0.2)]'
-            : 'border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]',
-          rest.disabled ? 'opacity-50' : '',
-          className,
-        ].filter(Boolean).join(' ')}
-      >
-        {placeholder && (
-          <option value="" disabled>{placeholder}</option>
-        )}
-        {options.map((option) => (
-          <option key={option.value} value={String(option.value)} disabled={option.disabled}>{option.label}</option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" aria-hidden="true" />
-    </div>
-  );
-}
-
-type BareSelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> & {
-  options: { value: string | number; label: string; disabled?: boolean }[];
-  placeholder?: string;
-  error?: boolean;
-  size?: 'small' | 'medium';
-  leftIcon?: ReactNode;
-};
 
 
 interface Company {
@@ -178,16 +65,7 @@ export default function CompanyFinancePage() {
   // Delete state
   const [deleting, setDeleting] = useState<string | null>(null);
 
-  const activeTypeLabel =
-    typeFilter === 'ALL'
-      ? 'All Companies'
-      : typeFilter === 'SHIPPING'
-      ? 'Shipping Companies'
-      : typeFilter === 'DISPATCH'
-      ? 'Dispatch Companies'
-      : 'Transit Companies';
-
-  const fetchCompanies = async () => {
+  const fetchCompanies = useCallback(async () => {
     try {
       setLoading(true);
       const params = new URLSearchParams();
@@ -208,11 +86,14 @@ export default function CompanyFinancePage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [search, typeFilter]);
 
   useEffect(() => {
-    void fetchCompanies();
-  }, [search, typeFilter]);
+    const loadCompanies = async () => {
+      await fetchCompanies();
+    };
+    void loadCompanies();
+  }, [fetchCompanies]);
 
   const handleCreate = async () => {
     if (!formData.name.trim()) {
@@ -319,7 +200,7 @@ export default function CompanyFinancePage() {
     }
   };
 
-  const handleDelete = async (company: Company, event: React.MouseEvent) => {
+  const handleDelete = useCallback(async (company: Company, event: React.MouseEvent) => {
     event.stopPropagation();
 
     const hasEntries = company._count.ledgerEntries > 0;
@@ -350,7 +231,7 @@ export default function CompanyFinancePage() {
     } finally {
       setDeleting(null);
     }
-  };
+  }, [fetchCompanies]);
 
   const stats = useMemo(() => {
     // ⚡ Bolt: Consolidated multiple .reduce() iterations into a single O(N) loop
@@ -381,7 +262,7 @@ export default function CompanyFinancePage() {
         render: (_, row) => (
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600}}>{row.name}</JXBox>
-            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+            <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
               {row.code || row.email || 'No reference'}
             </JXBox>
           </JXBox>
@@ -412,7 +293,7 @@ export default function CompanyFinancePage() {
           const activeList = row.priceLists?.[0];
           if (!activeList) {
             return (
-              <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+              <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>
                 Not uploaded
               </span>
             );
@@ -420,13 +301,18 @@ export default function CompanyFinancePage() {
           const rowCount = activeList.importedAuctionRateCount || activeList.importedStateRateCount;
           return (
             <Tooltip title="View company price list inside ledger" arrow={false}>
-              <button type="button" onClick={(e) => {
+              <Button
+                variant="outline"
+                size="sm"
+                icon={<ReceiptText className="w-3.5 h-3.5" />}
+                onClick={(e) => {
                   e.stopPropagation();
                   router.push(`/dashboard/finance/companies/${row.id}?tab=price-list`);
-                }} style={{display: 'inline-flex', alignItems: 'center', gap: '4px', paddingLeft: '8px', paddingRight: '8px', paddingTop: '2.8px', paddingBottom: '2.8px', borderRadius: '12px', fontSize: '0.75rem', fontWeight: 700, backgroundColor: 'rgba(var(--accent-gold-rgb), 0.1)', color: 'var(--accent-gold)', border: '1px solid rgba(var(--accent-gold-rgb), 0.28)', cursor: 'pointer', transition: 'all 0.15s ease'}}>
-                <ReceiptText className="w-3.5 h-3.5" />
+                }}
+                className="!rounded-full !border-[rgba(var(--accent-gold-rgb),0.28)] !bg-[rgba(var(--accent-gold-rgb),0.1)] !text-[var(--accent-gold-text)] hover:!bg-[rgba(var(--accent-gold-rgb),0.16)]"
+              >
                 {rowCount} rates
-              </button>
+              </Button>
             </Tooltip>
           );
         },
@@ -475,7 +361,7 @@ export default function CompanyFinancePage() {
         ),
       },
     ],
-    []
+    [deleting, handleDelete, router]
   );
 
   return (
@@ -484,7 +370,13 @@ export default function CompanyFinancePage() {
         <PageHeader
           showBreadcrumbs
           title="Company Finance Ledgers"
-          description="Create and manage ledgers for partner companies"
+          description="Customer balances. Open a company to see what they still owe."
+          meta={[
+            { label: 'Companies', value: stats.companies },
+            { label: 'Debit', value: formatCurrency(stats.totalDebit) },
+            { label: 'Credit', value: formatCurrency(stats.totalCredit) },
+            { label: 'Net', value: formatCurrency(stats.netBalance) },
+          ]}
           actions={
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
               <Button
@@ -509,27 +401,19 @@ export default function CompanyFinancePage() {
           }
         />
 
-        <DashboardPanel noHeaderBorder>
-          <DashboardGrid className="grid-cols-1 md:grid-cols-4 mb-4">
-            <StatsCard icon={<Building2 className="w-5 h-5" />} title="Companies" value={stats.companies} variant="default" />
-            <StatsCard icon={<Building2 className="w-5 h-5" />} title="Total Debit" value={formatCurrency(stats.totalDebit)} variant="error" />
-            <StatsCard icon={<Building2 className="w-5 h-5" />} title="Total Credit" value={formatCurrency(stats.totalCredit)} variant="success" />
-            <StatsCard icon={<Building2 className="w-5 h-5" />} title="Net Balance" value={formatCurrency(stats.netBalance)} variant="info" />
-          </DashboardGrid>
-
-          <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginBottom: '16px', display: 'grid', gap: '12px'}} className="grid-cols-1 grid md:grid-cols-[1fr_220px]">
-            <div className="min-w-0 flex-1"><BareInput value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search company by name, code, email" leftIcon={<Search className="w-4 h-4 mr-2 text-[var(--text-secondary)]" />} size="small" /></div>
-            <BareSelect options={[{ value: "ALL", label: 'All Types' }, { value: "SHIPPING", label: 'Shipping' }, { value: "DISPATCH", label: 'Dispatch' }, { value: "TRANSIT", label: 'Transit' }]} value={typeFilter} size="small" onChange={(event) => setTypeFilter(event.target.value as 'ALL' | 'SHIPPING' | 'DISPATCH' | 'TRANSIT')} />
-          </JXBox>
-
-          <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginBottom: '16px'}}>
-            <JXBox padding="none" border={false} style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '10px', paddingRight: '10px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '79992px', border: '1px solid var(--border)', background: 'var(--panel)', color: 'var(--text-secondary)', fontSize: '0.75rem'}}>
-              Showing:
-              <JXBox padding="none" border={false} component="span" style={{backgroundColor: 'transparent', borderRadius: 0, marginLeft: '6px', fontWeight: 700, color: 'var(--text-primary)'}}>
-                {activeTypeLabel}
-              </JXBox>
-            </JXBox>
-          </JXBox>
+        <section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+          <div className="flex flex-col gap-3 border-b border-[var(--border)] px-3 py-3 md:flex-row md:items-center">
+            <div className="min-w-0 flex-1">
+              <FormField aria-label="Search companies" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search company by name, code, email" leftIcon={<Search className="h-4 w-4" />} size="small" />
+            </div>
+            <div className="min-w-[220px]">
+              <BareSelect options={[{ value: "ALL", label: 'All Types' }, { value: "SHIPPING", label: 'Shipping' }, { value: "DISPATCH", label: 'Dispatch' }, { value: "TRANSIT", label: 'Transit' }]} value={typeFilter} size="small" onChange={(event) => setTypeFilter(event.target.value as 'ALL' | 'SHIPPING' | 'DISPATCH' | 'TRANSIT')} />
+            </div>
+            <span className="inline-flex min-w-8 items-center justify-center self-start rounded-full border border-[rgba(var(--accent-gold-rgb),0.25)] bg-[rgba(var(--accent-gold-rgb),0.12)] px-2 py-1 text-xs font-semibold tabular-nums text-[var(--accent-gold-text)]">
+              {companies.length}
+            </span>
+          </div>
+          <div className="min-w-0 p-3">
 
           {loading ? (
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingTop: '24px', paddingBottom: '24px', textAlign: 'center', color: 'var(--text-secondary)'}}>Loading companies...</JXBox>
@@ -541,7 +425,8 @@ export default function CompanyFinancePage() {
               onRowClick={(row) => router.push(`/dashboard/finance/companies/${row.id}`)}
             />
           )}
-        </DashboardPanel>
+          </div>
+        </section>
 
         <Modal
           open={openCreate}

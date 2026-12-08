@@ -1,14 +1,14 @@
 'use client';
 import { formatMoney as formatCurrency } from '@/lib/format';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 
-import { ChangeEvent, useEffect, useMemo, useState } from 'react';
+import { ChangeEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
-import { ArrowRightLeft, ExternalLink, Landmark, Link2, ReceiptText, RefreshCcw, Upload } from 'lucide-react';
+import { ExternalLink, Link2, RefreshCcw, Upload } from 'lucide-react';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
-import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
-import { Button, FormField, Modal, PageHeader, StatsCard, TableSkeleton, toast } from '@/components/design-system';
+import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
+import { Button, FormField, Modal, PageHeader, TableSkeleton, toast } from '@/components/design-system';
 import { DataTable, type Column } from '@/components/ui/DataTable';
 
 interface BankingSummary {
@@ -113,7 +113,7 @@ export default function BankingFinancePage() {
     });
   };
 
-  const fetchBankItems = async () => {
+  const fetchBankItems = useCallback(async () => {
     try {
       setLoadingBankItems(true);
       const response = await fetch('/api/finicity/items');
@@ -137,9 +137,9 @@ export default function BankingFinancePage() {
     } finally {
       setLoadingBankItems(false);
     }
-  };
+  }, []);
 
-  const fetchBankingData = async () => {
+  const fetchBankingData = useCallback(async () => {
     try {
       setLoading(true);
       const [ledgerResponse] = await Promise.all([
@@ -165,12 +165,15 @@ export default function BankingFinancePage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [fetchBankItems]);
 
   useEffect(() => {
     if (status !== 'authenticated') return;
-    void fetchBankingData();
-  }, [status]);
+    const load = async () => {
+      await fetchBankingData();
+    };
+    void load();
+  }, [status, fetchBankingData]);
 
   const handlePrepareBankConnection = async () => {
     try {
@@ -337,16 +340,16 @@ export default function BankingFinancePage() {
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap'}}>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600}}>{row.description}</JXBox>
-              <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(59, 130, 246, 0.12)', color: '#2563eb', border: '1px solid rgba(59, 130, 246, 0.22)', textTransform: 'uppercase'}}>
+              <JXBox padding="none" border={false} component="span" className="text-[0.625rem]" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(59, 130, 246, 0.12)', color: '#2563eb', border: '1px solid rgba(59, 130, 246, 0.22)', textTransform: 'uppercase'}}>
                 Bank Import
               </JXBox>
             </JXBox>
-            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+            <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
               {typeof row.metadata?.category === 'string' ? row.metadata.category : row.category || 'Bank Statement'}
               {row.reference ? ` • Ref: ${row.reference}` : ''}
             </JXBox>
             {row.notes && (
-              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px'}}>{row.notes}</JXBox>
+              <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginTop: '4px'}}>{row.notes}</JXBox>
             )}
           </JXBox>
         ),
@@ -376,7 +379,7 @@ export default function BankingFinancePage() {
         render: (_, row) => <span style={{ fontWeight: 700 }}>{formatCurrency(row.balance)}</span>,
       },
     ],
-    [formatCurrency]
+    []
   );
 
   if (status === 'loading' || loading) {
@@ -394,15 +397,19 @@ export default function BankingFinancePage() {
       <DashboardSurface>
         <PageHeader
           showBreadcrumbs
-          title="Banking & Statement Reconciliation"
-          description="Import your bank CSV into your ledger or sync connected accounts"
+          title="Banking"
+          description="Match the bank statement to the ledger. Import a statement or sync a connected account."
+          meta={[
+            { label: 'Rows', value: summary.entryCount },
+            { label: 'Money in', value: formatCurrency(summary.totalCredit) },
+            { label: 'Money out', value: formatCurrency(summary.totalDebit) },
+            { label: 'Net', value: formatCurrency(summary.totalCredit - summary.totalDebit) },
+          ]}
           actions={
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
-              <Link href="/dashboard/finance/ledger" style={{ textDecoration: 'none' }}>
-                <Button variant="outline" size="sm" icon={<ExternalLink className="w-4 h-4" />}>
+              <Button href="/dashboard/finance/ledger" variant="outline" size="sm" icon={<ExternalLink className="w-4 h-4" />}>
                   My Ledger
                 </Button>
-              </Link>
               <Button
                 variant="outline"
                 size="sm"
@@ -422,93 +429,53 @@ export default function BankingFinancePage() {
                 {syncingBankItems ? 'Syncing...' : 'Sync Now'}
               </Button>
               <Button variant="primary" size="sm" icon={<Upload className="w-4 h-4" />} onClick={() => setOpenImportDialog(true)}>
-                Import Bank CSV
+                Import statement
               </Button>
             </JXBox>
           }
         />
 
-        <DashboardPanel
-          title="Account Overview"
-          description="Bank imports and active integrations"
-        >
-          <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginBottom: '16px', color: 'var(--text-secondary)', fontSize: '0.9rem'}}>
-            Bank imports now post into <strong>{session?.user?.name || session?.user?.email || 'your account'}</strong> instead of a company ledger. Use Finicity to auto-sync a Bank of America account or keep using CSV uploads when needed.
-          </JXBox>
-
-          <JXBox padding="none" border={false} style={{marginBottom: '16px', padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: bankProviderConfigured ? 'rgba(16, 185, 129, 0.06)' : 'rgba(234, 179, 8, 0.08)', color: 'var(--text-secondary)', fontSize: '0.82rem'}}>
+        <section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+          <div className="border-b border-[var(--border)] px-4 py-3 text-sm text-[var(--text-secondary)]">
+            Bank imports post into <strong className="font-semibold text-[var(--text-primary)]">{session?.user?.name || session?.user?.email || 'your account'}</strong>.
+            {' '}
             {bankProviderConfigured
-              ? `Connected bank accounts: ${loadingBankItems ? 'Loading...' : bankItems.length}. Background auto-sync is available through the protected cron endpoint once Finicity credentials and CRON_SECRET are configured in deployment.`
-              : 'Finicity is not configured yet. Add FINICITY_PARTNER_ID, FINICITY_PARTNER_SECRET, FINICITY_APP_KEY, and FINICITY_ENCRYPTION_KEY to enable automatic Bank of America sync.'}
-          </JXBox>
+              ? `Connected accounts: ${loadingBankItems ? '…' : bankItems.length}.`
+              : 'Finicity is not configured. CSV import still works.'}
+          </div>
 
-          <DashboardPanel
-            title="Connected Accounts"
-            description="Linked bank accounts that can auto-sync into this ledger"
-          >
+          <div className="border-b border-[var(--border)] px-4 py-3">
+            <h2 className="text-sm font-semibold text-[var(--text-primary)]">Connected accounts</h2>
             {loadingBankItems ? (
-              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingTop: '16px', paddingBottom: '16px', color: 'var(--text-secondary)'}}>Loading connected accounts...</JXBox>
+              <p className="mt-2 text-sm text-[var(--text-secondary)]">Loading connected accounts...</p>
             ) : bankItems.length === 0 ? (
-              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingTop: '16px', paddingBottom: '16px', color: 'var(--text-secondary)'}}>
-                No connected bank account yet. Use <strong>Connect Bank</strong> to link Bank of America through Finicity.
-              </JXBox>
+              <p className="mt-2 text-sm text-[var(--text-secondary)]">No connected bank account yet. Use Connect Bank to link an account.</p>
             ) : (
-              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '12px', marginBottom: '16px'}}>
+              <div className="mt-3 grid gap-2">
                 {bankItems.map((item) => (
-                  <JXBox padding="none" border={false} key={item.id} style={{padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)'}}>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap'}}>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700}}>{item.institutionName || 'Connected Bank'}</JXBox>
-                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
-                          Last sync: {item.lastSyncAt ? new Date(item.lastSyncAt).toLocaleString() : 'Not synced yet'}
-                        </JXBox>
-                      </JXBox>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.78rem', color: 'var(--text-secondary)'}}>
-                        {item.selectedAccounts?.map((account) => `${account.name}${account.mask ? ` • ${account.mask}` : ''}`).join(', ') || 'Accounts not captured yet'}
-                      </JXBox>
-                    </JXBox>
-                  </JXBox>
+                  <div key={item.id} className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-[var(--border)] px-3 py-2">
+                    <div>
+                      <p className="text-sm font-semibold text-[var(--text-primary)]">{item.institutionName || 'Connected Bank'}</p>
+                      <p className="text-xs text-[var(--text-secondary)]">Last sync: {item.lastSyncAt ? new Date(item.lastSyncAt).toLocaleString() : 'Not synced yet'}</p>
+                    </div>
+                    <p className="text-xs text-[var(--text-secondary)]">
+                      {item.selectedAccounts?.map((account) => `${account.name}${account.mask ? ` • ${account.mask}` : ''}`).join(', ') || 'Accounts not captured yet'}
+                    </p>
+                  </div>
                 ))}
-              </JXBox>
+              </div>
             )}
-          </DashboardPanel>
+          </div>
 
-          <DashboardGrid className="grid-cols-1 md:grid-cols-2 xl:grid-cols-4 mb-4">
-            <StatsCard icon={<ReceiptText className="w-5 h-5" />} title="Imported Rows" value={summary.entryCount} variant="default" />
-            {/*
-              Money direction (Round 3 F4): DEBIT rows are money out, CREDIT
-              rows money in — so Money In totals CREDIT and Money Out totals
-              DEBIT, and Imported Net is In minus Out. NOTE: this only fixes
-              the display. The bank-import path still stores every imported
-              row as a DEBIT that adds to the ledger balance (including rows
-              that are plainly withdrawals/purchases, and even credits such
-              as "Interest Credit"), so the stored balances move the opposite
-              way from these signs. That classification lives in the import
-              path / API, not here — flagging, not silently reclassifying.
-            */}
-            <StatsCard icon={<ArrowRightLeft className="w-5 h-5" />} title="Money In" value={formatCurrency(summary.totalCredit)} variant="success" />
-            <StatsCard icon={<ArrowRightLeft className="w-5 h-5" />} title="Money Out" value={formatCurrency(summary.totalDebit)} variant="error" />
-            <StatsCard icon={<Landmark className="w-5 h-5" />} title="Imported Net" value={formatCurrency(summary.totalCredit - summary.totalDebit)} variant="info" />
-          </DashboardGrid>
-
-          <JXBox padding="none" border={false} style={{marginBottom: '16px', padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: 'rgba(59, 130, 246, 0.06)', color: 'var(--text-secondary)', fontSize: '0.82rem'}}>
-            Imported bank rows are stored on your ledger with bank-import metadata, but CSV upload starts here in Banking instead of from the ledger screen.
-          </JXBox>
-
-          <DashboardPanel
-            title="Bank Ledger"
-            description="Bank-imported rows in your ledger"
-            fullHeight
-          >
+          <div className="min-w-0 p-3">
+            <h2 className="mb-3 text-sm font-semibold text-[var(--text-primary)]">Imported rows</h2>
             {entries.length === 0 ? (
-              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingTop: '24px', paddingBottom: '24px', textAlign: 'center', color: 'var(--text-secondary)'}}>
-                No bank-imported transactions yet.
-              </JXBox>
+              <p className="py-6 text-center text-sm text-[var(--text-secondary)]">No bank-imported transactions yet.</p>
             ) : (
               <DataTable data={entries} columns={columns} keyField="id" />
             )}
-          </DashboardPanel>
-        </DashboardPanel>
+          </div>
+        </section>
 
         {/* Modal for Bank CSV Import */}
         <Modal
@@ -555,7 +522,7 @@ export default function BankingFinancePage() {
           }
         >
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}}>
-            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
+            <JXBox padding="none" border={false} className="text-sm" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
               This import will post directly into your ledger. Money in is imported as <strong>DEBIT</strong>. Money out is imported as <strong>CREDIT</strong>.
             </JXBox>
             <div className="min-w-0 flex-1"><FormField label="Ledger Category" value={importForm.category} onChange={(event) => {
@@ -567,10 +534,10 @@ export default function BankingFinancePage() {
                 setImportPreview(null);
               }} placeholder="0.00" helperText="Optional, but recommended so the preview can reconcile against the statement total" size="small" /></div>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-              <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '8px', fontWeight: 600}}>CSV File</JXBox>
-              <input type="file" accept=".csv,text/csv" onChange={handleImportFileChange} className="text-sm" />
+              <JXBox padding="none" border={false} className="text-[0.8125rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginBottom: '8px', fontWeight: 600}}>CSV File</JXBox>
+              <input type="file" accept=".csv,text/csv" onChange={handleImportFileChange} aria-label="CSV File" className="text-sm" />
               {importFile && (
-                <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '8px', fontSize: '0.8rem', color: 'var(--text-secondary)'}}>
+                <JXBox padding="none" border={false} className="text-[0.8125rem]" style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '8px', color: 'var(--text-secondary)'}}>
                   Selected: <strong>{importFile.name}</strong>
                 </JXBox>
               )}
@@ -580,20 +547,20 @@ export default function BankingFinancePage() {
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}}>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '12px'}}>
                   <JXBox padding="none" border={false} style={{padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)'}}>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.72rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>Rows</JXBox>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px', fontWeight: 700, fontSize: '1rem'}}>{importPreview.totalCount}</JXBox>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.78rem', color: 'var(--text-secondary)'}}>{importPreview.importableCount} ready to import</JXBox>
+                    <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>Rows</JXBox>
+                    <JXBox padding="none" border={false} className="text-base" style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px', fontWeight: 700}}>{importPreview.totalCount}</JXBox>
+                    <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>{importPreview.importableCount} ready to import</JXBox>
                   </JXBox>
                   <JXBox padding="none" border={false} style={{padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)'}}>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.72rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>Duplicates</JXBox>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px', fontWeight: 700, fontSize: '1rem'}}>{importPreview.duplicateCount}</JXBox>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.78rem', color: 'var(--text-secondary)'}}>Already in ledger</JXBox>
+                    <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>Duplicates</JXBox>
+                    <JXBox padding="none" border={false} className="text-base" style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px', fontWeight: 700}}>{importPreview.duplicateCount}</JXBox>
+                    <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>Already in ledger</JXBox>
                   </JXBox>
                   <JXBox padding="none" border={false} style={{padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)'}}>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.72rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>Net Change</JXBox>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px', fontWeight: 700, fontSize: '1rem'}}>{formatCurrency(importPreview.importableNetChange)}</JXBox>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px', fontWeight: 700, fontSize: '1rem'}}>{formatCurrency(importPreview.projectedEndingBalance)}</JXBox>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.78rem', color: 'var(--text-secondary)'}}>
+                    <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>Net Change</JXBox>
+                    <JXBox padding="none" border={false} className="text-base" style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px', fontWeight: 700}}>{formatCurrency(importPreview.importableNetChange)}</JXBox>
+                    <JXBox padding="none" border={false} className="text-base" style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '4px', fontWeight: 700}}>{formatCurrency(importPreview.projectedEndingBalance)}</JXBox>
+                    <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
                       {importPreview.reconciliationStatus === 'MATCH' ? 'Reconciles with statement' : 'Variance detected'}
                     </JXBox>
                   </JXBox>
@@ -604,7 +571,7 @@ export default function BankingFinancePage() {
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700, color: 'var(--text-primary)'}}>
                       Statement ending balance: {formatCurrency(importPreview.statementEndingBalance)}
                     </JXBox>
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
+                    <JXBox padding="none" border={false} className="text-[0.8125rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginTop: '4px'}}>
                       {importPreview.reconciliationStatus === 'MATCH'
                         ? 'Projected ledger ending balance matches the statement total.'
                         : `Projected ledger ending balance differs by ${formatCurrency(Math.abs(importPreview.reconciliationDifference || 0))}. Review duplicates and source data before importing.`}
@@ -617,52 +584,57 @@ export default function BankingFinancePage() {
                     Preview Rows
                   </JXBox>
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, maxHeight: '320px', overflow: 'auto'}}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
-                      <thead>
-                        <tr style={{ background: 'var(--panel)', borderBottom: '1px solid var(--border)' }}>
-                          <th style={{ textAlign: 'left', padding: '10px 12px' }}>Date</th>
-                          <th style={{ textAlign: 'left', padding: '10px 12px' }}>Description</th>
-                          <th style={{ textAlign: 'left', padding: '10px 12px' }}>Status</th>
-                          <th style={{ textAlign: 'right', padding: '10px 12px' }}>Amount</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {importPreview.rows.map((row, index) => (
-                          <tr key={`${row.transactionDate}-${row.description}-${index}`} style={{ borderBottom: '1px solid var(--border)' }}>
-                            <td style={{ padding: '10px 12px', verticalAlign: 'top' }}>{new Date(`${row.transactionDate}T00:00:00`).toLocaleDateString()}</td>
-                            <td style={{ padding: '10px 12px', verticalAlign: 'top' }}>
-                              <div style={{ fontWeight: 600 }}>{row.description}</div>
-                              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+                    <DataTable
+                      data={importPreview.rows.map((row, index) => ({ ...row, rowKey: `${row.transactionDate}-${row.description}-${index}` }))}
+                      keyField="rowKey"
+                      showToolbar={false}
+                      zebraStripes={false}
+                      enableColumnVisibility={false}
+                      columns={[
+                        { key: 'transactionDate', header: 'Date', render: (_, row) => new Date(`${row.transactionDate}T00:00:00`).toLocaleDateString() },
+                        {
+                          key: 'description',
+                          header: 'Description',
+                          render: (_, row) => (
+                            <>
+                              <div className="font-semibold">{row.description}</div>
+                              <div className="mt-1 text-xs text-[var(--text-secondary)]">
                                 {row.reference ? `Ref: ${row.reference}` : 'No reference'}{row.notes ? ` • ${row.notes}` : ''}
                               </div>
-                            </td>
-                            <td style={{ padding: '10px 12px', verticalAlign: 'top' }}>
-                              <span
-                                style={{
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  padding: '4px 8px',
-                                  borderRadius: 999,
-                                  fontSize: '0.72rem',
-                                  fontWeight: 700,
-                                  background: row.isDuplicate ? 'var(--warning-light)' : 'var(--success-light)',
-                                  color: row.isDuplicate ? 'var(--warning-dark)' : 'var(--success-dark)',
-                                }}
-                              >
-                                {row.isDuplicate
-                                  ? row.duplicateReason === 'ALREADY_IMPORTED'
-                                    ? 'Already Imported'
-                                    : 'Duplicate In File'
-                                  : 'Will Import'}
-                              </span>
-                            </td>
-                            <td style={{ padding: '10px 12px', verticalAlign: 'top', textAlign: 'right', color: row.type === 'DEBIT' ? 'var(--error)' : 'var(--success)', fontWeight: 700 }}>
+                            </>
+                          ),
+                        },
+                        {
+                          key: 'isDuplicate',
+                          header: 'Status',
+                          render: (_, row) => (
+                            <span
+                              className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold"
+                              style={{
+                                background: row.isDuplicate ? 'var(--warning-light)' : 'var(--success-light)',
+                                color: row.isDuplicate ? 'var(--warning-dark)' : 'var(--success-dark)',
+                              }}
+                            >
+                              {row.isDuplicate
+                                ? row.duplicateReason === 'ALREADY_IMPORTED'
+                                  ? 'Already Imported'
+                                  : 'Duplicate In File'
+                                : 'Will Import'}
+                            </span>
+                          ),
+                        },
+                        {
+                          key: 'amount',
+                          header: 'Amount',
+                          align: 'right',
+                          render: (_, row) => (
+                            <span className="font-bold" style={{ color: row.type === 'DEBIT' ? 'var(--error)' : 'var(--success)' }}>
                               {row.type === 'DEBIT' ? '−' : '+'}{formatCurrency(row.amount)}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                            </span>
+                          ),
+                        },
+                      ]}
+                    />
                   </JXBox>
                 </JXBox>
               </JXBox>

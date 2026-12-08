@@ -1,12 +1,13 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { JXBox } from "@jacxishippingorg/jx-ui-react";
+import { JXBox } from "@/components/design-system/JxCompat";
 import { JacxiButton } from './JacxiButton';
 import { X } from "lucide-react";
-import { ReactNode, useEffect, useRef } from "react";
+import { ReactNode, useId, useRef } from "react";
 import Tooltip from "./Tooltip";
 import { sxToStyle, type SxStyle } from "./sx";
+import { useDialogFocus } from "./useDialogFocus";
 
 /**
  * Drawer Component — Jacxi slide-over panel on motion + JXBox.
@@ -56,28 +57,8 @@ export default function Drawer({
   contentSx,
 }: DrawerProps) {
   const panelRef = useRef<HTMLDivElement>(null);
-  const onCloseRef = useRef(onClose);
-  useEffect(() => {
-    onCloseRef.current = onClose;
-  }, [onClose]);
-
-  // Close on Escape key + lock body scroll while open; focus the panel once on open if not already focused inside.
-  useEffect(() => {
-    if (!open) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onCloseRef.current?.();
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    if (panelRef.current && !panelRef.current.contains(document.activeElement)) {
-      panelRef.current.focus();
-    }
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [open]);
+  const titleId = useId();
+  useDialogFocus(panelRef, open, onClose);
 
   const drawerWidth = sizeConfig[size] || sizeConfig.md;
 
@@ -108,7 +89,8 @@ export default function Drawer({
             ref={panelRef}
             role="dialog"
             aria-modal="true"
-            aria-label={typeof title === "string" ? title : undefined}
+            aria-labelledby={title ? titleId : undefined}
+            aria-label={title ? undefined : "Dialog"}
             tabIndex={-1}
             initial={{ opacity: 0, y: 32 }}
             animate={{ opacity: 1, y: 0 }}
@@ -150,7 +132,7 @@ export default function Drawer({
                   fontFamily: "inherit",
                 }}
               >
-                <div className="min-w-0 flex-1">
+                <div id={titleId} className="min-w-0 flex-1">
                   <div
                     className={[
                       "flex items-center gap-3",
@@ -182,7 +164,7 @@ export default function Drawer({
                         tone="primary"
                         onClick={onClose}
                         style={{ fontFamily: "inherit" }}
-                        className="!h-8 !w-8 !min-h-0 !min-w-0 !rounded-md !border !border-[var(--border,#E5E7EB)] !bg-[var(--panel-bg,#FFFFFF)] !p-1.5 !text-[var(--text-secondary,#6B7280)] hover:!bg-[var(--background,#F3F4F6)] hover:!text-[var(--text-primary,#111827)] !shadow-none"
+                        className="!h-11 !w-11 !min-h-11 !min-w-11 !rounded-md !border !border-[var(--border,#E5E7EB)] !bg-[var(--panel,#FFFFFF)] !p-1.5 !text-[var(--text-secondary,#6B7280)] hover:!bg-[var(--background,#F3F4F6)] hover:!text-[var(--text-primary,#111827)] !shadow-none"
                         aria-label="Close drawer"
                       >
                         <X style={{ width: 18, height: 18 }} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { ReactNode } from 'react';
 
 interface EmptyStateProps {
@@ -15,11 +15,12 @@ export default function EmptyState({ icon, title, description, action }: EmptySt
 		<JXBox
 			padding="none"
 			border={false}
-			className="animate-fade-in-up !bg-transparent flex min-h-[240px] flex-col items-center justify-center gap-3 py-8 text-center"
+			className="animate-fade-in-up !bg-transparent flex min-h-[180px] flex-col items-center justify-center gap-3 px-4 py-6 text-center"
 			style={{ fontFamily: 'inherit' }}
 		>
 			<div
-				className="flex h-[72px] w-[72px] items-center justify-center rounded-full opacity-80 [&>svg]:text-[42px] sm:[&>svg]:text-[48px] md:[&>svg]:text-[56px]"
+				aria-hidden="true"
+				className="flex h-12 w-12 items-center justify-center rounded-full opacity-80 [&>svg]:h-6 [&>svg]:w-6"
 				style={{
 					background: 'rgba(var(--accent-gold-rgb), 0.08)',
 					border: '1px solid rgba(var(--accent-gold-rgb), 0.2)',

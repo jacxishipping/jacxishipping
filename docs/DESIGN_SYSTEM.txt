@@ -5,10 +5,14 @@ This file documents the current live design system used in the application. It d
 
 Primary source of truth
 1. src/app/globals.css
-2. src/theme/theme.ts
-3. src/lib/design-tokens/*
-4. src/components/design-system/*
-5. src/components/dashboard/DashboardSurface.tsx
+2. src/components/design-system/*
+3. src/components/dashboard/DashboardSurface.tsx
+4. src/app/layout.tsx (font loading) and src/hooks/useTheme.ts (theme/density state)
+
+Provider and compatibility boundary
+- src/components/providers/Providers.tsx owns the application providers and the single global Sonner toast host.
+- src/components/design-system/JxCompat.tsx supplies local React/native-element compatibility components. Its JXThemeProvider currently passes children through; it is not a Material UI or external JXUI theme engine.
+- The active theme is controlled by useTheme, CSS variables, data-theme, and the dark class. Compatibility props such as sx do not imply that a Material UI theme is installed.
 
 Important implementation note
 The runtime surface color currently used by the app is:
@@ -23,7 +27,7 @@ The runtime surface color currently used by the app is:
 - Light theme by default
 - White panels on a soft gray background
 - Gold accent reserved for primary actions and highlights
-- Neutral typography with semantic status colors
+- Navy typography with semantic status colors
 
 2. Consistency over one-off styling
 - Shared components are preferred over page-specific button, input, badge, and panel styling
@@ -31,13 +35,13 @@ The runtime surface color currently used by the app is:
 
 3. Readability first
 - Strong contrast between content, surfaces, and borders
-- Uppercase micro-labels are used for metadata and stat labels
+- Ordinary form labels and stat labels use sentence case; existing compact metadata blocks may use uppercase
 - Semantic states use colored text and borders with soft tinted backgrounds
 
 4. Responsive behavior
 - Components collapse vertically on smaller screens
 - Dashboard keeps a fixed header and mobile bottom navigation
-- Mobile interactions maintain minimum 44x44 touch targets
+- Target at least 44x44px for primary mobile controls; verify individual controls rather than assuming desktop size variants meet this target
 
 ==================================================
 2. COLOR SYSTEM
@@ -45,11 +49,15 @@ The runtime surface color currently used by the app is:
 
 Core runtime tokens
 - Accent gold: #D4AF37
+- Accent-gold foreground: #15243B (stable in both themes)
 - Background: #F9FAFB
 - Panel: #FFFFFF
 - Border: #E5E7EB
-- Text primary: #1C1C1E
+- Light-theme text primary: #15243B
 - Text secondary: #5F6368
+- Dark-theme text primary: #FAFAFA
+- Dark background: #09090B; panel: #141416; border: #27272A; text secondary: #A1A1AA
+- Theme-aware gold text: #6B5C17 in light mode and #E2C265 in dark mode
 
 Semantic colors
 - Success: #10B981
@@ -65,16 +73,11 @@ Semantic colors
 - Info light: #DBEAFE
 - Info dark: #1D4ED8
 
-Extended token scales from src/lib/design-tokens/colors.ts
-- Primary gold scale: 50-900
-- Neutral scale: 50-950
-- Success scale: 50-900
-- Warning scale: 50-900
-- Error scale: 50-900
-- Info scale: 50-900
+These light-theme semantic values are defined in globals.css. Dark mode overrides each semantic -light/-dark pair for dark-surface backgrounds and readable foregrounds. Use the token, not a copied light-theme hex value, when styling theme-aware status content.
 
 Brand usage rules
 - Use gold for primary CTA buttons, focus emphasis, active highlights, and key accents
+- Use navy foreground text and icons on solid gold controls; white text does not meet contrast requirements on #D4AF37
 - Use neutral surfaces for cards, tables, panels, and forms
 - Use semantic colors only for state, validation, progress, and alerts
 - Do not use random Tailwind colors directly when a design token or semantic color exists
@@ -92,21 +95,17 @@ Status color mapping patterns
 ==================================================
 
 Font families
-- Primary sans stack: var(--font-inter), var(--font-urbanist), system-ui, sans-serif
-- MUI theme stack: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif
+- Primary sans stack: var(--font-inter), Inter, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif
+- RootLayout loads Inter and Urbanist through next/font/google with display: swap and exposes --font-inter and --font-urbanist on html
+- Dashboard and shared components inherit the Inter stack; there is no separate active MUI/Geist theme stack
 - Mono stack: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace
 
-Core type scale from src/lib/design-tokens/typography.ts
-- xs: 12px / 16px line-height
-- sm: 14px / 20px line-height
-- base: 16px / 24px line-height
-- lg: 18px / 28px line-height
-- xl: 20px / 28px line-height
-- 2xl: 24px / 32px line-height
-- 3xl: 30px / 36px line-height
-- 4xl: 36px / 40px line-height
-- 5xl: 48px / 1.2 line-height
-- 6xl: 60px / 1 line-height
+Runtime type scales in globals.css
+- --font-size-ui-xs/sm/md/lg: 12px / 14px / 16px / 18px
+- --font-size-body-xs/sm/md/lg/xl: 13px / 15px / 16px / 18px / 20px
+- --font-size-heading-xs/sm/md/lg/xl/2xl: 22px / 24px / 30px / 36px / 48px / 60px
+- --font-size-display-xs/sm/md/lg/xl/2xl: 40px / 48px / 56px / 72px / 88px / 112px
+- Shared operational components use their own smaller responsive sizes where indicated below; the display scale is not a default dashboard heading scale
 
 Font weights
 - Normal: 400
@@ -118,22 +117,23 @@ Font weights
 Letter spacing
 - Tight display headings use negative tracking
 - Standard body copy uses normal tracking
-- Metadata labels use widest tracking: 0.15em and uppercase
+- Existing metadata blocks may use 0.15em to 0.2em tracking and uppercase; do not apply this treatment to ordinary form labels or StatsCard titles
 
 Common text presets used in the app
-- Page title: 36px, semibold, slightly tight tracking
-- Section title: 24px, semibold
+- Page title: use PageHeader or DashboardHeader responsive sizing
+- Section title: follow the neighboring panel hierarchy
 - Card title: about 15px, semibold
 - Body: about 15px, regular
-- Small/helper text: 14px
-- Label text: 12px, uppercase, 0.15em tracking, semibold
-- Stat value: 24px, bold
+- Small/helper text: about 12px to 14px, depending on the component
+- Form label text: about 14px, medium, sentence case
+- Stat value: variant-sized, semibold, with tabular numerals
 - Button text: 14px, semibold
 
 Actual component usage patterns
-- PageHeader title: 1.5rem to 2rem responsive, weight 600
-- PageHeader description: about 0.85rem to 0.95rem
-- StatsCard label: 0.65rem to 0.75rem uppercase
+- PageHeader title: 1.15rem / 1.25rem / 1.4rem across its responsive breakpoints, weight 600
+- PageHeader description: 0.82rem to 0.88rem
+- DashboardHeader title: 1.05rem to 1.25rem
+- StatsCard label: 0.65rem to 0.7rem, medium weight, sentence case
 - StatsCard value: 1.125rem to 1.75rem depending on size
 - Dashboard panel titles: about 0.95rem semibold
 
@@ -156,9 +156,9 @@ Semantic spacing guidance
 
 Common real usage in components
 - Section wrapper: px-4, sm:px-6, lg:px-8
-- Dashboard surface: px-3 py-4, sm:px-5, lg:px-8
+- Dashboard surface: px-3 pt-3 pb-24, sm:px-4, md:px-6 md:pb-5
 - Dashboard panel header/body: px-4, pt-4, pb-3 or pb-4
-- PageHeader main gap: 20px
+- PageHeader main gap: 12px comfortable, 10px compact
 - Meta cards: 8px 12px
 - Mobile cards: 16px outer padding, 12px element gaps
 
@@ -175,15 +175,18 @@ Radius scale
 - 4px, 8px, 12px, 16px, 24px, 32px, full pill
 
 Practical usage
-- Inputs: 16px visual radius through MUI borderRadius: 2
-- Buttons: 16px visual radius through MUI borderRadius: 2
-- Cards and panels: 12px to 16px depending on component
-- Status badges: pill-like rounded shape, 12px radius
+- --radius-control: 8px; used by shared input/select controls
+- --radius-panel: 12px; the normal panel radius
+- --radius-badge: 6px; used by shared status badges
+- Button uses 8px corners in comfortable density and 6px in compact density
+- PageHeader uses 12px corners in comfortable density and 10px in compact density
+- StatsCard uses 10px corners in comfortable density and 8px in compact density
+- Legacy components can have other explicit radii; do not infer a Material UI multiplier from their props
 
 Border state rules
 - Default border: 1px solid var(--border)
-- Hover border: gold
-- Focus border: 2px solid gold
+- Hover border: follow the component variant; primary emphasis may use gold
+- Focus: retain a visible gold outline/ring in addition to the component border
 - Error border: semantic red
 
 ==================================================
@@ -191,23 +194,20 @@ Border state rules
 ==================================================
 
 General elevation scale
-- Small: subtle resting card shadow
-- Medium: standard card or form element shadow
-- Large: raised panel hover shadow
-- XL and above: overlays, floating elements, and modals
+- Resting operational surfaces favor borders and no shadow
+- Small shadows remain available for controls and legacy surfaces
+- Stronger elevation is reserved for overlays and floating controls
 
 Design-system semantic shadows
-- Card: 0 12px 30px rgba(var(--text-primary-rgb), 0.08)
-- Card hover: 0 20px 40px rgba(var(--text-primary-rgb), 0.12)
-- Panel: 0 16px 40px rgba(var(--text-primary-rgb), 0.08)
-- Floating: 0 16px 48px rgba(var(--text-primary-rgb), 0.12)
-- Dropdown: layered shadow for popovers
-- Modal: 0 24px 60px rgba(var(--text-primary-rgb), 0.15)
-- Focus ring shadow: 0 0 0 3px rgba(var(--accent-gold-rgb), 0.2)
+- --shadow-rest: none
+- --shadow-hover: 0 4px 12px rgba(var(--text-primary-rgb), 0.08)
+- --shadow-overlay: 0 16px 48px rgba(var(--text-primary-rgb), 0.16)
+- globals.css also defines the generic --shadow-xs through --shadow-2xl scale
+- DashboardHeader, DashboardPanel, and PageHeader explicitly use no resting box shadow
 
 Usage rule
 - Rest state should be quiet
-- Hover can add lift and stronger shadow
+- Use a restrained border/color change for ordinary panel hover feedback
 - Depth should support hierarchy, not become decorative noise
 
 ==================================================
@@ -225,16 +225,17 @@ Primary easing
 - cubic-bezier(0.4, 0, 0.2, 1)
 
 Common transition patterns
-- Fast UI feedback: all 150ms cubic-bezier(0.4, 0, 0.2, 1)
-- Standard transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1)
+- Fast UI feedback: explicit color, border-color, opacity, or transform properties over about 150ms
+- Standard interaction: explicit properties over about 300ms; avoid adding transition: all
 - Transform transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1)
 
 Implemented interaction rules
 - Buttons lift by 1px on hover and scale down on active press
-- Stats cards lift by 4px on hover
+- StatsCard has a short opacity entrance and border emphasis; do not document a universal 4px hover lift
 - Error shake animation exists globally for invalid form feedback
-- Smooth scroll is enabled globally
+- Smooth scrolling is provided by the existing global styles and Lenis wrappers
 - Keyboard focus uses a gold outline with 2px offset
+- Preserve the existing prefers-reduced-motion rules and check motion in the affected component
 
 Animation patterns available
 - Fade
@@ -264,23 +265,23 @@ Section
 DashboardSurface
 - Max width: 1380px
 - Centers dashboard content
-- Default padding: px-3 py-4, sm:px-5, lg:px-8
+- Default padding: 12px horizontal/top on mobile, 16px horizontal at sm, 24px at md; 96px mobile bottom space and 20px bottom space at md
 - Used as the top-level content wrapper inside dashboard pages
 
 DashboardHeader
 - Rounded, bordered header container
 - Flexible column-to-row layout
 - Supports metadata blocks and action area
-- Uses elevated glass/panel styling and strong heading hierarchy
+- Uses a plain panel surface with a thin border and no resting shadow
 
 DashboardPanel
 - Standard content container for tables, forms, summaries, and lists
-- Rounded 2xl panel, border, white surface, medium shadow
+- Rounded-xl panel, border, theme-aware panel surface, no resting shadow
 - Optional title, description, actions, footer
 - Common internal padding: 16px
 
 DashboardGrid
-- Grid wrapper with default gap of 12px
+- Grid wrapper with default gap-6 (24px); route-specific className can set a smaller operational gap
 - Used to compose cards and panels in responsive layouts
 
 PageHeader
@@ -296,14 +297,15 @@ Buttons
 - Variants: primary, secondary, outline, ghost, danger
 - Sizes: sm, md, lg
 - Height: 32px, 40px, 48px
+- Compact Button heights: 26px, 30px, 36px; verify coarse-pointer/mobile target overrides separately
 - Text is sentence case, not forced uppercase
 - Weight: 600
-- Primary button: gold background, light text
+- Primary button: gold background, navy text
 - Secondary button: white panel with border
 - Outline button: transparent with border
 - Ghost button: transparent, low emphasis
 - Danger button: red background, white text
-- Loading state shows inline CircularProgress
+- Loading disables the native action; the local JXButton compatibility component currently replaces its content with Loading... text
 - Icon support exists for both start and end positions
 
 Icon buttons
@@ -313,26 +315,28 @@ Icon buttons
 Form fields
 - Label above field
 - Label size: 14px, weight 500
-- Inputs use background tone, border, and gold focus state
+- Inputs use the panel surface, border, and gold focus state
 - Helper text is 12px
 - Error helper text switches to red
 - Supports left and right adornment icons
+- FormField and Select generate stable control IDs when none is supplied and associate their labels and helper text with the native control
+- An uncontrolled, single-selection Autocomplete keeps typed search text while the selection is empty and resets it when the selected value is cleared. Controlled inputValue behavior remains with the caller. Keyboard selection and clearing must remain usable with asynchronously loaded options.
 
 Status badges
 - Variants: default, dot, outline
 - Sizes: sm, md, lg
-- Pill treatment with semantic tint + border + text color
+- Compact badge treatment with semantic tint, border, text color, and the shared badge radius
 - Used for shipment, payment, and generic statuses
 - Text is generated from normalized status keys such as IN_TRANSIT -> In Transit
 
 Stats cards
-- White panel with border and subtle shadow
+- Theme-aware panel with a border and quiet resting treatment
 - Left icon block with tinted background
-- Uppercase micro-label
+- Sentence-case, wrapping title label
 - Bold metric value
 - Optional subtitle
 - Optional trend chip on the right
-- Hover state lifts card by 4px
+- Hover emphasizes the border
 - Variants: default, secondary, success, warning, error, info
 - Sizes: sm, md, lg
 
@@ -345,10 +349,24 @@ Tables
 - Standardized through design-system/Table.tsx
 - Expected to live inside DashboardPanel surfaces when used in dashboard pages
 - Borders and spacing should follow panel conventions rather than ad hoc table styling
+- ui/DataTable also provides existing sorting, column visibility, selection, density, and responsive record presentation. Preserve these behaviors when refining its visuals.
+- DataTable column renderers receive an unknown cell value and a typed row. Read known object fields from row, or narrow the cell value, instead of assuming any. Computed/action column keys remain supported.
 
 Alerts, loading, empty states, skeletons, toasts, tooltips, breadcrumbs, modals
 - These live in src/components/design-system and should be preferred over one-off page versions
 - All should inherit the same token system for color, spacing, border radius, and motion
+
+Dialog interaction
+- Modal, Drawer, mobile navigation, and AdminCopilotDrawer use useDialogFocus for focus entry, Tab containment, Escape dismissal, and focus return
+- Keep dialog openers mounted so focus can return to the same control after closing
+- Persistent slide-over content must be inert and hidden from assistive technology while closed; keep chat drafts and state mounted
+- Use the existing z-modal layer for dialog panels and backdrops so sticky dashboard controls do not cover them
+
+Navigation and assistance
+- Mobile navigation closes on route and browser-history changes; returning to a previous route must not reopen an old menu.
+- Sidebar collapse preferences load after the hydration boundary while matching the server's initial expanded layout. Storage failures are reported and do not prevent local navigation controls from working.
+- Tooltip hover/focus handling lives on its wrapper, preserving the child's native handlers. Escape dismisses the tooltip; delayed hover work is cancelled when the pointer leaves.
+- Copilot initializes its greeting when first opened and keeps existing chat state on later opens. Message keys are unique independently of the browser clock.
 
 ==================================================
 10. CURRENT DESIGN-SYSTEM COMPONENT INVENTORY
@@ -357,10 +375,12 @@ Alerts, loading, empty states, skeletons, toasts, tooltips, breadcrumbs, modals
 Form components
 - FormField
 - Select
+- Autocomplete
 
 Action components
 - Button
 - IconButton
+- JacxiButton
 - ActionButton (legacy)
 
 Status and feedback
@@ -380,6 +400,8 @@ Layout components
 Overlay and assistance
 - Modal
 - ConfirmDialog
+- Drawer
+- MilestoneStepper
 - Tooltip
 - ThemeToggle
 - KeyboardShortcutHelp
@@ -407,10 +429,10 @@ Loading helpers
 11. ACCESSIBILITY AND USABILITY RULES
 ==================================================
 
-Implemented rules in the codebase
+Existing support and verification requirements
 - Focus-visible outline: 2px gold with 2px offset
 - Skip link exists for keyboard users
-- Mobile touch targets use a 44x44px minimum
+- Primary mobile touch targets should meet a 44x44px minimum; audit route-specific controls individually
 - Inputs force 16px font size on mobile to avoid iOS zoom
 - Text wrapping and overflow handling are built into mobile styles
 
@@ -428,13 +450,14 @@ The UI system is implemented with:
 - Next.js 16
 - React 19
 - Tailwind CSS 4
-- Material UI 7
+- Local JxCompat wrappers over native React elements
+- Framer Motion for existing component transitions and Sonner for toasts
 - class-variance-authority and clsx for variant composition where needed
 
 Design implementation pattern
 - CSS variables define the global token values
 - Tailwind theme maps selected variables for utility usage
-- MUI theme mirrors the same palette and typography decisions
+- useTheme persists theme/density preferences and synchronizes root attributes/classes; do not create a parallel theme system
 - Reusable components in src/components/design-system provide the canonical API for product UI
 
 ==================================================
@@ -445,11 +468,22 @@ Design implementation pattern
 2. Use CSS variables and design tokens instead of hard-coded colors and spacing.
 3. Keep primary action emphasis gold, and reserve semantic colors for state.
 4. Use white panels on the light gray app background for dashboard surfaces.
-5. Prefer 12px to 16px radius and 12px to 24px spacing for most interface blocks.
-6. Keep headings semibold, metadata uppercase, and body copy neutral.
-7. Use subtle motion: lift, fade, and focus states rather than dramatic animation.
+5. Use the existing 8px control, 12px panel, and 6px badge tokens; preserve explicit density-specific component sizing.
+6. Keep headings semibold, labels readable, and body copy neutral; reserve uppercase for existing metadata conventions.
+7. Use subtle motion and focus states that explain an interaction; preserve reduced-motion support.
 8. Build mobile-first layouts that stack cleanly and preserve touch target size.
 9. Keep panel/table/form patterns inside DashboardSurface and DashboardPanel where possible.
-10. If a token file conflicts with globals.css or theme.ts, verify the runtime value before documenting or reusing it.
+10. If a comment or document conflicts with the implementation, verify globals.css, the active component, and useTheme before documenting or reusing the value.
+
+==================================================
+14. VERIFICATION
+==================================================
+
+- npm run lint runs the installed Next.js Core Web Vitals and TypeScript recommended ESLint configurations. The separate native mobile app and generated artifacts are outside this web-workspace lint scope. Record existing violations; do not disable rules to make a redesign slice pass.
+- npx tsc --noEmit checks the web TypeScript project.
+- npm test runs the existing unit/route tests.
+- npm run test:e2e runs the browser workflows. Set PLAYWRIGHT_CHANNEL=chrome only when using an already-installed Chrome instead of Playwright's bundled Chromium. The default browser choice is unchanged.
+- When reusing a running local app, set both PLAYWRIGHT_BASE_URL and PLAYWRIGHT_WEB_SERVER_URL to its URL. Use Playwright's --output option for disposable results rather than overwriting checked-in diagnostic artifacts.
+- npm run build generates the Prisma client and builds Next.js. On Windows, a running app can lock the Prisma engine DLL. A successful npx next build --webpack with the existing client verifies the Next.js bundle, but must not be reported as a successful full build script.
 
 End of file.

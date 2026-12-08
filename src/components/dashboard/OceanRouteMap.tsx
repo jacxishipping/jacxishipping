@@ -18,6 +18,7 @@ import {
   Map
 } from 'lucide-react';
 import { LiveSeaRouteMap, type ContainerTrackSummary } from './LiveSeaRouteMap';
+import { BareSelect, Button } from '@/components/design-system';
 
 export interface RouteStop {
   portName: string;
@@ -108,34 +109,30 @@ export function OceanRouteMap({
         <div 
           className="inline-flex items-center border rounded-xl p-0.5 text-xs shadow-sm"
           style={{
-            backgroundColor: 'var(--surface-subtle)',
+            backgroundColor: 'var(--background)',
             borderColor: 'var(--border)',
           }}
         >
-          <button
+          <Button
             type="button"
+            variant={viewMode === 'live-radar' ? 'primary' : 'ghost'}
+            aria-pressed={viewMode === 'live-radar'}
             onClick={() => setViewMode('live-radar')}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-lg font-medium transition-all ${
-              viewMode === 'live-radar'
-                ? 'bg-cyan-500 text-slate-950 font-bold shadow-sm'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            }`}
+            icon={<Radio className="w-3.5 h-3.5" />}
+            className="!h-auto !rounded-lg !px-3 !py-1 !text-xs"
           >
-            <Radio className="w-3.5 h-3.5" />
-            <span>Live AIS Radar</span>
-          </button>
-          <button
+            Live AIS Radar
+          </Button>
+          <Button
             type="button"
+            variant={viewMode === 'vector' ? 'primary' : 'ghost'}
+            aria-pressed={viewMode === 'vector'}
             onClick={() => setViewMode('vector')}
-            className={`flex items-center gap-1.5 px-3 py-1 rounded-lg font-medium transition-all ${
-              viewMode === 'vector'
-                ? 'bg-[var(--panel)] text-[var(--text-primary)] font-bold shadow-sm border border-[var(--border)]'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            }`}
+            icon={<Map className="w-3.5 h-3.5" />}
+            className="!h-auto !rounded-lg !px-3 !py-1 !text-xs"
           >
-            <Map className="w-3.5 h-3.5" />
-            <span>Vector Chart</span>
-          </button>
+            Vector Chart
+          </Button>
         </div>
       </div>
 
@@ -161,7 +158,7 @@ export function OceanRouteMap({
           {/* Header Info Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 p-4 border-b border-[var(--border)] bg-[var(--background)]">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-[var(--accent-gold)] text-white shadow-md">
+              <div className="p-2.5 rounded-xl bg-[var(--accent-gold)] text-[var(--accent-gold-foreground)] shadow-md">
                 <Ship className="w-5 h-5" />
               </div>
               <div>
@@ -176,7 +173,7 @@ export function OceanRouteMap({
                 <p className="text-xs text-[var(--text-secondary)] mt-0.5 flex items-center gap-1.5 flex-wrap">
                   <span>Container: <strong className="font-mono text-[var(--text-primary)]">{containerNumber}</strong></span>
                   <span>•</span>
-                  <span className="text-emerald-500 font-semibold">{status}</span>
+                  <span className="text-[var(--success)] font-semibold">{status}</span>
                 </p>
               </div>
             </div>
@@ -184,22 +181,20 @@ export function OceanRouteMap({
             <div className="flex items-center gap-3 flex-wrap">
               {containersList && containersList.length > 0 && onSelectContainer && (
                 <div className="flex items-center gap-2 bg-[var(--panel)] px-3 py-1.5 rounded-xl border border-[var(--border)] shadow-sm hover:border-[var(--accent-gold)] transition-colors">
-                  <Navigation className="w-3.5 h-3.5 text-[var(--accent-gold)] shrink-0" />
+                  <Navigation className="w-3.5 h-3.5 text-[var(--accent-gold-text)] shrink-0" />
                   <label htmlFor="ocean-container-select-legacy" className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                     Container:
                   </label>
-                  <select
+                  <BareSelect
                     id="ocean-container-select-legacy"
                     value={selectedContainerId || containersList.find(c => c.containerNumber === containerNumber)?.id || ''}
                     onChange={(e) => onSelectContainer(e.target.value)}
-                    className="bg-transparent text-xs font-mono font-bold text-[var(--text-primary)] outline-none cursor-pointer pr-1 py-0.5"
-                  >
-                    {containersList.map((c) => (
-                      <option key={c.id} value={c.id} className="bg-[var(--panel)] text-[var(--text-primary)] font-mono">
-                        {c.containerNumber} — {c.progress}% ({c.destinationPort || 'In Transit'})
-                      </option>
-                    ))}
-                  </select>
+                    options={containersList.map((c) => ({
+                      value: c.id,
+                      label: `${c.containerNumber} — ${c.progress}% (${c.destinationPort || 'In Transit'})`,
+                    }))}
+                    className="!w-auto !border-0 !bg-transparent !py-0.5 !pr-7 !pl-0 text-xs font-mono font-bold text-[var(--text-primary)] cursor-pointer"
+                  />
                 </div>
               )}
 
@@ -207,12 +202,12 @@ export function OceanRouteMap({
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block">
                   Estimated Arrival
                 </span>
-                <span className="text-sm font-bold text-[var(--accent-gold)]">
+                <span className="text-sm font-bold text-[var(--accent-gold-text)]">
                   {etaDays} Days Remaining
                 </span>
               </div>
               <div className="px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--panel)] text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5 shadow-sm">
-                <Clock className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
+                <Clock className="w-3.5 h-3.5 text-[var(--accent-gold-text)]" />
                 <span>{currentProgressPct}% Completed</span>
               </div>
             </div>
@@ -255,7 +250,7 @@ export function OceanRouteMap({
               <path
                 d="M 80 130 C 180 135, 220 140, 280 140 C 340 140, 390 155, 440 160 C 480 165, 500 200, 520 220 C 560 240, 600 200, 640 170"
                 fill="none"
-                stroke="#D4AF37"
+                stroke="var(--accent-gold)"
                 strokeWidth="3"
                 strokeLinecap="round"
                 strokeDasharray="6 6"
@@ -274,22 +269,23 @@ export function OceanRouteMap({
                     cy="0" 
                     r={wp.status === 'destination' ? '8' : '6'} 
                     fill={
-                      wp.status === 'completed' ? '#10b981' : 
-                      wp.status === 'active' ? '#D4AF37' : 
-                      wp.status === 'destination' ? '#f59e0b' : '#334155'
+                      wp.status === 'completed' ? 'var(--success)' :
+                      wp.status === 'active' ? 'var(--accent-gold)' :
+                      wp.status === 'destination' ? 'var(--warning)' : '#334155'
                     } 
                     stroke="#ffffff" 
                     strokeWidth="2"
                     className={wp.status === 'active' ? 'animate-pulse' : ''}
                   />
-                  <text 
-                    x="0" 
-                    y="18" 
-                    fill="#94a3b8" 
-                    fontSize="9" 
-                    fontWeight="bold" 
-                    textAnchor="middle" 
-                    className="select-none font-mono"
+                  <text
+                    x="0"
+                    y="18"
+                    fill="var(--text-secondary)"
+                    fontWeight="bold"
+                    fontSize={9}
+                    fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                    textAnchor="middle"
+                    className="select-none"
                   >
                     {wp.code}
                   </text>
@@ -300,8 +296,8 @@ export function OceanRouteMap({
                 transform={`translate(${shipPos.x}, ${shipPos.y})`}
                 className="transition-all duration-700 ease-out"
               >
-                <circle cx="0" cy="0" r="14" fill="none" stroke="#D4AF37" strokeWidth="1.5" className="animate-ping" opacity="0.6" />
-                <circle cx="0" cy="0" r="10" fill="#D4AF37" stroke="#ffffff" strokeWidth="2" />
+                <circle cx="0" cy="0" r="14" fill="none" stroke="var(--accent-gold)" strokeWidth="1.5" className="animate-ping" opacity="0.6" />
+                <circle cx="0" cy="0" r="10" fill="var(--accent-gold)" stroke="#ffffff" strokeWidth="2" />
                 <path
                   d="M -4 -3 L 4 -3 L 0 5 Z"
                   fill="#000000"
@@ -311,10 +307,10 @@ export function OceanRouteMap({
             </svg>
 
             <div className="absolute bottom-3 left-3 bg-black/75 backdrop-blur-md rounded-xl p-2.5 border border-white/10 text-white flex items-center gap-3 text-xs">
-              <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+              <div className="w-2.5 h-2.5 rounded-full bg-[var(--success)] animate-pulse" />
               <div>
                 <p className="font-bold leading-none text-[11px]">{originPort.split('(')[0]} → {destinationPort.split('(')[0]}</p>
-                <p className="text-[9px] text-neutral-400 mt-0.5">Speed: 19.4 Knots • Course: 088° E • Deep Ocean Passage</p>
+                <p className="text-[10px] text-neutral-400 mt-0.5">Speed: 19.4 Knots • Course: 088° E • Deep Ocean Passage</p>
               </div>
             </div>
           </div>
@@ -330,7 +326,7 @@ export function OceanRouteMap({
               >
                 <div className="flex items-center gap-1.5 mb-1">
                   <span className={`w-2 h-2 rounded-full ${
-                    wp.status === 'completed' ? 'bg-emerald-500' : wp.status === 'active' ? 'bg-[var(--accent-gold)] animate-pulse' : 'bg-[var(--border)]'
+                    wp.status === 'completed' ? 'bg-[var(--success)]' : wp.status === 'active' ? 'bg-[var(--accent-gold)] animate-pulse' : 'bg-[var(--border)]'
                   }`} />
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] truncate">
                     {wp.code}

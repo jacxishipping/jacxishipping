@@ -10,7 +10,6 @@ import {
   ArrowLeft, 
   Download, 
   Calendar,
-  Filter,
   FileText,
   Users,
   Package,
@@ -25,7 +24,7 @@ import {
   TrendingDown,
 } from 'lucide-react';
 import AdminRoute from '@/components/auth/AdminRoute';
-import { Button, PageHeader, toast, DashboardPageSkeleton, TableSkeleton, SkeletonCard } from '@/components/design-system';
+import { Button, FormField, PageHeader, toast, DashboardPageSkeleton, TableSkeleton, SkeletonCard } from '@/components/design-system';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { ResponsiveDataView, CardField } from '@/components/ui/MobileCardView';
 import { DashboardSurface, DashboardPanel } from '@/components/dashboard/DashboardSurface';
@@ -170,7 +169,6 @@ export default function FinancialReportsPage() {
     endDate: '',
     userId: '',
   });
-  const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => {
     if (status === 'loading') return;
@@ -178,7 +176,31 @@ export default function FinancialReportsPage() {
       router.replace('/dashboard');
       return;
     }
-    fetchReport();
+    const loadReport = async () => {
+      try {
+        setLoading(true);
+        const params = new URLSearchParams({
+          type: reportType,
+          ...(filters.startDate && { startDate: filters.startDate }),
+          ...(filters.endDate && { endDate: filters.endDate }),
+          ...(filters.userId && { userId: filters.userId }),
+        });
+
+        const response = await fetch(`/api/reports/financial?${params}`);
+
+        if (!response.ok) {
+          throw new Error('Failed to fetch report');
+        }
+
+        const data = await response.json();
+        setReportData(data);
+      } catch (error) {
+        console.error('Error fetching report:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    void loadReport();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, status, router, reportType]);
 
@@ -343,13 +365,14 @@ export default function FinancialReportsPage() {
 
         if (linkedRecoveries.length === 1 && linkedRecoveries[0].linkedCompanyLedgerEntry) {
           return (
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => router.push(`/dashboard/finance/companies/${linkedRecoveries[0].linkedCompanyLedgerEntry!.companyId}?entryId=${linkedRecoveries[0].linkedCompanyLedgerEntry!.id}`)}
-              className="rounded border border-[var(--border)] px-2 py-1 text-xs font-semibold text-[var(--accent-gold)] hover:border-[var(--accent-gold)]"
+              className="!h-auto !px-2 !py-1 !text-xs !font-semibold !text-[var(--accent-gold-text)]"
             >
               View Entry
-            </button>
+            </Button>
           );
         }
 
@@ -377,21 +400,10 @@ export default function FinancialReportsPage() {
           description="Generate and export detailed financial reports"
           actions={
             <div className="flex gap-2 flex-wrap items-center">
-              <Link href="/dashboard/finance">
-                <Button variant="outline" size="sm" className="border-[var(--border)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
+              <Button href="/dashboard/finance" variant="outline" size="sm" className="border-[var(--border)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
                   <ArrowLeft className="w-4 h-4 mr-2" />
                   Back
                 </Button>
-              </Link>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowFilters(!showFilters)}
-                className="border-[var(--border)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]"
-              >
-                <Filter className="w-4 h-4 mr-2" />
-                Filters
-              </Button>
               <Button
                 variant="outline"
                 size="sm"
@@ -405,104 +417,27 @@ export default function FinancialReportsPage() {
           }
         />
 
-        {/* Report Type Selection */}
-        <DashboardPanel title="Report Type">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <button
-              onClick={() => setReportType('pnl')}
-              className={`p-4 rounded-xl border-2 transition-all text-left ${
-                reportType === 'pnl'
-                  ? 'border-[var(--accent-gold)] bg-[rgba(var(--accent-gold-rgb),0.08)]'
-                  : 'border-[var(--border)] hover:border-[rgba(var(--accent-gold-rgb),0.5)]'
-              }`}
-            >
-              <TrendingUp className="w-6 h-6 text-emerald-400 mb-2" />
-              <p className="text-sm font-semibold text-[var(--text-primary)]">Unified P&L Statement</p>
-              <p className="text-xs text-[var(--text-secondary)] mt-1">Revenue, Freight COGS & OpEx Net Income</p>
-            </button>
-
-            <button
-              onClick={() => setReportType('summary')}
-              className={`p-4 rounded-xl border-2 transition-all text-left ${
-                reportType === 'summary'
-                  ? 'border-[var(--accent-gold)] bg-[rgba(var(--accent-gold-rgb),0.08)]'
-                  : 'border-[var(--border)] hover:border-[rgba(var(--accent-gold-rgb),0.5)]'
-              }`}
-            >
-              <FileText className="w-6 h-6 text-[var(--info)] mb-2" />
-              <p className="text-sm font-semibold text-[var(--text-primary)]">Summary Report</p>
-              <p className="text-xs text-[var(--text-secondary)] mt-1">Overall financial overview</p>
-            </button>
-
-            <button
-              onClick={() => setReportType('user-wise')}
-              className={`p-4 rounded-xl border-2 transition-all text-left ${
-                reportType === 'user-wise'
-                  ? 'border-[var(--accent-gold)] bg-[rgba(var(--accent-gold-rgb),0.08)]'
-                  : 'border-[var(--border)] hover:border-[rgba(var(--accent-gold-rgb),0.5)]'
-              }`}
-            >
-              <Users className="w-6 h-6 text-[var(--info)] mb-2" />
-              <p className="text-sm font-semibold text-[var(--text-primary)]">User-wise Report</p>
-              <p className="text-xs text-[var(--text-secondary)] mt-1">Detailed by user accounts</p>
-            </button>
-
-            <button
-              onClick={() => setReportType('shipment-wise')}
-              className={`p-4 rounded-xl border-2 transition-all text-left ${
-                reportType === 'shipment-wise'
-                  ? 'border-[var(--accent-gold)] bg-[rgba(var(--accent-gold-rgb),0.08)]'
-                  : 'border-[var(--border)] hover:border-[rgba(var(--accent-gold-rgb),0.5)]'
-              }`}
-            >
-              <Package className="w-6 h-6 text-[var(--info)] mb-2" />
-              <p className="text-sm font-semibold text-[var(--text-primary)]">Shipment-wise Report</p>
-              <p className="text-xs text-[var(--text-secondary)] mt-1">Payment status by shipment</p>
-            </button>
-          </div>
-        </DashboardPanel>
-
-        {/* Filters */}
-        {showFilters && (
-          <DashboardPanel title="Filters">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-2">
-                  Start Date
-                </label>
-                <input
-                  type="date"
-                  value={filters.startDate}
-                  onChange={(e) => setFilters({ ...filters, startDate: e.target.value })}
-                  className="w-full px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.25)] focus:border-[var(--accent-gold)]"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold text-[var(--text-secondary)] mb-2">
-                  End Date
-                </label>
-                <input
-                  type="date"
-                  value={filters.endDate}
-                  onChange={(e) => setFilters({ ...filters, endDate: e.target.value })}
-                  className="w-full px-4 py-2 rounded-lg border border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.25)] focus:border-[var(--accent-gold)]"
-                />
-              </div>
-
-              <div className="flex items-end">
-                <Button
-                  onClick={fetchReport}
-                  className="w-full bg-[var(--accent-gold)] hover:bg-[var(--accent-gold)] text-white"
-                >
-                  Apply Filters
-                </Button>
-              </div>
+        <section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+          <div className="border-b border-[var(--border)] px-4 py-3">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+              <Button type="button" variant="outline" onClick={() => setReportType('pnl')} aria-pressed={reportType === 'pnl'} className={`!h-auto !justify-start !rounded-lg !px-3 !py-2 !text-left !text-sm !font-semibold ${reportType === 'pnl' ? '!border-[var(--accent-gold)] !bg-[rgba(var(--accent-gold-rgb),0.08)] !text-[var(--text-primary)]' : '!border-[var(--border)] !text-[var(--text-primary)]'}`}>Profit and loss</Button>
+              <Button type="button" variant="outline" onClick={() => setReportType('summary')} aria-pressed={reportType === 'summary'} className={`!h-auto !justify-start !rounded-lg !px-3 !py-2 !text-left !text-sm !font-semibold ${reportType === 'summary' ? '!border-[var(--accent-gold)] !bg-[rgba(var(--accent-gold-rgb),0.08)] !text-[var(--text-primary)]' : '!border-[var(--border)] !text-[var(--text-primary)]'}`}>Summary</Button>
+              <Button type="button" variant="outline" onClick={() => setReportType('user-wise')} aria-pressed={reportType === 'user-wise'} className={`!h-auto !justify-start !rounded-lg !px-3 !py-2 !text-left !text-sm !font-semibold ${reportType === 'user-wise' ? '!border-[var(--accent-gold)] !bg-[rgba(var(--accent-gold-rgb),0.08)] !text-[var(--text-primary)]' : '!border-[var(--border)] !text-[var(--text-primary)]'}`}>By customer</Button>
+              <Button type="button" variant="outline" onClick={() => setReportType('shipment-wise')} aria-pressed={reportType === 'shipment-wise'} className={`!h-auto !justify-start !rounded-lg !px-3 !py-2 !text-left !text-sm !font-semibold ${reportType === 'shipment-wise' ? '!border-[var(--accent-gold)] !bg-[rgba(var(--accent-gold-rgb),0.08)] !text-[var(--text-primary)]' : '!border-[var(--border)] !text-[var(--text-primary)]'}`}>By shipment</Button>
             </div>
-          </DashboardPanel>
-        )}
-
-        {/* Report Content */}
+            <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-[1fr_1fr_auto] md:items-end">
+              <label className="block text-sm text-[var(--text-secondary)]">
+                Start date
+                <FormField type="date" value={filters.startDate} onChange={(e) => setFilters({ ...filters, startDate: e.target.value })} className="mt-1 !h-11 lg:!h-9" />
+              </label>
+              <label className="block text-sm text-[var(--text-secondary)]">
+                End date
+                <FormField type="date" value={filters.endDate} onChange={(e) => setFilters({ ...filters, endDate: e.target.value })} className="mt-1 !h-11 lg:!h-9" />
+              </label>
+              <Button onClick={fetchReport}>Apply</Button>
+            </div>
+          </div>
+          <div className="min-w-0 p-3">
         {reportData && (
           <>
             {/* Period Info */}
@@ -579,7 +514,7 @@ export default function FinancialReportsPage() {
                     {/* Revenue Section */}
                     <div className="py-3">
                       <div className="flex items-center justify-between font-bold text-foreground mb-2">
-                        <span className="text-base text-[var(--accent-gold)]">1. Operating Revenue</span>
+                        <span className="text-base text-[var(--accent-gold-text)]">1. Operating Revenue</span>
                         <span className="text-base">{formatCurrency(reportData.revenue?.totalRevenue || 0)}</span>
                       </div>
                       <div className="pl-4 space-y-1.5 text-xs text-muted-foreground">
@@ -872,7 +807,7 @@ export default function FinancialReportsPage() {
                                 <p className="text-sm font-semibold text-[var(--text-primary)]">{shipment.vehicle}</p>
                                 <p className="text-xs text-[var(--text-secondary)]">{linkedExpenses.length} linked recovery entr{linkedExpenses.length === 1 ? 'y' : 'ies'}</p>
                               </div>
-                              <span className="text-sm font-semibold text-[var(--accent-gold)]">{formatCurrency(linkedExpenses.reduce((sum, expense) => sum + expense.amount, 0))}</span>
+                              <span className="text-sm font-semibold text-[var(--accent-gold-text)]">{formatCurrency(linkedExpenses.reduce((sum, expense) => sum + expense.amount, 0))}</span>
                             </div>
 
                             <div className="mt-3 space-y-2">
@@ -884,13 +819,14 @@ export default function FinancialReportsPage() {
                                   </div>
                                   <div className="flex items-center gap-3">
                                     <span className="text-sm font-semibold text-[var(--error)]">{formatCurrency(expense.amount)}</span>
-                                    <button
-                                      type="button"
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
                                       onClick={() => router.push(`/dashboard/finance/companies/${expense.linkedCompanyLedgerEntry!.companyId}?entryId=${expense.linkedCompanyLedgerEntry!.id}`)}
-                                      className="rounded border border-[var(--border)] px-2 py-1 text-xs font-semibold text-[var(--accent-gold)] hover:border-[var(--accent-gold)]"
+                                      className="!h-auto !px-2 !py-1 !text-xs !font-semibold !text-[var(--accent-gold-text)]"
                                     >
                                       Company Entry
-                                    </button>
+                                    </Button>
                                   </div>
                                 </div>
                               ))}
@@ -905,6 +841,8 @@ export default function FinancialReportsPage() {
             )}
           </>
         )}
+          </div>
+        </section>
       </DashboardSurface>
     </AdminRoute>
   );

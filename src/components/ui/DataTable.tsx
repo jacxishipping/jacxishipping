@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useMemo, useRef, useEffect } from 'react';
-import { ArrowUpDown, ArrowUp, ArrowDown, Trash2, Download, Edit, Columns, Eye, Search, AlignJustify, ListFilter, X, LayoutGrid, Table as TableIcon } from 'lucide-react';
+import { Fragment, useState, useMemo, useRef, useEffect, type ReactNode } from 'react';
+import { ArrowUpDown, ArrowUp, ArrowDown, Trash2, Download, Edit, Columns, Search, AlignJustify, ListFilter, X, LayoutGrid, Table as TableIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { EmptyState } from '@/components/design-system';
 import { useTheme } from '@/hooks/useTheme';
@@ -49,10 +49,30 @@ export interface Column<T> {
   key: string;
   header: string;
   sortable?: boolean;
-  render?: (value: any, row: T) => React.ReactNode;
+  render?: (value: unknown, row: T) => ReactNode;
   width?: string;
   align?: 'left' | 'center' | 'right';
   className?: string;
+  /** Render a full-width band before this column's row (section headers in
+   *  grouped tables). */
+  rowPrefix?: (row: T, rowIndex: number) => ReactNode;
+  /** Render a full-width band after this column's row. */
+  rowSuffix?: (row: T, rowIndex: number) => ReactNode;
+  /** `th` instead of `td` for the body cell (row headers). */
+  isRowHeader?: boolean;
+}
+
+function isRowKey<T extends object>(row: T, key: PropertyKey): key is keyof T {
+  return key in row;
+}
+
+function getCellValue<T extends object>(row: T, key: string) {
+  return isRowKey(row, key) ? row[key] : undefined;
+}
+
+function renderCell<T extends object>(column: Column<T>, row: T): ReactNode {
+  const value = getCellValue(row, column.key);
+  return column.render ? column.render(value, row) : (value || '-') as ReactNode;
 }
 
 interface DataTableProps<T> {
@@ -82,13 +102,32 @@ interface DataTableProps<T> {
   totalPages?: number;
   getRowClassName?: (row: T, rowIndex: number) => string | undefined;
   className?: string;
+  showToolbar?: boolean;
+  /** Footer rendered under the table, inside the same bordered surface
+   *  (totals rows, summary lines). */
+  footer?: ReactNode;
+  /** Replaces the default "No results found" empty state. */
+  emptyState?: ReactNode;
+  /** Hide the "Showing N results" footer line. */
+  showFooter?: boolean;
+  /** Omit the outer border/rounded wrapper, e.g. inside a panel that
+   *  already provides one. */
+  borderless?: boolean;
+  /** Extra class for the <table> element (cell padding variants, etc.). */
+  tableClassName?: string;
+  /** Force the table layout on phones instead of the card view. Use for
+   *  print manifests and dense financial grids where cards lose columns. */
+  forceTableView?: boolean;
+  /** Keep the first column pinned while the table scrolls horizontally
+   *  (wide comparison matrices). */
+  stickyFirstColumn?: boolean;
 }
 
 type SortDirection = 'asc' | 'desc' | null;
 
 type AriaSort = 'ascending' | 'descending' | 'none';
 
-export function DataTable<T extends Record<string, any>>({
+export function DataTable<T extends object>({
   data,
   columns,
   keyField,
@@ -110,6 +149,14 @@ export function DataTable<T extends Record<string, any>>({
   totalPages,
   getRowClassName,
   className,
+  showToolbar = true,
+  footer,
+  emptyState,
+  showFooter = true,
+  borderless = false,
+  tableClassName,
+  forceTableView = false,
+  stickyFirstColumn = false,
 }: DataTableProps<T>) {
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [sortColumn, setSortColumn] = useState<string | null>(null);
@@ -168,12 +215,13 @@ export function DataTable<T extends Record<string, any>>({
     if (!sortColumn || !sortDirection) return data;
 
     return [...data].sort((a, b) => {
-      const aValue = a[sortColumn];
-      const bValue = b[sortColumn];
+      const aValue = getCellValue(a, sortColumn);
+      const bValue = getCellValue(b, sortColumn);
 
       if (aValue === bValue) return 0;
 
-      const comparison = aValue < bValue ? -1 : 1;
+      // Preserve relational sorting: null coerces to zero and undefined never compares lower.
+      const comparison = aValue !== undefined && bValue !== undefined && (aValue ?? 0) < (bValue ?? 0) ? -1 : 1;
       return sortDirection === 'asc' ? comparison : -comparison;
     });
   }, [data, sortColumn, sortDirection]);
@@ -247,9 +295,9 @@ export function DataTable<T extends Record<string, any>>({
       return <ArrowUpDown className="w-4 h-4 opacity-30" />;
     }
     return sortDirection === 'asc' ? (
-      <ArrowUp className="w-4 h-4 text-[var(--accent-gold)]" />
+      <ArrowUp className="w-4 h-4 text-[var(--accent-gold-text)]" />
     ) : (
-      <ArrowDown className="w-4 h-4 text-[var(--accent-gold)]" />
+      <ArrowDown className="w-4 h-4 text-[var(--accent-gold-text)]" />
     );
   };
 
@@ -293,6 +341,7 @@ export function DataTable<T extends Record<string, any>>({
   return (
     <div className={cn(density === 'compact' ? 'space-y-2' : 'space-y-4', className)}>
       {/* Table Controls Toolbar */}
+      {showToolbar && (
       <div className="flex flex-wrap items-center justify-between gap-2">
         {/* Left: Mobile View Switcher (Cards vs Table) & Desktop Density Mode Switcher */}
         <div className="flex items-center gap-2">
@@ -301,8 +350,9 @@ export function DataTable<T extends Record<string, any>>({
             <button
               type="button"
               onClick={() => setMobileLayout('cards')}
+              aria-pressed={mobileLayout === 'cards'}
               className={cn(
-                'flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-all',
+                'flex min-h-11 min-w-11 items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-all',
                 mobileLayout === 'cards'
                   ? 'bg-[var(--accent-gold)] text-white font-semibold shadow-xs'
                   : 'hover:text-[var(--text-primary)] hover:bg-[var(--background)]'
@@ -315,8 +365,9 @@ export function DataTable<T extends Record<string, any>>({
             <button
               type="button"
               onClick={() => setMobileLayout('table')}
+              aria-pressed={mobileLayout === 'table'}
               className={cn(
-                'flex items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-all',
+                'flex min-h-11 min-w-11 items-center gap-1.5 rounded-md px-2.5 py-1 font-medium transition-all',
                 mobileLayout === 'table'
                   ? 'bg-[var(--accent-gold)] text-white font-semibold shadow-xs'
                   : 'hover:text-[var(--text-primary)] hover:bg-[var(--background)]'
@@ -368,6 +419,7 @@ export function DataTable<T extends Record<string, any>>({
               ref={columnButtonRef}
               onClick={() => setIsColumnMenuOpen((prev) => !prev)}
               className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] bg-[var(--panel)] hover:bg-[var(--background)] transition-colors shadow-xs"
+              style={{ minHeight: 44 }}
               type="button"
               aria-haspopup="menu"
               aria-expanded={isColumnMenuOpen}
@@ -387,7 +439,7 @@ export function DataTable<T extends Record<string, any>>({
                   return (
                     <label
                       key={column.key}
-                      className="flex items-center gap-2 rounded-md px-2 py-1.5 text-xs text-[var(--text-primary)] hover:bg-[var(--background)] cursor-pointer"
+                      className="flex min-h-11 items-center gap-2 rounded-md px-2 py-1.5 text-xs text-[var(--text-primary)] hover:bg-[var(--background)] cursor-pointer"
                     >
                       <GoldCheckbox
                         checked={isVisible}
@@ -404,12 +456,13 @@ export function DataTable<T extends Record<string, any>>({
           </div>
         )}
       </div>
+      )}
 
       {/* Floating Bulk Actions Dock */}
       {selectable && selectedIds.size > 0 && (
         <div className={cn(
-          "fixed bottom-[calc(76px+env(safe-area-inset-bottom,0px))] sm:bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center border border-[var(--border)] bg-[var(--panel)]/95 shadow-2xl backdrop-blur-md animate-in slide-in-from-bottom-5 duration-200 max-w-[calc(100vw-24px)] overflow-x-auto",
-          density === 'compact' ? 'gap-2 rounded-xl px-3 py-1.5' : 'gap-3 rounded-2xl px-4 py-2.5'
+          "mb-3 flex items-center border border-[var(--border)] bg-[var(--panel)] max-w-full overflow-x-auto",
+          density === 'compact' ? 'gap-2 rounded-xl px-3 py-1.5' : 'gap-3 rounded-xl px-4 py-2.5'
         )}>
           <div className="flex items-center gap-2 pr-3 border-r border-[var(--border)]">
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--accent-gold)] text-[11px] font-bold text-white">
@@ -474,7 +527,7 @@ export function DataTable<T extends Record<string, any>>({
       )}
 
       {/* Mobile Card View (shown on mobile when mobileLayout === 'cards') */}
-      {mobileLayout === 'cards' && (
+      {mobileLayout === 'cards' && !forceTableView && (
         <div className="sm:hidden space-y-2.5">
           {selectable && sortedData.length > 0 && (
             <div className="flex items-center justify-between px-3 py-1.5 bg-[var(--panel)] border border-[var(--border)] rounded-lg text-xs">
@@ -488,18 +541,20 @@ export function DataTable<T extends Record<string, any>>({
                 <span>Select All ({sortedData.length})</span>
               </label>
               {selectedIds.size > 0 && (
-                <span className="text-[var(--accent-gold)] font-semibold">{selectedIds.size} selected</span>
+                <span className="text-[var(--accent-gold-text)] font-semibold">{selectedIds.size} selected</span>
               )}
             </div>
           )}
 
           {sortedData.length === 0 ? (
             <div className="border border-[var(--border)] rounded-lg p-6 bg-[var(--panel)]">
-              <EmptyState
-                icon={<Search />}
-                title="No results found"
-                description="Try adjusting your search or filters"
-              />
+              {emptyState ?? (
+                <EmptyState
+                  icon={<Search />}
+                  title="No results found"
+                  description="Try adjusting your search or filters"
+                />
+              )}
             </div>
           ) : (
             sortedData.map((row, rowIndex) => {
@@ -550,21 +605,17 @@ export function DataTable<T extends Record<string, any>>({
                           {primaryCol ? primaryCol.header : 'Item'}
                         </span>
                         <div className="font-semibold text-sm text-[var(--text-primary)] truncate">
-                          {primaryCol
-                            ? primaryCol.render
-                              ? primaryCol.render(row[primaryCol.key], row)
-                              : row[primaryCol.key] || '-'
-                            : rowId}
+                          {primaryCol ? renderCell(primaryCol, row) : rowId}
                         </div>
                       </div>
                     </div>
                     {statusCol && (
                       <div className="flex-shrink-0" onClick={(e) => e.stopPropagation()}>
                         {statusCol.render ? (
-                          statusCol.render(row[statusCol.key], row)
+                          statusCol.render(getCellValue(row, statusCol.key), row)
                         ) : (
                           <span className="text-xs px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)]">
-                            {String(row[statusCol.key] || '')}
+                            {String(getCellValue(row, statusCol.key) || '')}
                           </span>
                         )}
                       </div>
@@ -581,9 +632,9 @@ export function DataTable<T extends Record<string, any>>({
                           </span>
                           <span className="text-[12px] font-medium text-[var(--text-primary)] truncate">
                             {col.render
-                              ? col.render(row[col.key], row)
-                              : row[col.key] !== null && row[col.key] !== undefined
-                              ? String(row[col.key])
+                              ? col.render(getCellValue(row, col.key), row)
+                              : getCellValue(row, col.key) !== null && getCellValue(row, col.key) !== undefined
+                              ? String(getCellValue(row, col.key))
                               : '-'}
                           </span>
                         </div>
@@ -606,7 +657,7 @@ export function DataTable<T extends Record<string, any>>({
                             onClick={() => onEdit(row)}
                             className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]"
                           >
-                            <Edit className="w-3 h-3 text-[var(--accent-gold)]" />
+                            <Edit className="w-3 h-3 text-[var(--accent-gold-text)]" />
                             <span>Edit</span>
                           </button>
                         )
@@ -622,10 +673,11 @@ export function DataTable<T extends Record<string, any>>({
 
       {/* Table */}
       <div className={cn(
-        "overflow-x-auto border border-[var(--border)] rounded-lg",
-        mobileLayout === 'cards' ? "hidden sm:block" : "block"
+        "overflow-x-auto",
+        !borderless && "border border-[var(--border)] rounded-lg",
+        mobileLayout === 'cards' && !forceTableView ? "hidden sm:block" : "block"
       )}>
-        <table className="w-full">
+        <table className={cn("w-full", tableClassName)}>
           <thead
             className={cn(
               'bg-[var(--panel)] border-b border-[var(--border)]',
@@ -643,7 +695,7 @@ export function DataTable<T extends Record<string, any>>({
                   />
                 </th>
               )}
-              {visibleColumns.map((column) => (
+              {visibleColumns.map((column, columnIndex) => (
                 <th
                   key={column.key}
                   scope="col"
@@ -654,6 +706,7 @@ export function DataTable<T extends Record<string, any>>({
                     column.align === 'right' && 'text-right',
                     (!column.align || column.align === 'left') && 'text-left',
                     density === 'compact' ? 'px-2 py-1 text-xs' : 'px-4 py-3 text-sm',
+                    stickyFirstColumn && columnIndex === 0 && 'sticky left-0 z-[1] bg-[var(--panel)]',
                     column.className
                   )}
                   style={{ width: column.width }}
@@ -707,11 +760,13 @@ export function DataTable<T extends Record<string, any>>({
                   colSpan={visibleColumns.length + (selectable ? 1 : 0) + (hasActionsColumn ? 1 : 0)}
                   className="px-4 py-8"
                 >
-                  <EmptyState
-                    icon={<Search />}
-                    title="No results found"
-                    description="Try adjusting your search or filters"
-                  />
+                  {emptyState ?? (
+                    <EmptyState
+                      icon={<Search />}
+                      title="No results found"
+                      description="Try adjusting your search or filters"
+                    />
+                  )}
                 </td>
               </tr>
             ) : (
@@ -743,33 +798,112 @@ export function DataTable<T extends Record<string, any>>({
                         />
                       </td>
                     )}
-                    {visibleColumns.map((column) => {
+                    {visibleColumns.map((column, columnIndex) => {
                       const isActionsCol =
                         column.key === 'actions' ||
                         column.header?.toLowerCase() === 'actions' ||
                         (column.key === 'id' && column.header?.toLowerCase() === 'actions');
+                      const Cell = column.isRowHeader ? 'th' : 'td';
+                      const prefix = column.rowPrefix?.(row, rowIndex);
+                      const suffix = column.rowSuffix?.(row, rowIndex);
 
                       return (
-                        <td
-                          key={column.key}
-                          className={cn(
-                            'text-[var(--text-primary)]',
-                            column.align === 'center' && 'text-center',
-                            column.align === 'right' && 'text-right tabular-nums',
-                            (!column.align || column.align === 'left') && 'text-left',
-                            density === 'compact' ? 'px-2.5 py-1 text-xs' : 'px-4 py-3 text-sm',
-                            column.className
-                          )}
-                          onClick={(e) => {
-                            if (isActionsCol) {
-                              e.stopPropagation();
-                            }
-                          }}
-                        >
-                          {column.render
-                            ? column.render(row[column.key], row)
-                            : row[column.key] || '-'}
-                        </td>
+                        <Fragment key={column.key}>
+                          {prefix ? (
+                            <tr>
+                              <th
+                                scope="rowgroup"
+                                colSpan={visibleColumns.length + (selectable ? 1 : 0) + (hasActionsColumn ? 1 : 0)}
+                                className="border-y border-[var(--border)] bg-[var(--background)] p-0 text-left"
+                              >
+                                {prefix}
+                              </th>
+                            </tr>
+                          ) : null}
+                          <tr
+                            className={cn(
+                              'transition-colors',
+                              zebraStripes && rowIndex % 2 === 1 && 'bg-[var(--panel)]/40',
+                              onRowClick && 'cursor-pointer hover:bg-[var(--panel)]',
+                              isSelected && 'bg-[var(--accent-gold)]/5',
+                              customRowClassName
+                            )}
+                            onClick={() => onRowClick?.(row)}
+                            onMouseEnter={() => onRowHover?.(row)}
+                          >
+                            {selectable && (
+                              <td className={cn(density === 'compact' ? 'px-2 py-0.5' : 'px-4 py-3')} onClick={(e) => e.stopPropagation()}>
+                                <GoldCheckbox
+                                  checked={isSelected}
+                                  onChange={(checked) => handleSelectRow(rowId, checked)}
+                                  label="Select row"
+                                />
+                              </td>
+                            )}
+                            {visibleColumns.map((col, colIndex) => {
+                              const cellIsActions =
+                                col.key === 'actions' ||
+                                col.header?.toLowerCase() === 'actions' ||
+                                (col.key === 'id' && col.header?.toLowerCase() === 'actions');
+                              const BodyCell = col.isRowHeader ? 'th' : 'td';
+                              return (
+                                <BodyCell
+                                  key={col.key}
+                                  scope={col.isRowHeader ? 'row' : undefined}
+                                  className={cn(
+                                    'text-[var(--text-primary)]',
+                                    col.align === 'center' && 'text-center',
+                                    col.align === 'right' && 'text-right tabular-nums',
+                                    (!col.align || col.align === 'left') && 'text-left',
+                                    density === 'compact' ? 'px-2.5 py-1 text-xs' : 'px-4 py-3 text-sm',
+                                    stickyFirstColumn && colIndex === 0 && 'sticky left-0 z-[1] bg-[var(--panel)]',
+                                    col.className
+                                  )}
+                                  onClick={(e) => {
+                                    if (cellIsActions) e.stopPropagation();
+                                  }}
+                                >
+                                  {renderCell(col, row)}
+                                </BodyCell>
+                              );
+                            })}
+                            {hasActionsColumn && (
+                              <td className={cn(density === 'compact' ? 'px-2 py-0.5' : 'px-4 py-3')} onClick={(e) => e.stopPropagation()}>
+                                {renderRowActions ? (
+                                  renderRowActions(row)
+                                ) : (
+                                  <div className="flex items-center justify-end gap-1">
+                                    {onEdit && (
+                                      <button
+                                        type="button"
+                                        onClick={() => onEdit(row)}
+                                        className={cn(
+                                          "rounded transition-colors hover:bg-[var(--panel)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--background)] inline-flex items-center justify-center",
+                                          density === 'compact' ? 'p-1 min-h-[24px] min-w-[24px]' : 'p-1.5 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0'
+                                        )}
+                                        aria-label={`Edit row ${rowId}`}
+                                        title="Edit"
+                                      >
+                                        <Edit className={cn("text-[var(--text-secondary)]", density === 'compact' ? 'w-3.5 h-3.5' : 'w-4 h-4')} />
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
+                              </td>
+                            )}
+                          </tr>
+                          {suffix ? (
+                            <tr>
+                              <th
+                                scope="rowgroup"
+                                colSpan={visibleColumns.length + (selectable ? 1 : 0) + (hasActionsColumn ? 1 : 0)}
+                                className="border-y border-[var(--border)] bg-[var(--background)] p-0 text-left"
+                              >
+                                {suffix}
+                              </th>
+                            </tr>
+                          ) : null}
+                        </Fragment>
                       );
                     })}
                     {hasActionsColumn && (
@@ -802,10 +936,11 @@ export function DataTable<T extends Record<string, any>>({
             )}
           </tbody>
         </table>
+        {footer}
       </div>
 
       {/* Footer info */}
-      {data.length > 0 && (
+      {showFooter && data.length > 0 && (
         <div className="flex items-center justify-between text-sm text-[var(--text-secondary)]">
           <span>
             Showing {sortedData.length} results

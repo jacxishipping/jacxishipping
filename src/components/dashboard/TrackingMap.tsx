@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useMemo, type ReactNode } from 'react';
+import { useEffect, useState, useMemo, useCallback, type ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import { MapPin, Navigation, Ship, Anchor } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
@@ -106,6 +106,7 @@ export function TrackingMap({ origin, destination, currentLocation, currentCoord
   }>({ origin: null, destination: null, current: null });
 
   const [loading, setLoading] = useState(true);
+  const hasAnyLocation = Boolean(origin || destination || currentCoordinates);
 
   useEffect(() => {
     let isMounted = true;
@@ -156,17 +157,14 @@ export function TrackingMap({ origin, destination, currentLocation, currentCoord
     };
 
     if (origin || destination || currentCoordinates) {
-      loadCoords();
-    } else {
-      setLoading(false);
+      void loadCoords();
     }
-    
+
     return () => { isMounted = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [origin, destination, currentLocation, currentCoordinates]);
 
   // Create custom icons
-  const createIcon = (icon: ReactNode, color: string, size: number = 24) => {
+  const createIcon = useCallback((icon: ReactNode, color: string, size: number = 24) => {
     if (typeof window === 'undefined') return undefined;
     const L = require('leaflet');
     
@@ -194,13 +192,13 @@ export function TrackingMap({ origin, destination, currentLocation, currentCoord
       iconAnchor: [(size + 8) / 2, size + 8 + 5], // Bottom center anchor
       popupAnchor: [0, -(size + 8 + 5)]
     });
-  };
+  }, []);
 
   const originIcon = useMemo(() => createIcon(<Anchor size={18} />, '#64748b'), [createIcon]);
   const destinationIcon = useMemo(() => createIcon(<MapPin size={18} />, '#ef4444'), [createIcon]);
   const shipIcon = useMemo(() => createIcon(<Ship size={20} />, '#c99b2f', 28), [createIcon]);
 
-  if (loading) {
+  if (loading && hasAnyLocation) {
     return (
       <div style={{height: 400, display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#f8fafc'}} className="rounded-xl border border-[var(--border)] bg-[var(--panel)]">
         <p style={{color: 'var(--text-secondary)'}}>Loading Map...</p>
@@ -214,7 +212,7 @@ export function TrackingMap({ origin, destination, currentLocation, currentCoord
         <div style={{textAlign: 'center', padding: '16px'}}>
             <Navigation className="w-10 h-10 text-gray-300 mx-auto mb-2" />
             <p style={{color: 'var(--text-secondary)', fontWeight: 500}}>Location data not available</p>
-            <div style={{marginTop: '16px', padding: '8px', backgroundColor: '#f1f5f9', borderRadius: '8px', fontSize: '0.75rem', color: 'text.secondary', fontFamily: 'monospace', textAlign: 'left'}}>
+            <div className="text-xs text-[var(--text-secondary)]" style={{marginTop: '16px', padding: '8px', backgroundColor: '#f1f5f9', borderRadius: '8px', fontFamily: 'monospace', textAlign: 'left'}}>
                <div style={{ marginBottom: 4 }}><strong>Debug Info:</strong></div>
                <div>Origin: {origin || 'N/A'} {coords.origin ? '✅' : '❌'}</div>
                <div>Dest: {destination || 'N/A'} {coords.destination ? '✅' : '❌'}</div>

@@ -1,17 +1,16 @@
 'use client';
 
 import { useSession } from 'next-auth/react';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { useRouter } from 'next/navigation';
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import Link from 'next/link';
-import { User, UserPlus, Eye, EyeOff, Copy, Check, Download, Users, Package, Mail, Key } from 'lucide-react';
+import { User, UserPlus, Eye, EyeOff, Download, Package, Key } from 'lucide-react';
 import ResetPasswordModal from '@/components/users/ResetPasswordModal';
-import { Button, CompactSkeleton, CopyButton, IconButton, PageHeader, SkeletonCard, StatsCard, Tooltip, toast } from '@/components/design-system';
+import { Button, CompactSkeleton, CopyButton, IconButton, PageHeader, SkeletonCard, Tooltip, toast } from '@/components/design-system';
 import { exportToCSVWithHeaders } from '@/lib/export';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import SmartSearch, { SearchFilters } from '@/components/dashboard/SmartSearch';
-import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
+import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
 import UserCard from '@/components/dashboard/UserCard';
 import { hasPermission } from '@/lib/rbac';
 import { useConfirmAction } from '@/components/ui/ConfirmActionProvider';
@@ -82,7 +81,10 @@ export default function CustomersPage() {
     if (status === 'loading') return;
     const role = session?.user?.role;
     if (!session || !hasPermission(role, 'customers:view')) return;
-    fetchCustomers(currentPage);
+    const loadCustomers = async () => {
+      await fetchCustomers(currentPage);
+    };
+    void loadCustomers();
   }, [session, status, currentPage, fetchCustomers]);
 
   const handleSearch = (filters: SearchFilters) => {
@@ -118,7 +120,7 @@ export default function CustomersPage() {
     return `${username.substring(0, 3)}***@${domain}`;
   };
 
-  const handleDeleteCustomer = async (userId: string) => {
+  const handleDeleteCustomer = useCallback(async (userId: string) => {
     if (!canManageCustomers) return;
 
     if (!(await confirmAction({
@@ -142,7 +144,7 @@ export default function CustomersPage() {
       console.error('Error deleting customer:', error);
       toast.error('Error deleting customer');
     }
-  };
+  }, [canManageCustomers, confirmAction, fetchCustomers, currentPage]);
 
   const customerColumns = useMemo<Column<UserData>[]>(() => [
     {
@@ -151,10 +153,10 @@ export default function CustomersPage() {
       sortable: true,
       render: (_, row) => (
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', minWidth: '0px'}}>
-          <p className="text-sm leading-relaxed" style={{fontWeight: 700, fontSize: '0.875rem', color: 'var(--text-primary)'}}>
+          <p className="text-sm leading-relaxed font-bold text-[var(--text-primary)]">
             {row.name || 'Unnamed Customer'}
           </p>
-          <span className="text-xs text-[var(--text-secondary)] text-[var(--text-secondary)]">
+          <span className="text-xs text-[var(--text-secondary)]">
             {formatRole(row.role)}
           </span>
         </JXBox>
@@ -166,7 +168,7 @@ export default function CustomersPage() {
       sortable: true,
       render: (_, row) => (
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-          <p className="text-sm leading-relaxed" style={{fontFamily: 'ui-monospace,SFMono-Regular,Menlo,monospace', fontSize: '0.8rem'}}>
+          <p className="text-[0.8125rem] leading-relaxed font-mono">
             {showEmailsFor.has(row.id) ? row.email : maskEmail(row.email)}
           </p>
           <Tooltip title={showEmailsFor.has(row.id) ? 'Hide email' : 'Show email'} arrow={false}>
@@ -185,7 +187,7 @@ export default function CustomersPage() {
       header: 'Shipments',
       sortable: true,
       render: (_, row) => (
-        <JXBox padding="none" border={false} style={{display: 'inline-flex', alignItems: 'center', gap: '6px', paddingLeft: '12px', paddingRight: '12px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '999px', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.1)', color: 'var(--accent-gold)', fontWeight: 700, fontSize: '0.75rem'}}>
+        <JXBox padding="none" border={false} style={{display: 'inline-flex', alignItems: 'center', gap: '6px', paddingLeft: '12px', paddingRight: '12px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '999px', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.1)', color: 'var(--accent-gold-text)'}} className="font-bold text-xs">
           <Package className="w-3.5 h-3.5" />
           <span>{row._count?.shipments ?? 0}</span>
         </JXBox>
@@ -196,7 +198,7 @@ export default function CustomersPage() {
       header: 'Created',
       sortable: true,
       render: (_, row) => (
-        <span className="text-xs text-[var(--text-secondary)] text-[var(--text-secondary)]">
+        <span className="text-xs text-[var(--text-secondary)]">
           {row.createdAt ? new Date(row.createdAt).toLocaleDateString() : '-'}
         </span>
       ),
@@ -207,11 +209,9 @@ export default function CustomersPage() {
       align: 'right',
       render: (_, row) => (
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px', flexWrap: 'nowrap', whiteSpace: 'nowrap'}} onClick={(e) => e.stopPropagation()}>
-          <Link href={`/dashboard/users/${row.id}`} style={{ textDecoration: 'none' }}>
-            <Button variant="outline" size="sm">
+          <Button href={`/dashboard/users/${row.id}`} variant="outline" size="sm">
               View Profile
             </Button>
-          </Link>
           {canManageCustomers && (
             <>
               <Button
@@ -223,11 +223,9 @@ export default function CustomersPage() {
               >
                 Password
               </Button>
-              <Link href={`/dashboard/users/${row.id}/edit`} style={{ textDecoration: 'none' }}>
-                <Button variant="ghost" size="sm">
+              <Button href={`/dashboard/users/${row.id}/edit`} variant="ghost" size="sm">
                   Edit
                 </Button>
-              </Link>
               <Button 
                 variant="ghost" 
                 size="sm" 
@@ -241,7 +239,7 @@ export default function CustomersPage() {
         </JXBox>
       ),
     },
-  ], [showEmailsFor, canManageCustomers]);
+  ], [showEmailsFor, canManageCustomers, handleDeleteCustomer]);
 
   const handleExportCustomerVinCsv = useCallback(async () => {
     try {
@@ -291,6 +289,11 @@ export default function CustomersPage() {
         showBreadcrumbs
         title="Customers"
         description="All registered client accounts and shipping portfolios"
+        meta={[
+          { label: 'Customers', value: totalCustomers },
+          { label: 'On page', value: customers.length },
+          { label: 'Page', value: `${currentPage} / ${totalPages || 1}` },
+        ]}
         actions={
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap'}}>
             <Button 
@@ -302,59 +305,28 @@ export default function CustomersPage() {
               Export VINs
             </Button>
             {canManageCustomers && (
-              <Link href="/dashboard/customers/new" style={{ textDecoration: 'none' }}>
-                <Button variant="primary" size="sm" icon={<UserPlus className="w-4 h-4" />}>
+              <Button href="/dashboard/customers/new" variant="primary" size="sm" icon={<UserPlus className="w-4 h-4" />}>
                   Create Customer
                 </Button>
-              </Link>
             )}
           </JXBox>
         }
       />
 
-      {/* Summary Stats */}
-      <DashboardGrid className="grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-        <StatsCard
-          icon={<Users className="w-5 h-5" />}
-          title="Total Customers"
-          value={totalCustomers}
-          variant="default"
-          size="md"
-        />
-        <StatsCard
-          icon={<Package className="w-5 h-5" />}
-          title="Active Results"
-          value={customers.length}
-          subtitle={`Page ${currentPage} of ${totalPages || 1}`}
-          variant="info"
-          size="md"
-        />
-        <StatsCard
-          icon={<Mail className="w-5 h-5" />}
-          title="Communication"
-          value="Enabled"
-          subtitle="Direct customer statement notifications"
-          variant="success"
-          size="md"
-        />
-      </DashboardGrid>
-
-      {/* Search Bar */}
-      <DashboardPanel title="Search & Filter" description="Find customer accounts instantly">
-        <SmartSearch
-          onSearch={handleSearch}
-          placeholder="Search customers by name or email..."
-          showTypeFilter={false}
-          showStatusFilter={false}
-          showDateFilter
-          showPriceFilter={false}
-          showUserFilter={false}
-          defaultType="users"
-        />
-      </DashboardPanel>
-
-      {/* Customers Data Panel */}
-      <DashboardPanel title={`Customer Directory (${totalCustomers})`} fullHeight>
+      <section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+        <div className="border-b border-[var(--border)] px-3 py-3">
+          <SmartSearch
+            onSearch={handleSearch}
+            placeholder="Search customers by name or email..."
+            showTypeFilter={false}
+            showStatusFilter={false}
+            showDateFilter
+            showPriceFilter={false}
+            showUserFilter={false}
+            defaultType="users"
+          />
+        </div>
+        <div className="min-w-0 p-3">
         {loading ? (
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}} className="grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
             {[...Array(6)].map((_, i) => <SkeletonCard key={i} />)}
@@ -362,13 +334,11 @@ export default function CustomersPage() {
         ) : customers.length === 0 ? (
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, minHeight: '240px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '8px'}}>
             <User style={{ width: 48, height: 48, color: 'var(--text-secondary)' }} />
-            <p className="text-sm leading-relaxed" style={{color: 'var(--text-secondary)'}}>No customers found</p>
+            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">No customers found</p>
             {canManageCustomers && (
-              <Link href="/dashboard/customers/new" style={{ textDecoration: 'none' }}>
-                <Button variant="primary" size="sm" icon={<UserPlus className="w-4 h-4" />}>
+              <Button href="/dashboard/customers/new" variant="primary" size="sm" icon={<UserPlus className="w-4 h-4" />}>
                   Create Customer
                 </Button>
-              </Link>
             )}
           </JXBox>
         ) : (
@@ -408,7 +378,7 @@ export default function CustomersPage() {
                 >
                   Previous
                 </Button>
-                <p className="text-sm leading-relaxed" style={{color: 'var(--text-secondary)', fontSize: '0.875rem'}}>
+                <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
                   Page {currentPage} of {totalPages}
                 </p>
                 <Button 
@@ -423,7 +393,8 @@ export default function CustomersPage() {
             )}
           </>
         )}
-      </DashboardPanel>
+        </div>
+      </section>
 
       {resetPasswordTarget && (
         <ResetPasswordModal

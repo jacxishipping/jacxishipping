@@ -1,13 +1,12 @@
 'use client';
 
 import { useSession } from 'next-auth/react';
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { hasPermission } from '@/lib/rbac';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { Button, Breadcrumbs, PageHeader, toast, FormPageSkeleton } from '@/components/design-system';
+import { Button, Breadcrumbs, PageHeader, toast, FormPageSkeleton, FormField, Select } from '@/components/design-system';
 import { DashboardSurface, DashboardPanel } from '@/components/dashboard/DashboardSurface';
 
 type ShipmentItem = {
@@ -49,69 +48,40 @@ function NewInvoicePageContent() {
 	const [customers, setCustomers] = useState<CustomerOption[]>([]);
 	const [dueDate, setDueDate] = useState('');
 	const [notes, setNotes] = useState('');
-	const [loading, setLoading] = useState(true);
+	const [containerLoading, setLoading] = useState(true);
 	const [isCreating, setIsCreating] = useState(false);
 
 	const isAdmin = hasPermission(session?.user?.role, 'invoices:manage');
-
-	const fetchContainer = useCallback(async () => {
-		if (!containerId) return;
-
-		try {
-			setLoading(true);
-			const response = await fetch(`/api/containers/${containerId}`);
-			if (!response.ok) {
-				setContainer(null);
-				return;
-			}
-			const data = (await response.json()) as ContainerResponse;
-			const containerData = data.container ?? null;
-			setContainer(containerData);
-			if (containerData?.shipments?.length) {
-				setSelectedShipmentIds(containerData.shipments.map((shipment) => shipment.id));
-				setSelectedUserId(containerData.shipments[0]?.user?.id ?? '');
-			}
-		} catch (error) {
-			console.error('Error fetching container:', error);
-			setContainer(null);
-		} finally {
-			setLoading(false);
-		}
-	}, [containerId]);
-
-	// Customer list (admins only) — used when creating a free-form invoice that
-	// is not tied to the container's shipments.
-	const fetchCustomers = useCallback(async () => {
-		try {
-			const response = await fetch('/api/users?roleType=customers&pageSize=100', { cache: 'no-store' });
-			if (!response.ok) return;
-			const data = await response.json();
-			const options: CustomerOption[] = (data.users ?? []).map(
-				(user: { id: string; name: string | null; email: string }) => ({
-					id: user.id,
-					label: user.name?.trim() || user.email,
-				}),
-			);
-			setCustomers(options);
-			if (options.length > 0) {
-				setSelectedUserId((current) => current || options[0].id);
-			}
-		} catch (error) {
-			console.error('Error fetching customers:', error);
-		}
-	}, []);
 
 	// containerId is optional: without it this page creates a free-form draft
 	// invoice for a selected customer (the global "New Invoice" entry points
 	// link here with no container). With it, the container's shipments can be
 	// selected and invoiced line by line.
 	useEffect(() => {
-		if (!containerId) {
-			setLoading(false);
-			return;
-		}
-		void fetchContainer();
-	}, [containerId, fetchContainer]);
+		if (!containerId) return;
+		// Fetching an async resource; state updates happen in the promise callbacks.
+		void (async () => {
+			try {
+				const response = await fetch(`/api/containers/${containerId}`);
+				if (!response.ok) {
+					setContainer(null);
+					return;
+				}
+				const data = (await response.json()) as ContainerResponse;
+				const containerData = data.container ?? null;
+				setContainer(containerData);
+				if (containerData?.shipments?.length) {
+					setSelectedShipmentIds(containerData.shipments.map((shipment) => shipment.id));
+					setSelectedUserId(containerData.shipments[0]?.user?.id ?? '');
+				}
+			} catch (error) {
+				console.error('Error fetching container:', error);
+				setContainer(null);
+			} finally {
+				setLoading(false);
+			}
+		})();
+	}, [containerId]);
 
 	useEffect(() => {
 		if (status === 'loading') return;
@@ -119,8 +89,31 @@ function NewInvoicePageContent() {
 			router.replace('/dashboard');
 			return;
 		}
-		void fetchCustomers();
-	}, [fetchCustomers, isAdmin, router, session, status]);
+		// Fetching an async resource; state updates happen in the promise callbacks.
+		void (async () => {
+			try {
+				const response = await fetch('/api/users?roleType=customers&pageSize=100', { cache: 'no-store' });
+				if (!response.ok) return;
+				const data = await response.json();
+				const options: CustomerOption[] = (data.users ?? []).map(
+					(user: { id: string; name: string | null; email: string }) => ({
+						id: user.id,
+						label: user.name?.trim() || user.email,
+					}),
+				);
+				setCustomers(options);
+				if (options.length > 0) {
+					setSelectedUserId((current) => current || options[0].id);
+				}
+			} catch (error) {
+				console.error('Error fetching customers:', error);
+			}
+		})();
+	}, [isAdmin, router, session, status]);
+
+	// Without a container there is nothing to load, so readiness is derived
+	// from the container id instead of being set from the effect.
+	const loading = Boolean(containerId) && containerLoading;
 
 	const availableShipments = useMemo(() => container?.shipments ?? [], [container]);
 
@@ -223,9 +216,7 @@ function NewInvoicePageContent() {
 				<DashboardPanel>
 					<div className="py-12 text-center">
 						<p className="text-base text-[var(--text-secondary)] mb-4">Container not found or invalid container ID.</p>
-						<Link href="/dashboard/containers">
-							<Button variant="outline">Back to Containers</Button>
-						</Link>
+						<Button href="/dashboard/containers" variant="outline">Back to Containers</Button>
 					</div>
 				</DashboardPanel>
 			</DashboardSurface>
@@ -239,12 +230,10 @@ function NewInvoicePageContent() {
 				title="Create Draft Invoice"
 				description={container ? `Generate a draft invoice for container ${container.containerNumber}` : 'Create a free-form draft invoice for a customer'}
 				actions={
-					<Link href={containerId ? `/dashboard/containers/${containerId}` : '/dashboard/invoices'}>
-						<Button variant="outline" size="sm" className="border-[var(--border)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
+					<Button href={containerId ? `/dashboard/containers/${containerId}` : '/dashboard/invoices'} variant="outline" size="sm" className="border-[var(--border)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
 							<ArrowLeft className="w-4 h-4 mr-2" />
 							{containerId ? 'Back to Container' : 'Back to Invoices'}
 						</Button>
-					</Link>
 				}
 			/>
 
@@ -252,29 +241,23 @@ function NewInvoicePageContent() {
 				<DashboardPanel title="Invoice Details" description="Set the due date and any notes">
 					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 						<div>
-							<label htmlFor="dueDate" className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-								Due Date
-							</label>
-							<input
+							<FormField
+								label="Due Date"
 								type="date"
 								id="dueDate"
 								value={dueDate}
 								onChange={(e) => setDueDate(e.target.value)}
-								className="w-full px-4 py-2.5 bg-[var(--panel)] border border-[var(--border)] rounded-lg text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.25)] focus:border-[var(--accent-gold)]"
+								helperText="Leave blank to use the configured payment terms."
 							/>
-							<p className="mt-1 text-xs text-[var(--text-secondary)]">Leave blank to use the configured payment terms.</p>
 						</div>
 						<div>
-							<label htmlFor="notes" className="block text-sm font-medium text-[var(--text-primary)] mb-2">
-								Notes
-							</label>
-							<input
+							<FormField
+								label="Notes"
 								type="text"
 								id="notes"
 								value={notes}
 								onChange={(e) => setNotes(e.target.value)}
 								placeholder="Optional note shown on the invoice"
-								className="w-full px-4 py-2.5 bg-[var(--panel)] border border-[var(--border)] rounded-lg text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.25)] focus:border-[var(--accent-gold)]"
 							/>
 						</div>
 					</div>
@@ -286,21 +269,23 @@ function NewInvoicePageContent() {
 					actions={
 						availableShipments.length > 0 && (
 							<div className="flex gap-2">
-								<button
-									type="button"
+								<Button
+									variant="ghost"
+									size="sm"
+									className="!h-auto !min-w-0 !p-0 text-xs font-medium !text-[var(--accent-gold-text)] hover:!text-[var(--accent-gold-text)] hover:underline"
 									onClick={() => setSelectedShipmentIds(availableShipments.map((shipment) => shipment.id))}
-									className="text-xs text-[var(--accent-gold)] hover:underline font-medium"
 								>
 									Select All
-								</button>
+								</Button>
 								<span className="text-xs text-[var(--text-secondary)]">|</span>
-								<button
-									type="button"
+								<Button
+									variant="ghost"
+									size="sm"
+									className="!h-auto !min-w-0 !p-0 text-xs font-medium !text-[var(--text-secondary)] hover:!text-[var(--text-secondary)] hover:underline"
 									onClick={() => setSelectedShipmentIds([])}
-									className="text-xs text-[var(--text-secondary)] hover:underline font-medium"
 								>
 									Deselect All
-								</button>
+								</Button>
 							</div>
 						)
 					}
@@ -336,7 +321,7 @@ function NewInvoicePageContent() {
 													setSelectedShipmentIds((prev) => prev.filter((id) => id !== shipment.id));
 												}
 											}}
-											className="w-4 h-4 rounded border-[var(--border)] text-[var(--accent-gold)] focus:ring-[rgba(var(--accent-gold-rgb),0.3)]"
+											className="w-4 h-4 rounded border-[var(--border)] text-[var(--accent-gold-text)] focus:ring-[rgba(var(--accent-gold-rgb),0.3)]"
 										/>
 										<div className="flex-1 min-w-0">
 											<div className="flex items-center gap-4 flex-wrap">
@@ -349,7 +334,7 @@ function NewInvoicePageContent() {
 												)}
 											</div>
 										</div>
-										<span className="text-sm font-bold text-[var(--accent-gold)]">
+										<span className="text-sm font-bold text-[var(--accent-gold-text)]">
 											${shipmentServiceTotal(shipment).toFixed(2)}
 										</span>
 									</label>
@@ -361,17 +346,13 @@ function NewInvoicePageContent() {
 
 				{customers.length > 0 && selectedShipments.length === 0 && (
 					<DashboardPanel title="Customer" description="Invoice a customer directly (no shipment selected)">
-						<select
-							value={selectedUserId}
-							onChange={(e) => setSelectedUserId(e.target.value)}
-							className="w-full px-4 py-2.5 bg-[var(--panel)] border border-[var(--border)] rounded-lg text-[var(--text-primary)]"
-						>
-							{customers.map((customer) => (
-								<option key={customer.id} value={customer.id}>
-									{customer.label}
-								</option>
-							))}
-						</select>
+						<div role="group" aria-label="Customer">
+							<Select
+								value={selectedUserId}
+								onChange={(value) => setSelectedUserId(String(value))}
+								options={customers.map((customer) => ({ value: customer.id, label: customer.label }))}
+							/>
+						</div>
 					</DashboardPanel>
 				)}
 
@@ -395,15 +376,13 @@ function NewInvoicePageContent() {
 				)}
 
 				<div className="flex flex-col sm:flex-row justify-end gap-3 pt-2">
-					<Link href={containerId ? `/dashboard/containers/${containerId}` : '/dashboard/invoices'} className="sm:w-auto w-full">
-						<Button type="button" variant="outline" disabled={isCreating} className="w-full sm:w-auto border-[var(--border)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
+					<Button href={containerId ? `/dashboard/containers/${containerId}` : '/dashboard/invoices'} type="button" variant="outline" disabled={isCreating} className="w-full sm:w-auto border-[var(--border)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
 							Cancel
 						</Button>
-					</Link>
 					<Button
 						onClick={handleCreateInvoice}
 						disabled={isCreating || (selectedShipments.length === 0 && !selectedUserId)}
-						className="w-full sm:w-auto bg-[var(--accent-gold)] text-white hover:bg-[var(--accent-gold)] shadow-sm font-semibold"
+						className="w-full sm:w-auto bg-[var(--accent-gold)] text-[var(--accent-gold-foreground)] hover:bg-[var(--accent-gold)] shadow-sm font-semibold"
 					>
 						{isCreating ? 'Creating...' : 'Create Draft Invoice'}
 					</Button>

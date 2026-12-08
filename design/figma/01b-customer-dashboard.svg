@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="396" viewBox="0 0 1440 396" fill="none">
+  <title>Your shipments /dashboard</title>
+  <rect width="1440" height="396" fill="#F9FAFB"/>
+  <rect x="0" y="0" width="220" height="396" fill="#FFFFFF"/><line x1="219.5" y1="0" x2="219.5" y2="396" stroke="#E5E7EB"/><text x="16" y="26" fill="#6B5C17" font-family="Inter, sans-serif" font-size="18" font-weight="600" dominant-baseline="central" text-anchor="start">Jacxi</text><text x="16" y="44" fill="#5F6368" font-family="Inter, sans-serif" font-size="11" font-weight="500" dominant-baseline="central" text-anchor="start">Shipping operations</text><rect x="12" y="60" width="196" height="28" fill="#F9FAFB" rx="6" stroke="#E5E7EB" stroke-width="1"/><text x="22" y="74" fill="#5F6368" font-family="Inter, sans-serif" font-size="12" font-weight="400" dominant-baseline="central" text-anchor="start">Search to open a page</text><rect x="8" y="100" width="204" height="28" fill="#FBF7E8" rx="6"/><text x="18" y="114" fill="#6B5C17" font-family="Inter, sans-serif" font-size="13" font-weight="600" dominant-baseline="central" text-anchor="start">My shipments</text><text x="18" y="144" fill="#5F6368" font-family="Inter, sans-serif" font-size="13" font-weight="500" dominant-baseline="central" text-anchor="start">My invoices</text><text x="18" y="174" fill="#5F6368" font-family="Inter, sans-serif" font-size="13" font-weight="500" dominant-baseline="central" text-anchor="start">Tracking</text><text x="18" y="204" fill="#5F6368" font-family="Inter, sans-serif" font-size="13" font-weight="500" dominant-baseline="central" text-anchor="start">Profile</text><text x="16" y="374" fill="#5F6368" font-family="Inter, sans-serif" font-size="12" font-weight="500" dominant-baseline="central" text-anchor="start">Sign out</text>
+  <rect x="220" y="0" width="1220" height="56" fill="#FFFFFF"/>
+<line x1="220" y1="56.5" x2="1440" y2="56.5" stroke="#E5E7EB"/>
+<rect x="240" y="12" width="760" height="32" fill="#F9FAFB" rx="8" stroke="#E5E7EB" stroke-width="1"/>
+<text x="254" y="28" fill="#5F6368" font-family="Inter, sans-serif" font-size="13" font-weight="400" dominant-baseline="central" text-anchor="start">Search shipments, invoices, VINs</text>
+<rect x="1284" y="12" width="32" height="32" fill="#FBF7E8" rx="16"/>
+<text x="1300" y="28" fill="#6B5C17" font-family="Inter, sans-serif" font-size="13" font-weight="600" dominant-baseline="central" text-anchor="middle">A</text>
+<text x="1324" y="22" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="600" dominant-baseline="central" text-anchor="start">Northline</text>
+<text x="1324" y="38" fill="#5F6368" font-family="Inter, sans-serif" font-size="11" font-weight="500" dominant-baseline="central" text-anchor="start">Customer</text>
+<text x="240" y="80" fill="#5F6368" font-family="Inter, sans-serif" font-size="11" font-weight="500" dominant-baseline="central" text-anchor="start">Home</text>
+<text x="240" y="106" fill="#15243B" font-family="Inter, sans-serif" font-size="22" font-weight="600" dominant-baseline="central" text-anchor="start">Your shipments</text>
+<text x="240" y="128" fill="#5F6368" font-family="Inter, sans-serif" font-size="13" font-weight="400" dominant-baseline="central" text-anchor="start">Shipments and invoices for this customer. Dispatches, ledgers, and MCP stay on the admin view.</text>
+<rect x="240" y="152" width="1180" height="104" fill="#FFFFFF" rx="8" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="241" y="153" width="1178" height="31" fill="#F9FAFB" rx="7"/>
+<text x="254" y="168" fill="#5F6368" font-family="Inter, sans-serif" font-size="11" font-weight="600" dominant-baseline="central" text-anchor="start">Vehicle</text>
+<text x="638" y="168" fill="#5F6368" font-family="Inter, sans-serif" font-size="11" font-weight="600" dominant-baseline="central" text-anchor="start">Status</text>
+<text x="1394" y="168" fill="#5F6368" font-family="Inter, sans-serif" font-size="11" font-weight="600" dominant-baseline="central" text-anchor="end">Balance</text>
+<text x="254" y="202" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="400" dominant-baseline="central" text-anchor="start">2022 Honda Accord</text>
+<rect x="638" y="192" width="76" height="20" fill="#DBEAFE" rx="10"/>
+<text x="676" y="202" fill="#1D4ED8" font-family="Inter, sans-serif" font-size="11" font-weight="500" dominant-baseline="central" text-anchor="middle">In transit</text>
+<text x="1394" y="202" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="600" dominant-baseline="central" text-anchor="end">$640</text>
+<line x1="240" y1="220" x2="1420" y2="220" stroke="#E5E7EB"/>
+<text x="254" y="238" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="400" dominant-baseline="central" text-anchor="start">2019 Toyota Camry</text>
+<rect x="638" y="228" width="64" height="20" fill="#D1FAE5" rx="10"/>
+<text x="670" y="238" fill="#047857" font-family="Inter, sans-serif" font-size="11" font-weight="500" dominant-baseline="central" text-anchor="middle">Released</text>
+<text x="1394" y="238" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="600" dominant-baseline="central" text-anchor="end">$0</text>
+<text x="240" y="280" fill="#15243B" font-family="Inter, sans-serif" font-size="16" font-weight="600" dominant-baseline="central" text-anchor="start">Open invoices</text>
+<rect x="240" y="300" width="1180" height="68" fill="#FFFFFF" rx="8" stroke="#E5E7EB" stroke-width="1"/>
+<rect x="241" y="301" width="1178" height="31" fill="#F9FAFB" rx="7"/>
+<text x="254" y="316" fill="#5F6368" font-family="Inter, sans-serif" font-size="11" font-weight="600" dominant-baseline="central" text-anchor="start">Invoice</text>
+<text x="638" y="316" fill="#5F6368" font-family="Inter, sans-serif" font-size="11" font-weight="600" dominant-baseline="central" text-anchor="start">Due</text>
+<text x="1394" y="316" fill="#5F6368" font-family="Inter, sans-serif" font-size="11" font-weight="600" dominant-baseline="central" text-anchor="end">Balance</text>
+<text x="254" y="350" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="400" dominant-baseline="central" text-anchor="start">INV-1044</text>
+<text x="638" y="350" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="400" dominant-baseline="central" text-anchor="start">Dec 18</text>
+<text x="1394" y="350" fill="#15243B" font-family="Inter, sans-serif" font-size="13" font-weight="600" dominant-baseline="central" text-anchor="end">$1,850</text>
+</svg>

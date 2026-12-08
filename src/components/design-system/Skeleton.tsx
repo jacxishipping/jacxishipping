@@ -1,6 +1,6 @@
 "use client";
 
-import { JXBox } from '@jacxishippingorg/jx-ui-react';
+import { JXBox } from '@/components/design-system/JxCompat';
 import { CSSProperties, ReactNode } from 'react';
 
 /**
@@ -112,7 +112,7 @@ export function SkeletonCard({ className }: { className?: string }) {
     <JXBox
       surface="elevated"
       padding="none"
-      className={['flex flex-col gap-3 p-4 !rounded-2xl !border-[var(--border)] !bg-[var(--panel)] shadow-none', className].filter(Boolean).join(' ')}
+      className={['flex flex-col gap-3 p-4 !rounded-xl !border-[var(--border)] !bg-[var(--panel)] shadow-none', className].filter(Boolean).join(' ')}
     >
       <div className="flex items-center gap-3">
         <SkeletonAvatar size={48} />
@@ -163,7 +163,7 @@ export function SkeletonStatsCard({ className }: { className?: string }) {
     <JXBox
       surface="elevated"
       padding="none"
-      className={['flex items-center gap-3 p-4 !rounded-2xl !border-[var(--border)] !bg-[var(--panel)] shadow-none', className].filter(Boolean).join(' ')}
+      className={['flex items-center gap-3 p-4 !rounded-xl !border-[var(--border)] !bg-[var(--panel)] shadow-none', className].filter(Boolean).join(' ')}
     >
       <Skeleton variant="rounded" width={48} height={48} animation="pulse" />
       <div className="flex-1">

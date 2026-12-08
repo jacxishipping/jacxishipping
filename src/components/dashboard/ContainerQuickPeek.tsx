@@ -77,16 +77,14 @@ export default function ContainerQuickPeek({
   onClose,
 }: ContainerQuickPeekProps) {
   const [container, setContainer] = useState<ContainerDetail | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open || !containerId) {
-      setContainer(null);
       return;
     }
 
     let cancelled = false;
-    setLoading(true);
 
     async function fetchDetails() {
       try {
@@ -99,7 +97,7 @@ export default function ContainerQuickPeek({
       } catch (err) {
         console.error('Error loading container quick peek:', err);
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setLoadedKey(containerId);
       }
     }
 
@@ -110,8 +108,14 @@ export default function ContainerQuickPeek({
     };
   }, [open, containerId]);
 
-  const capacityPercent = container && container.maxCapacity > 0
-    ? Math.min(100, Math.round((container.currentCount / container.maxCapacity) * 100))
+  // While a container is open but its details have not loaded yet, show the
+  // skeleton rather than stale or empty content.
+  const requestKey = open && containerId ? containerId : null;
+  const loading = requestKey !== null && loadedKey !== requestKey;
+  const visibleContainer = requestKey !== null ? container : null;
+
+  const capacityPercent = visibleContainer && visibleContainer.maxCapacity > 0
+    ? Math.min(100, Math.round((visibleContainer.currentCount / visibleContainer.maxCapacity) * 100))
     : 0;
 
   return (
@@ -120,27 +124,27 @@ export default function ContainerQuickPeek({
       onClose={onClose}
       size="lg"
       title={
-        container ? (
+        visibleContainer ? (
           <div style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
             <span className="font-mono font-bold tracking-tight text-base sm:text-lg">
-              {container.containerNumber}
+              {visibleContainer.containerNumber}
             </span>
-            <CopyButton value={container.containerNumber} label="Container Number" />
+            <CopyButton value={visibleContainer.containerNumber} label="Container Number" />
           </div>
         ) : (
           'Container Details'
         )
       }
-      description={container?.shippingLine ? `${container.shippingLine} • ${container.destinationPort || 'Port TBD'}` : undefined}
-      badge={container ? <StatusBadge status={container.status} /> : undefined}
+      description={visibleContainer?.shippingLine ? `${visibleContainer.shippingLine} • ${visibleContainer.destinationPort || 'Port TBD'}` : undefined}
+      badge={visibleContainer ? <StatusBadge status={visibleContainer.status} /> : undefined}
       actions={
-        container && (
+        visibleContainer && (
           <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%'}}>
             <Button variant="outline" size="sm" onClick={onClose}>
               Close
             </Button>
             <Button
-              href={`/dashboard/containers/${container.id}`}
+              href={`/dashboard/containers/${visibleContainer.id}`}
               onClick={onClose}
               variant="primary"
               size="sm"
@@ -158,97 +162,98 @@ export default function ContainerQuickPeek({
           <Skeleton variant="rounded" height={120} />
           <Skeleton variant="rounded" height={160} />
         </div>
-      ) : container ? (
+      ) : visibleContainer ? (
         <div style={{display: 'flex', flexDirection: 'column', gap: '24px'}}>
           {/* Milestone Stepper */}
-          <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background, #F9FAFB)', border: '1px solid var(--border, #E5E7EB)'}}>
-            <span style={{fontWeight: 700, color: 'var(--text-secondary, #6B7280)', marginBottom: '12px', display: 'block', textTransform: 'uppercase', letterSpacing: '0.05em'}} className="text-[0.75rem]">
+          <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)'}}>
+            <span style={{fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '12px', display: 'block', textTransform: 'uppercase', letterSpacing: '0.05em'}} className="text-[0.75rem]">
               Milestone Progression
             </span>
             <MilestoneStepper
               steps={CONTAINER_STEPS}
-              currentStepId={container.status}
+              currentStepId={visibleContainer.status}
               orientation="horizontal"
             />
           </div>
 
           {/* Capacity Progress Bar */}
-          <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--panel-bg, #FFFFFF)', border: '1px solid var(--border, #E5E7EB)'}}>
+          <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--panel)', border: '1px solid var(--border)'}}>
             <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px'}}>
-              <p style={{fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text-secondary, #6B7280)'}}>
+              <p className="text-[0.8125rem]" style={{fontWeight: 600, color: 'var(--text-secondary)'}}>
                 Cargo Loading Capacity
               </p>
-              <p style={{fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text-primary, #111827)'}}>
-                {container.currentCount} / {container.maxCapacity} ({capacityPercent}%)
+              <p className="text-[0.8125rem]" style={{fontWeight: 700, color: 'var(--text-primary)'}}>
+                {visibleContainer.currentCount} / {visibleContainer.maxCapacity} ({capacityPercent}%)
               </p>
             </div>
-            <div style={{height: 8, borderRadius: '32px', backgroundColor: 'var(--background, #F3F4F6)'}} className="relative h-1.5 w-full overflow-hidden rounded-full bg-[var(--border)]" role="progressbar" aria-valuenow={capacityPercent} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full" style={{ width: `${capacityPercent}%`, backgroundColor: 'var(--accent-gold)' }} /></div>
+            <div style={{height: 8, borderRadius: '32px', backgroundColor: 'var(--background)'}} className="relative h-1.5 w-full overflow-hidden rounded-full bg-[var(--border)]" role="progressbar" aria-valuenow={capacityPercent} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full" style={{ width: `${capacityPercent}%`, backgroundColor: 'var(--accent-gold)' }} /></div>
           </div>
 
           {/* Quick Metrics Grid */}
           <div style={{display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px'}}>
-            <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background, #F9FAFB)', border: '1px solid var(--border, #E5E7EB)'}}>
-              <div style={{display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary, #6B7280)', marginBottom: '4px'}}>
+            <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)'}}>
+              <div style={{display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary)', marginBottom: '4px'}}>
                 <Ship className="w-4 h-4 text-amber-600" />
                 <span style={{fontWeight: 600}} className="text-[0.75rem]">Vessel</span>
               </div>
-              <p style={{whiteSpace: 'nowrap', fontWeight: 700, fontSize: '0.9375rem', color: 'var(--text-primary, #111827)'}} className="truncate">
-                {container.vesselName || 'Unassigned'}
+              <p className="truncate text-[0.9375rem]" style={{whiteSpace: 'nowrap', fontWeight: 700, color: 'var(--text-primary)'}}>
+                {visibleContainer.vesselName || 'Unassigned'}
               </p>
             </div>
 
-            <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background, #F9FAFB)', border: '1px solid var(--border, #E5E7EB)'}}>
-              <div style={{display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary, #6B7280)', marginBottom: '4px'}}>
+            <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)'}}>
+              <div style={{display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary)', marginBottom: '4px'}}>
                 <MapPin className="w-4 h-4 text-emerald-600" />
                 <span style={{fontWeight: 600}} className="text-[0.75rem]">Destination Port</span>
               </div>
-              <p style={{whiteSpace: 'nowrap', fontWeight: 700, fontSize: '0.9375rem', color: 'var(--text-primary, #111827)'}} className="truncate">
-                {container.destinationPort || 'TBD'}
+              <p className="truncate text-[0.9375rem]" style={{whiteSpace: 'nowrap', fontWeight: 700, color: 'var(--text-primary)'}}>
+                {visibleContainer.destinationPort || 'TBD'}
               </p>
             </div>
 
-            <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background, #F9FAFB)', border: '1px solid var(--border, #E5E7EB)'}}>
-              <div style={{display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary, #6B7280)', marginBottom: '4px'}}>
+            <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)'}}>
+              <div style={{display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary)', marginBottom: '4px'}}>
                 <Calendar className="w-4 h-4 text-blue-600" />
                 <span style={{fontWeight: 600}} className="text-[0.75rem]">ETA</span>
               </div>
-              <p style={{whiteSpace: 'nowrap', fontWeight: 700, fontSize: '0.9375rem', color: 'var(--text-primary, #111827)'}} className="truncate">
-                {container.estimatedArrival ? new Date(container.estimatedArrival).toLocaleDateString() : 'Pending'}
+              <p className="truncate text-[0.9375rem]" style={{whiteSpace: 'nowrap', fontWeight: 700, color: 'var(--text-primary)'}}>
+                {visibleContainer.estimatedArrival ? new Date(visibleContainer.estimatedArrival).toLocaleDateString() : 'Pending'}
               </p>
             </div>
 
-            <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background, #F9FAFB)', border: '1px solid var(--border, #E5E7EB)'}}>
-              <div style={{display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary, #6B7280)', marginBottom: '4px'}}>
+            <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)'}}>
+              <div style={{display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--text-secondary)', marginBottom: '4px'}}>
                 <Layers className="w-4 h-4 text-purple-600" />
                 <span style={{fontWeight: 600}} className="text-[0.75rem]">Manifest Items</span>
               </div>
-              <p style={{fontWeight: 700, fontSize: '0.9375rem', color: 'var(--text-primary, #111827)'}}>
-                {container._count?.shipments ?? container.shipments?.length ?? 0} Vehicles
+              <p className="text-[0.9375rem]" style={{fontWeight: 700, color: 'var(--text-primary)'}}>
+                {visibleContainer._count?.shipments ?? visibleContainer.shipments?.length ?? 0} Vehicles
               </p>
             </div>
           </div>
 
           {/* Manifest Preview List */}
-          {container.shipments && container.shipments.length > 0 && (
+          {visibleContainer.shipments && visibleContainer.shipments.length > 0 && (
             <div style={{display: 'flex', flexDirection: 'column', gap: '12px'}}>
               <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
-                <p style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary, #111827)'}}>
-                  Loaded Cargo Manifest ({container.shipments.length})
+                <p className="text-sm" style={{fontWeight: 700, color: 'var(--text-primary)'}}>
+                  Loaded Cargo Manifest ({visibleContainer.shipments.length})
                 </p>
                 <Link
-                  href={`/dashboard/containers/${container.id}?tab=cargo`}
+                  href={`/dashboard/containers/${visibleContainer.id}?tab=cargo`}
                   onClick={onClose}
-                  style={{ fontSize: '0.75rem', color: 'var(--accent-gold-text, #8D7A1F)', fontWeight: 600, textDecoration: 'underline', textDecorationColor: 'var(--accent-gold)' }}
+                  className="text-xs"
+                  style={{ color: 'var(--accent-gold-text)', fontWeight: 600, textDecoration: 'underline', textDecorationColor: 'var(--accent-gold)' }}
                 >
                   View All &rarr;
                 </Link>
               </div>
 
               <div style={{display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: 220, overflowY: 'auto'}}>
-                {container.shipments.map((shipment) => (
-                  <div key={shipment.id} style={{padding: '12px', borderRadius: '12px', border: '1px solid var(--border, #E5E7EB)', backgroundColor: 'var(--background, #F9FAFB)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', transition: 'all 150ms ease'}}>
+                {visibleContainer.shipments.map((shipment) => (
+                  <div key={shipment.id} style={{padding: '12px', borderRadius: '12px', border: '1px solid var(--border)', backgroundColor: 'var(--background)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', transition: 'all 150ms ease'}}>
                     <div style={{minWidth: 0}}>
-                      <p style={{whiteSpace: 'nowrap', fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text-primary, #111827)'}} className="truncate">
+                      <p className="truncate text-[0.8125rem]" style={{whiteSpace: 'nowrap', fontWeight: 700, color: 'var(--text-primary)'}}>
                         {[shipment.vehicleYear, shipment.vehicleMake, shipment.vehicleModel].filter(Boolean).join(' ') || 'Vehicle'}
                       </p>
                       {shipment.vehicleVIN && (

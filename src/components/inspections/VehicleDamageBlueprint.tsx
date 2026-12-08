@@ -229,7 +229,7 @@ export default function VehicleDamageBlueprint({
 
         {!readOnly && !isGridItem && (
           <div className="absolute top-2.5 right-3 z-10 hidden sm:flex items-center gap-1.5 text-[11px] text-slate-400 bg-slate-900/80 px-2.5 py-1 rounded-md border border-slate-700/60 pointer-events-none">
-            <Sparkles className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
+            <Sparkles className="w-3.5 h-3.5 text-[var(--accent-gold-text)]" />
             <span>Tap anywhere to mark damage</span>
           </div>
         )}
@@ -446,7 +446,7 @@ export default function VehicleDamageBlueprint({
 
       {/* Pin Hover / Preview Tooltip Drawer */}
       {hoveredMarker && (
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3 shadow-md transition-all flex items-center justify-between gap-3">
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--panel)] p-3 shadow-md transition-all flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div
               className="flex items-center justify-center w-7 h-7 rounded-full text-white text-xs font-bold shrink-0"
@@ -486,7 +486,7 @@ export default function VehicleDamageBlueprint({
               </span>
             )}
             {hoveredMarker.estimatedCost && hoveredMarker.estimatedCost > 0 && (
-              <span className="text-xs font-bold text-[var(--accent-gold)]">
+              <span className="text-xs font-bold text-[var(--accent-gold-text)]">
                 ${hoveredMarker.estimatedCost.toFixed(2)}
               </span>
             )}

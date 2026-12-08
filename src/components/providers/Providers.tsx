@@ -5,12 +5,12 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { useState } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import { SiteBrandingProvider } from './SiteBrandingProvider';
-import { JxThemeSync } from './JxThemeSync';
+
 import { Toaster } from 'sonner';
 import { CommandPaletteProvider } from './CommandPaletteProvider';
 import i18n from '@/lib/i18n';
 
-import { JXThemeProvider } from '@jacxishippingorg/jx-ui-react';
+import { JXThemeProvider } from '@/components/design-system/JxCompat';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -32,8 +32,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <JXThemeProvider defaultMode="light" storageKey="jacxi-jxui-mode">
-      <JxThemeSync />
+    <JXThemeProvider defaultMode="light" storageKey="jacxi-theme-mode">
       <SiteBrandingProvider>
           <I18nextProvider i18n={i18n}>
             <QueryClientProvider client={queryClient}>
