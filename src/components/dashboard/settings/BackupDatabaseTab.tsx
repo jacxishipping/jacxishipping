@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { DashboardGrid, DashboardPanel } from '@/components/dashboard/DashboardSurface';
 import { Button, Modal, StatusBadge, toast } from '@/components/design-system';
+import { DataTable } from '@/components/ui/DataTable';
 import { motion } from 'framer-motion';
 
 interface BackupCategory {
@@ -692,67 +693,68 @@ export function BackupDatabaseTab() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr className="border-b border-[var(--border)] text-[var(--text-secondary)] uppercase tracking-wider text-[11px]">
-                  <th className="py-2.5 px-3">Backup File</th>
-                  <th className="py-2.5 px-3">Date & Time</th>
-                  <th className="py-2.5 px-3">Scope</th>
-                  <th className="py-2.5 px-3">Size</th>
-                  <th className="py-2.5 px-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--border)]">
-                {storedBackups.map((b) => (
-                  <tr key={b.filename} className="hover:bg-[var(--background)]/40 transition-colors">
-                    <td className="py-3 px-3 font-mono font-semibold text-[var(--text-primary)]">
-                      <div className="flex items-center gap-2">
-                        <FileJson className="w-4 h-4 text-[var(--accent-gold-text)] shrink-0" />
-                        <span className="truncate max-w-xs">{b.filename}</span>
-                      </div>
-                    </td>
-                    <td className="py-3 px-3 text-[var(--text-secondary)]">
-                      {new Date(b.timestamp).toLocaleString()}
-                    </td>
-                    <td className="py-3 px-3">
-                      <span style={{height: 20, fontSize: '10px', backgroundColor: b.scope === 'full' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(245, 158, 11, 0.1)', color: b.scope === 'full' ? '#10B981' : '#F59E0B', fontWeight: 600}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{b.scope === 'full' ? 'Full Backup' : 'Custom'}</span>
-                    </td>
-                    <td className="py-3 px-3 text-[var(--text-secondary)] font-mono">
-                      {b.sizeFormatted}
-                    </td>
-                    <td className="py-3 px-3 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          href={`/api/settings/backup/download?filename=${encodeURIComponent(b.filename)}`}
-                          icon={<Download className="w-3.5 h-3.5" />}
-                        >
-                          Download
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleInspectStoredBackup(b)}
-                          icon={<RotateCcw className="w-3.5 h-3.5 text-[var(--accent-gold-text)]" />}
-                        >
-                          Restore
-                        </Button>
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteBackup(b.filename)}
-                          disabled={deletingFilename === b.filename}
-                          title="Delete backup"
-                          className="p-1.5 rounded text-[var(--text-secondary)] hover:text-red-500 hover:bg-red-500/10 transition-colors"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <DataTable
+              data={storedBackups}
+              keyField="filename"
+              showToolbar={false}
+              zebraStripes={false}
+              enableColumnVisibility={false}
+              columns={[
+                {
+                  key: 'filename',
+                  header: 'Backup File',
+                  render: (_, b) => (
+                    <div className="flex items-center gap-2 font-mono font-semibold text-[var(--text-primary)]">
+                      <FileJson className="h-4 w-4 shrink-0 text-[var(--accent-gold-text)]" />
+                      <span className="max-w-xs truncate">{b.filename}</span>
+                    </div>
+                  ),
+                },
+                { key: 'timestamp', header: 'Date & Time', render: (_, b) => <span className="text-[var(--text-secondary)]">{new Date(b.timestamp).toLocaleString()}</span> },
+                {
+                  key: 'scope',
+                  header: 'Scope',
+                  render: (_, b) => (
+                    <span
+                      className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--background)] px-2 py-0.5 text-[0.6875rem] font-medium"
+                      style={{ height: 20, fontSize: '10px', backgroundColor: b.scope === 'full' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(245, 158, 11, 0.1)', color: b.scope === 'full' ? '#10B981' : '#F59E0B', fontWeight: 600 }}
+                    >
+                      {b.scope === 'full' ? 'Full Backup' : 'Custom'}
+                    </span>
+                  ),
+                },
+                { key: 'sizeFormatted', header: 'Size', render: (_, b) => <span className="font-mono text-[var(--text-secondary)]">{b.sizeFormatted}</span> },
+              ]}
+              renderRowActions={(b) => (
+                <div className="flex items-center justify-end gap-1.5">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    href={`/api/settings/backup/download?filename=${encodeURIComponent(b.filename)}`}
+                    icon={<Download className="h-3.5 w-3.5" />}
+                  >
+                    Download
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => handleInspectStoredBackup(b)}
+                    icon={<RotateCcw className="h-3.5 w-3.5 text-[var(--accent-gold-text)]" />}
+                  >
+                    Restore
+                  </Button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteBackup(b.filename)}
+                    disabled={deletingFilename === b.filename}
+                    title="Delete backup"
+                    className="rounded p-1.5 text-[var(--text-secondary)] transition-colors hover:bg-red-500/10 hover:text-red-500"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
+            />
           </div>
         )}
       </DashboardPanel>

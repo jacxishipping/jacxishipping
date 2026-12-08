@@ -7,6 +7,7 @@ import { Building2, CheckCircle2, Clock3, ExternalLink, Search, Undo2 } from 'lu
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
 import { PageHeader, Button, EmptyState, FormField, toast } from '@/components/design-system';
+import { DataTable } from '@/components/ui/DataTable';
 
 type GetpassShipment = {
   id: string;
@@ -197,92 +198,106 @@ export default function CompanyGetpassesPage() {
                 description="Try a different search or state filter, or start a getpass from a shipment."
               />
             ) : (
-              <div className="overflow-x-auto">
-                {/* Round 3 C-3: DataTable density — px-4/py-3 cells, panel
-                    header row, divide-y body (was px-3/py-4 + raw table). */}
-                <table className="min-w-full text-left text-sm">
-                  <thead className="bg-[var(--panel)] border-b border-[var(--border)] whitespace-nowrap">
-                    <tr>
-                      <th className="px-4 py-3 text-sm font-semibold text-[var(--text-primary)]">Shipment</th>
-                      <th className="px-4 py-3 text-sm font-semibold text-[var(--text-primary)]">Shipping Company</th>
-                      <th className="px-4 py-3 text-sm font-semibold text-[var(--text-primary)]">Container</th>
-                      <th className="px-4 py-3 text-sm font-semibold text-[var(--text-primary)]">Expenses</th>
-                      <th className="px-4 py-3 text-sm font-semibold text-[var(--text-primary)]">Company Payment</th>
-                      <th className="px-4 py-3 text-sm font-semibold text-[var(--text-primary)]">Getpass</th>
-                      <th className="px-4 py-3 text-sm font-semibold text-[var(--text-primary)] text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--border)]">
-                    {shipments.map((shipment) => (
-                      <tr key={shipment.id}>
-                        <td className="px-4 py-3">
-                          <p className="font-semibold text-[var(--text-primary)]">{formatVehicle(shipment)}</p>
-                          <p className="mt-1 text-xs text-[var(--text-secondary)]">VIN: {shipment.vehicleVIN || 'Not recorded'}</p>
-                        </td>
-                        <td className="px-4 py-3">
-                          <div className="flex items-center gap-2 text-[var(--text-primary)]">
-                            <Building2 className="h-4 w-4 text-[var(--accent-gold-text)]" />
-                            <span>{shipment.shippingCompany?.name || 'Not assigned'}</span>
-                          </div>
-                        </td>
-                        <td className="px-4 py-3 text-[var(--text-primary)]">{shipment.container?.containerNumber || 'Not assigned'}</td>
-                        <td className="px-4 py-3">
-                          <p className="font-semibold text-[var(--text-primary)]">{formatMoney(shipment.expenses.total)}</p>
-                          <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                            Shipping {formatMoney(shipment.expenses.shipping)} | Dispatch {formatMoney(shipment.expenses.dispatch)} | Transit {formatMoney(shipment.expenses.transit)}
-                          </p>
-                        </td>
-                        <td className="px-4 py-3">
-                          <p className={shipment.companyPayment.status === 'PAID_TO_COMPANY' ? 'font-semibold text-emerald-600' : shipment.companyPayment.status === 'PARTIAL' ? 'font-semibold text-[var(--warning)]' : 'font-semibold text-[var(--text-primary)]'}>
-                            {companyPaymentLabel(shipment.companyPayment.status)}
-                          </p>
-                          <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                            Paid {formatMoney(shipment.companyPayment.paid)} of {formatMoney(shipment.companyPayment.charged)}
-                          </p>
-                        </td>
-                        <td className="px-4 py-3">
-                          <span className="font-mono text-base font-semibold tabular-nums text-[var(--text-primary)]">
-                            {shipment.companyGetpassCompletedAt
-                              ? formatDuration(shipment.companyGetpassDurationSeconds || 0)
-                              : formatElapsedTime(shipment.companyGetpassStartedAt, now)}
-                          </span>
-                          <p className={shipment.companyGetpassCompletedAt ? 'mt-1 text-xs font-semibold text-emerald-600' : 'mt-1 text-xs text-[var(--text-secondary)]'}>
-                            {shipment.companyGetpassCompletedAt ? `Completed ${new Date(shipment.companyGetpassCompletedAt).toLocaleDateString()}` : 'Active'}
-                          </p>
-                        </td>
-                        <td className="px-4 py-3">
-                          <div className="flex justify-end gap-2">
-                            <Button href={`/dashboard/shipments/${shipment.id}?tab=company-getpass`} variant="outline" size="sm" aria-label={`Open ${formatVehicle(shipment)} getpass`}>
-                                <ExternalLink className="h-4 w-4" />
-                              </Button>
-                            {!shipment.companyGetpassCompletedAt && (
-                              <>
-                                <Button
-                                  size="sm"
-                                  onClick={() => void handleComplete(shipment.id)}
-                                  disabled={completingId === shipment.id}
-                                >
-                                  <CheckCircle2 className="mr-2 h-4 w-4" />
-                                  {completingId === shipment.id ? 'Completing...' : 'Complete'}
-                                </Button>
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => void handleUndo(shipment.id)}
-                                  disabled={undoingId === shipment.id}
-                                >
-                                  <Undo2 className="mr-2 h-4 w-4" />
-                                  {undoingId === shipment.id ? 'Undoing...' : 'Undo'}
-                                </Button>
-                              </>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <DataTable
+                data={shipments}
+                keyField="id"
+                showToolbar={false}
+                zebraStripes={false}
+                enableColumnVisibility={false}
+                columns={[
+                  {
+                    key: 'vehicle',
+                    header: 'Shipment',
+                    render: (_, shipment) => (
+                      <>
+                        <p className="font-semibold text-[var(--text-primary)]">{formatVehicle(shipment)}</p>
+                        <p className="mt-1 text-xs text-[var(--text-secondary)]">VIN: {shipment.vehicleVIN || 'Not recorded'}</p>
+                      </>
+                    ),
+                  },
+                  {
+                    key: 'shippingCompany',
+                    header: 'Shipping Company',
+                    render: (_, shipment) => (
+                      <div className="flex items-center gap-2 text-[var(--text-primary)]">
+                        <Building2 className="h-4 w-4 text-[var(--accent-gold-text)]" />
+                        <span>{shipment.shippingCompany?.name || 'Not assigned'}</span>
+                      </div>
+                    ),
+                  },
+                  { key: 'container', header: 'Container', render: (_, shipment) => <span className="text-[var(--text-primary)]">{shipment.container?.containerNumber || 'Not assigned'}</span> },
+                  {
+                    key: 'expenses',
+                    header: 'Expenses',
+                    render: (_, shipment) => (
+                      <>
+                        <p className="font-semibold text-[var(--text-primary)]">{formatMoney(shipment.expenses.total)}</p>
+                        <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                          Shipping {formatMoney(shipment.expenses.shipping)} | Dispatch {formatMoney(shipment.expenses.dispatch)} | Transit {formatMoney(shipment.expenses.transit)}
+                        </p>
+                      </>
+                    ),
+                  },
+                  {
+                    key: 'companyPayment',
+                    header: 'Company Payment',
+                    render: (_, shipment) => (
+                      <>
+                        <p className={shipment.companyPayment.status === 'PAID_TO_COMPANY' ? 'font-semibold text-emerald-600' : shipment.companyPayment.status === 'PARTIAL' ? 'font-semibold text-[var(--warning)]' : 'font-semibold text-[var(--text-primary)]'}>
+                          {companyPaymentLabel(shipment.companyPayment.status)}
+                        </p>
+                        <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                          Paid {formatMoney(shipment.companyPayment.paid)} of {formatMoney(shipment.companyPayment.charged)}
+                        </p>
+                      </>
+                    ),
+                  },
+                  {
+                    key: 'companyGetpassCompletedAt',
+                    header: 'Getpass',
+                    render: (_, shipment) => (
+                      <>
+                        <span className="font-mono text-base font-semibold tabular-nums text-[var(--text-primary)]">
+                          {shipment.companyGetpassCompletedAt
+                            ? formatDuration(shipment.companyGetpassDurationSeconds || 0)
+                            : formatElapsedTime(shipment.companyGetpassStartedAt, now)}
+                        </span>
+                        <p className={shipment.companyGetpassCompletedAt ? 'mt-1 text-xs font-semibold text-emerald-600' : 'mt-1 text-xs text-[var(--text-secondary)]'}>
+                          {shipment.companyGetpassCompletedAt ? `Completed ${new Date(shipment.companyGetpassCompletedAt).toLocaleDateString()}` : 'Active'}
+                        </p>
+                      </>
+                    ),
+                  },
+                ]}
+                renderRowActions={(shipment) => (
+                  <div className="flex justify-end gap-2">
+                    <Button href={`/dashboard/shipments/${shipment.id}?tab=company-getpass`} variant="outline" size="sm" aria-label={`Open ${formatVehicle(shipment)} getpass`}>
+                      <ExternalLink className="h-4 w-4" />
+                    </Button>
+                    {!shipment.companyGetpassCompletedAt && (
+                      <>
+                        <Button
+                          size="sm"
+                          onClick={() => void handleComplete(shipment.id)}
+                          disabled={completingId === shipment.id}
+                        >
+                          <CheckCircle2 className="mr-2 h-4 w-4" />
+                          {completingId === shipment.id ? 'Completing...' : 'Complete'}
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => void handleUndo(shipment.id)}
+                          disabled={undoingId === shipment.id}
+                        >
+                          <Undo2 className="mr-2 h-4 w-4" />
+                          {undoingId === shipment.id ? 'Undoing...' : 'Undo'}
+                        </Button>
+                      </>
+                    )}
+                  </div>
+                )}
+              />
             )}
           </div>
         </section>

@@ -30,6 +30,7 @@ import {
   Modal,
   FormField,
 } from '@/components/design-system';
+import { DataTable } from '@/components/ui/DataTable';
 import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { hasPermission } from '@/lib/rbac';
@@ -429,142 +430,113 @@ export default function LedgerTransfersPage() {
             </div>
           </div>
           <div className="min-w-0 overflow-x-auto">
-            <table className="w-full text-left border-collapse text-sm">
-              <thead>
-                <tr className="border-b border-border bg-muted/40 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                  <th className="py-3 px-4">Transfer #</th>
-                  <th className="py-3 px-4">Type</th>
-                  <th className="py-3 px-4">From (Source)</th>
-                  <th className="py-3 px-4">To (Destination)</th>
-                  <th className="py-3 px-4 text-right">Amount</th>
-                  <th className="py-3 px-4">Date</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {isLoading ? (
-                  <tr>
-                    <td colSpan={8} className="py-8 text-center text-muted-foreground">
-                      <div className="flex items-center justify-center gap-2">
-                        <RefreshCw className="w-4 h-4 animate-spin text-[var(--accent-gold-text)]" />
-                        Loading transfer history...
+            {isLoading ? (
+              <div className="flex items-center justify-center gap-2 py-8 text-sm text-[var(--text-secondary)]">
+                <RefreshCw className="h-4 w-4 animate-spin text-[var(--accent-gold-text)]" />
+                Loading transfer history...
+              </div>
+            ) : loadError ? (
+              <div className="flex flex-col items-center justify-center gap-2 py-12 text-center text-[var(--text-secondary)]">
+                <AlertTriangle className="h-8 w-8 text-[var(--error)]" />
+                <p className="font-medium text-[var(--text-primary)]">Couldn&apos;t load transfers</p>
+                <p className="max-w-sm text-xs">
+                  The transfer list failed to load ({loadError}). Your transfers
+                  are still there — this is a loading failure, not an empty list.
+                </p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-2"
+                  icon={<RotateCcw className="w-4 h-4" />}
+                  onClick={() => fetchTransfers()}
+                >
+                  Retry
+                </Button>
+              </div>
+            ) : (
+              <DataTable
+                data={transfers}
+                keyField="id"
+                showToolbar={false}
+                zebraStripes={false}
+                enableColumnVisibility={false}
+                columns={[
+                  {
+                    key: 'transferNumber',
+                    header: 'Transfer #',
+                    render: (_, t) => (
+                      <div className="flex flex-col font-mono font-medium text-[var(--text-primary)]">
+                        <span>{t.transferNumber}</span>
+                        {t.reference && <span className="text-xs text-[var(--text-secondary)]">Ref: {t.reference}</span>}
                       </div>
-                    </td>
-                  </tr>
-                ) : loadError ? (
-                  <tr>
-                    <td colSpan={8} className="py-12 text-center text-muted-foreground">
-                      <div className="flex flex-col items-center justify-center gap-2">
-                        <AlertTriangle className="w-8 h-8 text-[var(--error)]" />
-                        <p className="font-medium text-foreground">Couldn&apos;t load transfers</p>
-                        <p className="text-xs max-w-sm">
-                          The transfer list failed to load ({loadError}). Your transfers
-                          are still there — this is a loading failure, not an empty list.
-                        </p>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="mt-2"
-                          icon={<RotateCcw className="w-4 h-4" />}
-                          onClick={() => fetchTransfers()}
-                        >
-                          Retry
-                        </Button>
+                    ),
+                  },
+                  { key: 'transferType', header: 'Type', render: (_, t) => getTypeBadge(t.transferType) },
+                  {
+                    key: 'sourceType',
+                    header: 'From (Source)',
+                    render: (_, t) => (
+                      <div className="flex items-center gap-1.5 font-medium text-[var(--text-primary)]">
+                        {t.sourceType === 'USER' ? <User className="h-3.5 w-3.5 shrink-0 text-blue-400" /> : <Building2 className="h-3.5 w-3.5 shrink-0 text-amber-400" />}
+                        <span className="max-w-[150px] truncate">{getSourceDisplayName(t)}</span>
                       </div>
-                    </td>
-                  </tr>
-                ) : transfers.length === 0 ? (
-                  <tr>
-                    <td colSpan={8} className="py-12 text-center text-muted-foreground">
-                      <div className="flex flex-col items-center justify-center gap-2">
-                        <ArrowLeftRight className="w-8 h-8 text-muted-foreground/40" />
-                        <p className="font-medium text-foreground">No ledger transfers found</p>
-                        <p className="text-xs">Create your first inter-ledger transfer to move funds seamlessly.</p>
+                    ),
+                  },
+                  {
+                    key: 'destType',
+                    header: 'To (Destination)',
+                    render: (_, t) => (
+                      <div className="flex items-center gap-1.5 font-medium text-[var(--text-primary)]">
+                        {t.destType === 'USER' ? <User className="h-3.5 w-3.5 shrink-0 text-blue-400" /> : <Building2 className="h-3.5 w-3.5 shrink-0 text-amber-400" />}
+                        <span className="max-w-[150px] truncate">{getDestDisplayName(t)}</span>
                       </div>
-                    </td>
-                  </tr>
-                ) : (
-                  transfers.map((t) => (
-                    <tr key={t.id} className="hover:bg-muted/30 transition-colors">
-                      <td className="py-3 px-4 font-mono font-medium text-foreground">
-                        <div className="flex flex-col">
-                          <span>{t.transferNumber}</span>
-                          {t.reference && (
-                            <span className="text-xs text-muted-foreground">Ref: {t.reference}</span>
-                          )}
-                        </div>
-                      </td>
-                      <td className="py-3 px-4">{getTypeBadge(t.transferType)}</td>
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-1.5 font-medium text-foreground">
-                          {t.sourceType === 'USER' ? (
-                            <User className="w-3.5 h-3.5 text-blue-400 shrink-0" />
-                          ) : (
-                            <Building2 className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                          )}
-                          <span className="truncate max-w-[150px]">{getSourceDisplayName(t)}</span>
-                        </div>
-                      </td>
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-1.5 font-medium text-foreground">
-                          {t.destType === 'USER' ? (
-                            <User className="w-3.5 h-3.5 text-blue-400 shrink-0" />
-                          ) : (
-                            <Building2 className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                          )}
-                          <span className="truncate max-w-[150px]">{getDestDisplayName(t)}</span>
-                        </div>
-                      </td>
-                      <td className="py-3 px-4 text-right font-bold text-foreground">
-                        {formatCurrency(t.amount)}
-                      </td>
-                      <td className="py-3 px-4 text-xs text-muted-foreground whitespace-nowrap">
-                        {new Date(t.transferDate).toLocaleDateString()}
-                      </td>
-                      <td className="py-3 px-4">
-                        {t.status === 'COMPLETED' ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400">
-                            <CheckCircle2 className="w-3 h-3" /> Completed
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-red-500/10 text-red-400">
-                            <XCircle className="w-3 h-3" /> Cancelled
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <button
-                            onClick={() => {
-                              setSelectedTransfer(t);
-                              setIsDetailsOpen(true);
-                            }}
-                            className="p-1.5 rounded-lg border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-                            title="View Transfer Details"
-                          >
-                            <Eye className="w-3.5 h-3.5" />
-                          </button>
-                          {t.status === 'COMPLETED' &&
-                            hasPermission(session?.user?.role, 'finance:manage') && (
-                              <button
-                                onClick={() => {
-                                  setSelectedTransfer(t);
-                                  setIsCancelConfirmOpen(true);
-                                }}
-                                className="p-1.5 rounded-lg border border-red-500/30 text-red-400 hover:bg-red-500/10 transition-colors"
-                                title="Reverse / Cancel Transfer"
-                              >
-                                <RotateCcw className="w-3.5 h-3.5" />
-                              </button>
-                            )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))
+                    ),
+                  },
+                  { key: 'amount', header: 'Amount', align: 'right', render: (_, t) => <span className="font-bold text-[var(--text-primary)]">{formatCurrency(t.amount)}</span> },
+                  { key: 'transferDate', header: 'Date', render: (_, t) => <span className="whitespace-nowrap text-xs text-[var(--text-secondary)]">{new Date(t.transferDate).toLocaleDateString()}</span> },
+                  {
+                    key: 'status',
+                    header: 'Status',
+                    render: (_, t) =>
+                      t.status === 'COMPLETED' ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-400">
+                          <CheckCircle2 className="h-3 w-3" /> Completed
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-red-500/10 px-2 py-0.5 text-xs font-semibold text-red-400">
+                          <XCircle className="h-3 w-3" /> Cancelled
+                        </span>
+                      ),
+                  },
+                ]}
+                renderRowActions={(t) => (
+                  <div className="flex items-center justify-end gap-1.5">
+                    <button
+                      onClick={() => {
+                        setSelectedTransfer(t);
+                        setIsDetailsOpen(true);
+                      }}
+                      className="rounded-lg border border-[var(--border)] p-1.5 text-[var(--text-secondary)] transition-colors hover:bg-[var(--background)] hover:text-[var(--text-primary)]"
+                      title="View Transfer Details"
+                    >
+                      <Eye className="h-3.5 w-3.5" />
+                    </button>
+                    {t.status === 'COMPLETED' && hasPermission(session?.user?.role, 'finance:manage') && (
+                      <button
+                        onClick={() => {
+                          setSelectedTransfer(t);
+                          setIsCancelConfirmOpen(true);
+                        }}
+                        className="rounded-lg border border-red-500/30 p-1.5 text-red-400 transition-colors hover:bg-red-500/10"
+                        title="Reverse / Cancel Transfer"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
                 )}
-              </tbody>
-            </table>
+              />
+            )}
           </div>
         </section>
 

@@ -581,52 +581,57 @@ export default function BankingFinancePage() {
                     Preview Rows
                   </JXBox>
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, maxHeight: '320px', overflow: 'auto'}}>
-                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.875rem' }}>
-                      <thead>
-                        <tr style={{ background: 'var(--panel)', borderBottom: '1px solid var(--border)' }}>
-                          <th style={{ textAlign: 'left', padding: '10px 12px' }}>Date</th>
-                          <th style={{ textAlign: 'left', padding: '10px 12px' }}>Description</th>
-                          <th style={{ textAlign: 'left', padding: '10px 12px' }}>Status</th>
-                          <th style={{ textAlign: 'right', padding: '10px 12px' }}>Amount</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {importPreview.rows.map((row, index) => (
-                          <tr key={`${row.transactionDate}-${row.description}-${index}`} style={{ borderBottom: '1px solid var(--border)' }}>
-                            <td style={{ padding: '10px 12px', verticalAlign: 'top' }}>{new Date(`${row.transactionDate}T00:00:00`).toLocaleDateString()}</td>
-                            <td style={{ padding: '10px 12px', verticalAlign: 'top' }}>
-                              <div style={{ fontWeight: 600 }}>{row.description}</div>
-                              <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+                    <DataTable
+                      data={importPreview.rows.map((row, index) => ({ ...row, rowKey: `${row.transactionDate}-${row.description}-${index}` }))}
+                      keyField="rowKey"
+                      showToolbar={false}
+                      zebraStripes={false}
+                      enableColumnVisibility={false}
+                      columns={[
+                        { key: 'transactionDate', header: 'Date', render: (_, row) => new Date(`${row.transactionDate}T00:00:00`).toLocaleDateString() },
+                        {
+                          key: 'description',
+                          header: 'Description',
+                          render: (_, row) => (
+                            <>
+                              <div className="font-semibold">{row.description}</div>
+                              <div className="mt-1 text-xs text-[var(--text-secondary)]">
                                 {row.reference ? `Ref: ${row.reference}` : 'No reference'}{row.notes ? ` • ${row.notes}` : ''}
                               </div>
-                            </td>
-                            <td style={{ padding: '10px 12px', verticalAlign: 'top' }}>
-                              <span
-                                style={{
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  padding: '4px 8px',
-                                  borderRadius: 999,
-                                  fontSize: '0.75rem',
-                                  fontWeight: 700,
-                                  background: row.isDuplicate ? 'var(--warning-light)' : 'var(--success-light)',
-                                  color: row.isDuplicate ? 'var(--warning-dark)' : 'var(--success-dark)',
-                                }}
-                              >
-                                {row.isDuplicate
-                                  ? row.duplicateReason === 'ALREADY_IMPORTED'
-                                    ? 'Already Imported'
-                                    : 'Duplicate In File'
-                                  : 'Will Import'}
-                              </span>
-                            </td>
-                            <td style={{ padding: '10px 12px', verticalAlign: 'top', textAlign: 'right', color: row.type === 'DEBIT' ? 'var(--error)' : 'var(--success)', fontWeight: 700 }}>
+                            </>
+                          ),
+                        },
+                        {
+                          key: 'isDuplicate',
+                          header: 'Status',
+                          render: (_, row) => (
+                            <span
+                              className="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold"
+                              style={{
+                                background: row.isDuplicate ? 'var(--warning-light)' : 'var(--success-light)',
+                                color: row.isDuplicate ? 'var(--warning-dark)' : 'var(--success-dark)',
+                              }}
+                            >
+                              {row.isDuplicate
+                                ? row.duplicateReason === 'ALREADY_IMPORTED'
+                                  ? 'Already Imported'
+                                  : 'Duplicate In File'
+                                : 'Will Import'}
+                            </span>
+                          ),
+                        },
+                        {
+                          key: 'amount',
+                          header: 'Amount',
+                          align: 'right',
+                          render: (_, row) => (
+                            <span className="font-bold" style={{ color: row.type === 'DEBIT' ? 'var(--error)' : 'var(--success)' }}>
                               {row.type === 'DEBIT' ? '−' : '+'}{formatCurrency(row.amount)}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                            </span>
+                          ),
+                        },
+                      ]}
+                    />
                   </JXBox>
                 </JXBox>
               </JXBox>
