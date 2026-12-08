@@ -1097,14 +1097,14 @@ export default function NewShipmentPage() {
 									<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px', paddingTop: '32px', paddingBottom: '32px'}}>
 										{uploadingFiles.size > 0 ? (
 											<>
-												<Loader2 style={{ color: 'var(--accent-gold)' }} className="text-[40px] animate-spin" />
+												<Loader2 className="text-[40px] animate-spin text-[var(--accent-gold-text)]" />
 												<p className="text-sm leading-relaxed" style={{color: 'var(--text-secondary)'}}>
 													Uploading {uploadingFiles.size} photo{uploadingFiles.size !== 1 ? 's' : ''}...
 												</p>
 											</>
 										) : (
 											<>
-												<Upload style={{ color: 'var(--accent-gold)' }} className="text-[40px]" />
+												<Upload className="text-[40px] text-[var(--accent-gold-text)]" />
 												<p className="text-sm leading-relaxed" style={{fontWeight: 500, color: 'var(--text-primary)'}}>
 													Click to upload vehicle photos
 												</p>
