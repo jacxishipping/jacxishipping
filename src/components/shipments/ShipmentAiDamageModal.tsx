@@ -707,7 +707,7 @@ export default function ShipmentAiDamageModal({
                           </span>
                         </div>
 
-                        <div className="text-right font-bold text-sm text-[var(--accent-gold)]">
+                        <div className="text-right font-bold text-sm text-[var(--accent-gold-text)]">
                           Est. Repair: ${selectedDamage.estimatedCost.toFixed(2)}
                         </div>
                       </div>

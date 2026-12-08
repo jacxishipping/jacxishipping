@@ -120,8 +120,8 @@ export default function InvoicePreviewModal({
       >
         {/* Left: Invoice Identity & Badges */}
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-[rgba(var(--accent-gold-rgb),0.12)] border border-[rgba(var(--accent-gold-rgb),0.3)] flex items-center justify-center text-[var(--accent-gold)] shrink-0">
-            <Receipt className="w-5 h-5 text-[var(--accent-gold)]" />
+          <div className="w-10 h-10 rounded-xl bg-[rgba(var(--accent-gold-rgb),0.12)] border border-[rgba(var(--accent-gold-rgb),0.3)] flex items-center justify-center text-[var(--accent-gold-text)] shrink-0">
+            <Receipt className="w-5 h-5 text-[var(--accent-gold-text)]" />
           </div>
 
           <div className="min-w-0">
@@ -150,7 +150,7 @@ export default function InvoicePreviewModal({
               {totalAmount !== undefined && totalAmount !== null && (
                 <>
                   <span>•</span>
-                  <span className="font-semibold text-[var(--accent-gold)]">
+                  <span className="font-semibold text-[var(--accent-gold-text)]">
                     Total: <strong className="font-mono text-sm">{formatCurrency(totalAmount)}</strong>
                   </span>
                 </>
@@ -168,7 +168,7 @@ export default function InvoicePreviewModal({
             className="p-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1.5 text-xs font-semibold"
             title="Print Official Invoice"
           >
-            <Printer className="w-4 h-4 text-[var(--accent-gold)]" />
+            <Printer className="w-4 h-4 text-[var(--accent-gold-text)]" />
             <span className="hidden sm:inline">Print</span>
           </button>
 

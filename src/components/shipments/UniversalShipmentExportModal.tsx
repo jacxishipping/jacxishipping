@@ -567,7 +567,7 @@ export function UniversalShipmentExportModal() {
             className="w-full flex items-center justify-between p-3 text-left hover:bg-[rgba(var(--text-primary-rgb),0.02)] transition-colors"
           >
             <div className="flex items-center gap-2">
-              <SlidersHorizontal className="w-4 h-4 text-[var(--accent-gold)]" />
+              <SlidersHorizontal className="w-4 h-4 text-[var(--accent-gold-text)]" />
               <span className="text-xs font-bold text-[var(--text-primary)]">
                 Customize Columns
               </span>
@@ -588,7 +588,7 @@ export function UniversalShipmentExportModal() {
                   <button
                     type="button"
                     onClick={handleSelectAllColumns}
-                    className="text-[10px] font-bold text-[var(--accent-gold)] hover:underline"
+                    className="text-[10px] font-bold text-[var(--accent-gold-text)] hover:underline"
                   >
                     Select All
                   </button>

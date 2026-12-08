@@ -169,13 +169,13 @@ export default function DocumentPreviewModal({
       >
         {/* Left: Document Info & Badges */}
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-[rgba(var(--accent-gold-rgb),0.12)] border border-[rgba(var(--accent-gold-rgb),0.3)] flex items-center justify-center text-[var(--accent-gold)] shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-[rgba(var(--accent-gold-rgb),0.12)] border border-[rgba(var(--accent-gold-rgb),0.3)] flex items-center justify-center text-[var(--accent-gold-text)] shrink-0">
             {isPdf ? (
               <FileText className="w-5 h-5 text-red-500" />
             ) : isImage ? (
               <ImageIcon className="w-5 h-5 text-cyan-600 dark:text-cyan-400" />
             ) : (
-              <FileCheck className="w-5 h-5 text-[var(--accent-gold)]" />
+              <FileCheck className="w-5 h-5 text-[var(--accent-gold-text)]" />
             )}
           </div>
           <div className="min-w-0">
@@ -263,7 +263,7 @@ export default function DocumentPreviewModal({
             onClick={() => setShowMetadata(m => !m)}
             className={`p-2 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors ${
               showMetadata
-                ? 'border-[var(--accent-gold)] bg-[rgba(var(--accent-gold-rgb),0.12)] text-[var(--accent-gold)]'
+                ? 'border-[var(--accent-gold)] bg-[rgba(var(--accent-gold-rgb),0.12)] text-[var(--accent-gold-text)]'
                 : 'border-[var(--border)] bg-[var(--background)] hover:bg-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
             title="Toggle Document Details"
@@ -366,8 +366,8 @@ export default function DocumentPreviewModal({
                 borderColor: 'var(--border)',
               }}
             >
-              <div className="w-16 h-16 rounded-2xl bg-[rgba(var(--accent-gold-rgb),0.12)] border border-[rgba(var(--accent-gold-rgb),0.3)] flex items-center justify-center text-[var(--accent-gold)]">
-                <FileText className="w-8 h-8 text-[var(--accent-gold)]" />
+              <div className="w-16 h-16 rounded-2xl bg-[rgba(var(--accent-gold-rgb),0.12)] border border-[rgba(var(--accent-gold-rgb),0.3)] flex items-center justify-center text-[var(--accent-gold-text)]">
+                <FileText className="w-8 h-8 text-[var(--accent-gold-text)]" />
               </div>
               <div>
                 <h4 className="text-base font-bold text-[var(--text-primary)] break-all">{document.name}</h4>
@@ -410,7 +410,7 @@ export default function DocumentPreviewModal({
           >
             <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
               <h4 className="font-bold text-sm text-[var(--text-primary)] flex items-center gap-1.5">
-                <Info className="w-4 h-4 text-[var(--accent-gold)]" />
+                <Info className="w-4 h-4 text-[var(--accent-gold-text)]" />
                 <span>Document Details</span>
               </h4>
               <button
@@ -432,7 +432,7 @@ export default function DocumentPreviewModal({
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block">Category</span>
                 <div className="mt-1">
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[rgba(var(--accent-gold-rgb),0.12)] text-[var(--accent-gold)] border border-[rgba(var(--accent-gold-rgb),0.25)]">
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[rgba(var(--accent-gold-rgb),0.12)] text-[var(--accent-gold-text)] border border-[rgba(var(--accent-gold-rgb),0.25)]">
                     {document.category.replace(/_/g, ' ')}
                   </span>
                 </div>

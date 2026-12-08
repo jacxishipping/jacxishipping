@@ -182,7 +182,7 @@ export default function ShipmentNextActionPanel(props: ShipmentNextActionPanelPr
     <div className={`rounded-2xl border p-4 ${toneStyles[action.tone]}`}>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex min-w-0 gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--panel)] text-[var(--accent-gold)]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--panel)] text-[var(--accent-gold-text)]">
             {action.icon}
           </div>
           <div className="min-w-0">

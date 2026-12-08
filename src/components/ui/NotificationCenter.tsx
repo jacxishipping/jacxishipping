@@ -145,7 +145,7 @@ export function NotificationCenter() {
       case "ERROR":
         return <AlertCircle className="w-4 h-4 text-[var(--error)]" />;
       default:
-        return <Bell className="w-4 h-4 text-[var(--accent-gold)]" />;
+        return <Bell className="w-4 h-4 text-[var(--accent-gold-text)]" />;
     }
   };
 
@@ -250,7 +250,7 @@ export function NotificationCenter() {
               {unreadCount > 0 && (
                 <button
                   onClick={markAllAsRead}
-                  className="whitespace-nowrap text-xs text-[var(--accent-gold)] hover:underline"
+                  className="whitespace-nowrap text-xs text-[var(--accent-gold-text)] hover:underline"
                 >
                   Mark all read
                 </button>

@@ -75,7 +75,7 @@ export default function KeyboardShortcutHelp() {
       size="lg"
       title={
         <div className="flex items-center gap-3">
-          <Keyboard className="h-5 w-5 text-[var(--accent-gold)]" />
+          <Keyboard className="h-5 w-5 text-[var(--accent-gold-text)]" />
           <h3 className="font-bold text-[var(--text-primary)]">
             Keyboard Shortcuts
           </h3>

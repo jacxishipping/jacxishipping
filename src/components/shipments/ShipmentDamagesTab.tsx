@@ -417,7 +417,7 @@ export default function ShipmentDamagesTab({ damages, shipment, onInspectionUpda
                         )}
 
                         {marker.estimatedCost ? (
-                          <span className="font-bold text-[var(--accent-gold)]">
+                          <span className="font-bold text-[var(--accent-gold-text)]">
                             ${marker.estimatedCost.toFixed(2)}
                           </span>
                         ) : null}

@@ -283,7 +283,7 @@ export default function AddTransitExpenseModal({
 					>
 						<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
 							<div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-								<ArrowRightLeft className="w-4 h-4 text-[var(--accent-gold)]" />
+								<ArrowRightLeft className="w-4 h-4 text-[var(--accent-gold-text)]" />
 								<span>Multi-Currency Conversion</span>
 							</div>
 							<div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>

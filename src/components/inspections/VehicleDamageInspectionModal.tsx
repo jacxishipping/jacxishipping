@@ -475,7 +475,7 @@ export default function VehicleDamageInspectionModal({
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-[var(--accent-gold)]" />
+                    <Sparkles className="w-4 h-4 text-[var(--accent-gold-text)]" />
                     <span>Interactive 2D Vehicle Blueprint</span>
                   </h3>
                   <p className="text-xs text-[var(--text-secondary)]">
@@ -521,7 +521,7 @@ export default function VehicleDamageInspectionModal({
                         'Exterior Body Panel'
                       );
                     }}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-gold)] hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-gold-text)] hover:underline"
                   >
                     <Plus className="w-3.5 h-3.5" /> Add Pin Manually
                   </button>
@@ -579,7 +579,7 @@ export default function VehicleDamageInspectionModal({
                               </span>
                             )}
                             {marker.estimatedCost && (
-                              <span className="text-xs font-semibold text-[var(--accent-gold)]">
+                              <span className="text-xs font-semibold text-[var(--accent-gold-text)]">
                                 ${marker.estimatedCost.toFixed(2)}
                               </span>
                             )}
@@ -805,7 +805,7 @@ export default function VehicleDamageInspectionModal({
               <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4 space-y-4">
                 <div className="flex items-center justify-between border-b border-[var(--border)] pb-2.5">
                   <div className="flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-[var(--accent-gold)]" />
+                    <ShieldCheck className="w-4 h-4 text-[var(--accent-gold-text)]" />
                     <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
                       Yard Custody & Mechanical Intake
                     </h4>
@@ -1013,7 +1013,7 @@ export default function VehicleDamageInspectionModal({
                     id="disclaimer"
                     checked={disclaimerAgreed}
                     onChange={(e) => setDisclaimerAgreed(e.target.checked)}
-                    className="mt-0.5 rounded border-slate-700 text-[var(--accent-gold)] focus:ring-[var(--accent-gold)]"
+                    className="mt-0.5 rounded border-slate-700 text-[var(--accent-gold-text)] focus:ring-[var(--accent-gold)]"
                   />
                   <label htmlFor="disclaimer" className="text-[11px] text-[var(--text-secondary)] leading-tight cursor-pointer">
                     <span className="font-semibold text-[var(--text-primary)]">

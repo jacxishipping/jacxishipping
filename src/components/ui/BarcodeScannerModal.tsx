@@ -213,7 +213,7 @@ export function BarcodeScannerModal({
       onClose={onClose}
       title={
         <span className="flex items-center gap-1">
-          <Camera className="w-5 h-5 text-[var(--accent-gold)]" />
+          <Camera className="w-5 h-5 text-[var(--accent-gold-text)]" />
           <span className="text-[1rem] font-bold text-[var(--text-primary)]">
             {title}
           </span>
@@ -250,7 +250,7 @@ export function BarcodeScannerModal({
               <p className="text-[1rem] font-bold text-white">
                 Captured!
               </p>
-              <p className="font-mono font-bold text-[var(--accent-gold)]">
+              <p className="font-mono font-bold text-[var(--accent-gold-text)]">
                 {scannedResult}
               </p>
             </div>

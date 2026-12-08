@@ -110,7 +110,7 @@ export function BatchAssignContainerModal({
       onClose={onClose}
       title={
         <div className="flex items-center gap-2">
-          <Package className="w-5 h-5 text-[var(--accent-gold)]" />
+          <Package className="w-5 h-5 text-[var(--accent-gold-text)]" />
           <span>Assign {selectedShipmentIds.length} Vehicle(s) to Container</span>
         </div>
       }

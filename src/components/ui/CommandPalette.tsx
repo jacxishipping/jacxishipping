@@ -169,7 +169,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
         )}
       >
         <div className="flex items-center border-b border-[var(--border)] px-4 bg-[var(--background)]">
-          <Search className="w-5 h-5 text-[var(--accent-gold)] mr-3" />
+          <Search className="w-5 h-5 text-[var(--accent-gold-text)] mr-3" />
           <Command.Input
             value={search}
             onValueChange={setSearch}
@@ -185,7 +185,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
           <Command.Empty className="py-8 text-center text-sm text-[var(--text-secondary)]">
             {searching ? (
               <span className="flex items-center justify-center gap-2">
-                <Clock className="w-4 h-4 animate-spin text-[var(--accent-gold)]" />
+                <Clock className="w-4 h-4 animate-spin text-[var(--accent-gold-text)]" />
                 Searching entities...
               </span>
             ) : (
@@ -253,7 +253,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
               <Layers className="w-4 h-4 text-amber-500" />
               <div className="flex items-center justify-between w-full">
                 <span className="font-medium text-sm">Drag & Drop Operations Board</span>
-                <span className="text-[10px] uppercase font-bold text-[var(--accent-gold)]">Dispatch</span>
+                <span className="text-[10px] uppercase font-bold text-[var(--accent-gold-text)]">Dispatch</span>
               </div>
             </Command.Item>
 

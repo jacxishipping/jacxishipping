@@ -163,7 +163,7 @@ export default function AuctionSmartFillModal({
             }}
             className={`flex items-center gap-2 pb-3 px-3 text-xs font-bold border-b-2 transition-all ${
               activeTab === 'paste'
-                ? 'border-[var(--accent-gold)] text-[var(--accent-gold)]'
+                ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]'
                 : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -179,7 +179,7 @@ export default function AuctionSmartFillModal({
             }}
             className={`flex items-center gap-2 pb-3 px-3 text-xs font-bold border-b-2 transition-all ${
               activeTab === 'vin'
-                ? 'border-[var(--accent-gold)] text-[var(--accent-gold)]'
+                ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]'
                 : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >

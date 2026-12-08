@@ -1142,7 +1142,7 @@ export function LedgerComparisonTable({
                             selectedRowIds.size === pagedTransactions.length
                           }
                           onChange={toggleSelectAll}
-                          className="h-3.5 w-3.5 rounded border-[var(--border)] text-[var(--accent-gold)] focus:ring-[var(--accent-gold)]"
+                          className="h-3.5 w-3.5 rounded border-[var(--border)] text-[var(--accent-gold-text)] focus:ring-[var(--accent-gold)]"
                           aria-label="Select all transactions on page"
                         />
                       </th>
@@ -1207,7 +1207,7 @@ export function LedgerComparisonTable({
                                   type="checkbox"
                                   checked={isSelected}
                                   onChange={() => toggleRowSelected(entry.id)}
-                                  className="h-3.5 w-3.5 rounded border-[var(--border)] text-[var(--accent-gold)] focus:ring-[var(--accent-gold)]"
+                                  className="h-3.5 w-3.5 rounded border-[var(--border)] text-[var(--accent-gold-text)] focus:ring-[var(--accent-gold)]"
                                   aria-label={`Select transaction ${entry.description}`}
                                 />
                                 <button
@@ -2200,7 +2200,7 @@ export function LedgerComparisonTable({
                           value={cand.id}
                           checked={isCandSelected}
                           onChange={() => setSelectedCounterpartId(cand.id)}
-                          className="h-4 w-4 border-[var(--border)] text-[var(--accent-gold)] focus:ring-[var(--accent-gold)]"
+                          className="h-4 w-4 border-[var(--border)] text-[var(--accent-gold-text)] focus:ring-[var(--accent-gold)]"
                         />
                         <div>
                           <p className="font-semibold text-[var(--text-primary)]">{cand.description}</p>

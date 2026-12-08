@@ -191,7 +191,7 @@ export function AiDocumentAutoFillDropzone({ onExtracted, disabled = false }: Ai
       {/* Processing State */}
       {isProcessing && (
         <div style={{paddingTop: '16px', paddingBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px'}}>
-          <Loader2 className="w-5 h-5 text-[var(--accent-gold)] animate-spin" />
+          <Loader2 className="w-5 h-5 text-[var(--accent-gold-text)] animate-spin" />
           <p style={{fontSize: '0.8125rem', color: 'var(--text-secondary)', fontWeight: 500}}>
             Analyzing document with AI... Extracting VIN, Lot #, and vehicle details
           </p>

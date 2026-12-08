@@ -171,7 +171,7 @@ export default function InspectionConditionReportModal({
             
             {/* Vehicle Particulars */}
             <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4 shadow-sm">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-gold)] mb-3 pb-1 border-b border-[var(--border)] flex items-center justify-between">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-gold-text)] mb-3 pb-1 border-b border-[var(--border)] flex items-center justify-between">
                 <span>Vehicle Identification</span>
                 <Car className="w-4 h-4 text-[var(--text-secondary)]" />
               </h3>
@@ -210,7 +210,7 @@ export default function InspectionConditionReportModal({
 
             {/* Custody Checklist */}
             <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4 shadow-sm">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-gold)] mb-3 pb-1 border-b border-[var(--border)] flex items-center justify-between">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-gold-text)] mb-3 pb-1 border-b border-[var(--border)] flex items-center justify-between">
                 <span>Custody & Mechanical State</span>
                 <ShieldCheck className="w-4 h-4 text-[var(--text-secondary)]" />
               </h3>
@@ -264,7 +264,7 @@ export default function InspectionConditionReportModal({
           <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4 shadow-sm space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2.5">
               <div className="flex items-center gap-2">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-gold)]">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-gold-text)]">
                   Cataloged Pre-Existing Damage ({inspection.markers.length} Hotspots)
                 </h3>
               </div>
@@ -341,7 +341,7 @@ export default function InspectionConditionReportModal({
           {/* Photo Evidence Grid (If photos are attached) */}
           {inspection.markers.some((m) => m.photos.length > 0) && (
             <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4 shadow-sm space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-gold)] flex items-center gap-1.5">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--accent-gold-text)] flex items-center gap-1.5">
                 <Camera className="w-4 h-4" />
                 <span>Damage Photographic Evidence</span>
               </h3>
@@ -367,7 +367,7 @@ export default function InspectionConditionReportModal({
                         className="w-full h-full object-cover"
                       />
                       <div className="absolute bottom-0 inset-x-0 p-1.5 bg-black/80 text-[10px] text-white flex items-center justify-between">
-                        <span className="font-bold text-[var(--accent-gold)]">
+                        <span className="font-bold text-[var(--accent-gold-text)]">
                           Pin #{item.pinNumber}
                         </span>
                         <span className="truncate max-w-[120px]">{item.zone}</span>

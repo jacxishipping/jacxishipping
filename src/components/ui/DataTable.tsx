@@ -263,9 +263,9 @@ export function DataTable<T extends object>({
       return <ArrowUpDown className="w-4 h-4 opacity-30" />;
     }
     return sortDirection === 'asc' ? (
-      <ArrowUp className="w-4 h-4 text-[var(--accent-gold)]" />
+      <ArrowUp className="w-4 h-4 text-[var(--accent-gold-text)]" />
     ) : (
-      <ArrowDown className="w-4 h-4 text-[var(--accent-gold)]" />
+      <ArrowDown className="w-4 h-4 text-[var(--accent-gold-text)]" />
     );
   };
 
@@ -509,7 +509,7 @@ export function DataTable<T extends object>({
                 <span>Select All ({sortedData.length})</span>
               </label>
               {selectedIds.size > 0 && (
-                <span className="text-[var(--accent-gold)] font-semibold">{selectedIds.size} selected</span>
+                <span className="text-[var(--accent-gold-text)] font-semibold">{selectedIds.size} selected</span>
               )}
             </div>
           )}
@@ -623,7 +623,7 @@ export function DataTable<T extends object>({
                             onClick={() => onEdit(row)}
                             className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]"
                           >
-                            <Edit className="w-3 h-3 text-[var(--accent-gold)]" />
+                            <Edit className="w-3 h-3 text-[var(--accent-gold-text)]" />
                             <span>Edit</span>
                           </button>
                         )

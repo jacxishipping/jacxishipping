@@ -247,7 +247,7 @@ export default function ShipmentCompanyLedgerTab({
             <Button
               variant="outline"
               size="sm"
-              icon={<ReceiptText className="h-4 w-4 text-[var(--accent-gold)]" />}
+              icon={<ReceiptText className="h-4 w-4 text-[var(--accent-gold-text)]" />}
               onClick={() => setOpenPriceListDrawer(true)}
             >
               Price List
@@ -273,7 +273,7 @@ export default function ShipmentCompanyLedgerTab({
           <button
             type="button"
             onClick={() => setOpenPriceListDrawer(true)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-gold)] hover:underline cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-gold-text)] hover:underline cursor-pointer"
           >
             <ReceiptText className="h-3.5 w-3.5" />
             View {company.name} Price List
@@ -286,7 +286,7 @@ export default function ShipmentCompanyLedgerTab({
         )}
         {companyEntries.length === 0 ? (
           <div className="flex flex-col items-center gap-2 py-10 text-center text-[var(--text-secondary)]">
-            <ReceiptText className="h-7 w-7 text-[var(--accent-gold)]" />
+            <ReceiptText className="h-7 w-7 text-[var(--accent-gold-text)]" />
             <p className="text-sm">No company ledger transactions are linked to this shipment.</p>
           </div>
         ) : (
@@ -314,7 +314,7 @@ export default function ShipmentCompanyLedgerTab({
                           href={(entry.metadata as Record<string, unknown>).attachmentUrl as string}
                           target="_blank"
                           rel="noreferrer"
-                          className="mt-1 inline-flex text-xs font-semibold text-[var(--accent-gold)] hover:underline"
+                          className="mt-1 inline-flex text-xs font-semibold text-[var(--accent-gold-text)] hover:underline"
                         >
                           Attachment: {typeof (entry.metadata as Record<string, unknown>).attachmentName === 'string' ? (entry.metadata as Record<string, unknown>).attachmentName as string : 'View file'}
                         </a>
@@ -329,7 +329,7 @@ export default function ShipmentCompanyLedgerTab({
                           <button
                             type="button"
                             onClick={() => void openEditEntry(entry)}
-                            className="flex items-center justify-center rounded p-1 text-[var(--text-secondary)] transition-colors hover:bg-[rgba(var(--accent-gold-rgb),0.12)] hover:text-[var(--accent-gold)]"
+                            className="flex items-center justify-center rounded p-1 text-[var(--text-secondary)] transition-colors hover:bg-[rgba(var(--accent-gold-rgb),0.12)] hover:text-[var(--accent-gold-text)]"
                             title="Edit transaction"
                           >
                             <Pencil className="h-3.5 w-3.5" />

@@ -402,7 +402,7 @@ export default function CompanyPriceListDrawer({
         {/* Loading State */}
         {loading && (
           <div style={{paddingTop: '48px', paddingBottom: '48px', textAlign: 'center', color: 'var(--text-secondary)'}}>
-            <ReceiptText className="w-8 h-8 mx-auto mb-2 animate-pulse text-[var(--accent-gold)]" />
+            <ReceiptText className="w-8 h-8 mx-auto mb-2 animate-pulse text-[var(--accent-gold-text)]" />
             <div style={{fontWeight: 600}}>Loading company price list...</div>
           </div>
         )}
@@ -448,7 +448,7 @@ export default function CompanyPriceListDrawer({
             {priceLists.length > 1 && (
               <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '10px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)'}}>
                 <div style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
-                  <Layers className="w-4 h-4 text-[var(--accent-gold)]" />
+                  <Layers className="w-4 h-4 text-[var(--accent-gold-text)]" />
                   <div style={{fontSize: '0.85rem', fontWeight: 650}}>Version:</div>
                 </div>
                 <div style={{minWidth: 280}}><div className="relative"><select value={selectedVersionId} onChange={(val) => setSelectedVersionId(String(val))} className="ds-select-control w-full appearance-none rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors px-2.5 py-1.5 text-[0.8125rem] pr-9 border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]">
@@ -771,7 +771,7 @@ export default function CompanyPriceListDrawer({
                 {transitData.terms && transitData.terms.length > 0 && (
                   <div style={{padding: '16px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)'}}>
                     <div style={{fontWeight: 800, fontSize: '0.85rem', color: 'var(--text-primary)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px'}}>
-                      <FileText className="w-4 h-4 text-[var(--accent-gold)]" />
+                      <FileText className="w-4 h-4 text-[var(--accent-gold-text)]" />
                       Tariff Terms & Conditions
                     </div>
                     <div style={{display: 'grid', gap: '6px'}}>

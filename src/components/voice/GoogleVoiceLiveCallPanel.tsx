@@ -448,7 +448,7 @@ export function GoogleVoiceLiveCallPanel({
             onClick={() => setShowWebhooks((s) => !s)}
             className="px-2.5 py-1 rounded-lg text-[10px] font-bold border border-[var(--border)] bg-[var(--background)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1"
           >
-            <Webhook className="w-3 h-3 text-[var(--accent-gold)]" />
+            <Webhook className="w-3 h-3 text-[var(--accent-gold-text)]" />
             {showWebhooks ? 'Hide Webhooks' : 'Twilio Webhooks'}
           </button>
           {[
@@ -709,7 +709,7 @@ export function GoogleVoiceLiveCallPanel({
           <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--panel)] space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold text-[var(--text-primary)] flex items-center gap-1.5">
-                <Webhook className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
+                <Webhook className="w-3.5 h-3.5 text-[var(--accent-gold-text)]" />
                 Twilio Call Receive & Call Sent Webhooks (`POST`)
               </span>
               <span className="text-[10px] text-[var(--text-secondary)]">
@@ -752,7 +752,7 @@ export function GoogleVoiceLiveCallPanel({
                       <button
                         type="button"
                         onClick={() => handleCopyUrl(item.key, item.url)}
-                        className="text-[10px] font-semibold text-[var(--accent-gold)] hover:underline flex items-center gap-0.5"
+                        className="text-[10px] font-semibold text-[var(--accent-gold-text)] hover:underline flex items-center gap-0.5"
                       >
                         {copiedKey === item.key ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                         {copiedKey === item.key ? 'Copied' : 'Copy'}

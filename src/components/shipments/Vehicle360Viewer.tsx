@@ -249,7 +249,7 @@ export default function Vehicle360Viewer({
                 type="button"
                 onClick={() => stepFrame(-1)}
                 disabled={!canSpin}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)] transition hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:w-10"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)] transition hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold-text)] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:w-10"
                 aria-label="Previous frame"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -267,7 +267,7 @@ export default function Vehicle360Viewer({
                 type="button"
                 onClick={() => stepFrame(1)}
                 disabled={!canSpin}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)] transition hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:w-10"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)] transition hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold-text)] disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:w-10"
                 aria-label="Next frame"
               >
                 <ChevronRight className="h-4 w-4" />
@@ -320,7 +320,7 @@ export default function Vehicle360Viewer({
                   setIsPlaying(false);
                   setActiveIndex(0);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold-text)]"
               >
                 <RotateCw className="h-3.5 w-3.5" />
                 Reset
@@ -376,7 +376,7 @@ export default function Vehicle360Viewer({
                   setIsPlaying(false);
                   setActiveIndex(0);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold-text)]"
               >
                 <RotateCw className="h-3.5 w-3.5" />
                 Reset

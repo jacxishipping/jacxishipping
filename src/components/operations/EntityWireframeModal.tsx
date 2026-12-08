@@ -230,7 +230,7 @@ export default function EntityWireframeModal({
                 >
                   <div className="flex items-center justify-between mb-1.5">
                     <div className="flex items-center gap-1.5">
-                      <Package className="w-4 h-4 text-[var(--accent-gold)]" />
+                      <Package className="w-4 h-4 text-[var(--accent-gold-text)]" />
                       <span className="text-[10px] font-bold uppercase text-[var(--text-secondary)]">
                         1. Cargo Intake
                       </span>
@@ -261,7 +261,7 @@ export default function EntityWireframeModal({
                           e.stopPropagation();
                           onInspectDamage(activeShipment);
                         }}
-                        className="text-[var(--accent-gold)] font-bold hover:underline"
+                        className="text-[var(--accent-gold-text)] font-bold hover:underline"
                       >
                         Inspect 2D
                       </button>
@@ -602,7 +602,7 @@ export default function EntityWireframeModal({
                         <button
                           type="button"
                           onClick={() => onInspectDamage(s)}
-                          className="px-2 py-1 rounded-lg text-xs font-bold bg-[var(--panel)] border text-[var(--accent-gold)] hover:brightness-110 flex items-center gap-1"
+                          className="px-2 py-1 rounded-lg text-xs font-bold bg-[var(--panel)] border text-[var(--accent-gold-text)] hover:brightness-110 flex items-center gap-1"
                         >
                           <Car className="w-3 h-3" />
                           <span>Blueprint</span>

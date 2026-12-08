@@ -773,7 +773,7 @@ export default function ShipmentBillingTab({
         <div className="flex flex-wrap items-center gap-1.5">
           <Link
             href={`/dashboard/invoices/${inv.id}`}
-            className="inline-flex items-center gap-1 font-semibold text-[var(--accent-gold)] hover:underline"
+            className="inline-flex items-center gap-1 font-semibold text-[var(--accent-gold-text)] hover:underline"
           >
             <FileText className="h-3.5 w-3.5 shrink-0" />
             {inv.invoiceNumber}
@@ -986,7 +986,7 @@ export default function ShipmentBillingTab({
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[
               { label: 'Open To Invoice', amount: summary.open, tone: 'text-[rgb(29,78,216)]' },
-              { label: 'Invoiced', amount: summary.invoiced, tone: 'text-[var(--accent-gold)]' },
+              { label: 'Invoiced', amount: summary.invoiced, tone: 'text-[var(--accent-gold-text)]' },
               { label: 'Paid', amount: summary.paid, tone: 'text-[rgb(21,128,61)]' },
               { label: 'Active Total', amount: summary.total, tone: 'text-[var(--text-primary)]' },
             ].map((card) => (
@@ -1038,7 +1038,7 @@ export default function ShipmentBillingTab({
                   >
                     <Link
                       href={`/dashboard/invoices/${inv.id}`}
-                      className="inline-flex items-center gap-1 font-semibold text-[var(--accent-gold)] hover:underline"
+                      className="inline-flex items-center gap-1 font-semibold text-[var(--accent-gold-text)] hover:underline"
                     >
                       <FileText className="h-3.5 w-3.5" />
                       {inv.invoiceNumber}
@@ -1166,7 +1166,7 @@ export default function ShipmentBillingTab({
                 </div>
                 <div className="rounded-md border border-[var(--border)] bg-[var(--panel)] px-3 py-2">
                   <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Settled</p>
-                  <p className="mt-1 text-base font-semibold text-[var(--accent-gold)]">{readiness.settledCount}</p>
+                  <p className="mt-1 text-base font-semibold text-[var(--accent-gold-text)]">{readiness.settledCount}</p>
                 </div>
               </div>
             </div>

@@ -482,7 +482,7 @@ export default function CarrierSettlementModal({
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 600, fontSize: '0.875rem' }}>
-                  <ArrowRightLeft className="w-4 h-4 text-[var(--accent-gold)]" />
+                  <ArrowRightLeft className="w-4 h-4 text-[var(--accent-gold-text)]" />
                   <span>Settlement Currency & Exchange Rate</span>
                 </div>
                 <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>

@@ -51,7 +51,7 @@ export function KeyboardShortcutsModal({ shortcuts }: KeyboardShortcutsModalProp
           {/* Header */}
           <div className="flex items-center justify-between p-6 border-b border-[var(--border)]">
             <div className="flex items-center gap-3">
-              <Keyboard className="w-6 h-6 text-[var(--accent-gold)]" />
+              <Keyboard className="w-6 h-6 text-[var(--accent-gold-text)]" />
               <h2 className="text-xl font-bold text-[var(--text-primary)]">
                 Keyboard Shortcuts
               </h2>
