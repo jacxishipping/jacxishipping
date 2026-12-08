@@ -12,7 +12,7 @@ interface PageHeaderProps {
 	showBreadcrumbs?: boolean;
 	meta?: Array<{
 		label: string;
-		value: string | number;
+		value: ReactNode;
 		helper?: string;
 		onClick?: () => void;
 		pressed?: boolean;

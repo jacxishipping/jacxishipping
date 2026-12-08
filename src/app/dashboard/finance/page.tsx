@@ -6,7 +6,6 @@ import { hasPermission } from '@/lib/rbac';
 import Link from 'next/link';
 import {
   DashboardSurface,
-  DashboardHeader,
   DashboardGrid
 } from '@/components/dashboard/DashboardSurface';
 import UserBalancesTable from './UserBalancesTable';

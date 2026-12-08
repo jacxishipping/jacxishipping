@@ -2,13 +2,10 @@ import { Suspense } from 'react';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { hasPermission } from '@/lib/rbac';
-import {
-    DashboardSurface,
-    DashboardHeader
-} from '@/components/dashboard/DashboardSurface';
+import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
 import DashboardTodayWork from '@/components/dashboard/DashboardTodayWork';
 import CustomerDashboardSummary from '@/components/dashboard/CustomerDashboardSummary';
-import { Button } from '@/components/design-system';
+import { Button, PageHeader } from '@/components/design-system';
 
 // Force dynamic rendering (requires database connection)
 export const dynamic = 'force-dynamic';
@@ -590,7 +587,7 @@ export default async function DashboardPage() {
         return (
             <DashboardSurface className="gap-4 pt-3 pb-6">
                 <div id="dashboard-header">
-                    <DashboardHeader
+                    <PageHeader
                         title="My Dashboard"
                         description="Shipments in motion and invoices that still need payment."
                     />
@@ -621,14 +618,17 @@ export default async function DashboardPage() {
         return (
             <>
                 <div id="dashboard-header">
-                    <DashboardHeader
+                    <PageHeader
                         title="Dashboard"
                         description="Work that is stuck, late, or at risk. Volume charts live on Analytics."
                         meta={[
                             {
                                 label: 'Needs attention',
-                                value: attentionCount,
-                                intent: attentionCount > 0 ? 'critical' : 'default',
+                                value: (
+                                    <span className={attentionCount > 0 ? 'text-[var(--error)]' : undefined}>
+                                        {attentionCount}
+                                    </span>
+                                ),
                             },
                         ]}
                         actions={
