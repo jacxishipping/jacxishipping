@@ -41,7 +41,7 @@ export default function ProvinceCoverageSection() {
           >
             {[...provinces, ...provinces, ...provinces].map((prov, i) => (
               <div key={i} className="flex items-center gap-14">
-                <span className="text-4xl md:text-5xl font-bold text-[#1C1C1E]/40 tracking-tight">{prov}</span>
+                <span className="text-4xl md:text-5xl font-bold text-[#1C1C1E]/50 tracking-tight">{prov}</span>
                 <span className="text-2xl text-[#D4AF37] font-serif" aria-hidden="true">+</span>
               </div>
             ))}

@@ -450,7 +450,7 @@ export default function DocumentsPage() {
                         <div>
                             <div className="flex items-center gap-2 flex-wrap">
                                 <h2 className="text-base font-bold text-[var(--text-primary)]">Official Announcement &amp; Circular Generator</h2>
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-500/10 text-red-700 dark:text-red-400 border border-red-500/20">
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-red-500/10 text-[var(--error-dark)] border border-red-500/20">
                                     Jacxi Shipping Letterhead
                                 </span>
                             </div>

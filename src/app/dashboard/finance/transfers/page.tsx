@@ -308,13 +308,13 @@ export default function LedgerTransfersPage() {
     switch (type) {
       case 'USER_TO_USER':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-300 border border-blue-500/20">
             <User className="w-3 h-3" /> Customer ➔ Customer
           </span>
         );
       case 'USER_TO_COMPANY':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20">
             <User className="w-3 h-3" /> Customer ➔ 🏢 Company
           </span>
         );
@@ -485,7 +485,7 @@ export default function LedgerTransfersPage() {
                     header: 'From (Source)',
                     render: (_, t) => (
                       <div className="flex items-center gap-1.5 font-medium text-[var(--text-primary)]">
-                        {t.sourceType === 'USER' ? <User className="h-3.5 w-3.5 shrink-0 text-blue-400" /> : <Building2 className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />}
+                        {t.sourceType === 'USER' ? <User className="h-3.5 w-3.5 shrink-0 text-blue-700 dark:text-blue-300" /> : <Building2 className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />}
                         <span className="max-w-[150px] truncate">{getSourceDisplayName(t)}</span>
                       </div>
                     ),
@@ -495,7 +495,7 @@ export default function LedgerTransfersPage() {
                     header: 'To (Destination)',
                     render: (_, t) => (
                       <div className="flex items-center gap-1.5 font-medium text-[var(--text-primary)]">
-                        {t.destType === 'USER' ? <User className="h-3.5 w-3.5 shrink-0 text-blue-400" /> : <Building2 className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />}
+                        {t.destType === 'USER' ? <User className="h-3.5 w-3.5 shrink-0 text-blue-700 dark:text-blue-300" /> : <Building2 className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />}
                         <span className="max-w-[150px] truncate">{getDestDisplayName(t)}</span>
                       </div>
                     ),
@@ -507,11 +507,11 @@ export default function LedgerTransfersPage() {
                     header: 'Status',
                     render: (_, t) =>
                       t.status === 'COMPLETED' ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                           <CheckCircle2 className="h-3 w-3" /> Completed
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-red-500/10 px-2 py-0.5 text-xs font-semibold text-red-600 dark:text-red-400">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-red-500/10 px-2 py-0.5 text-xs font-semibold text-[var(--error-dark)]">
                           <XCircle className="h-3 w-3" /> Cancelled
                         </span>
                       ),
@@ -538,7 +538,7 @@ export default function LedgerTransfersPage() {
                         title="Reverse / Cancel Transfer"
                         variant="outline"
                         size="sm"
-                        className="!border-red-500/30 !text-red-600 dark:text-red-400 hover:!bg-red-500/10"
+                        className="!border-red-500/30 !text-[var(--error-dark)] hover:!bg-red-500/10"
                         onClick={() => {
                           setSelectedTransfer(t);
                           setIsCancelConfirmOpen(true);
@@ -755,14 +755,14 @@ export default function LedgerTransfersPage() {
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div className="p-2.5 rounded-lg bg-background border border-border">
                     <div className="font-semibold text-foreground truncate">{selectedSourceParty.name}</div>
-                    <div className="text-red-600 dark:text-red-400 font-mono font-medium">DEBIT: +{formatCurrency(numericAmount)}</div>
+                    <div className="text-[var(--error-dark)] font-mono font-medium">DEBIT: +{formatCurrency(numericAmount)}</div>
                     <div className="text-muted-foreground mt-1">
                       New Balance: <span className="font-semibold text-foreground">{formatCurrency(selectedSourceParty.balance + numericAmount)}</span>
                     </div>
                   </div>
                   <div className="p-2.5 rounded-lg bg-background border border-border">
                     <div className="font-semibold text-foreground truncate">{selectedDestParty.name}</div>
-                    <div className="text-emerald-600 dark:text-emerald-400 font-mono font-medium">CREDIT: -{formatCurrency(numericAmount)}</div>
+                    <div className="text-emerald-700 dark:text-emerald-300 font-mono font-medium">CREDIT: -{formatCurrency(numericAmount)}</div>
                     <div className="text-muted-foreground mt-1">
                       New Balance: <span className="font-semibold text-foreground">{formatCurrency(selectedDestParty.balance - numericAmount)}</span>
                     </div>
@@ -806,9 +806,9 @@ export default function LedgerTransfersPage() {
                   <div className="text-xs text-muted-foreground">Status</div>
                   <div className="mt-1 font-semibold text-foreground">
                     {selectedTransfer.status === 'COMPLETED' ? (
-                      <span className="text-emerald-600 dark:text-emerald-400">● Completed</span>
+                      <span className="text-emerald-700 dark:text-emerald-300">● Completed</span>
                     ) : (
-                      <span className="text-red-600 dark:text-red-400">● Cancelled</span>
+                      <span className="text-[var(--error-dark)]">● Cancelled</span>
                     )}
                   </div>
                 </div>
@@ -883,8 +883,8 @@ export default function LedgerTransfersPage() {
         >
           {selectedTransfer && (
             <div className="space-y-4 text-sm">
-              <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-700 dark:text-red-300 text-xs flex gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0 text-red-600 dark:text-red-400 mt-0.5" />
+              <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-[var(--error-dark)] text-xs flex gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 text-[var(--error-dark)] mt-0.5" />
                 <div>
                   Cancelling will remove or reverse the ledger entries and automatically recalculate running balances for both accounts.
                 </div>

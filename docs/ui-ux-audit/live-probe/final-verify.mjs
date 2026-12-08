@@ -4,7 +4,7 @@ import path from 'node:path';
 
 const BASE = 'http://localhost:3000';
 const OUT_DIR = path.resolve('docs/ui-ux-audit/live-probe');
-const OUT_JSON = path.join(OUT_DIR, 'final-verify.json');
+const OUT_JSON = path.join(OUT_DIR, process.env.PROBE_OUT || 'final-verify.json');
 const axeSource = fs.readFileSync(path.resolve('node_modules/axe-core/axe.min.js'), 'utf8');
 const viewports = {
   desktop: { width: 1440, height: 900 },
@@ -32,12 +32,27 @@ const targets = [
   ['/dashboard/finance/companies', 'finance-companies', 'dashboard', ['desktop']],
   ['/dashboard/finance/banking', 'finance-banking', 'dashboard', ['desktop']],
 ];
+const requestedTargets = (process.env.PROBE_TARGETS || '')
+  .split(',')
+  .map((name) => name.trim())
+  .filter(Boolean);
+const selectedTargets = requestedTargets.length
+  ? targets.filter(([, name]) => requestedTargets.includes(name))
+  : targets;
+if (selectedTargets.length === 0) {
+  throw new Error(`No probe targets matched: ${requestedTargets.join(', ')}`);
+}
 
 function metricsInPage() {
   const visible = (el) => {
-    const s = getComputedStyle(el);
     const r = el.getBoundingClientRect();
-    return s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) > 0 && r.width > 1 && r.height > 1;
+    if (r.width <= 1 || r.height <= 1) return false;
+    // Check ancestors too: opacity/visibility on a wrapper hides descendants.
+    for (let node = el; node && node !== document.documentElement; node = node.parentElement) {
+      const s = getComputedStyle(node);
+      if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) === 0) return false;
+    }
+    return true;
   };
   const txt = (el) => (el.innerText || el.textContent || '').replace(/\s+/g, ' ').trim();
   const describe = (el) => {
@@ -151,7 +166,7 @@ try {
 }
 
 const started = Date.now();
-for (const [route, name, scope, viewportNames] of targets) {
+for (const [route, name, scope, viewportNames] of selectedTargets) {
   for (const vp of viewportNames) {
     const ctx = await browser.newContext({ viewport: viewports[vp], locale: 'en-US', storageState });
     const page = await ctx.newPage();
@@ -178,7 +193,19 @@ for (const [route, name, scope, viewportNames] of targets) {
         await page.waitForTimeout(1000);
       }
       // Let page content mount (dashboard pages render their h1 after data loads).
-      await page.waitForSelector('h1', { state: 'attached', timeout: 8000 }).catch(() => {});
+      // Playwright's 'visible' ignores opacity, so wait for an effectively visible h1
+      // (own and ancestor opacity/visibility) to avoid measuring mid-entrance-animation.
+      await page.waitForFunction(() => {
+        const h1 = document.querySelector('h1');
+        if (!h1) return false;
+        const r = h1.getBoundingClientRect();
+        if (r.width <= 1 || r.height <= 1) return false;
+        for (let node = h1; node && node !== document.documentElement; node = node.parentElement) {
+          const s = getComputedStyle(node);
+          if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) === 0) return false;
+        }
+        return true;
+      }, null, { timeout: 15000 }).catch(() => {});
       // Let entrance animations finish so contrast/visibility checks see the final state.
       for (let i = 0; i < 15; i++) {
         const running = await page.evaluate(() =>

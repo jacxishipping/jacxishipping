@@ -71,9 +71,8 @@ const formatDisplayDate = (value?: string) => {
 };
 
 const containerVariants: Variants = {
-	hidden: { opacity: 0 },
+	hidden: {},
 	visible: {
-		opacity: 1,
 		transition: { staggerChildren: 0.1, delayChildren: 0.1 },
 	},
 };
@@ -85,6 +84,11 @@ const itemVariants: Variants = {
 		y: 0,
 		transition: { duration: 0.6, ease: 'easeOut' as const },
 	},
+};
+
+const headingVariants: Variants = {
+	hidden: { opacity: 1, y: 24 },
+	visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: 'easeOut' as const } },
 };
 
 export default function TrackingPage() {
@@ -226,13 +230,13 @@ function TrackingPageInner() {
 						{/* Label */}
 						<motion.div variants={itemVariants} className="inline-flex items-center gap-3 justify-center mb-8">
 							<span className="h-px w-6 bg-[#D4AF37]" />
-							<span className="text-xs font-mono uppercase tracking-[0.2em] text-[#8D7A1F] font-semibold">Live tracking</span>
+							<span className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--accent-gold-text)] font-semibold">Live tracking</span>
 							<span className="h-px w-6 bg-[#D4AF37]" />
 						</motion.div>
 
 						{/* Headline */}
 						<motion.h1
-							variants={itemVariants}
+							variants={headingVariants}
 							className="text-5xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.05] mb-6"
 						>
 							Track Your{' '}
@@ -283,7 +287,7 @@ function TrackingPageInner() {
 									<button
 										type="button"
 										onClick={() => setScannerOpen(true)}
-										className="absolute right-2 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-lg text-black/50 hover:text-[#8D7A1F] hover:bg-black/5 transition-colors"
+										className="absolute right-2 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-lg text-black/50 hover:text-[var(--accent-gold-text)] hover:bg-black/5 transition-colors"
 										title="Scan Barcode or QR Code"
 										aria-label="Scan barcode or QR code"
 									>
@@ -367,7 +371,7 @@ function TrackingPageInner() {
 							</div>
 							<div className="inline-flex items-center gap-3 justify-center mb-4">
 								<span className="h-px w-6 bg-[#D4AF37]" />
-								<span className="text-xs font-mono uppercase tracking-[0.2em] text-[#8D7A1F] font-semibold">How it works</span>
+								<span className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--accent-gold-text)] font-semibold">How it works</span>
 								<span className="h-px w-6 bg-[#D4AF37]" />
 							</div>
 							<h2 className="text-2xl font-extrabold tracking-tight mb-3">Need your tracking number?</h2>
@@ -376,7 +380,7 @@ function TrackingPageInner() {
 							</p>
 							<p className="text-sm text-black/60">
 								Need help?{' '}
-								<Link href="/#contact" className="inline-block py-1 text-[#8D7A1F] hover:underline font-semibold">Contact our team</Link>
+								<Link href="/#contact" className="inline-block py-1 text-[var(--accent-gold-text)] hover:underline font-semibold">Contact our team</Link>
 							</p>
 						</div>
 					</motion.div>

@@ -182,7 +182,7 @@ export default function SimpleLoginPageClient({ portal }: SimpleLoginPageClientP
 									
 									type="button"
 									onClick={() => router.push(staffLoginHref)}
-									style={{ background: 'none', border: 'none', color: 'var(--accent-gold)', fontWeight: 500, cursor: 'pointer', fontSize: '0.875rem', textDecoration: 'underline', transition: 'color 0.2s ease', padding: '4px 6px' }}
+									style={{ background: 'none', border: 'none', color: 'var(--accent-gold-text)', fontWeight: 500, cursor: 'pointer', fontSize: '0.875rem', textDecoration: 'underline', transition: 'color 0.2s ease', padding: '4px 6px' }}
 								>
 									Back to Sign In
 								</button>

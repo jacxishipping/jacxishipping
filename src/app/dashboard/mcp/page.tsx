@@ -341,7 +341,12 @@ export default function McpDashboardPage() {
   };
 
   if (status === 'loading' || loading) {
-    return <DashboardPageSkeleton />;
+    return (
+      <DashboardPageSkeleton
+        title="MCP Server & AI Gateway"
+        description="Loading your MCP server, gateway settings, and tool catalog."
+      />
+    );
   }
 
   if (!data) {

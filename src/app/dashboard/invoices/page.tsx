@@ -562,7 +562,12 @@ const confirmAction = useConfirmAction();
 	];
 
 	if (loading) {
-		return <DashboardPageSkeleton />;
+		return (
+			<DashboardPageSkeleton
+				title="Invoices"
+				description="Loading invoices and billing documents."
+			/>
+		);
 	}
 
 	return (

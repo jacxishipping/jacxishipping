@@ -1,6 +1,7 @@
 "use client";
 
 import { JXBox } from '@/components/design-system/JxCompat';
+import PageHeader from './PageHeader';
 import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
 import {
   SkeletonStatsCard,
@@ -17,16 +18,25 @@ import {
  */
 
 // Dashboard/List Page Skeleton (stats + table)
-export function DashboardPageSkeleton() {
+export function DashboardPageSkeleton({
+  title,
+  description,
+}: {
+  title?: string;
+  description?: string;
+} = {}) {
   return (
     <DashboardSurface>
-      {/* Header Skeleton */}
-      <JXBox padding="none" border={false} className="px-4 pt-6 pb-4 !rounded-none !bg-transparent">
-        <SkeletonText width="30%" />
-        <div className="mt-1">
-          <SkeletonText width="50%" />
-        </div>
-      </JXBox>
+      {title ? (
+        <PageHeader showBreadcrumbs title={title} description={description} />
+      ) : (
+        <JXBox padding="none" border={false} className="px-4 pt-6 pb-4 !rounded-none !bg-transparent">
+          <SkeletonText width="30%" />
+          <div className="mt-1">
+            <SkeletonText width="50%" />
+          </div>
+        </JXBox>
+      )}
 
       {/* Stats Cards Skeleton */}
       <div className="px-4 mb-6">

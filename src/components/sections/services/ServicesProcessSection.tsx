@@ -100,7 +100,7 @@ export default function ServicesProcessSection() {
                   key={step.number}
                   className="group relative flex w-[350px] sm:w-[420px] shrink-0 flex-col rounded-[2rem] border border-black/[0.03] bg-white p-8 transition-all hover:border-black/5"
                 >
-                  <div className="absolute top-10 right-10 text-[6rem] font-bold text-gray-900/5 leading-none transition-colors group-hover:text-black/10">
+                  <div className="absolute top-10 right-10 text-[6rem] font-bold text-gray-900/50 leading-none transition-colors group-hover:text-gray-900/60">
                     {step.number}
                   </div>
 
