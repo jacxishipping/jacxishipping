@@ -355,9 +355,7 @@ export default function PortalMembersPage() {
             >
               Create Portal User
             </Button>
-            <Link href={`/portal/${portalId}/settings`} style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm">Open Settings</Button>
-            </Link>
+            <Button href={`/portal/${portalId}/settings`} variant="outline" size="sm">Open Settings</Button>
           </div>
         ) : undefined}
       />
@@ -447,9 +445,7 @@ export default function PortalMembersPage() {
                   emptyDescription="Role changes, member invites, removals, and login-code refreshes will appear here."
                 />
                 <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}>
-                  <Link href={`/portal/${portalId}/activity`} style={{ textDecoration: 'none' }}>
-                    <Button variant="outline" size="sm">View All Activity</Button>
-                  </Link>
+                  <Button href={`/portal/${portalId}/activity`} variant="outline" size="sm">View All Activity</Button>
                 </div>
               </DashboardPanel>
             ) : null}

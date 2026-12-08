@@ -117,9 +117,7 @@ export default function PartnerPortalsPage() {
       align: 'right',
       render: (_, row) => (
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'flex-end', flexWrap: 'nowrap', whiteSpace: 'nowrap'}} onClick={(e) => e.stopPropagation()}>
-          <Link href={`/dashboard/partner-portals/${row.id}`} style={{ textDecoration: 'none' }}>
-            <Button variant="outline" size="sm">Manage Workspace</Button>
-          </Link>
+          <Button href={`/dashboard/partner-portals/${row.id}`} variant="outline" size="sm">Manage Workspace</Button>
         </JXBox>
       ),
     },
@@ -137,11 +135,9 @@ export default function PartnerPortalsPage() {
         title="Partner Portals"
         description="Manage partner workspaces, delegating operational visibility and cargo consignments"
         actions={
-          <Link href="/dashboard/partner-portals/new" style={{ textDecoration: 'none' }}>
-            <Button variant="primary" size="sm" icon={<Plus className="w-4 h-4" />}>
+          <Button href="/dashboard/partner-portals/new" variant="primary" size="sm" icon={<Plus className="w-4 h-4" />}>
               New Partner Portal
             </Button>
-          </Link>
         }
       />
 
@@ -184,9 +180,7 @@ export default function PartnerPortalsPage() {
             title="No partner portals created"
             description="Create the first portal to start assigning shipments into dedicated partner workspaces."
             action={
-              <Link href="/dashboard/partner-portals/new" style={{ textDecoration: 'none' }}>
-                <Button variant="primary" icon={<Plus className="w-4 h-4" />}>Create First Portal</Button>
-              </Link>
+              <Button href="/dashboard/partner-portals/new" variant="primary" icon={<Plus className="w-4 h-4" />}>Create First Portal</Button>
             }
           />
         ) : (

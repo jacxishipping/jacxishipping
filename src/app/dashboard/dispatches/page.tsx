@@ -380,11 +380,9 @@ export default function DispatchesPage() {
           ]}
           actions={
             <div className="flex flex-wrap items-center gap-2">
-              <Link href="/dashboard/operations" style={{ textDecoration: 'none' }}>
-                <Button variant="outline" icon={<Layers className="w-4 h-4 text-[var(--accent-gold-text)]" />}>
+              <Button href="/dashboard/operations" variant="outline" icon={<Layers className="w-4 h-4 text-[var(--accent-gold-text)]" />}>
                   Operations Board
                 </Button>
-              </Link>
               <Button variant="primary" icon={<Plus className="w-4 h-4" />} onClick={() => setOpenCreate(true)}>
                 New Dispatch
               </Button>

@@ -782,7 +782,7 @@ export default function TransitDetailPage() {
         <DashboardSurface>
           <DashboardPanel title="Transit not found">
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>The requested transit could not be found.</JXBox>
-            <Link href="/dashboard/transits"><Button variant="outline">Back to Transits</Button></Link>
+            <Button href="/dashboard/transits" variant="outline">Back to Transits</Button>
           </DashboardPanel>
         </DashboardSurface>
       </PermissionRoute>
@@ -827,9 +827,7 @@ export default function TransitDetailPage() {
               >
                 Export Shipments
               </Button>
-              <Link href="/dashboard/transits" style={{ textDecoration: 'none' }}>
-                <Button variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>Back</Button>
-              </Link>
+              <Button href="/dashboard/transits" variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>Back</Button>
               {canConfirmDelivery && (
                 <Button
                   variant="primary"

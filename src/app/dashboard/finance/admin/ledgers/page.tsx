@@ -231,8 +231,7 @@ export default function AdminLedgersPage() {
       align: 'right' as const,
       render: (_, row) => (
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'flex-end', flexWrap: 'nowrap', whiteSpace: 'nowrap'}} onClick={(e) => e.stopPropagation()}>
-          <Link href={`/dashboard/finance/admin/ledgers/${row.userId}`} style={{ textDecoration: 'none' }}>
-            <Button
+          <Button href={`/dashboard/finance/admin/ledgers/${row.userId}`}
               variant="outline"
               size="sm"
               icon={<Visibility />}
@@ -240,7 +239,6 @@ export default function AdminLedgersPage() {
             >
               View Ledger
             </Button>
-          </Link>
         </JXBox>
       )
     }
@@ -287,8 +285,7 @@ export default function AdminLedgersPage() {
             <span className="inline-flex min-w-8 items-center justify-center self-start rounded-full border border-[rgba(var(--accent-gold-rgb),0.25)] bg-[rgba(var(--accent-gold-rgb),0.12)] px-2 py-1 text-xs font-semibold tabular-nums text-[var(--accent-gold-text)]" aria-label={`${filteredUsers.length} ledgers`}>
               {filteredUsers.length}
             </span>
-            <Link href="/dashboard/finance/record-payment" style={{ textDecoration: 'none' }}>
-              <Button
+            <Button href="/dashboard/finance/record-payment"
                 variant="primary"
                 size="sm"
                 icon={<Payment />}
@@ -296,7 +293,6 @@ export default function AdminLedgersPage() {
               >
                 Record Payment
               </Button>
-            </Link>
           </div>
           <div className="min-w-0 p-3">
             <DataTable

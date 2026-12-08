@@ -212,9 +212,7 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
           description="The user you are looking for does not exist or has been removed."
           icon={<User className="w-12 h-12" />}
           action={
-            <Link href="/dashboard/users">
-              <Button variant="primary">Back to Users</Button>
-            </Link>
+            <Button href="/dashboard/users" variant="primary">Back to Users</Button>
           }
         />
       </DashboardSurface>
@@ -357,11 +355,9 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
         description={`Account: ${user.email} • Member since ${new Date(user.createdAt).toLocaleDateString()}`}
         actions={
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center'}}>
-            <Link href={backHref} style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>
+            <Button href={backHref} variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>
                 Back
               </Button>
-            </Link>
             {isCustomer && statement && (
               <>
                 <Button 
@@ -406,11 +402,9 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
                 >
                   Reset Password
                 </Button>
-                <Link href={`/dashboard/users/${id}/edit`} style={{ textDecoration: 'none' }}>
-                  <Button variant="primary" size="sm" icon={<Edit className="w-4 h-4" />}>
+                <Button href={`/dashboard/users/${id}/edit`} variant="primary" size="sm" icon={<Edit className="w-4 h-4" />}>
                     Edit Profile
                   </Button>
-                </Link>
               </>
             )}
           </JXBox>
@@ -668,11 +662,9 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
               <Button variant="outline" size="sm" icon={<FileDown className="h-4 w-4" />} onClick={handleExportStatementPdf}>
                 Download PDF
               </Button>
-              <Link href={`/dashboard/invoices?userId=${user.id}&customer=${encodeURIComponent(user.name || user.email)}`}>
-                <Button variant="outline" size="sm" icon={<FileText className="h-4 w-4" />}>
+              <Button href={`/dashboard/invoices?userId=${user.id}&customer=${encodeURIComponent(user.name || user.email)}`} variant="outline" size="sm" icon={<FileText className="h-4 w-4" />}>
                   View All Invoices
                 </Button>
-              </Link>
             </JXBox>
           }
         >

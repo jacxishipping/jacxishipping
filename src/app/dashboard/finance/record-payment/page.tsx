@@ -340,11 +340,9 @@ export default function RecordPaymentPage() {
           title="Record Shipment Payment"
           description="Record either a car purchase payment or an expense payment for a shipment"
           actions={
-            <Link href="/dashboard/finance" style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>
+            <Button href="/dashboard/finance" variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>
                 Back to Finance
               </Button>
-            </Link>
           }
         />
 

@@ -239,9 +239,7 @@ export default function NewPartnerPortalPage() {
         description="Set up the workspace details, branding, owner, and review before creation"
         showBreadcrumbs
         actions={
-          <Link href="/dashboard/partner-portals" style={{ textDecoration: 'none' }}>
-            <Button variant="outline" icon={<ArrowBackIcon />}>Back</Button>
-          </Link>
+          <Button href="/dashboard/partner-portals" variant="outline" icon={<ArrowBackIcon />}>Back</Button>
         }
       />
 

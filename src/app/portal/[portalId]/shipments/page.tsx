@@ -338,12 +338,10 @@ export default function PortalShipmentsPage() {
       align: 'right',
       render: (_, row) => (
         <div style={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'nowrap', whiteSpace: 'nowrap' }} onClick={(e) => e.stopPropagation()}>
-          <Link href={`/portal/${portalId}/shipments/${row.shipment.id}`} style={{ textDecoration: 'none' }}>
-            <Button variant="outline" size="sm">
+          <Button href={`/portal/${portalId}/shipments/${row.shipment.id}`} variant="outline" size="sm">
               <VisibilityOutlinedIcon size={16} />
               View
             </Button>
-          </Link>
         </div>
       ),
     },
@@ -388,9 +386,7 @@ export default function PortalShipmentsPage() {
             <Button variant="outline" size="sm" onClick={() => void fetchData()} disabled={loading}>
               Refresh
             </Button>
-            <Link href={`/portal/${portalId}/customers`} style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm">Open Customers</Button>
-            </Link>
+            <Button href={`/portal/${portalId}/customers`} variant="outline" size="sm">Open Customers</Button>
           </div>
         }
       />

@@ -387,12 +387,10 @@ export default function PortalCustomerFinanceDetailPage() {
       align: 'right',
       render: (_, row) => (
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'nowrap', whiteSpace: 'nowrap' }} onClick={(e) => e.stopPropagation()}>
-          <Link href={`/portal/${portalId}/shipments/${row.shipmentId}`} style={{ textDecoration: 'none' }}>
-            <Button variant="outline" size="sm">
+          <Button href={`/portal/${portalId}/shipments/${row.shipmentId}`} variant="outline" size="sm">
               <OpenInNewOutlinedIcon size={16} />
               Shipment
             </Button>
-          </Link>
           <a href={`/api/partner-portals/${portalId}/finance/invoices/${row.id}/pdf`} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>
             <Button variant="outline" size="sm">View PDF</Button>
           </a>
@@ -441,12 +439,10 @@ export default function PortalCustomerFinanceDetailPage() {
       align: 'right',
       render: (_, row) => (
         <div style={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'nowrap', whiteSpace: 'nowrap' }} onClick={(e) => e.stopPropagation()}>
-          <Link href={`/portal/${portalId}/shipments/${row.shipmentId}`} style={{ textDecoration: 'none' }}>
-            <Button variant="outline" size="sm">
+          <Button href={`/portal/${portalId}/shipments/${row.shipmentId}`} variant="outline" size="sm">
               <OpenInNewOutlinedIcon size={16} />
               Shipment
             </Button>
-          </Link>
         </div>
       ),
     },
@@ -484,9 +480,7 @@ export default function PortalCustomerFinanceDetailPage() {
       align: 'right',
       render: (_, row) => (
         <div style={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'nowrap', whiteSpace: 'nowrap' }} onClick={(e) => e.stopPropagation()}>
-          <Link href={`/portal/${portalId}/shipments/${row.id}`} style={{ textDecoration: 'none' }}>
-            <Button variant="outline" size="sm">Open</Button>
-          </Link>
+          <Button href={`/portal/${portalId}/shipments/${row.id}`} variant="outline" size="sm">Open</Button>
         </div>
       ),
     },
@@ -571,12 +565,8 @@ export default function PortalCustomerFinanceDetailPage() {
             <a href={activityExportHref} style={{ textDecoration: 'none' }}>
               <Button variant="outline" size="sm">Export Portal-Only Activity</Button>
             </a>
-            <Link href={`/portal/${portalId}/finance`} style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm">Back To Finance</Button>
-            </Link>
-            <Link href={`/portal/${portalId}/customers`} style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm">Customers</Button>
-            </Link>
+            <Button href={`/portal/${portalId}/finance`} variant="outline" size="sm">Back To Finance</Button>
+            <Button href={`/portal/${portalId}/customers`} variant="outline" size="sm">Customers</Button>
           </div>
         }
       />

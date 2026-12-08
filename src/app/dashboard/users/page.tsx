@@ -296,24 +296,20 @@ export default function UsersPage() {
 			align: 'right',
 			render: (_, row) => (
 				<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '6px', justifyContent: 'flex-end', flexWrap: 'nowrap', whiteSpace: 'nowrap'}} onClick={(e) => e.stopPropagation()}>
-					<Link href={`/dashboard/users/${row.id}`} style={{ textDecoration: 'none' }}>
-						<Button
+					<Button href={`/dashboard/users/${row.id}`}
 							variant="outline"
 							size="sm"
 							icon={<Eye className="w-3.5 h-3.5" />}
 						>
 							View
 						</Button>
-					</Link>
-					<Link href={`/dashboard/users/${row.id}/edit`} style={{ textDecoration: 'none' }}>
-						<Button
+					<Button href={`/dashboard/users/${row.id}/edit`}
 							variant="outline"
 							size="sm"
 							icon={<Pencil className="w-3.5 h-3.5" />}
 						>
 							Edit
 						</Button>
-					</Link>
 					<Button
 						variant="outline"
 						size="sm"
@@ -354,11 +350,9 @@ export default function UsersPage() {
 					{ label: 'On page', value: users.length },
 				]}
 				actions={
-					<Link href="/dashboard/users/new?accountType=user" style={{ textDecoration: 'none' }}>
-						<Button variant="primary" icon={<UserPlus className="w-4 h-4" />}>
+					<Button href="/dashboard/users/new?accountType=user" variant="primary" icon={<UserPlus className="w-4 h-4" />}>
 							Create Internal User
 						</Button>
-					</Link>
 				}
 			/>
 
@@ -391,11 +385,9 @@ export default function UsersPage() {
 					<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, minHeight: '240px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '8px'}}>
 						<User style={{ width: 48, height: 48, color: 'var(--text-secondary)', opacity: 0.5 }} />
 						<p className="text-sm leading-relaxed" style={{color: 'var(--text-secondary)'}}>No internal users found</p>
-						<Link href="/dashboard/users/new?accountType=user" style={{ textDecoration: 'none' }}>
-							<Button variant="primary" size="sm" icon={<UserPlus className="w-4 h-4" />}>
+						<Button href="/dashboard/users/new?accountType=user" variant="primary" size="sm" icon={<UserPlus className="w-4 h-4" />}>
 								Create Internal User
 							</Button>
-						</Link>
 					</JXBox>
 				) : (
 					<>

@@ -2408,11 +2408,9 @@ function SettingsPageContent() {
           title="Live Call Agent"
           description="Configure Twilio voice routing, Gemini Live audio, and webhook readiness from one place."
           actions={
-            <Link href="/dashboard/settings/call-agent" style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm" icon={<ArrowRight className="w-4 h-4" />}>
+            <Button href="/dashboard/settings/call-agent" variant="outline" size="sm" icon={<ArrowRight className="w-4 h-4" />}>
                 Advanced View
               </Button>
-            </Link>
           }
         >
           <div className="mb-6">

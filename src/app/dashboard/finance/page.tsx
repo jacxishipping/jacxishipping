@@ -244,11 +244,9 @@ export default async function FinancePage() {
                 description="Where money sits, and what still needs a payment or a transfer."
                 actions={
                     isAdmin && (
-                        <Link href="/dashboard/finance/record-payment" style={{ textDecoration: 'none' }}>
-                            <Button variant="primary" icon={<PlusCircle className="w-4 h-4" />}>
+                        <Button href="/dashboard/finance/record-payment" variant="primary" icon={<PlusCircle className="w-4 h-4" />}>
                                 Record Payment
                             </Button>
-                        </Link>
                     )
                 }
             />

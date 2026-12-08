@@ -232,16 +232,12 @@ export default function PortalWorkspaceShell({ children }: PortalWorkspaceShellP
           </div>
 
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <Link href="/portal" style={{ textDecoration: 'none' }}>
-              <Button variant={pathname === '/portal' ? 'primary' : 'outline'} size="sm">
+            <Button href="/portal" variant={pathname === '/portal' ? 'primary' : 'outline'} size="sm">
                 <ArrowBackOutlinedIcon size={16} />
                 My Portals
               </Button>
-            </Link>
             {portalId ? (
-              <Link href={`${portalBaseHref}/shipments` || '/'} style={{ textDecoration: 'none' }}>
-                <Button variant="outline" size="sm">Open Shipments</Button>
-              </Link>
+              <Button href={`${portalBaseHref}/shipments` || '/'} variant="outline" size="sm">Open Shipments</Button>
             ) : null}
           </div>
         </div>

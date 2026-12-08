@@ -375,12 +375,10 @@ export default function FinancialReportsPage() {
           description="Generate and export detailed financial reports"
           actions={
             <div className="flex gap-2 flex-wrap items-center">
-              <Link href="/dashboard/finance">
-                <Button variant="outline" size="sm" className="border-[var(--border)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
+              <Button href="/dashboard/finance" variant="outline" size="sm" className="border-[var(--border)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
                   <ArrowLeft className="w-4 h-4 mr-2" />
                   Back
                 </Button>
-              </Link>
               <Button
                 variant="outline"
                 size="sm"

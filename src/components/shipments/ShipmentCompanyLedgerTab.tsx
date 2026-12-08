@@ -252,9 +252,7 @@ export default function ShipmentCompanyLedgerTab({
             >
               Price List
             </Button>
-            <Link href={`/dashboard/finance/companies/${company.id}`}>
-              <Button variant="outline" size="sm" icon={<Building2 className="h-4 w-4" />}>Open Ledger</Button>
-            </Link>
+            <Button href={`/dashboard/finance/companies/${company.id}`} variant="outline" size="sm" icon={<Building2 className="h-4 w-4" />}>Open Ledger</Button>
             {canManageLedger && (
               <>
                 <Button variant="outline" size="sm" icon={<DollarSign className="h-4 w-4" />} onClick={() => openEntryForm(true)}>Record Payment</Button>

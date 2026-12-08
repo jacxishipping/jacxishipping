@@ -521,9 +521,7 @@ export default function UserLedgerManagementPage() {
           ]}
           actions={
             <div className="flex flex-wrap gap-2">
-              <Link href="/dashboard/finance/admin/ledgers" className="no-underline">
-                <Button variant="outline" size="sm" icon={<ArrowBack />}>All ledgers</Button>
-              </Link>
+              <Button href="/dashboard/finance/admin/ledgers" variant="outline" size="sm" icon={<ArrowBack />}>All ledgers</Button>
               <Button variant="outline" size="sm" onClick={() => window.print()} icon={<Print />}>Print</Button>
               <Button variant="outline" size="sm" onClick={() => handleExport("pdf")} icon={<Download />}>PDF</Button>
               <Button variant="outline" size="sm" onClick={() => handleExport("excel")} icon={<Download />}>Excel</Button>

@@ -252,11 +252,9 @@ export default function CompanyGetpassesPage() {
                         </td>
                         <td className="px-4 py-3">
                           <div className="flex justify-end gap-2">
-                            <Link href={`/dashboard/shipments/${shipment.id}?tab=company-getpass`}>
-                              <Button variant="outline" size="sm" aria-label={`Open ${formatVehicle(shipment)} getpass`}>
+                            <Button href={`/dashboard/shipments/${shipment.id}?tab=company-getpass`} variant="outline" size="sm" aria-label={`Open ${formatVehicle(shipment)} getpass`}>
                                 <ExternalLink className="h-4 w-4" />
                               </Button>
-                            </Link>
                             {!shipment.companyGetpassCompletedAt && (
                               <>
                                 <Button

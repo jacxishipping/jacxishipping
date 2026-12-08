@@ -207,11 +207,9 @@ export default function CustomersPage() {
       align: 'right',
       render: (_, row) => (
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px', flexWrap: 'nowrap', whiteSpace: 'nowrap'}} onClick={(e) => e.stopPropagation()}>
-          <Link href={`/dashboard/users/${row.id}`} style={{ textDecoration: 'none' }}>
-            <Button variant="outline" size="sm">
+          <Button href={`/dashboard/users/${row.id}`} variant="outline" size="sm">
               View Profile
             </Button>
-          </Link>
           {canManageCustomers && (
             <>
               <Button
@@ -223,11 +221,9 @@ export default function CustomersPage() {
               >
                 Password
               </Button>
-              <Link href={`/dashboard/users/${row.id}/edit`} style={{ textDecoration: 'none' }}>
-                <Button variant="ghost" size="sm">
+              <Button href={`/dashboard/users/${row.id}/edit`} variant="ghost" size="sm">
                   Edit
                 </Button>
-              </Link>
               <Button 
                 variant="ghost" 
                 size="sm" 
@@ -307,11 +303,9 @@ export default function CustomersPage() {
               Export VINs
             </Button>
             {canManageCustomers && (
-              <Link href="/dashboard/customers/new" style={{ textDecoration: 'none' }}>
-                <Button variant="primary" size="sm" icon={<UserPlus className="w-4 h-4" />}>
+              <Button href="/dashboard/customers/new" variant="primary" size="sm" icon={<UserPlus className="w-4 h-4" />}>
                   Create Customer
                 </Button>
-              </Link>
             )}
           </JXBox>
         }
@@ -340,11 +334,9 @@ export default function CustomersPage() {
             <User style={{ width: 48, height: 48, color: 'var(--text-secondary)' }} />
             <p className="text-sm leading-relaxed" style={{color: 'var(--text-secondary)'}}>No customers found</p>
             {canManageCustomers && (
-              <Link href="/dashboard/customers/new" style={{ textDecoration: 'none' }}>
-                <Button variant="primary" size="sm" icon={<UserPlus className="w-4 h-4" />}>
+              <Button href="/dashboard/customers/new" variant="primary" size="sm" icon={<UserPlus className="w-4 h-4" />}>
                   Create Customer
                 </Button>
-              </Link>
             )}
           </JXBox>
         ) : (

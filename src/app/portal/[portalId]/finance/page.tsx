@@ -255,12 +255,10 @@ export default function PortalFinancePage() {
       key: 'actions',
       header: 'Details',
       render: (_, row) => (
-        <Link href={`/portal/${portalId}/finance/${row.id}`} style={{ textDecoration: 'none' }}>
-          <Button variant="outline" size="sm">
+        <Button href={`/portal/${portalId}/finance/${row.id}`} variant="outline" size="sm">
             <OpenInNewOutlinedIcon size={16} />
             Open
           </Button>
-        </Link>
       ),
     },
   ], [portalId]);
@@ -307,12 +305,10 @@ export default function PortalFinancePage() {
       align: 'right',
       render: (_, row) => (
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'nowrap', whiteSpace: 'nowrap' }} onClick={(e) => e.stopPropagation()}>
-          <Link href={`/portal/${portalId}/shipments/${row.shipmentId}`} style={{ textDecoration: 'none' }}>
-            <Button variant="outline" size="sm">
+          <Button href={`/portal/${portalId}/shipments/${row.shipmentId}`} variant="outline" size="sm">
               <OpenInNewOutlinedIcon size={16} />
               Shipment
             </Button>
-          </Link>
           <a href={`/api/partner-portals/${portalId}/finance/invoices/${row.id}/pdf`} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>
             <Button variant="outline" size="sm">View PDF</Button>
           </a>
@@ -340,12 +336,8 @@ export default function PortalFinancePage() {
             <a href={exportHref} style={{ textDecoration: 'none' }}>
               <Button variant="outline" size="sm">Export Portal-Only CSV</Button>
             </a>
-            <Link href={`/portal/${portalId}/customers`} style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm">Customers</Button>
-            </Link>
-            <Link href={`/portal/${portalId}/shipments`} style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm">Shipments</Button>
-            </Link>
+            <Button href={`/portal/${portalId}/customers`} variant="outline" size="sm">Customers</Button>
+            <Button href={`/portal/${portalId}/shipments`} variant="outline" size="sm">Shipments</Button>
           </>
         }
       />

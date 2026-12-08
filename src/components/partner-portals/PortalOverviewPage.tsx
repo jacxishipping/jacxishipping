@@ -352,11 +352,9 @@ export default function PortalOverviewPage() {
                     <p style={{ fontSize: '0.92rem', fontWeight: 700 }}>{item.label}</p>
                     <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{item.description}</p>
                   </div>
-                  <Link href={item.href} style={{ textDecoration: 'none' }}>
-                    <Button variant={item.done ? 'outline' : 'primary'} size="sm">
+                  <Button href={item.href} variant={item.done ? 'outline' : 'primary'} size="sm">
                       {item.done ? 'Review' : 'Start'}
                     </Button>
-                  </Link>
                 </div>
               ))}
             </div>
@@ -400,9 +398,7 @@ export default function PortalOverviewPage() {
               title="Operational Snapshot"
               description="See what is moving through this partner workspace right now."
               actions={
-                <Link href={`/portal/${portalId}/shipments`} style={{ textDecoration: 'none' }}>
-                  <Button variant="outline" size="sm">View all shipments</Button>
-                </Link>
+                <Button href={`/portal/${portalId}/shipments`} variant="outline" size="sm">View all shipments</Button>
               }
             >
               {statusBreakdown.length === 0 ? (
@@ -431,9 +427,7 @@ export default function PortalOverviewPage() {
               title="Customer Coverage"
               description="Track how much of the portal workload is already linked to end customers."
               actions={
-                <Link href={`/portal/${portalId}/customers`} style={{ textDecoration: 'none' }}>
-                  <Button variant="outline" size="sm">Open customers</Button>
-                </Link>
+                <Button href={`/portal/${portalId}/customers`} variant="outline" size="sm">Open customers</Button>
               }
             >
               <div style={{ display: 'grid', gap: 10 }}>
@@ -484,12 +478,10 @@ export default function PortalOverviewPage() {
                       </p>
                       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
                         <p style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>{assignment.shipment.serviceType.replaceAll('_', ' ')}</p>
-                        <Link href={`/portal/${portalId}/shipments/${assignment.shipment.id}`} style={{ textDecoration: 'none' }}>
-                          <Button variant="outline" size="sm">
+                        <Button href={`/portal/${portalId}/shipments/${assignment.shipment.id}`} variant="outline" size="sm">
                             <VisibilityOutlinedIcon size={16} />
                             View details
                           </Button>
-                        </Link>
                       </div>
                     </div>
                   ))}
@@ -501,9 +493,7 @@ export default function PortalOverviewPage() {
               title="Team And Activity"
               description="Who has access to this workspace and what has changed recently."
               actions={
-                <Link href={`/portal/${portalId}/members`} style={{ textDecoration: 'none' }}>
-                  <Button variant="outline" size="sm">Manage members</Button>
-                </Link>
+                <Button href={`/portal/${portalId}/members`} variant="outline" size="sm">Manage members</Button>
               }
             >
               <div style={{ display: 'grid', gap: 16 }}>
@@ -549,12 +539,10 @@ export default function PortalOverviewPage() {
                   )}
 
                   {canViewActivity ? (
-                    <Link href={`/portal/${portalId}/activity`} style={{ textDecoration: 'none' }}>
-                      <Button variant="outline" size="sm">
+                    <Button href={`/portal/${portalId}/activity`} variant="outline" size="sm">
                         <HistoryOutlinedIcon size={16} />
                         View all activity
                       </Button>
-                    </Link>
                   ) : null}
                 </div>
               </div>

@@ -218,9 +218,7 @@ export default function PortalShipmentDetailPage() {
         title={vehicleLabel}
         description={`${data.portal.name} shipment workspace`}
         actions={
-          <Link href={`/portal/${portalId}/shipments`} style={{ textDecoration: 'none' }}>
-            <Button variant="outline" size="sm">Back to Shipments</Button>
-          </Link>
+          <Button href={`/portal/${portalId}/shipments`} variant="outline" size="sm">Back to Shipments</Button>
         }
       >
         <DashboardGrid className="grid-cols-1 gap-4 lg:grid-cols-3">
@@ -377,9 +375,7 @@ export default function PortalShipmentDetailPage() {
               ) : (
                 <div style={{ display: 'grid', gap: 12, alignItems: 'center' }}>
                   <EmptyState icon={<PersonOutlineIcon />} title="No linked portal customer" description="This shipment has not been linked to one of your portal customers yet." />
-                  <Link href={`/portal/${portalId}/customers`} style={{ textDecoration: 'none' }}>
-                    <Button variant="outline" size="sm">Link a Customer</Button>
-                  </Link>
+                  <Button href={`/portal/${portalId}/customers`} variant="outline" size="sm">Link a Customer</Button>
                 </div>
               )}
             </DashboardPanel>

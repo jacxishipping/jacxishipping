@@ -290,11 +290,9 @@ export default function EditUserPage({ params }: { params: Promise<{ id: string 
         title="Edit User"
         description="Update user profile information and security credentials"
         actions={
-          <Link href={`/dashboard/users/${id}`} style={{ textDecoration: 'none' }}>
-            <Button variant="outline" icon={<ArrowLeft className="w-4 h-4" />}>
+          <Button href={`/dashboard/users/${id}`} variant="outline" icon={<ArrowLeft className="w-4 h-4" />}>
               Cancel
             </Button>
-          </Link>
         }
       />
 
@@ -544,9 +542,7 @@ export default function EditUserPage({ params }: { params: Promise<{ id: string 
           </JXBox>
 
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'flex-end', gap: '16px', paddingTop: '16px'}}>
-            <Link href={`/dashboard/users/${id}`} style={{ textDecoration: 'none' }}>
-              <Button variant="ghost" type="button">Cancel</Button>
-            </Link>
+            <Button href={`/dashboard/users/${id}`} variant="ghost" type="button">Cancel</Button>
             <Button 
               type="submit" 
               variant="primary" 

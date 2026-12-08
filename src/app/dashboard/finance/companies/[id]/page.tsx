@@ -1549,14 +1549,10 @@ function CompanyLedgerDetailPageContent() {
           ]}
           actions={
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
-              <Link href="/dashboard/finance/companies" style={{ textDecoration: 'none' }}>
-                <Button variant="outline" icon={<ArrowLeft className="w-4 h-4" />}>Back</Button>
-              </Link>
-              <Link href="/dashboard/finance/banking" style={{ textDecoration: 'none' }}>
-                <Button variant="outline" icon={<Landmark className="w-4 h-4" />}>
+              <Button href="/dashboard/finance/companies" variant="outline" icon={<ArrowLeft className="w-4 h-4" />}>Back</Button>
+              <Button href="/dashboard/finance/banking" variant="outline" icon={<Landmark className="w-4 h-4" />}>
                   Banking
                 </Button>
-              </Link>
               <Button
                 variant="outline"
                 icon={<Download className="w-4 h-4 text-emerald-500" />}

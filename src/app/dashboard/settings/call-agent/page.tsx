@@ -333,11 +333,9 @@ export default function CallAgentSettingsPage() {
             >
               Test Call
             </Button>
-              <Link href="/dashboard/settings" style={{ textDecoration: 'none' }}>
-                <Button variant="outline" icon={<ArrowLeft className="w-4 h-4" />}>
+              <Button href="/dashboard/settings" variant="outline" icon={<ArrowLeft className="w-4 h-4" />}>
                   Back To Settings
                 </Button>
-              </Link>
             </JXBox>
           }
         />
@@ -374,11 +372,9 @@ export default function CallAgentSettingsPage() {
             >
               Test Call
             </Button>
-            <Link href="/dashboard/settings" style={{ textDecoration: 'none' }}>
-              <Button variant="outline" icon={<ArrowLeft className="w-4 h-4" />}>
+            <Button href="/dashboard/settings" variant="outline" icon={<ArrowLeft className="w-4 h-4" />}>
                 Back To Settings
               </Button>
-            </Link>
           </JXBox>
         }
       />

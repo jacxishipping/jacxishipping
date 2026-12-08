@@ -636,9 +636,7 @@ export default function DispatchDetailPage() {
             title="Dispatch unavailable"
             description={loadError || 'The dispatch could not be loaded.'}
             actions={
-              <Link href="/dashboard/dispatches" style={{ textDecoration: 'none' }}>
-                <Button variant="outline" icon={<ArrowLeft className="w-4 h-4" />}>Back</Button>
-              </Link>
+              <Button href="/dashboard/dispatches" variant="outline" icon={<ArrowLeft className="w-4 h-4" />}>Back</Button>
             }
           >
             <p className="text-sm leading-relaxed" style={{color: 'var(--text-secondary)'}}>
@@ -697,12 +695,8 @@ export default function DispatchDetailPage() {
                   Handoff to Container
                 </Button>
               ) : null}
-              <Link href={`/dashboard/finance/companies/${dispatch.company.id}`} style={{ textDecoration: 'none' }}>
-                <Button variant="outline" size="sm" icon={<DollarSign className="w-4 h-4" />}>Company Ledger</Button>
-              </Link>
-              <Link href="/dashboard/dispatches" style={{ textDecoration: 'none' }}>
-                <Button variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>Back</Button>
-              </Link>
+              <Button href={`/dashboard/finance/companies/${dispatch.company.id}`} variant="outline" size="sm" icon={<DollarSign className="w-4 h-4" />}>Company Ledger</Button>
+              <Button href="/dashboard/dispatches" variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>Back</Button>
               {canManageWorkflow ? <Button variant="primary" size="sm" icon={<Pencil className="w-4 h-4" />} onClick={openEditDialog} disabled={isDispatchWorkflowLocked}>Edit</Button> : null}
             </JXBox>
           }

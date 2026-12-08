@@ -192,9 +192,7 @@ export default function PortalSettingsPageContent() {
             >
               <Button variant="outline" size="sm">Open Public Site</Button>
             </a>
-            <Link href={`/portal/${portalId}/members`} style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm">Back To Members</Button>
-            </Link>
+            <Button href={`/portal/${portalId}/members`} variant="outline" size="sm">Back To Members</Button>
           </div>
         }
       />

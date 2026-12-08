@@ -95,26 +95,20 @@ export default async function PortalPublicLandingPage(
 
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             {session?.user ? (
-              <Link href={workspaceHref} style={{ textDecoration: 'none' }}>
-                <Button variant="primary" size="sm">
+              <Button href={workspaceHref} variant="primary" size="sm">
                   Open Portal
                   <ArrowForwardOutlinedIcon size={16} />
                 </Button>
-              </Link>
             ) : (
               <>
-                <Link href={customerLoginHref} style={{ textDecoration: 'none' }}>
-                  <Button variant="primary" size="sm">
+                <Button href={customerLoginHref} variant="primary" size="sm">
                     Customer Login
                     <VpnKeyOutlinedIcon size={16} />
                   </Button>
-                </Link>
-                <Link href={staffLoginHref} style={{ textDecoration: 'none' }}>
-                  <Button variant="outline" size="sm">
+                <Button href={staffLoginHref} variant="outline" size="sm">
                     Staff Sign In
                     <LoginOutlinedIcon size={16} />
                   </Button>
-                </Link>
               </>
             )}
           </div>
@@ -145,26 +139,20 @@ export default async function PortalPublicLandingPage(
 
               <div style={{ display: 'flex', gap: 9.6, flexWrap: 'wrap', paddingTop: 8 }}>
                 {session?.user ? (
-                  <Link href={workspaceHref} style={{ textDecoration: 'none' }}>
-                    <Button variant="primary" size="lg">
+                  <Button href={workspaceHref} variant="primary" size="lg">
                       Continue To Portal
                       <ArrowForwardOutlinedIcon size={18} />
                     </Button>
-                  </Link>
                 ) : (
                   <>
-                    <Link href={customerLoginHref} style={{ textDecoration: 'none' }}>
-                      <Button variant="primary" size="lg">
+                    <Button href={customerLoginHref} variant="primary" size="lg">
                         Login With Code
                         <VpnKeyOutlinedIcon size={18} />
                       </Button>
-                    </Link>
-                    <Link href={staffLoginHref} style={{ textDecoration: 'none' }}>
-                      <Button variant="outline" size="lg">
+                    <Button href={staffLoginHref} variant="outline" size="lg">
                         Portal Staff Sign In
                         <LoginOutlinedIcon size={18} />
                       </Button>
-                    </Link>
                   </>
                 )}
               </div>
@@ -218,16 +206,12 @@ export default async function PortalPublicLandingPage(
                   : 'This preview path is available now, and a verified custom domain will point here automatically once DNS is live.'}
               </p>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <Link href={publicHref} style={{ textDecoration: 'none' }}>
-                  <Button variant="outline" size="sm">
+                <Button href={publicHref} variant="outline" size="sm">
                     Open Public Page
                     <OpenInNewOutlinedIcon size={16} />
                   </Button>
-                </Link>
                 {!session?.user ? (
-                  <Link href={customerLoginHref} style={{ textDecoration: 'none' }}>
-                    <Button variant="primary" size="sm">Start Login</Button>
-                  </Link>
+                  <Button href={customerLoginHref} variant="primary" size="sm">Start Login</Button>
                 ) : null}
               </div>
             </div>

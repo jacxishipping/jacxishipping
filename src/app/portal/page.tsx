@@ -168,18 +168,12 @@ export default function PortalHomePage() {
                 </p>
 
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <Link href={`/portal/${portal.id}`} style={{ textDecoration: 'none' }}>
-                    <Button variant="primary" size="sm">
+                  <Button href={`/portal/${portal.id}`} variant="primary" size="sm">
                       Open Workspace
                       <ArrowForwardOutlinedIcon size={16} />
                     </Button>
-                  </Link>
-                  <Link href={`/portal/${portal.id}/shipments`} style={{ textDecoration: 'none' }}>
-                    <Button variant="outline" size="sm">Shipments</Button>
-                  </Link>
-                  <Link href={`/portal/${portal.id}/customers`} style={{ textDecoration: 'none' }}>
-                    <Button variant="outline" size="sm">Customers</Button>
-                  </Link>
+                  <Button href={`/portal/${portal.id}/shipments`} variant="outline" size="sm">Shipments</Button>
+                  <Button href={`/portal/${portal.id}/customers`} variant="outline" size="sm">Customers</Button>
                 </div>
 
                 <div style={{ display: 'flex', gap: 16, color: 'var(--text-secondary)', fontSize: '0.8rem', flexWrap: 'wrap' }}>

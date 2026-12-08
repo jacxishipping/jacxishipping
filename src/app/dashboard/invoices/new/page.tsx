@@ -223,9 +223,7 @@ function NewInvoicePageContent() {
 				<DashboardPanel>
 					<div className="py-12 text-center">
 						<p className="text-base text-[var(--text-secondary)] mb-4">Container not found or invalid container ID.</p>
-						<Link href="/dashboard/containers">
-							<Button variant="outline">Back to Containers</Button>
-						</Link>
+						<Button href="/dashboard/containers" variant="outline">Back to Containers</Button>
 					</div>
 				</DashboardPanel>
 			</DashboardSurface>
@@ -239,12 +237,10 @@ function NewInvoicePageContent() {
 				title="Create Draft Invoice"
 				description={container ? `Generate a draft invoice for container ${container.containerNumber}` : 'Create a free-form draft invoice for a customer'}
 				actions={
-					<Link href={containerId ? `/dashboard/containers/${containerId}` : '/dashboard/invoices'}>
-						<Button variant="outline" size="sm" className="border-[var(--border)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
+					<Button href={containerId ? `/dashboard/containers/${containerId}` : '/dashboard/invoices'} variant="outline" size="sm" className="border-[var(--border)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
 							<ArrowLeft className="w-4 h-4 mr-2" />
 							{containerId ? 'Back to Container' : 'Back to Invoices'}
 						</Button>
-					</Link>
 				}
 			/>
 
@@ -395,11 +391,9 @@ function NewInvoicePageContent() {
 				)}
 
 				<div className="flex flex-col sm:flex-row justify-end gap-3 pt-2">
-					<Link href={containerId ? `/dashboard/containers/${containerId}` : '/dashboard/invoices'} className="sm:w-auto w-full">
-						<Button type="button" variant="outline" disabled={isCreating} className="w-full sm:w-auto border-[var(--border)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
+					<Button href={containerId ? `/dashboard/containers/${containerId}` : '/dashboard/invoices'} type="button" variant="outline" disabled={isCreating} className="w-full sm:w-auto border-[var(--border)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
 							Cancel
 						</Button>
-					</Link>
 					<Button
 						onClick={handleCreateInvoice}
 						disabled={isCreating || (selectedShipments.length === 0 && !selectedUserId)}

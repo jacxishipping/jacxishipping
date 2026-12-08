@@ -371,9 +371,7 @@ export default function PartnerPortalDetailPage() {
       align: 'right',
       render: (_, row) => (
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', justifyContent: 'flex-end', flexWrap: 'nowrap', whiteSpace: 'nowrap'}} onClick={(e) => e.stopPropagation()}>
-          <Link href={`/portal/${portalId}/shipments/${row.shipment.id}`} style={{ textDecoration: 'none' }}>
-            <Button variant="outline" size="sm">View</Button>
-          </Link>
+          <Button href={`/portal/${portalId}/shipments/${row.shipment.id}`} variant="outline" size="sm">View</Button>
           <Button variant="outline" size="sm" onClick={() => setPendingUnassignShipment(row)} disabled={savingShipmentId === row.shipment.id}>
             {savingShipmentId === row.shipment.id ? 'Removing...' : 'Unassign'}
           </Button>
@@ -645,9 +643,7 @@ export default function PartnerPortalDetailPage() {
             >
               <Button variant="outline" size="sm">Open Portal Website</Button>
             </a>
-            <Link href="/dashboard/partner-portals" style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm">Back to Portals</Button>
-            </Link>
+            <Button href="/dashboard/partner-portals" variant="outline" size="sm">Back to Portals</Button>
           </JXBox>
         }
       >
@@ -849,9 +845,7 @@ export default function PartnerPortalDetailPage() {
                   emptyDescription="Role changes, member invites, removals, and login-code refreshes will appear here."
                 />
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'flex-end', marginTop: '16px'}}>
-                  <Link href={`/dashboard/partner-portals/${portalId}/activity`} style={{ textDecoration: 'none' }}>
-                    <Button variant="outline" size="sm">View All Activity</Button>
-                  </Link>
+                  <Button href={`/dashboard/partner-portals/${portalId}/activity`} variant="outline" size="sm">View All Activity</Button>
                 </JXBox>
               </DashboardPanel>
             ) : null}

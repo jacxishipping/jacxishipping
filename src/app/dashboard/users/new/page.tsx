@@ -58,9 +58,7 @@ function CreateUserPageContent() {
 					<div className="py-12 text-center">
 						<h2 className="text-xl font-bold text-[var(--text-primary)] mb-2">Access Restricted</h2>
 						<p className="text-sm text-[var(--text-secondary)] mb-6">You do not have permission to create this account type.</p>
-						<Link href="/dashboard">
-							<Button variant="primary">Go to Dashboard</Button>
-						</Link>
+						<Button href="/dashboard" variant="primary">Go to Dashboard</Button>
 					</div>
 				</DashboardPanel>
 			</DashboardSurface>
@@ -162,11 +160,9 @@ function CreateUserPageContent() {
 				title={accountType === 'user' ? 'Create Internal User' : 'Create Customer'}
 				description={accountType === 'user' ? 'Create a new internal admin or team account' : 'Create a new customer account'}
 				actions={
-					<Link href={successRedirect}>
-						<Button variant="outline" size="sm" className="border-[var(--border)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
+					<Button href={successRedirect} variant="outline" size="sm" className="border-[var(--border)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
 							Back
 						</Button>
-					</Link>
 				}
 			/>
 

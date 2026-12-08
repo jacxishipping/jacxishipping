@@ -219,11 +219,9 @@ export default function AgingReportPage() {
           title="Due Aging Report"
           description="Track overdue payments and accounts receivable by age bucket"
           actions={
-            <Link href="/dashboard/finance/reports">
-              <Button variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>
+            <Button href="/dashboard/finance/reports" variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>
                 Back
               </Button>
-            </Link>
           }
         />
 

@@ -370,11 +370,9 @@ export default function CompanyPriceListDrawer({
                 )}
               </>
             )}
-            <Link href="/dashboard/finance/price-comparison" style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm" icon={<GitCompareArrows className="w-4 h-4" />}>
+            <Button href="/dashboard/finance/price-comparison" variant="outline" size="sm" icon={<GitCompareArrows className="w-4 h-4" />}>
                 Compare Rates
               </Button>
-            </Link>
             {onSwitchToManageTab && (
               <Button
                 variant="outline"
@@ -389,11 +387,9 @@ export default function CompanyPriceListDrawer({
               </Button>
             )}
             {!onSwitchToManageTab && companyId && (
-              <Link href={`/dashboard/finance/companies/${companyId}?tab=price-list`} style={{ textDecoration: 'none' }}>
-                <Button variant="outline" size="sm" icon={<ExternalLink className="w-4 h-4" />}>
+              <Button href={`/dashboard/finance/companies/${companyId}?tab=price-list`} variant="outline" size="sm" icon={<ExternalLink className="w-4 h-4" />}>
                   Full Price List Tab
                 </Button>
-              </Link>
             )}
           </div>
           <Button variant="ghost" size="sm" onClick={onClose}>
@@ -438,11 +434,9 @@ export default function CompanyPriceListDrawer({
                 Go to Upload & Import
               </Button>
             ) : companyId ? (
-              <Link href={`/dashboard/finance/companies/${companyId}?tab=price-list`} style={{ textDecoration: 'none' }}>
-                <Button variant="primary" size="sm" icon={<ArrowRight className="w-4 h-4" />}>
+              <Button href={`/dashboard/finance/companies/${companyId}?tab=price-list`} variant="primary" size="sm" icon={<ArrowRight className="w-4 h-4" />}>
                   Upload Price List
                 </Button>
-              </Link>
             ) : null}
           </div>
         )}

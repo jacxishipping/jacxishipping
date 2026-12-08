@@ -404,11 +404,9 @@ export default function BankingFinancePage() {
           ]}
           actions={
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
-              <Link href="/dashboard/finance/ledger" style={{ textDecoration: 'none' }}>
-                <Button variant="outline" size="sm" icon={<ExternalLink className="w-4 h-4" />}>
+              <Button href="/dashboard/finance/ledger" variant="outline" size="sm" icon={<ExternalLink className="w-4 h-4" />}>
                   My Ledger
                 </Button>
-              </Link>
               <Button
                 variant="outline"
                 size="sm"
