@@ -360,7 +360,7 @@ export default function ProfilePage() {
 												shape="circle"
 												size="lg"
 												gradientClass="from-[#D4AF37] to-[#96791F]"
-												className="!h-20 !w-20 !text-[2rem]"
+												className="!h-20 !w-20 !text-[1.5rem]"
 											/>
 											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
 												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '1.25rem', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '4px'}}>

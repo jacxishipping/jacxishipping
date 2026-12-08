@@ -188,6 +188,36 @@ export default function OperationsFlowCanvas({
 
   const canvasRef = useRef<HTMLDivElement>(null);
   const nodeRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  // Measured node sizes live in state so render never reads refs. They are
+  // filled in by a ResizeObserver after the node elements mount.
+  const [nodeSizes, setNodeSizes] = useState<Map<string, { width: number; height: number }>>(new Map());
+  const nodeSizeObserverRef = useRef<ResizeObserver | null>(null);
+
+  useEffect(() => {
+    const observer = new ResizeObserver((entries) => {
+      setNodeSizes((prev) => {
+        let changed = false;
+        const next = new Map(prev);
+        for (const entry of entries) {
+          const id = (entry.target as HTMLElement).dataset.nodeId;
+          if (!id) continue;
+          const { width, height } = entry.contentRect;
+          const existing = next.get(id);
+          if (!existing || existing.width !== width || existing.height !== height) {
+            next.set(id, { width, height });
+            changed = true;
+          }
+        }
+        return changed ? next : prev;
+      });
+    });
+    nodeSizeObserverRef.current = observer;
+    nodeRefs.current.forEach((el) => observer.observe(el));
+    return () => {
+      observer.disconnect();
+      nodeSizeObserverRef.current = null;
+    };
+  }, []);
 
   // Auto layout on initial load if no nodes exist
   const initAutoLayout = useCallback(() => {
@@ -260,7 +290,10 @@ export default function OperationsFlowCanvas({
   // Initial layout if canvas is empty
   useEffect(() => {
     if (nodes.length === 0 && (shipments.length > 0 || dispatches.length > 0 || containers.length > 0)) {
-      initAutoLayout();
+      // Defer so the layout's state updates are not applied synchronously
+      // from within the effect body.
+      const handle = setTimeout(initAutoLayout, 0);
+      return () => clearTimeout(handle);
     }
   }, [shipments.length, dispatches.length, containers.length, nodes.length, initAutoLayout]);
 
@@ -385,9 +418,9 @@ export default function OperationsFlowCanvas({
       const node = nodes.find((n) => n.id === nodeId);
       if (!node) return { x: 0, y: 0 };
 
-      const el = nodeRefs.current.get(nodeId);
-      const width = el?.offsetWidth || 280;
-      const height = el?.offsetHeight || 140;
+      const size = nodeSizes.get(nodeId);
+      const width = size?.width || 280;
+      const height = size?.height || 140;
 
       if (side === 'input') {
         return { x: node.x, y: node.y + height / 2 };
@@ -395,7 +428,7 @@ export default function OperationsFlowCanvas({
         return { x: node.x + width, y: node.y + height / 2 };
       }
     },
-    [nodes]
+    [nodes, nodeSizes]
   );
 
   // Mouse move handler for canvas & wiring
@@ -707,7 +740,7 @@ export default function OperationsFlowCanvas({
       <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--panel)] border border-[var(--border)] shadow-sm">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-1.5 mr-2">
-            <Sparkles className="w-4 h-4 text-[var(--accent-gold)]" />
+            <Sparkles className="w-4 h-4 text-[var(--accent-gold-text)]" />
             Visual Workflow Studio:
           </span>
 
@@ -715,7 +748,7 @@ export default function OperationsFlowCanvas({
           <Button
             size="sm"
             variant="outline"
-            icon={<Package className="w-3.5 h-3.5 text-[var(--accent-gold)]" />}
+            icon={<Package className="w-3.5 h-3.5 text-[var(--accent-gold-text)]" />}
             onClick={() => {
               setSearchQuery('');
               setSelectedToAdd([]);
@@ -961,7 +994,7 @@ export default function OperationsFlowCanvas({
           {nodes.length === 0 ? (
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-8 pointer-events-none">
               <div className="p-4 rounded-3xl bg-[var(--panel)] border border-[var(--border)] max-w-md shadow-xl pointer-events-auto">
-                <Sparkles className="w-10 h-10 mx-auto text-[var(--accent-gold)] mb-3" />
+                <Sparkles className="w-10 h-10 mx-auto text-[var(--accent-gold-text)] mb-3" />
                 <h3 className="text-sm font-bold text-[var(--text-primary)]">Clean Canvas Workspace</h3>
                 <p className="text-xs text-[var(--text-secondary)] mt-1">
                   Start by adding shipments, dispatches, or containers from the top toolbar, then drag & drop or wire them together!
@@ -982,9 +1015,11 @@ export default function OperationsFlowCanvas({
               return (
                 <div
                   key={node.id}
+                  data-node-id={node.id}
                   ref={(el) => {
                     if (el) nodeRefs.current.set(node.id, el);
                     else nodeRefs.current.delete(node.id);
+                    if (el) nodeSizeObserverRef.current?.observe(el);
                   }}
                   style={{
                     left: `${node.x}px`,
@@ -1050,7 +1085,7 @@ export default function OperationsFlowCanvas({
                   >
                     <div className="flex items-center gap-2">
                       <GripVertical className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
-                      {node.type === 'shipment' && <Package className="w-4 h-4 text-[var(--accent-gold)]" />}
+                      {node.type === 'shipment' && <Package className="w-4 h-4 text-[var(--accent-gold-text)]" />}
                       {node.type === 'dispatch' && <Truck className="w-4 h-4 text-blue-500" />}
                       {node.type === 'container' && <Ship className="w-4 h-4 text-indigo-500" />}
                       {node.type === 'port' && <MapPin className="w-4 h-4 text-emerald-500" />}
@@ -1156,7 +1191,7 @@ export default function OperationsFlowCanvas({
                               <button
                                 type="button"
                                 onClick={() => onInspectShipment(s)}
-                                className="text-[var(--accent-gold)] font-bold hover:underline flex items-center gap-1"
+                                className="text-[var(--accent-gold-text)] font-bold hover:underline flex items-center gap-1"
                               >
                                 <Car className="w-3 h-3" />
                                 <span>Inspect</span>
@@ -1267,14 +1302,14 @@ export default function OperationsFlowCanvas({
                           </div>
 
                           <p className="text-[11px] text-[var(--text-secondary)] truncate">
-                            Port: <strong className="text-[var(--accent-gold)]">{c.destinationPort || 'TBD'}</strong>
+                            Port: <strong className="text-[var(--accent-gold-text)]">{c.destinationPort || 'TBD'}</strong>
                           </p>
 
                           {/* Capacity Progress Bar */}
                           <div>
                             <div className="flex items-center justify-between text-[10px] mb-1">
                               <span className="text-[var(--text-secondary)]">Capacity</span>
-                              <span className={`font-bold ${isFull ? 'text-[var(--error)]' : 'text-[var(--accent-gold)]'}`}>
+                              <span className={`font-bold ${isFull ? 'text-[var(--error)]' : 'text-[var(--accent-gold-text)]'}`}>
                                 {count} / {c.maxCapacity} ({Math.round((count / c.maxCapacity) * 100)}%)
                               </span>
                             </div>
@@ -1402,7 +1437,7 @@ export default function OperationsFlowCanvas({
             {/* 1. Shipments Section */}
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-1 mb-2">
-                <Package className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
+                <Package className="w-3.5 h-3.5 text-[var(--accent-gold-text)]" />
                 Vehicles & Cargo Shipments ({shipments.length})
               </span>
               <div className="space-y-1.5">
@@ -1646,7 +1681,7 @@ export default function OperationsFlowCanvas({
                         </p>
                       </div>
                       {isSelected ? (
-                        <CheckSquare className="w-4 h-4 text-[var(--accent-gold)]" />
+                        <CheckSquare className="w-4 h-4 text-[var(--accent-gold-text)]" />
                       ) : (
                         <Square className="w-4 h-4 text-[var(--text-secondary)]" />
                       )}
@@ -1691,7 +1726,7 @@ export default function OperationsFlowCanvas({
                         </p>
                       </div>
                       {isSelected ? (
-                        <CheckSquare className="w-4 h-4 text-[var(--accent-gold)]" />
+                        <CheckSquare className="w-4 h-4 text-[var(--accent-gold-text)]" />
                       ) : (
                         <Square className="w-4 h-4 text-[var(--text-secondary)]" />
                       )}
@@ -1736,7 +1771,7 @@ export default function OperationsFlowCanvas({
                         </p>
                       </div>
                       {isSelected ? (
-                        <CheckSquare className="w-4 h-4 text-[var(--accent-gold)]" />
+                        <CheckSquare className="w-4 h-4 text-[var(--accent-gold-text)]" />
                       ) : (
                         <Square className="w-4 h-4 text-[var(--text-secondary)]" />
                       )}
@@ -1767,7 +1802,7 @@ export default function OperationsFlowCanvas({
                         <span className="text-xs font-bold text-[var(--text-primary)]">{port}</span>
                       </div>
                       {isSelected ? (
-                        <CheckSquare className="w-4 h-4 text-[var(--accent-gold)]" />
+                        <CheckSquare className="w-4 h-4 text-[var(--accent-gold-text)]" />
                       ) : (
                         <Square className="w-4 h-4 text-[var(--text-secondary)]" />
                       )}

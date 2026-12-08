@@ -1,12 +1,12 @@
 "use client";
-import { forwardRef, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { type CSSProperties } from 'react';
 import { formatMoney as formatCurrency } from "@/lib/format";
 import { JXBox } from '@/components/design-system/JxCompat';
 import { ArrowLeft as ArrowBack, Check, ChevronLeft, ChevronRight, Download, ListFilter as FilterList, Pencil as Edit, Plus as Add, Printer as Print, Search, Trash2 as Delete, TrendingDown as TrendingDownIcon, TrendingUp as TrendingUpIcon, X as Close } from 'lucide-react';
 
 import { useSession } from "next-auth/react";
 import { useRouter, useParams } from "next/navigation";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import Link from "next/link";
 import LedgerAttachmentField, { LedgerAttachment } from '@/components/finance/LedgerAttachmentField';
 import { hasPermission } from "@/lib/rbac";
@@ -27,76 +27,6 @@ import {
 } from "@/components/dashboard/DashboardSurface";
 import ProtectedRoute from "@/components/auth/ProtectedRoute";
 import { Alert, FormField, IconButton, Select, Modal } from '@/components/design-system';
-
-/** Bare input with the Jacxi field look (no label) — search fields, table-cell editors. */
-const BareInput = forwardRef<HTMLInputElement | HTMLTextAreaElement, BareInputProps>(function BareInput(
-  { leftIcon, rightIcon, rightElement, error = false, helperText, size = 'small', multiline = false, rows, minRows, inputProps, className, style, ...rest },
-  ref,
-) {
-  const controlClass = [
-    'w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)]',
-    size === 'small' ? 'px-2.5 py-1.5 text-[0.8125rem]' : 'px-3 py-2 text-[0.875rem]',
-    leftIcon ? 'pl-9' : '',
-    rightIcon || rightElement ? 'pr-9' : '',
-    error
-      ? 'border-[var(--error)] focus:border-[var(--error)] focus:ring-2 focus:ring-[rgba(var(--error-rgb),0.2)]'
-      : 'border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]',
-    rest.disabled ? 'opacity-50' : '',
-    className,
-  ].filter(Boolean).join(' ');
-  return (
-    <div>
-      <div className="relative">
-        {leftIcon && (
-          <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{leftIcon}</span>
-        )}
-        {multiline ? (
-          <textarea
-            {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}
-            {...(inputProps as unknown as TextareaHTMLAttributes<HTMLTextAreaElement>)}
-            ref={ref as React.Ref<HTMLTextAreaElement>}
-            rows={rows ?? minRows ?? 3}
-            aria-invalid={error || undefined}
-            style={style}
-            className={`${controlClass} min-h-[80px] resize-y leading-[1.5]`}
-          />
-        ) : (
-          <input
-            {...rest}
-            {...inputProps}
-            ref={ref as React.Ref<HTMLInputElement>}
-            aria-invalid={error || undefined}
-            style={style}
-            className={controlClass}
-          />
-        )}
-        {rightIcon && (
-          <span className="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{rightIcon}</span>
-        )}
-        {rightElement && (
-          <span className="absolute right-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{rightElement}</span>
-        )}
-      </div>
-      {helperText && (
-        <p className="mt-0.5 text-[0.75rem]" style={{ color: error ? 'var(--error)' : 'var(--text-secondary)' }}>{helperText}</p>
-      )}
-    </div>
-  );
-});
-
-type BareInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & {
-  leftIcon?: ReactNode;
-  rightIcon?: ReactNode;
-  /** Interactive element on the right (e.g. password visibility toggle). */
-  rightElement?: ReactNode;
-  error?: boolean;
-  helperText?: ReactNode;
-  size?: 'small' | 'medium';
-  multiline?: boolean;
-  rows?: number;
-  minRows?: number;
-  inputProps?: InputHTMLAttributes<HTMLInputElement>;
-};
 
 
 interface LedgerEntry {
@@ -193,21 +123,7 @@ export default function UserLedgerManagementPage() {
   });
   const [attachment, setAttachment] = useState<LedgerAttachment | null>(null);
 
-  useEffect(() => {
-    if (status === "loading") return;
-    if (!session) {
-      router.replace("/auth/signin");
-      return;
-    }
-    if (!hasPermission(session.user?.role, "finance:manage")) {
-      router.replace("/dashboard/finance/ledger");
-      return;
-    }
-    fetchUser();
-    fetchLedgerEntries();
-  }, [session, status, router, userId, page, filters]);
-
-  const fetchUser = async () => {
+  const fetchUser = useCallback(async () => {
     try {
       const response = await fetch(`/api/users/${userId}`);
       if (response.ok) {
@@ -217,9 +133,9 @@ export default function UserLedgerManagementPage() {
     } catch (error) {
       console.error("Error fetching user:", error);
     }
-  };
+  }, [userId]);
 
-  const fetchLedgerEntries = async () => {
+  const fetchLedgerEntries = useCallback(async () => {
     try {
       setLoading(true);
       const params = new URLSearchParams({
@@ -251,7 +167,24 @@ export default function UserLedgerManagementPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [userId, page, filters]);
+
+  useEffect(() => {
+    if (status === "loading") return;
+    if (!session) {
+      router.replace("/auth/signin");
+      return;
+    }
+    if (!hasPermission(session.user?.role, "finance:manage")) {
+      router.replace("/dashboard/finance/ledger");
+      return;
+    }
+    const load = async () => {
+      await fetchUser();
+      await fetchLedgerEntries();
+    };
+    void load();
+  }, [session, status, router, userId, page, filters, fetchLedgerEntries, fetchUser]);
 
   const handleAddEntry = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -333,7 +266,7 @@ export default function UserLedgerManagementPage() {
     }
   };
 
-  const handleDeleteEntry = async (entryId: string) => {
+  const handleDeleteEntry = useCallback(async (entryId: string) => {
     if (
       !confirm(
         "Are you sure you want to delete this transaction? This action cannot be undone.",
@@ -349,7 +282,7 @@ export default function UserLedgerManagementPage() {
 
       if (response.ok) {
         toast.success("Transaction deleted successfully");
-        fetchLedgerEntries();
+        void fetchLedgerEntries();
       } else {
         const error = await response.json();
         toast.error(error.error || "Failed to delete transaction");
@@ -358,7 +291,7 @@ export default function UserLedgerManagementPage() {
       console.error("Error deleting entry:", error);
       toast.error("An error occurred");
     }
-  };
+  }, [fetchLedgerEntries]);
 
   const openEditModal = (entry: LedgerEntry) => {
     setSelectedEntry(entry);
@@ -429,7 +362,7 @@ export default function UserLedgerManagementPage() {
         sortable: true,
         width: "15%",
         render: (_, row) => (
-          <span style={{ fontSize: "0.8rem", color: "var(--text-secondary)" }}>
+          <span style={{ fontSize: "0.8125rem", color: "var(--text-secondary)" }}>
             {formatDate(row.transactionDate)}
           </span>
         ),
@@ -448,21 +381,21 @@ export default function UserLedgerManagementPage() {
           return (
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: "flex", alignItems: "center", gap: '8px', flexWrap: "wrap"}}>
-                <p className="text-sm leading-relaxed" style={{fontSize: "0.85rem", color: "var(--text-primary)", fontWeight: 500}}>
+                <p className="text-sm leading-relaxed" style={{fontSize: "0.875rem", color: "var(--text-primary)", fontWeight: 500}}>
                   {row.description}
                 </p>
                 {isPending && (
-                  <JXBox padding="none" border={false} component="span" style={{display: "inline-flex", alignItems: "center", paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: "0.65rem", fontWeight: 700, letterSpacing: "0.05em", backgroundColor: "rgba(var(--warning-rgb), 0.15)", color: "var(--warning-dark, #B45309)", border: "1px solid rgba(var(--warning-rgb), 0.3)", textTransform: "uppercase"}}>
+                  <JXBox padding="none" border={false} component="span" style={{display: "inline-flex", alignItems: "center", paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: "0.625rem", fontWeight: 700, letterSpacing: "0.05em", backgroundColor: "rgba(var(--warning-rgb), 0.15)", color: "var(--warning-dark, #B45309)", border: "1px solid rgba(var(--warning-rgb), 0.3)", textTransform: "uppercase"}}>
                     Pending Invoice
                   </JXBox>
                 )}
                 {isInvoicePaid && (
-                  <JXBox padding="none" border={false} component="span" style={{display: "inline-flex", alignItems: "center", paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: "0.65rem", fontWeight: 700, letterSpacing: "0.05em", backgroundColor: "rgba(var(--success-rgb), 0.15)", color: "var(--success-dark, #047857)", border: "1px solid rgba(var(--success-rgb), 0.3)", textTransform: "uppercase"}}>
+                  <JXBox padding="none" border={false} component="span" style={{display: "inline-flex", alignItems: "center", paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: "0.625rem", fontWeight: 700, letterSpacing: "0.05em", backgroundColor: "rgba(var(--success-rgb), 0.15)", color: "var(--success-dark, #047857)", border: "1px solid rgba(var(--success-rgb), 0.3)", textTransform: "uppercase"}}>
                     Invoice Paid
                   </JXBox>
                 )}
               </JXBox>
-              <p className="text-sm leading-relaxed" style={{fontSize: "0.72rem", color: "var(--accent-gold)", marginTop: '4px', fontWeight: 600}}>
+              <p className="text-sm leading-relaxed" style={{fontSize: "0.75rem", color: "var(--accent-gold)", marginTop: '4px', fontWeight: 600}}>
                 {row.transactionInfoType
                   ? transactionInfoTypeLabels[row.transactionInfoType]
                   : "Not specified"}
@@ -477,7 +410,7 @@ export default function UserLedgerManagementPage() {
                   href={row.metadata.attachmentUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-1 inline-flex text-xs font-semibold text-[var(--accent-gold)] hover:underline"
+                  className="mt-1 inline-flex text-xs font-semibold text-[var(--accent-gold-text)] hover:underline"
                 >
                   Attachment: {typeof row.metadata.attachmentName === 'string' ? row.metadata.attachmentName : 'View file'}
                 </a>
@@ -512,7 +445,7 @@ export default function UserLedgerManagementPage() {
         render: (_, row) => (
           <span
             style={{
-              fontSize: "0.9rem",
+              fontSize: "0.875rem",
               fontWeight: 600,
               color: row.type === "DEBIT" ? "var(--error)" : "var(--success)",
             }}
@@ -533,7 +466,7 @@ export default function UserLedgerManagementPage() {
         render: (_, row) => (
           <span
             style={{
-              fontSize: "0.9rem",
+              fontSize: "0.875rem",
               fontWeight: 600,
               color: getBalanceColor(row.balance),
             }}
@@ -559,7 +492,7 @@ export default function UserLedgerManagementPage() {
         ),
       },
     ],
-    [],
+    [handleDeleteEntry],
   );
 
   if (status === "loading" || loading || !user) {
@@ -591,9 +524,7 @@ export default function UserLedgerManagementPage() {
           ]}
           actions={
             <div className="flex flex-wrap gap-2">
-              <Link href="/dashboard/finance/admin/ledgers" className="no-underline">
-                <Button variant="outline" size="sm" icon={<ArrowBack />}>All ledgers</Button>
-              </Link>
+              <Button href="/dashboard/finance/admin/ledgers" variant="outline" size="sm" icon={<ArrowBack />}>All ledgers</Button>
               <Button variant="outline" size="sm" onClick={() => window.print()} icon={<Print />}>Print</Button>
               <Button variant="outline" size="sm" onClick={() => handleExport("pdf")} icon={<Download />}>PDF</Button>
               <Button variant="outline" size="sm" onClick={() => handleExport("excel")} icon={<Download />}>Excel</Button>
@@ -606,7 +537,7 @@ export default function UserLedgerManagementPage() {
           <div className="flex flex-col gap-3 border-b border-[var(--border)] px-3 py-3">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
               <div className="min-w-0 flex-1">
-                <BareInput aria-label="Search transactions" placeholder="Search transactions..." value={filters.search} onChange={(e) => setFilters({ ...filters, search: e.target.value })} leftIcon={<Search className="h-4 w-4" />} size="small" />
+                <FormField aria-label="Search transactions" placeholder="Search transactions..." value={filters.search} onChange={(e) => setFilters({ ...filters, search: e.target.value })} leftIcon={<Search className="h-4 w-4" />} size="small" />
               </div>
               <Button variant="outline" size="sm" onClick={() => setShowFilters(!showFilters)} icon={<FilterList />}>
                 {showFilters ? "Hide filters" : "Filters"}
@@ -629,7 +560,7 @@ export default function UserLedgerManagementPage() {
           {/* Pagination */}
           {totalPages > 1 && (
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: '24px'}}>
-              <p className="text-sm leading-relaxed" style={{fontSize: "0.85rem", color: "var(--text-secondary)"}}>
+              <p className="text-sm leading-relaxed" style={{fontSize: "0.875rem", color: "var(--text-secondary)"}}>
                 Page {page} of {totalPages}
               </p>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: "flex", gap: '8px'}}>

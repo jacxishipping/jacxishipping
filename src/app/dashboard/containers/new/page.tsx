@@ -235,7 +235,7 @@ export default function NewContainerPage() {
             <DashboardPanel
               title={
                 <div className="flex items-center gap-2">
-                  <Ship className="h-5 w-5 text-[var(--accent-gold)]" />
+                  <Ship className="h-5 w-5 text-[var(--accent-gold-text)]" />
                   <span>Basic Information</span>
                 </div>
               }
@@ -340,7 +340,7 @@ export default function NewContainerPage() {
             <DashboardPanel
               title={
                 <div className="flex items-center gap-2">
-                  <Anchor className="h-5 w-5 text-[var(--accent-gold)]" />
+                  <Anchor className="h-5 w-5 text-[var(--accent-gold-text)]" />
                   <span>Shipping Details</span>
                 </div>
               }
@@ -383,7 +383,7 @@ export default function NewContainerPage() {
             <DashboardPanel
               title={
                 <div className="flex items-center gap-2">
-                  <MapPin className="h-5 w-5 text-[var(--accent-gold)]" />
+                  <MapPin className="h-5 w-5 text-[var(--accent-gold-text)]" />
                   <span>Ports</span>
                 </div>
               }
@@ -453,7 +453,7 @@ export default function NewContainerPage() {
             <DashboardPanel
               title={
                 <div className="flex items-center gap-2">
-                  <Calendar className="h-5 w-5 text-[var(--accent-gold)]" />
+                  <Calendar className="h-5 w-5 text-[var(--accent-gold-text)]" />
                   <span>Important Dates</span>
                 </div>
               }
@@ -514,7 +514,7 @@ export default function NewContainerPage() {
                     name="autoTrackingEnabled"
                     checked={formData.autoTrackingEnabled}
                     onChange={(e) => setFormData(prev => ({ ...prev, autoTrackingEnabled: e.target.checked }))}
-                    className="w-4 h-4 text-[var(--accent-gold)] border-[var(--border)] rounded focus:ring-[rgba(var(--accent-gold-rgb),0.3)]"
+                    className="w-4 h-4 text-[var(--accent-gold-text)] border-[var(--border)] rounded focus:ring-[rgba(var(--accent-gold-rgb),0.3)]"
                   />
                   <label htmlFor="autoTrackingEnabled" className="text-sm font-medium text-[var(--text-primary)]">
                     Enable automatic tracking updates

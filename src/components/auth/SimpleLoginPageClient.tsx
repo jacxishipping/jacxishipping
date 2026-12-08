@@ -43,7 +43,7 @@ export default function SimpleLoginPageClient({ portal }: SimpleLoginPageClientP
 		}
 
 		return `/auth/signin${nextSearchParams.size ? `?${nextSearchParams.toString()}` : ''}`;
-	}, [callbackUrl, portal?.id]);
+	}, [callbackUrl, portal]);
 
 	const handleCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const sanitized = e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();

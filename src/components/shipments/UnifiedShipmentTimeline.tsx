@@ -257,7 +257,7 @@ export default function UnifiedShipmentTimeline({ items, onOpenCompanyLedgerEntr
                         <button
                           type="button"
                           onClick={() => onOpenCompanyLedgerEntry(item.companyId!, item.companyLedgerEntryId!)}
-                          className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--accent-gold)] hover:border-[var(--accent-gold)] hover:bg-[rgba(var(--accent-gold-rgb),0.06)] transition-all"
+                          className="rounded-lg border border-[var(--border)] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-[var(--accent-gold-text)] hover:border-[var(--accent-gold)] hover:bg-[rgba(var(--accent-gold-rgb),0.06)] transition-all"
                         >
                           Open Company Ledger Entry
                         </button>

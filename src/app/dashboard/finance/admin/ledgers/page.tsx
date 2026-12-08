@@ -5,83 +5,13 @@ import { CreditCard as Payment, Eye as Visibility, Search, TrendingDown as Trend
 
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, useMemo, forwardRef, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { useEffect, useState, useMemo, type CSSProperties } from 'react';
 import Link from 'next/link';
-import { Button, DashboardPageSkeleton, PageHeader, Select } from '@/components/design-system';
+import { Button, DashboardPageSkeleton, PageHeader, Select, FormField } from '@/components/design-system';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { hasPermission } from '@/lib/rbac';
-
-/** Bare input with the Jacxi field look (no label) — search fields, table-cell editors. */
-const BareInput = forwardRef<HTMLInputElement | HTMLTextAreaElement, BareInputProps>(function BareInput(
-  { leftIcon, rightIcon, rightElement, error = false, helperText, size = 'small', multiline = false, rows, minRows, inputProps, className, style, ...rest },
-  ref,
-) {
-  const controlClass = [
-    'w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)]',
-    size === 'small' ? 'px-2.5 py-1.5 text-[0.8125rem]' : 'px-3 py-2 text-[0.875rem]',
-    leftIcon ? 'pl-9' : '',
-    rightIcon || rightElement ? 'pr-9' : '',
-    error
-      ? 'border-[var(--error)] focus:border-[var(--error)] focus:ring-2 focus:ring-[rgba(var(--error-rgb),0.2)]'
-      : 'border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]',
-    rest.disabled ? 'opacity-50' : '',
-    className,
-  ].filter(Boolean).join(' ');
-  return (
-    <div>
-      <div className="relative">
-        {leftIcon && (
-          <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{leftIcon}</span>
-        )}
-        {multiline ? (
-          <textarea
-            {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}
-            {...(inputProps as unknown as TextareaHTMLAttributes<HTMLTextAreaElement>)}
-            ref={ref as React.Ref<HTMLTextAreaElement>}
-            rows={rows ?? minRows ?? 3}
-            aria-invalid={error || undefined}
-            style={style}
-            className={`${controlClass} min-h-[80px] resize-y leading-[1.5]`}
-          />
-        ) : (
-          <input
-            {...rest}
-            {...inputProps}
-            ref={ref as React.Ref<HTMLInputElement>}
-            aria-invalid={error || undefined}
-            style={style}
-            className={controlClass}
-          />
-        )}
-        {rightIcon && (
-          <span className="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{rightIcon}</span>
-        )}
-        {rightElement && (
-          <span className="absolute right-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{rightElement}</span>
-        )}
-      </div>
-      {helperText && (
-        <p className="mt-0.5 text-[0.75rem]" style={{ color: error ? 'var(--error)' : 'var(--text-secondary)' }}>{helperText}</p>
-      )}
-    </div>
-  );
-});
-
-type BareInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & {
-  leftIcon?: ReactNode;
-  rightIcon?: ReactNode;
-  /** Interactive element on the right (e.g. password visibility toggle). */
-  rightElement?: ReactNode;
-  error?: boolean;
-  helperText?: ReactNode;
-  size?: 'small' | 'medium';
-  multiline?: boolean;
-  rows?: number;
-  minRows?: number;
-  inputProps?: InputHTMLAttributes<HTMLInputElement>;
-};
 
 
 interface UserLedgerSummary {
@@ -102,19 +32,6 @@ export default function AdminLedgersPage() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterBalance, setFilterBalance] = useState<'all' | 'positive' | 'zero' | 'negative'>('all');
-
-  useEffect(() => {
-    if (status === 'loading') return;
-    if (!session) {
-      router.replace('/auth/signin');
-      return;
-    }
-    if (!hasPermission(session.user?.role, 'finance:manage')) {
-      router.replace('/dashboard/finance/ledger');
-      return;
-    }
-    fetchAllUserLedgers();
-  }, [session, status, router]);
 
   const fetchAllUserLedgers = async () => {
     try {
@@ -174,6 +91,22 @@ export default function AdminLedgersPage() {
     }
   };
 
+  useEffect(() => {
+    if (status === 'loading') return;
+    if (!session) {
+      router.replace('/auth/signin');
+      return;
+    }
+    if (!hasPermission(session.user?.role, 'finance:manage')) {
+      router.replace('/dashboard/finance/ledger');
+      return;
+    }
+    const timer = setTimeout(() => {
+      void fetchAllUserLedgers();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [session, status, router]);
+
   const formatDate = (dateString?: string) => {
     if (!dateString) return 'No transactions';
     return new Date(dateString).toLocaleDateString('en-US', {
@@ -188,16 +121,16 @@ export default function AdminLedgersPage() {
   const getBalanceChip = (balance: number) => {
     if (balance > 0) {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{backgroundColor: 'rgba(var(--error-rgb), 0.1)', color: 'var(--error)', fontWeight: 600, fontSize: '0.8rem'}}>{<TrendingUpIcon />} {formatCurrency(balance)}</span>
+        <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{backgroundColor: 'rgba(var(--error-rgb), 0.1)', color: 'var(--error)', fontWeight: 600, fontSize: '0.8125rem'}}>{<TrendingUpIcon />} {formatCurrency(balance)}</span>
       );
     }
     if (balance < 0) {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{backgroundColor: 'rgba(var(--success-rgb), 0.1)', color: 'var(--success)', fontWeight: 600, fontSize: '0.8rem'}}>{<TrendingDownIcon />} {formatCurrency(Math.abs(balance))}</span>
+        <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{backgroundColor: 'rgba(var(--success-rgb), 0.1)', color: 'var(--success)', fontWeight: 600, fontSize: '0.8125rem'}}>{<TrendingDownIcon />} {formatCurrency(Math.abs(balance))}</span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{backgroundColor: 'rgba(var(--text-secondary-rgb), 0.1)', color: 'var(--text-secondary)', fontWeight: 600, fontSize: '0.8rem'}}>{formatCurrency(0)}</span>
+      <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{backgroundColor: 'rgba(var(--text-secondary-rgb), 0.1)', color: 'var(--text-secondary)', fontWeight: 600, fontSize: '0.8125rem'}}>{formatCurrency(0)}</span>
     );
   };
 
@@ -236,7 +169,7 @@ export default function AdminLedgersPage() {
       sortable: true,
       render: (_, row) => (
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-          <p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', color: 'var(--text-primary)', fontWeight: 500}}>
+          <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-primary)', fontWeight: 500}}>
             {row.userName}
           </p>
           <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
@@ -258,7 +191,7 @@ export default function AdminLedgersPage() {
       sortable: true,
       align: 'right' as const,
       render: (_, row) => (
-        <span style={{ fontSize: '0.85rem', color: 'var(--text-primary)' }}>
+        <span style={{ fontSize: '0.875rem', color: 'var(--text-primary)' }}>
           {formatCurrency(row.totalDebit)}
         </span>
       )
@@ -269,7 +202,7 @@ export default function AdminLedgersPage() {
       sortable: true,
       align: 'right' as const,
       render: (_, row) => (
-        <span style={{ fontSize: '0.85rem', color: 'var(--success)' }}>
+        <span style={{ fontSize: '0.875rem', color: 'var(--success)' }}>
           {formatCurrency(row.totalCredit)}
         </span>
       )
@@ -280,7 +213,7 @@ export default function AdminLedgersPage() {
       sortable: true,
       align: 'center' as const,
       render: (_, row) => (
-        <span style={{ fontSize: '0.85rem', color: 'var(--text-primary)' }}>
+        <span style={{ fontSize: '0.875rem', color: 'var(--text-primary)' }}>
           {row.transactionCount}
         </span>
       )
@@ -290,7 +223,7 @@ export default function AdminLedgersPage() {
       header: 'Last Activity',
       sortable: true,
       render: (_, row) => (
-        <span style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+        <span style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
           {formatDate(row.lastTransaction)}
         </span>
       )
@@ -301,8 +234,7 @@ export default function AdminLedgersPage() {
       align: 'right' as const,
       render: (_, row) => (
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'flex-end', flexWrap: 'nowrap', whiteSpace: 'nowrap'}} onClick={(e) => e.stopPropagation()}>
-          <Link href={`/dashboard/finance/admin/ledgers/${row.userId}`} style={{ textDecoration: 'none' }}>
-            <Button
+          <Button href={`/dashboard/finance/admin/ledgers/${row.userId}`}
               variant="outline"
               size="sm"
               icon={<Visibility />}
@@ -310,7 +242,6 @@ export default function AdminLedgersPage() {
             >
               View Ledger
             </Button>
-          </Link>
         </JXBox>
       )
     }
@@ -349,7 +280,7 @@ export default function AdminLedgersPage() {
         <section className="min-w-0 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)]">
           <div className="flex flex-col gap-3 border-b border-[var(--border)] px-3 py-3 lg:flex-row lg:items-end">
             <div className="min-w-0 flex-1">
-              <BareInput placeholder="Search by name or email..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} leftIcon={<Search className="mr-2 h-[20px] w-[20px]" style={{color: 'var(--text-secondary)'}} />} size="small" aria-label="Search ledgers by name or email" />
+              <FormField placeholder="Search by name or email..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} leftIcon={<Search className="mr-2 h-[20px] w-[20px]" style={{color: 'var(--text-secondary)'}} />} size="small" aria-label="Search ledgers by name or email" />
             </div>
             <div className="min-w-[200px]">
               <Select label="Balance Filter" options={[{ value: "all", label: 'All Balances' }, { value: "positive", label: 'Owes Money' }, { value: "zero", label: 'Zero Balance' }, { value: "negative", label: 'Credit Balance' }]} value={filterBalance} size="small" onChange={(val) => setFilterBalance(val as typeof filterBalance)} />
@@ -357,16 +288,14 @@ export default function AdminLedgersPage() {
             <span className="inline-flex min-w-8 items-center justify-center self-start rounded-full border border-[rgba(var(--accent-gold-rgb),0.25)] bg-[rgba(var(--accent-gold-rgb),0.12)] px-2 py-1 text-xs font-semibold tabular-nums text-[var(--accent-gold-text)]" aria-label={`${filteredUsers.length} ledgers`}>
               {filteredUsers.length}
             </span>
-            <Link href="/dashboard/finance/record-payment" style={{ textDecoration: 'none' }}>
-              <Button
+            <Button href="/dashboard/finance/record-payment"
                 variant="primary"
                 size="sm"
                 icon={<Payment />}
-                style={{textTransform: 'none', fontSize: '0.78rem', fontWeight: 600}}
+                style={{textTransform: 'none', fontSize: '0.75rem', fontWeight: 600}}
               >
                 Record Payment
               </Button>
-            </Link>
           </div>
           <div className="min-w-0 p-3">
             <DataTable

@@ -10,7 +10,7 @@ Use this file as the short working guide for designers and developers. These are
 
 2. Color rules
 - Primary actions and key highlights use gold.
-- Neutral text uses #1C1C1E and #5F6368.
+- Neutral text uses #15243B and #5F6368.
 - Success uses green, warning uses amber, error uses red, info uses blue.
 - Do not introduce random one-off colors when a token already exists.
 
@@ -66,7 +66,7 @@ Current core tokens
 - Background: #F9FAFB
 - Panel: #FFFFFF
 - Border: #E5E7EB
-- Text primary: #1C1C1E
+- Text primary: #15243B
 - Text secondary: #5F6368
 - Accent gold: #D4AF37
 - Success: #10B981

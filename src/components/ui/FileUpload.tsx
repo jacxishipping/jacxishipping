@@ -238,7 +238,7 @@ export function FileUpload({
                     {formatFileSize(uploadFile.file.size)}
                   </span>
                   {uploadFile.status === 'uploading' && (
-                    <span className="text-xs text-[var(--accent-gold)]">
+                    <span className="text-xs text-[var(--accent-gold-text)]">
                       {uploadFile.progress}%
                     </span>
                   )}

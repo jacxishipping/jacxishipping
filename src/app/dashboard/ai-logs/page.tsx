@@ -107,7 +107,10 @@ export default function AiLogsPage() {
       router.replace('/dashboard');
       return;
     }
-    void fetchLogs();
+    const timer = setTimeout(() => {
+      void fetchLogs();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [canViewAiLogs, fetchLogs, router, session, status]);
 
   const handleRefresh = async () => {
@@ -162,7 +165,7 @@ export default function AiLogsPage() {
         sortable: true,
         render: (_, log) => (
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', fontWeight: 600}}>{formatFeatureLabel(log.feature)}</p>
+            <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600}}>{formatFeatureLabel(log.feature)}</p>
             <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>{log.model || 'N/A'}</p>
           </JXBox>
         ),
@@ -186,8 +189,8 @@ export default function AiLogsPage() {
         sortable: true,
         render: (_, log) => (
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', fontWeight: 600}}>{log.provider}</p>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.72rem', color: 'var(--text-secondary)'}}>
+            <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', fontWeight: 600}}>{log.provider}</p>
+            <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
               {log.provider === 'rules' ? 'Fallback' : 'Live provider'}
             </p>
           </JXBox>
@@ -198,7 +201,7 @@ export default function AiLogsPage() {
         header: 'Entity',
         render: (_, log) => (
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem'}}>{log.entityType || 'N/A'}</p>
+            <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem'}}>{log.entityType || 'N/A'}</p>
             <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>{truncateText(log.entityId, 18)}</p>
           </JXBox>
         ),
@@ -209,8 +212,8 @@ export default function AiLogsPage() {
         sortable: true,
         render: (_, log) => (
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem'}}>{new Date(log.createdAt).toLocaleDateString()}</p>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.72rem', color: 'var(--text-secondary)'}}>{new Date(log.createdAt).toLocaleTimeString()}</p>
+            <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem'}}>{new Date(log.createdAt).toLocaleDateString()}</p>
+            <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>{new Date(log.createdAt).toLocaleTimeString()}</p>
           </JXBox>
         ),
       },
@@ -222,12 +225,12 @@ export default function AiLogsPage() {
           return reason ? (
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '6px', alignItems: 'flex-start', maxWidth: '260px'}}>
               {log.provider === 'rules' ? <Clock className="w-4 h-4 text-[var(--warning)]" /> : <AlertTriangle className="w-4 h-4 text-[var(--error)]" />}
-              <p className="text-sm leading-relaxed" style={{fontSize: '0.78rem', color: log.provider === 'rules' ? 'var(--warning)' : 'var(--error)'}}>
+              <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: log.provider === 'rules' ? 'var(--warning)' : 'var(--error)'}}>
                 {truncateText(reason, 120)}
               </p>
             </JXBox>
           ) : (
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.78rem', color: 'var(--text-secondary)'}}>No issue reported</p>
+            <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>No issue reported</p>
           );
         },
       },
@@ -235,7 +238,7 @@ export default function AiLogsPage() {
         key: 'prompt',
         header: 'Prompt',
         render: (_, log) => (
-          <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)'}}>{truncateText(log.prompt, 90)}</p>
+          <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>{truncateText(log.prompt, 90)}</p>
         ),
       },
       {
@@ -342,27 +345,27 @@ export default function AiLogsPage() {
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '12px'}} className="grid-cols-1 md:grid-cols-3">
               <JXBox padding="none" border={false} style={{padding: '12px', border: '1px solid var(--border)', borderRadius: '16px', backgroundColor: 'var(--background)'}}>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Status</p>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.6875rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Status</p>
                 <StatusBadge status={selectedLog.status === 'SUCCESS' ? 'success' : selectedLog.status === 'FALLBACK' ? 'warning' : 'error'} />
               </JXBox>
               <JXBox padding="none" border={false} style={{padding: '12px', border: '1px solid var(--border)', borderRadius: '16px', backgroundColor: 'var(--background)'}}>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Provider</p>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.88rem', fontWeight: 700}}>{selectedLog.provider}</p>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.6875rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Provider</p>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700}}>{selectedLog.provider}</p>
                 <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>{selectedLog.model || 'No model recorded'}</p>
               </JXBox>
               <JXBox padding="none" border={false} style={{padding: '12px', border: '1px solid var(--border)', borderRadius: '16px', backgroundColor: 'var(--background)'}}>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Created</p>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.88rem', fontWeight: 700}}>{new Date(selectedLog.createdAt).toLocaleString()}</p>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.6875rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Created</p>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700}}>{new Date(selectedLog.createdAt).toLocaleString()}</p>
               </JXBox>
             </JXBox>
             {getLogFailureReason(selectedLog) && (
               <JXBox padding="none" border={false} style={{padding: '12px', borderRadius: '16px', border: '1px solid rgba(245, 158, 11, 0.35)', backgroundColor: 'rgba(245, 158, 11, 0.08)', display: 'flex', gap: '8px', alignItems: 'flex-start'}}>
                 <AlertTriangle className="w-4 h-4" style={{ color: 'rgb(180, 83, 9)', marginTop: 2 }} />
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', color: 'rgb(146, 64, 14)', marginBottom: '4px'}}>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'rgb(146, 64, 14)', marginBottom: '4px'}}>
                     Review reason
                   </p>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', color: 'rgb(146, 64, 14)'}}>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'rgb(146, 64, 14)'}}>
                     {getLogFailureReason(selectedLog)}
                   </p>
                 </JXBox>
@@ -370,25 +373,25 @@ export default function AiLogsPage() {
             )}
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
               <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Prompt</p>
-              <JXBox padding="none" border={false} component="pre" style={{whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontSize: '0.8rem', padding: '16px', backgroundColor: 'var(--background)', borderRadius: '16px', border: '1px solid var(--border)', maxHeight: '200px', overflowY: 'auto'}}>
+              <JXBox padding="none" border={false} component="pre" style={{whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontSize: '0.8125rem', padding: '16px', backgroundColor: 'var(--background)', borderRadius: '16px', border: '1px solid var(--border)', maxHeight: '200px', overflowY: 'auto'}}>
                 {selectedLog.prompt}
               </JXBox>
             </JXBox>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
               <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Response</p>
-              <JXBox padding="none" border={false} component="pre" style={{whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontSize: '0.8rem', padding: '16px', backgroundColor: 'var(--background)', borderRadius: '16px', border: '1px solid var(--border)', maxHeight: '200px', overflowY: 'auto'}}>
+              <JXBox padding="none" border={false} component="pre" style={{whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontSize: '0.8125rem', padding: '16px', backgroundColor: 'var(--background)', borderRadius: '16px', border: '1px solid var(--border)', maxHeight: '200px', overflowY: 'auto'}}>
                 {selectedLog.response || 'N/A'}
               </JXBox>
             </JXBox>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
               <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Request Payload</p>
-              <JXBox padding="none" border={false} component="pre" style={{whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontSize: '0.8rem', padding: '16px', backgroundColor: 'var(--background)', borderRadius: '16px', border: '1px solid var(--border)', maxHeight: '160px', overflowY: 'auto'}}>
+              <JXBox padding="none" border={false} component="pre" style={{whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontSize: '0.8125rem', padding: '16px', backgroundColor: 'var(--background)', borderRadius: '16px', border: '1px solid var(--border)', maxHeight: '160px', overflowY: 'auto'}}>
                 {JSON.stringify(selectedLog.requestPayload, null, 2)}
               </JXBox>
             </JXBox>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
               <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>Response Payload</p>
-              <JXBox padding="none" border={false} component="pre" style={{whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontSize: '0.8rem', padding: '16px', backgroundColor: 'var(--background)', borderRadius: '16px', border: '1px solid var(--border)', maxHeight: '160px', overflowY: 'auto'}}>
+              <JXBox padding="none" border={false} component="pre" style={{whiteSpace: 'pre-wrap', wordBreak: 'break-word', fontSize: '0.8125rem', padding: '16px', backgroundColor: 'var(--background)', borderRadius: '16px', border: '1px solid var(--border)', maxHeight: '160px', overflowY: 'auto'}}>
                 {JSON.stringify(selectedLog.responsePayload, null, 2)}
               </JXBox>
             </JXBox>

@@ -232,16 +232,12 @@ export default function PortalWorkspaceShell({ children }: PortalWorkspaceShellP
           </div>
 
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <Link href="/portal" style={{ textDecoration: 'none' }}>
-              <Button variant={pathname === '/portal' ? 'primary' : 'outline'} size="sm">
+            <Button href="/portal" variant={pathname === '/portal' ? 'primary' : 'outline'} size="sm">
                 <ArrowBackOutlinedIcon size={16} />
                 My Portals
               </Button>
-            </Link>
             {portalId ? (
-              <Link href={`${portalBaseHref}/shipments` || '/'} style={{ textDecoration: 'none' }}>
-                <Button variant="outline" size="sm">Open Shipments</Button>
-              </Link>
+              <Button href={`${portalBaseHref}/shipments` || '/'} variant="outline" size="sm">Open Shipments</Button>
             ) : null}
           </div>
         </div>
@@ -298,7 +294,7 @@ export default function PortalWorkspaceShell({ children }: PortalWorkspaceShellP
                   </p>
                   <p style={{ fontSize: '1.1rem', fontWeight: 700 }}>{portal?._count?.shipmentAssignments || 0}</p>
                 </div>
-                <div style={{ padding: 10, borderRadius: 16, backgroundColor: 'rgba(var(--accent-rgb),0.10)' }}>
+                <div style={{ padding: 10, borderRadius: 16, backgroundColor: 'rgba(var(--accent-gold-rgb),0.10)' }}>
                   <p style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text-secondary)' }}>
                     Customers
                   </p>

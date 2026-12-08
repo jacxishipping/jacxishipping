@@ -63,7 +63,9 @@ export function NotificationCenter() {
   }, []);
 
   useEffect(() => {
-    fetchNotifications();
+    const initialTimer = setTimeout(() => {
+      void fetchNotifications();
+    }, 0);
 
     const stream = new EventSource("/api/notifications/stream");
     const refreshFromStream = () => {
@@ -80,6 +82,7 @@ export function NotificationCenter() {
     const interval = setInterval(fetchNotifications, 60000);
 
     return () => {
+      clearTimeout(initialTimer);
       clearInterval(interval);
       stream.removeEventListener("notification", refreshFromStream);
       stream.removeEventListener("connected", refreshFromStream);
@@ -145,7 +148,7 @@ export function NotificationCenter() {
       case "ERROR":
         return <AlertCircle className="w-4 h-4 text-[var(--error)]" />;
       default:
-        return <Bell className="w-4 h-4 text-[var(--accent-gold)]" />;
+        return <Bell className="w-4 h-4 text-[var(--accent-gold-text)]" />;
     }
   };
 
@@ -250,7 +253,7 @@ export function NotificationCenter() {
               {unreadCount > 0 && (
                 <button
                   onClick={markAllAsRead}
-                  className="whitespace-nowrap text-xs text-[var(--accent-gold)] hover:underline"
+                  className="whitespace-nowrap text-xs text-[var(--accent-gold-text)] hover:underline"
                 >
                   Mark all read
                 </button>

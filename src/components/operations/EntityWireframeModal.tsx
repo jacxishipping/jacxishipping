@@ -54,18 +54,22 @@ export default function EntityWireframeModal({
   onSelectEntity,
   onInspectDamage,
 }: EntityWireframeModalProps) {
-  const [currentType, setCurrentType] = useState<'shipment' | 'container' | 'dispatch' | 'transit'>(
-    initialType
+  // Selection follows the latest props; jumping within the wireframe updates it locally.
+  const [selection, setSelection] = useState<{ type: 'shipment' | 'container' | 'dispatch' | 'transit'; id: string }>(
+    { type: initialType, id: initialId }
   );
-  const [currentId, setCurrentId] = useState<string>(initialId);
+  const [syncedProps, setSyncedProps] = useState({ type: initialType, id: initialId });
   const [activeTab, setActiveTab] = useState<'diagram' | 'transit' | 'cargo' | 'specs'>('diagram');
   const [copiedVin, setCopiedVin] = useState(false);
 
-  // Synchronize when initial props change
-  React.useEffect(() => {
-    setCurrentType(initialType);
-    setCurrentId(initialId);
-  }, [initialType, initialId]);
+  // When the modal is opened for a different entity, adopt the new props during render.
+  if (syncedProps.type !== initialType || syncedProps.id !== initialId) {
+    setSyncedProps({ type: initialType, id: initialId });
+    setSelection({ type: initialType, id: initialId });
+  }
+
+  const currentType = selection.type;
+  const currentId = selection.id;
 
   // Lookup target entities based on active selection
   const activeShipment = useMemo(() => {
@@ -111,8 +115,7 @@ export default function EntityWireframeModal({
 
   // Navigate to another entity within the wireframe
   const handleJumpTo = (type: 'shipment' | 'container' | 'dispatch' | 'transit', id: string) => {
-    setCurrentType(type);
-    setCurrentId(id);
+    setSelection({ type, id });
     if (onSelectEntity) {
       onSelectEntity(type, id);
     }
@@ -230,7 +233,7 @@ export default function EntityWireframeModal({
                 >
                   <div className="flex items-center justify-between mb-1.5">
                     <div className="flex items-center gap-1.5">
-                      <Package className="w-4 h-4 text-[var(--accent-gold)]" />
+                      <Package className="w-4 h-4 text-[var(--accent-gold-text)]" />
                       <span className="text-[10px] font-bold uppercase text-[var(--text-secondary)]">
                         1. Cargo Intake
                       </span>
@@ -261,7 +264,7 @@ export default function EntityWireframeModal({
                           e.stopPropagation();
                           onInspectDamage(activeShipment);
                         }}
-                        className="text-[var(--accent-gold)] font-bold hover:underline"
+                        className="text-[var(--accent-gold-text)] font-bold hover:underline"
                       >
                         Inspect 2D
                       </button>
@@ -602,7 +605,7 @@ export default function EntityWireframeModal({
                         <button
                           type="button"
                           onClick={() => onInspectDamage(s)}
-                          className="px-2 py-1 rounded-lg text-xs font-bold bg-[var(--panel)] border text-[var(--accent-gold)] hover:brightness-110 flex items-center gap-1"
+                          className="px-2 py-1 rounded-lg text-xs font-bold bg-[var(--panel)] border text-[var(--accent-gold-text)] hover:brightness-110 flex items-center gap-1"
                         >
                           <Car className="w-3 h-3" />
                           <span>Blueprint</span>

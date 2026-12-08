@@ -82,9 +82,7 @@ export default function PortalActivityPageContent({ mode }: PortalActivityPageCo
         title={portal ? `${portal.name} Activity` : 'Portal Activity'}
         description="View all portal membership and access-code activity."
         actions={
-          <Link href={backHref} style={{ textDecoration: 'none' }}>
-            <Button variant="outline" size="sm">{backLabel}</Button>
-          </Link>
+          <Button href={backHref} variant="outline" size="sm">{backLabel}</Button>
         }
       >
         <div style={{ display: 'grid', gap: 16 }}>

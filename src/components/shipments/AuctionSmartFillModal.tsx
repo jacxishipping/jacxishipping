@@ -122,7 +122,7 @@ export default function AuctionSmartFillModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-3xl max-h-[92vh] flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-2xl overflow-hidden">
+      <div className="relative w-full max-w-3xl max-h-[92vh] flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--panel)] shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)] bg-[var(--background)]">
           <div className="flex items-center gap-3">
@@ -147,7 +147,7 @@ export default function AuctionSmartFillModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--card)] transition-all"
+            className="p-2 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--panel)] transition-all"
           >
             <X className="w-5 h-5" />
           </button>
@@ -163,7 +163,7 @@ export default function AuctionSmartFillModal({
             }}
             className={`flex items-center gap-2 pb-3 px-3 text-xs font-bold border-b-2 transition-all ${
               activeTab === 'paste'
-                ? 'border-[var(--accent-gold)] text-[var(--accent-gold)]'
+                ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]'
                 : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -179,7 +179,7 @@ export default function AuctionSmartFillModal({
             }}
             className={`flex items-center gap-2 pb-3 px-3 text-xs font-bold border-b-2 transition-all ${
               activeTab === 'vin'
-                ? 'border-[var(--accent-gold)] text-[var(--accent-gold)]'
+                ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]'
                 : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >

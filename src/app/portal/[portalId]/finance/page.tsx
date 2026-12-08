@@ -255,12 +255,10 @@ export default function PortalFinancePage() {
       key: 'actions',
       header: 'Details',
       render: (_, row) => (
-        <Link href={`/portal/${portalId}/finance/${row.id}`} style={{ textDecoration: 'none' }}>
-          <Button variant="outline" size="sm">
+        <Button href={`/portal/${portalId}/finance/${row.id}`} variant="outline" size="sm">
             <OpenInNewOutlinedIcon size={16} />
             Open
           </Button>
-        </Link>
       ),
     },
   ], [portalId]);
@@ -307,12 +305,10 @@ export default function PortalFinancePage() {
       align: 'right',
       render: (_, row) => (
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'nowrap', whiteSpace: 'nowrap' }} onClick={(e) => e.stopPropagation()}>
-          <Link href={`/portal/${portalId}/shipments/${row.shipmentId}`} style={{ textDecoration: 'none' }}>
-            <Button variant="outline" size="sm">
+          <Button href={`/portal/${portalId}/shipments/${row.shipmentId}`} variant="outline" size="sm">
               <OpenInNewOutlinedIcon size={16} />
               Shipment
             </Button>
-          </Link>
           <a href={`/api/partner-portals/${portalId}/finance/invoices/${row.id}/pdf`} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>
             <Button variant="outline" size="sm">View PDF</Button>
           </a>
@@ -340,12 +336,8 @@ export default function PortalFinancePage() {
             <a href={exportHref} style={{ textDecoration: 'none' }}>
               <Button variant="outline" size="sm">Export Portal-Only CSV</Button>
             </a>
-            <Link href={`/portal/${portalId}/customers`} style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm">Customers</Button>
-            </Link>
-            <Link href={`/portal/${portalId}/shipments`} style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm">Shipments</Button>
-            </Link>
+            <Button href={`/portal/${portalId}/customers`} variant="outline" size="sm">Customers</Button>
+            <Button href={`/portal/${portalId}/shipments`} variant="outline" size="sm">Shipments</Button>
           </>
         }
       />
@@ -361,12 +353,12 @@ export default function PortalFinancePage() {
       ) : (
         <>
           <DashboardGrid className="grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-7">
-            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--brand-primary-rgb),0.08)', display: 'grid', gap: 6 }}>
+            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--portal-accent-rgb),0.08)', display: 'grid', gap: 6 }}>
               <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Linked Customers</p>
               <p style={{ fontSize: '1.55rem', fontWeight: 800 }}>{data.summary.linkedCustomerCount}</p>
               <GroupsOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
-            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--accent-rgb),0.08)', display: 'grid', gap: 6 }}>
+            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--accent-gold-rgb),0.08)', display: 'grid', gap: 6 }}>
               <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Invoice Register</p>
               <p style={{ fontSize: '1.55rem', fontWeight: 800 }}>{data.summary.invoiceCount}</p>
               <ReceiptLongOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
@@ -401,8 +393,8 @@ export default function PortalFinancePage() {
           <DashboardPanel title="Aging Buckets" description="Outstanding invoice exposure grouped by due age across the full portal.">
             <DashboardGrid className="grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
               {[
-                { label: 'Current', bucket: data.aging.current, tone: 'rgba(var(--brand-primary-rgb),0.08)' },
-                { label: '1-30 Days', bucket: data.aging.days1to30, tone: 'rgba(var(--accent-rgb),0.08)' },
+                { label: 'Current', bucket: data.aging.current, tone: 'rgba(var(--portal-accent-rgb),0.08)' },
+                { label: '1-30 Days', bucket: data.aging.days1to30, tone: 'rgba(var(--accent-gold-rgb),0.08)' },
                 { label: '31-60 Days', bucket: data.aging.days31to60, tone: 'rgba(245,158,11,0.08)' },
                 { label: '61-90 Days', bucket: data.aging.days61to90, tone: 'rgba(249,115,22,0.08)' },
                 { label: '90+ Days', bucket: data.aging.days90plus, tone: 'rgba(239,68,68,0.08)' },

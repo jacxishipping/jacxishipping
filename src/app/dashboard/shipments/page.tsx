@@ -73,7 +73,9 @@ export default function ShipmentsListPage() {
 	}, [searchFilters, currentPage]);
 
 	useEffect(() => {
-		fetchShipments();
+		(async () => {
+			await fetchShipments();
+		})();
 	}, [fetchShipments]);
 
 	const handleSearch = (filters: SearchFilters) => {
@@ -242,13 +244,13 @@ export default function ShipmentsListPage() {
 					<div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
 						<StatusBadge status={String(value)} size="sm" />
 						{row.yardReceived && (
-							<JXBox padding="none" border={false} style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '8px', paddingRight: '8px', paddingTop: '2.8px', paddingBottom: '2.8px', borderRadius: '7992px', fontSize: '0.72rem', fontWeight: 700, backgroundColor: 'rgba(34, 197, 94, 0.12)', color: 'rgb(21, 128, 61)', border: '1px solid rgba(34, 197, 94, 0.28)'}}>
+							<JXBox padding="none" border={false} style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '8px', paddingRight: '8px', paddingTop: '2.8px', paddingBottom: '2.8px', borderRadius: '7992px', fontSize: '0.75rem', fontWeight: 700, backgroundColor: 'rgba(34, 197, 94, 0.12)', color: 'rgb(21, 128, 61)', border: '1px solid rgba(34, 197, 94, 0.28)'}}>
 								Yard Received
 							</JXBox>
 						)}
 					</div>
 					{row.transitEvent && (
-						<div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.72rem', color: 'rgb(99, 102, 241)', fontWeight: 600 }}>
+						<div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.75rem', color: 'rgb(99, 102, 241)', fontWeight: 600 }}>
 							<span style={{ opacity: 0.7 }}>↳ Event:</span>
 							<span>{row.transitEvent.status}</span>
 							{row.transitEvent.location && (
@@ -274,7 +276,7 @@ export default function ShipmentsListPage() {
 				return (
 					<div className="flex flex-col items-end">
 						<span className="font-semibold tabular-nums text-[var(--text-primary)]">{money(balance.remaining)}</span>
-						<span className="text-[0.72rem] text-[var(--text-secondary)]">
+						<span className="text-[0.75rem] text-[var(--text-secondary)]">
 							{balance.paidOff ? 'Paid off' : balance.paid > 0 ? `of ${money(balance.total)}` : 'Unpaid'}
 						</span>
 					</div>
@@ -318,7 +320,7 @@ export default function ShipmentsListPage() {
 					<button
 						type="button"
 						onClick={(e) => handleOpenQR(row, e)}
-						className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--accent-gold)] hover:bg-[rgba(var(--accent-gold-rgb),0.12)] transition-colors min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center"
+						className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--accent-gold-text)] hover:bg-[rgba(var(--accent-gold-rgb),0.12)] transition-colors min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center"
 						title="Print Yard QR Sticker"
 						aria-label="Print Yard QR Sticker"
 					>

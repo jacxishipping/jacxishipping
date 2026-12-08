@@ -82,6 +82,13 @@ export default function AddTransitExpenseModal({
 	const [formData, setFormData] = useState(createInitialForm(initialExpense));
 	const [liveRates, setLiveRates] = useState<Record<string, number>>(DEFAULT_FX_RATES);
 	const isEditing = Boolean(initialExpense?.id);
+	// Identity of the expense the form was built from; a new expense resets the form during render.
+	const expenseKey = `${open ? 'open' : 'closed'}|${initialExpense?.id ?? 'new'}`;
+	const [formExpenseKey, setFormExpenseKey] = useState(expenseKey);
+	if (formExpenseKey !== expenseKey) {
+		setFormExpenseKey(expenseKey);
+		if (open) setFormData(createInitialForm(initialExpense));
+	}
 
 	// Fetch latest FX rates from the system
 	useEffect(() => {
@@ -111,12 +118,6 @@ export default function AddTransitExpenseModal({
 			mounted = false;
 		};
 	}, [open]);
-
-	useEffect(() => {
-		if (open) {
-			setFormData(createInitialForm(initialExpense));
-		}
-	}, [initialExpense, open]);
 
 	const handleChange = useCallback((field: string, value: string) => {
 		setFormData((prev) => {
@@ -283,7 +284,7 @@ export default function AddTransitExpenseModal({
 					>
 						<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
 							<div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-								<ArrowRightLeft className="w-4 h-4 text-[var(--accent-gold)]" />
+								<ArrowRightLeft className="w-4 h-4 text-[var(--accent-gold-text)]" />
 								<span>Multi-Currency Conversion</span>
 							</div>
 							<div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>

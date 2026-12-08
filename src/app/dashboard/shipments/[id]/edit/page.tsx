@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useMemo } from 'react';
+import { useCallback, useEffect, useRef, useState, useMemo } from 'react';
 import { JXBox } from '@/components/design-system/JxCompat';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -176,6 +176,47 @@ export default function EditShipmentPage() {
   const isTransitManaged = Boolean(transitWorkflowContext?.transitId);
   const isDispatchManaged = Boolean(dispatchWorkflowContext?.dispatchId);
 
+  const [containerSearchInput, setContainerSearchInput] = useState('');
+
+  // Latest container selection, kept in a ref so fetchContainers stays stable
+  // without depending on react-hook-form's watch function.
+  const selectedContainerId = watch('containerId');
+  const selectedContainerIdRef = useRef(selectedContainerId);
+  useEffect(() => {
+    selectedContainerIdRef.current = selectedContainerId;
+  }, [selectedContainerId]);
+
+  const fetchContainers = useCallback(async (searchTerm = '') => {
+    setLoadingContainers(true);
+    try {
+      const query = new URLSearchParams({
+        limit: '1000',
+      });
+      if (searchTerm.trim()) {
+        query.set('search', searchTerm.trim());
+      } else {
+        query.set('status', 'active');
+      }
+      const response = await fetch(`/api/containers?${query.toString()}`, { cache: 'no-store' });
+      if (response.ok) {
+        const data = await response.json();
+        const incoming = (data.containers || []) as ContainerOption[];
+        setContainers((prev) => {
+          const selectedId = selectedContainerIdRef.current;
+          const selectedContainer = prev.find((c) => c.id === selectedId);
+          if (selectedContainer && !incoming.some((c) => c.id === selectedId)) {
+            return [selectedContainer, ...incoming];
+          }
+          return incoming;
+        });
+      }
+    } catch (error) {
+      console.error('Error fetching containers:', error);
+    } finally {
+      setLoadingContainers(false);
+    }
+  }, []);
+
   // Fetch initial data
   useEffect(() => {
     if (!canManageShipments || status === 'loading') return;
@@ -183,7 +224,7 @@ export default function EditShipmentPage() {
     const fetchData = async () => {
       try {
         setLoadingData(true);
-        
+
         // Fetch users - fetch all users by using a large pageSize
         const usersResponse = await fetch('/api/users?pageSize=1000');
         if (usersResponse.ok) {
@@ -251,7 +292,7 @@ export default function EditShipmentPage() {
 
           // If in transit, fetch containers
           if (shipment.status === 'IN_TRANSIT') {
-            fetchContainers();
+            void fetchContainers();
           }
         } else {
           toast.error('Failed to load shipment details');
@@ -267,47 +308,16 @@ export default function EditShipmentPage() {
     };
 
     fetchData();
-  }, [params.id, canManageShipments, status, reset, router]);
-
-  const [containerSearchInput, setContainerSearchInput] = useState('');
-
-  const fetchContainers = async (searchTerm = '') => {
-    setLoadingContainers(true);
-    try {
-      const query = new URLSearchParams({
-        limit: '1000',
-      });
-      if (searchTerm.trim()) {
-        query.set('search', searchTerm.trim());
-      } else {
-        query.set('status', 'active');
-      }
-      const response = await fetch(`/api/containers?${query.toString()}`, { cache: 'no-store' });
-      if (response.ok) {
-        const data = await response.json();
-        const incoming = (data.containers || []) as ContainerOption[];
-        setContainers((prev) => {
-          const selectedId = watch('containerId');
-          const selectedContainer = prev.find((c) => c.id === selectedId);
-          if (selectedContainer && !incoming.some((c) => c.id === selectedId)) {
-            return [selectedContainer, ...incoming];
-          }
-          return incoming;
-        });
-      }
-    } catch (error) {
-      console.error('Error fetching containers:', error);
-    } finally {
-      setLoadingContainers(false);
-    }
-  };
+  }, [params.id, canManageShipments, status, reset, router, fetchContainers]);
 
   // Watch status changes to fetch containers if needed
   useEffect(() => {
     if (statusValue === 'IN_TRANSIT') {
-      fetchContainers(containerSearchInput);
+      // Defer so the fetch is not started synchronously from the effect body.
+      const handle = setTimeout(() => void fetchContainers(containerSearchInput), 0);
+      return () => clearTimeout(handle);
     }
-  }, [statusValue]);
+  }, [statusValue, containerSearchInput, fetchContainers]);
 
   // Debounced search for containers when typing
   useEffect(() => {
@@ -319,7 +329,7 @@ export default function EditShipmentPage() {
     }, 250);
 
     return () => clearTimeout(timer);
-  }, [containerSearchInput, statusValue]);
+  }, [containerSearchInput, statusValue, fetchContainers]);
 
   // VIN Decoder with enhanced data extraction
   const decodeVIN = async (vin: string) => {
@@ -973,34 +983,34 @@ export default function EditShipmentPage() {
 
                 {isDispatchManaged && dispatchWorkflowContext && (
                   <JXBox padding="none" border={false} style={{borderRadius: '16px', border: '1px solid rgba(234, 179, 8, 0.3)', backgroundColor: 'rgba(234, 179, 8, 0.08)', padding: '16px'}}>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px'}}>
+                    <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px'}}>
                       Workflow Controlled By Dispatch
                     </p>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '12px'}}>
+                    <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)', marginBottom: '12px'}}>
                       This shipment is currently assigned to dispatch, so status and container assignment are read-only here until the port handoff is completed.
                     </p>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}} className="grid-cols-1 sm:grid-cols-3">
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.72rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
+                        <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
                           Shipment Status
                         </p>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+                        <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
                           {formatWorkflowStatus(dispatchWorkflowContext.shipmentStatus)}
                         </p>
                       </JXBox>
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.72rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
+                        <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
                           Dispatch Reference
                         </p>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+                        <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
                           {dispatchWorkflowContext.dispatchReference || dispatchWorkflowContext.dispatchId}
                         </p>
                       </JXBox>
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.72rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
+                        <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
                           Dispatch Status
                         </p>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+                        <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
                           {formatWorkflowStatus(dispatchWorkflowContext.dispatchStatus)}
                         </p>
                       </JXBox>
@@ -1010,34 +1020,34 @@ export default function EditShipmentPage() {
 
                 {isTransitManaged && transitWorkflowContext && (
                   <JXBox padding="none" border={false} style={{borderRadius: '16px', border: '1px solid rgba(99, 102, 241, 0.28)', backgroundColor: 'rgba(99, 102, 241, 0.08)', padding: '16px'}}>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px'}}>
+                    <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px'}}>
                       Workflow Controlled By Transit
                     </p>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '12px'}}>
+                    <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)', marginBottom: '12px'}}>
                       This shipment is already assigned to a transit, so status and container assignment are read-only here.
                     </p>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}} className="grid-cols-1 sm:grid-cols-3">
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.72rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
+                        <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
                           Shipment Status
                         </p>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+                        <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
                           {formatWorkflowStatus(transitWorkflowContext.shipmentStatus)}
                         </p>
                       </JXBox>
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.72rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
+                        <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
                           Transit Reference
                         </p>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+                        <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
                           {transitWorkflowContext.transitReference || transitWorkflowContext.transitId}
                         </p>
                       </JXBox>
                       <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.72rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
+                        <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', textTransform: 'uppercase', color: 'var(--text-secondary)', letterSpacing: '0.04em'}}>
                           Transit Status
                         </p>
-                        <p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+                        <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
                           {formatWorkflowStatus(transitWorkflowContext.transitStatus)}
                         </p>
                       </JXBox>
@@ -1157,7 +1167,7 @@ export default function EditShipmentPage() {
                                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px', paddingTop: '32px', paddingBottom: '32px'}}>
                                     {Array.from(uploadingFiles).some(id => !id.includes('arrival')) ? (
                                         <>
-                                            <Loader2 className="w-8 h-8 animate-spin text-[var(--accent-gold)]" />
+                                            <Loader2 className="w-8 h-8 animate-spin text-[var(--accent-gold-text)]" />
                                             <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
                                                 Uploading {Array.from(uploadingFiles).filter(id => !id.includes('arrival')).length} photo{Array.from(uploadingFiles).filter(id => !id.includes('arrival')).length !== 1 ? 's' : ''}...
                                             </p>
@@ -1168,7 +1178,7 @@ export default function EditShipmentPage() {
                                             <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
                                                 Click to upload vehicle photos
                                             </p>
-                                            <span className="text-xs text-[var(--text-secondary)] text-[var(--text-secondary)]" style={{fontSize: '0.7rem'}}>
+                                            <span className="text-xs text-[var(--text-secondary)] text-[var(--text-secondary)]" style={{fontSize: '0.6875rem'}}>
                                                 PNG, JPG, WebP up to 10MB (Multiple files supported, auto-compressed)
                                             </span>
                                         </>
@@ -1242,7 +1252,7 @@ export default function EditShipmentPage() {
                                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px', paddingTop: '32px', paddingBottom: '32px'}}>
                                     {Array.from(uploadingFiles).some(id => id.includes('arrival')) ? (
                                         <>
-                                            <Loader2 className="w-8 h-8 animate-spin text-[var(--accent-gold)]" />
+                                            <Loader2 className="w-8 h-8 animate-spin text-[var(--accent-gold-text)]" />
                                             <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
                                                 Uploading {Array.from(uploadingFiles).filter(id => id.includes('arrival')).length} photo{Array.from(uploadingFiles).filter(id => id.includes('arrival')).length !== 1 ? 's' : ''}...
                                             </p>
@@ -1253,7 +1263,7 @@ export default function EditShipmentPage() {
                                             <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
                                                 Click to upload arrival photos
                                             </p>
-                                            <span className="text-xs text-[var(--text-secondary)] text-[var(--text-secondary)]" style={{fontSize: '0.7rem'}}>
+                                            <span className="text-xs text-[var(--text-secondary)] text-[var(--text-secondary)]" style={{fontSize: '0.6875rem'}}>
                                                 PNG, JPG, WebP up to 10MB (Multiple files supported, auto-compressed)
                                             </span>
                                         </>

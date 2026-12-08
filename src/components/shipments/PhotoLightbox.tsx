@@ -41,8 +41,12 @@ export default function PhotoLightbox({
   onDownloadAll,
   downloading = false,
 }: PhotoLightboxProps) {
-  const [zoom, setZoom] = useState(1);
-  const [panOffset, setPanOffset] = useState({ x: 0, y: 0 });
+  // Zoom/pan belong to one image: a stored value for another index is stale
+  // and reads as the default, so no effect has to reset it.
+  const [zoomState, setZoomState] = useState({ index, zoom: 1 });
+  const [panState, setPanState] = useState({ index, offset: { x: 0, y: 0 } });
+  const zoom = zoomState.index === index ? zoomState.zoom : 1;
+  const panOffset = panState.index === index ? panState.offset : { x: 0, y: 0 };
   const [deleting, setDeleting] = useState(false);
 
   // Swipe tracking
@@ -51,14 +55,7 @@ export default function PhotoLightbox({
 
   // Direction state for slide animation
   const [direction, setDirection] = useState<1 | -1>(1);
-  const [imageKey, setImageKey] = useState(index);
-
-  // Reset zoom/pan when index changes
-  useEffect(() => {
-    setZoom(1);
-    setPanOffset({ x: 0, y: 0 });
-    setImageKey(index);
-  }, [index]);
+  const imageKey = index;
 
   // Lock body scroll
   useEffect(() => {
@@ -81,31 +78,30 @@ export default function PhotoLightbox({
         case 'Escape': onClose(); break;
         case 'ArrowLeft': navigate(-1); break;
         case 'ArrowRight': navigate(1); break;
-        case '+': case '=': setZoom(z => Math.min(z + ZOOM_STEP, ZOOM_MAX)); break;
-        case '-': case '_': setZoom(z => Math.max(z - ZOOM_STEP, ZOOM_MIN)); break;
+        case '+': case '=': setZoomState({ index, zoom: Math.min(zoom + ZOOM_STEP, ZOOM_MAX) }); break;
+        case '-': case '_': setZoomState({ index, zoom: Math.max(zoom - ZOOM_STEP, ZOOM_MIN) }); break;
       }
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [navigate, onClose]);
+  }, [navigate, onClose, index, zoom]);
 
   // Scroll-to-zoom
   const handleWheel = useCallback((e: React.WheelEvent) => {
     if (zoom === 1 && e.deltaY === 0) return;
     e.preventDefault();
-    setZoom(z => {
-      const next = z - e.deltaY * 0.001;
-      return Math.min(Math.max(next, ZOOM_MIN), ZOOM_MAX);
+    setZoomState((prev) => {
+      const base = prev.index === index ? prev.zoom : 1;
+      const next = base - e.deltaY * 0.001;
+      return { index, zoom: Math.min(Math.max(next, ZOOM_MIN), ZOOM_MAX) };
     });
-  }, [zoom]);
+  }, [zoom, index]);
 
   const handleDoubleClick = useCallback(() => {
-    setZoom(z => {
-      const next = z > 1 ? 1 : 2;
-      if (next === 1) setPanOffset({ x: 0, y: 0 });
-      return next;
-    });
-  }, []);
+    const next = zoom > 1 ? 1 : 2;
+    setZoomState({ index, zoom: next });
+    if (next === 1) setPanState({ index, offset: { x: 0, y: 0 } });
+  }, [zoom, index]);
 
   // Touch swipe
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -206,7 +202,7 @@ export default function PhotoLightbox({
               {/* Zoom out */}
               <button
                 type="button"
-                onClick={() => setZoom(z => Math.max(z - ZOOM_STEP, ZOOM_MIN))}
+                onClick={() => setZoomState({ index, zoom: Math.max(zoom - ZOOM_STEP, ZOOM_MIN) })}
                 disabled={zoom <= ZOOM_MIN}
                 className="hidden h-8 w-8 items-center justify-center rounded-lg transition-all disabled:opacity-30 sm:flex"
                 style={{ backgroundColor: 'var(--background)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}
@@ -219,7 +215,7 @@ export default function PhotoLightbox({
               {/* Zoom in */}
               <button
                 type="button"
-                onClick={() => setZoom(z => Math.min(z + ZOOM_STEP, ZOOM_MAX))}
+                onClick={() => setZoomState({ index, zoom: Math.min(zoom + ZOOM_STEP, ZOOM_MAX) })}
                 disabled={zoom >= ZOOM_MAX}
                 className="hidden h-8 w-8 items-center justify-center rounded-lg transition-all disabled:opacity-30 sm:flex"
                 style={{ backgroundColor: 'var(--background)', border: '1px solid var(--border)', color: 'var(--text-secondary)' }}
@@ -336,7 +332,7 @@ export default function PhotoLightbox({
                   drag={zoom > 1}
                   dragMomentum={false}
                   onDragEnd={(_, info) => {
-                    setPanOffset(prev => ({ x: prev.x + info.offset.x, y: prev.y + info.offset.y }));
+                    setPanState({ index, offset: { x: panOffset.x + info.offset.x, y: panOffset.y + info.offset.y } });
                   }}
                   className="relative h-full w-full"
                   style={{ touchAction: 'none' }}

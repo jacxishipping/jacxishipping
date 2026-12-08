@@ -42,7 +42,7 @@ export function BulkActionBar({
     <JXBox
       surface="elevated"
       padding="none"
-      className="fixed bottom-6 left-1/2 z-[1000] flex max-w-[92vw] -translate-x-1/2 items-center gap-4 !rounded-xl px-5 py-3 jx-elevation-3 jx-spring shadow-[0_16px_40px_rgba(0,0,0,0.16)]"
+      className="fixed bottom-6 left-1/2 z-[1000] flex max-w-[92vw] -translate-x-1/2 items-center gap-4 !rounded-xl px-5 py-3 shadow-[0_16px_40px_rgba(0,0,0,0.16)]"
       style={{
         backgroundColor: 'var(--panel)',
         border: '1px solid var(--border)',
@@ -61,7 +61,7 @@ export function BulkActionBar({
         >
           <CheckSquare size={16} />
         </div>
-        <span className="whitespace-nowrap text-[0.85rem] font-bold text-[var(--text-primary)]">
+        <span className="whitespace-nowrap text-[0.875rem] font-bold text-[var(--text-primary)]">
           {selectedCount} selected
         </span>
         <Button
@@ -69,7 +69,7 @@ export function BulkActionBar({
           size="sm"
           onClick={onClearSelection}
           icon={<X size={12} />}
-          className="!px-1.5 !py-0.5 !text-[0.7rem] !h-auto !min-w-0 !border-0 !text-[var(--text-secondary)]"
+          className="!px-1.5 !py-0.5 !text-[0.6875rem] !h-auto !min-w-0 !border-0 !text-[var(--text-secondary)]"
         >
           Deselect
         </Button>
@@ -109,7 +109,7 @@ export function BulkActionBar({
                       onBulkStatusChange(opt.value);
                       setShowStatusMenu(false);
                     }}
-                    className="block w-full px-4 py-2 text-left text-[0.8rem] font-semibold text-[var(--text-primary)] hover:bg-[var(--background)] hover:text-[var(--accent-gold-text)] transition-colors"
+                    className="block w-full px-4 py-2 text-left text-[0.8125rem] font-semibold text-[var(--text-primary)] hover:bg-[var(--background)] hover:text-[var(--accent-gold-text)] transition-colors"
                   >
                     {opt.label}
                   </button>

@@ -43,6 +43,12 @@ export default function PortalBrandingSettingsPanel({
   compact = false,
 }: PortalBrandingSettingsPanelProps) {
   const [form, setForm] = useState({ companyLabel: '', accentColor: '', logoUrl: '', customDomain: '' });
+  const [syncedPortal, setSyncedPortal] = useState<{
+    companyLabel?: string | null;
+    accentColor?: string | null;
+    customDomain?: string | null;
+    logoUrl?: string | null;
+  } | null>(null);
   const [saving, setSaving] = useState(false);
   const [verifyingDomain, setVerifyingDomain] = useState(false);
   const [checkingDomain, setCheckingDomain] = useState(false);
@@ -73,14 +79,28 @@ export default function PortalBrandingSettingsPanel({
     }
   }, []);
 
-  useEffect(() => {
+  // Re-seed the editable form when the portal's saved branding changes.
+  // This is the documented "adjust state when a prop changes" render-time
+  // pattern instead of a state-syncing effect.
+  if (
+    portal?.companyLabel !== syncedPortal?.companyLabel ||
+    portal?.accentColor !== syncedPortal?.accentColor ||
+    portal?.customDomain !== syncedPortal?.customDomain ||
+    portal?.logoUrl !== syncedPortal?.logoUrl
+  ) {
+    setSyncedPortal({
+      companyLabel: portal?.companyLabel,
+      accentColor: portal?.accentColor,
+      customDomain: portal?.customDomain,
+      logoUrl: portal?.logoUrl,
+    });
     setForm({
       companyLabel: portal?.companyLabel || '',
       accentColor: portal?.accentColor || '',
       logoUrl: portal?.logoUrl || '',
       customDomain: portal?.customDomain || '',
     });
-  }, [portal?.accentColor, portal?.companyLabel, portal?.customDomain, portal?.logoUrl]);
+  }
 
   useEffect(() => () => {
     if (pendingLogoPreviewUrl) {
@@ -370,7 +390,7 @@ export default function PortalBrandingSettingsPanel({
         <div style={{ display: 'grid', gap: 16 }}>
           <FormField label="Company Label" placeholder="Partner company name shown in the portal" value={form.companyLabel} onChange={(event) => setForm((prev) => ({ ...prev, companyLabel: event.target.value }))} disabled={!canEdit || saving} />
           <FormField label="Accent Color" placeholder="#0f766e" value={form.accentColor} onChange={(event) => setForm((prev) => ({ ...prev, accentColor: event.target.value }))} disabled={!canEdit || saving} helperText="Use a 6-digit hex color. Example: #0f766e" />
-          <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12, backgroundColor: 'rgba(var(--brand-primary-rgb),0.05)', display: 'grid', gap: 8.8 }}>
+          <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12, backgroundColor: 'rgba(var(--portal-accent-rgb),0.05)', display: 'grid', gap: 8.8 }}>
             <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
               Portal Logo
             </p>
@@ -430,7 +450,7 @@ export default function PortalBrandingSettingsPanel({
             </div>
           )}
 
-          <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12, backgroundColor: 'rgba(var(--brand-primary-rgb),0.05)', display: 'grid', gap: 5.2 }}>
+          <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12, backgroundColor: 'rgba(var(--portal-accent-rgb),0.05)', display: 'grid', gap: 5.2 }}>
             <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
               Public Entry Preview
             </p>
@@ -459,7 +479,7 @@ export default function PortalBrandingSettingsPanel({
                 </p>
               ) : (
                 <>
-                  <div style={{ border: '1px solid var(--border)', borderRadius: 16, padding: 10, backgroundColor: 'rgba(var(--brand-primary-rgb),0.04)', display: 'grid', gap: 6.8 }}>
+                  <div style={{ border: '1px solid var(--border)', borderRadius: 16, padding: 10, backgroundColor: 'rgba(var(--portal-accent-rgb),0.04)', display: 'grid', gap: 6.8 }}>
                     <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
                       DNS Routing Setup
                     </p>

@@ -71,25 +71,33 @@ export default function InvoiceQuickPeek({
   open,
   onClose,
 }: InvoiceQuickPeekProps) {
-  const [invoice, setInvoice] = useState<InvoiceDetail | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loadedInvoice, setInvoice] = useState<InvoiceDetail | null>(null);
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const [isLoading, setLoading] = useState(false);
+
+  // A closed drawer (or one without an invoice) shows nothing, derived during
+  // render instead of cleared from an effect. The loading flag is only shown
+  // for the invoice it belongs to.
+  const isShowing = open && Boolean(invoiceId);
+  const invoice = isShowing ? loadedInvoice : null;
+  const loading = isShowing && isLoading && loadedFor !== invoiceId;
 
   useEffect(() => {
     if (!open || !invoiceId) {
-      setInvoice(null);
       return;
     }
 
     let cancelled = false;
-    setLoading(true);
 
     async function fetchDetails() {
       try {
+        setLoading(true);
         const res = await fetch(`/api/invoices/${invoiceId}`);
         if (!res.ok) throw new Error('Failed to load invoice');
         const data = await res.json();
         if (!cancelled) {
           setInvoice(data.invoice || data);
+          setLoadedFor(invoiceId);
         }
       } catch (err) {
         console.error('Error loading invoice quick peek:', err);
@@ -240,7 +248,7 @@ export default function InvoiceQuickPeek({
             </p>
 
             {invoice.items && invoice.items.length > 0 ? (
-              <div style={{border: '1px solid var(--border, #E5E7EB)', borderRadius: '16px', overflow: 'hidden', backgroundColor: 'var(--panel-bg, #FFFFFF)'}}>
+              <div style={{border: '1px solid var(--border, #E5E7EB)', borderRadius: '16px', overflow: 'hidden', backgroundColor: 'var(--panel, #FFFFFF)'}}>
                 <div className="grid grid-cols-12 bg-[var(--background,#F9FAFB)] px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary,#6B7280)] border-b border-[var(--border,#E5E7EB)]">
                   <div className="col-span-7">Description</div>
                   <div className="col-span-2 text-center">Qty</div>

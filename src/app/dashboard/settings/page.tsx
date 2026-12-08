@@ -1,7 +1,7 @@
 'use client';
 
 
-import { Suspense, useCallback, useEffect, useMemo, useState, type ReactNode, forwardRef, type CSSProperties, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState, type ReactNode, type CSSProperties } from 'react';
 import { JXBox } from '@/components/design-system/JxCompat';
 import { useSession } from 'next-auth/react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -61,76 +61,6 @@ import { BackupDatabaseTab } from '@/components/dashboard/settings/BackupDatabas
 import { BrandingSettingsCard } from '@/components/dashboard/settings/BrandingSettingsCard';
 import { GoogleVoiceLiveCallPanel } from '@/components/voice/GoogleVoiceLiveCallPanel';
 import { AutomationSettingsTab } from '@/components/dashboard/settings/AutomationSettingsTab';
-
-/** Bare input with the Jacxi field look (no label) — search fields, table-cell editors. */
-const BareInput = forwardRef<HTMLInputElement | HTMLTextAreaElement, BareInputProps>(function BareInput(
-  { leftIcon, rightIcon, rightElement, error = false, helperText, size = 'small', multiline = false, rows, minRows, inputProps, className, style, ...rest },
-  ref,
-) {
-  const controlClass = [
-    'w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)]',
-    size === 'small' ? 'px-2.5 py-1.5 text-[0.8125rem]' : 'px-3 py-2 text-[0.875rem]',
-    leftIcon ? 'pl-9' : '',
-    rightIcon || rightElement ? 'pr-9' : '',
-    error
-      ? 'border-[var(--error)] focus:border-[var(--error)] focus:ring-2 focus:ring-[rgba(var(--error-rgb),0.2)]'
-      : 'border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]',
-    rest.disabled ? 'opacity-50' : '',
-    className,
-  ].filter(Boolean).join(' ');
-  return (
-    <div>
-      <div className="relative">
-        {leftIcon && (
-          <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{leftIcon}</span>
-        )}
-        {multiline ? (
-          <textarea
-            {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}
-            {...(inputProps as unknown as TextareaHTMLAttributes<HTMLTextAreaElement>)}
-            ref={ref as React.Ref<HTMLTextAreaElement>}
-            rows={rows ?? minRows ?? 3}
-            aria-invalid={error || undefined}
-            style={style}
-            className={`${controlClass} min-h-[80px] resize-y leading-[1.5]`}
-          />
-        ) : (
-          <input
-            {...rest}
-            {...inputProps}
-            ref={ref as React.Ref<HTMLInputElement>}
-            aria-invalid={error || undefined}
-            style={style}
-            className={controlClass}
-          />
-        )}
-        {rightIcon && (
-          <span className="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{rightIcon}</span>
-        )}
-        {rightElement && (
-          <span className="absolute right-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{rightElement}</span>
-        )}
-      </div>
-      {helperText && (
-        <p className="mt-0.5 text-[0.75rem]" style={{ color: error ? 'var(--error)' : 'var(--text-secondary)' }}>{helperText}</p>
-      )}
-    </div>
-  );
-});
-
-type BareInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & {
-  leftIcon?: ReactNode;
-  rightIcon?: ReactNode;
-  /** Interactive element on the right (e.g. password visibility toggle). */
-  rightElement?: ReactNode;
-  error?: boolean;
-  helperText?: ReactNode;
-  size?: 'small' | 'medium';
-  multiline?: boolean;
-  rows?: number;
-  minRows?: number;
-  inputProps?: InputHTMLAttributes<HTMLInputElement>;
-};
 
 
 const DEFAULT_SETTINGS = {
@@ -501,13 +431,12 @@ function SettingsPageContent() {
   const [savingMilestoneConfig, setSavingMilestoneConfig] = useState(false);
   const [testingMilestone, setTestingMilestone] = useState<string | null>(null);
 
-  useEffect(() => {
-    const slugs = isAdmin ? [...baseSettingsTabSlugs, ...adminSettingsTabSlugs] : baseSettingsTabSlugs;
-    const tab = searchParams.get('tab');
-    const resolvedTab = tab === 'branding' || tab === 'logo' ? 'preferences' : tab;
-    const index = resolvedTab ? slugs.indexOf(resolvedTab) : -1;
-    if (index >= 0 && index !== activeTab) setActiveTab(index);
-  }, [activeTab, isAdmin, searchParams]);
+  const slugs = isAdmin ? [...baseSettingsTabSlugs, ...adminSettingsTabSlugs] : baseSettingsTabSlugs;
+  const requestedTab = searchParams.get('tab');
+  const resolvedTab = requestedTab === 'branding' || requestedTab === 'logo' ? 'preferences' : requestedTab;
+  const requestedTabIndex = resolvedTab ? slugs.indexOf(resolvedTab) : -1;
+  // A `?tab=` in the URL wins over the tab currently open.
+  const displayedTab = requestedTabIndex >= 0 ? requestedTabIndex : activeTab;
 
   useEffect(() => {
     if (status === 'loading') return;
@@ -1181,14 +1110,14 @@ function SettingsPageContent() {
               type="button"
               role="tab"
               id={`settings-tab-${index}`}
-              aria-selected={activeTab === index}
+              aria-selected={displayedTab === index}
               aria-controls={`settings-tabpanel-${index}`}
               onClick={() => { const newValue = index; setActiveTab(newValue);
             const slugs = isAdmin ? [...baseSettingsTabSlugs, ...adminSettingsTabSlugs] : baseSettingsTabSlugs;
             const nextParams = new URLSearchParams(searchParams.toString());
             nextParams.set('tab', slugs[newValue] || slugs[0]);
             router.replace(`?${nextParams.toString()}`, { scroll: false }); }}
-              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${activeTab === index ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
+              className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2.5 text-sm font-medium transition-colors flex items-center gap-2 ${displayedTab === index ? 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]' : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'}`}
             >
               {tab.icon} {tab.label}
             </button>
@@ -1198,7 +1127,7 @@ function SettingsPageContent() {
       </JXBox>
 
       {/* Tab 0: Profile */}
-      <TabPanel value={activeTab} index={0}>
+      <TabPanel value={displayedTab} index={0}>
         <div className="space-y-6">
           <DashboardGrid className="grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
             <StatsCard
@@ -1286,7 +1215,7 @@ function SettingsPageContent() {
       </TabPanel>
 
       {/* Tab 1: Preferences */}
-      <TabPanel value={activeTab} index={1}>
+      <TabPanel value={displayedTab} index={1}>
         <div className="max-w-4xl space-y-6">
           <BrandingSettingsCard canEdit={isAdmin} />
 
@@ -1295,11 +1224,11 @@ function SettingsPageContent() {
             title={
               <div className="flex items-center justify-between w-full">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-[var(--accent-gold)]" />
+                  <Sparkles className="w-5 h-5 text-[var(--accent-gold-text)]" />
                   <span>Live Interface Preview</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[rgba(var(--accent-gold-rgb),0.15)] text-[var(--accent-gold)] border border-[rgba(var(--accent-gold-rgb),0.3)] uppercase tracking-wider">
+                  <span className="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[rgba(var(--accent-gold-rgb),0.15)] text-[var(--accent-gold-text)] border border-[rgba(var(--accent-gold-rgb),0.3)] uppercase tracking-wider">
                     {settingsForm.theme || currentTheme} mode
                   </span>
                   <span className="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[var(--background)] text-[var(--text-secondary)] border border-[var(--border)] capitalize">
@@ -1317,7 +1246,7 @@ function SettingsPageContent() {
                 <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--panel)] shadow-sm">
                   <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] mb-1">
                     <span className="font-semibold uppercase tracking-wider text-[10px]">Active Freight</span>
-                    <Car className="w-4 h-4 text-[var(--accent-gold)]" />
+                    <Car className="w-4 h-4 text-[var(--accent-gold-text)]" />
                   </div>
                   <div className="text-xl font-black text-[var(--text-primary)]">
                     42 Vehicles
@@ -1357,7 +1286,7 @@ function SettingsPageContent() {
               {/* Sample Table Row Preview */}
               <div className="p-3 rounded-xl border border-[var(--border)] bg-[var(--panel)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-[rgba(var(--accent-gold-rgb),0.12)] border border-[rgba(var(--accent-gold-rgb),0.3)] flex items-center justify-center text-[var(--accent-gold)] font-bold text-xs">
+                  <div className="w-9 h-9 rounded-lg bg-[rgba(var(--accent-gold-rgb),0.12)] border border-[rgba(var(--accent-gold-rgb),0.3)] flex items-center justify-center text-[var(--accent-gold-text)] font-bold text-xs">
                     VIN
                   </div>
                   <div>
@@ -1371,7 +1300,7 @@ function SettingsPageContent() {
                 </div>
                 <div className="flex items-center gap-2 self-end sm:self-center">
                   <StatusBadge status="IN_TRANSIT" size="sm" />
-                  <span className="text-xs font-bold text-[var(--accent-gold)] px-2 py-1 rounded bg-[rgba(var(--accent-gold-rgb),0.08)] border border-[rgba(var(--accent-gold-rgb),0.2)]">
+                  <span className="text-xs font-bold text-[var(--accent-gold-text)] px-2 py-1 rounded bg-[rgba(var(--accent-gold-rgb),0.08)] border border-[rgba(var(--accent-gold-rgb),0.2)]">
                     $4,250.00
                   </span>
                   <button
@@ -1533,7 +1462,7 @@ function SettingsPageContent() {
               {/* Motion & Transition Behavior */}
               <div className="p-4 rounded-xl border border-[var(--border)] bg-[var(--background)] flex items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-[var(--panel)] border border-[var(--border)] text-[var(--accent-gold)]">
+                  <div className="p-2 rounded-lg bg-[var(--panel)] border border-[var(--border)] text-[var(--accent-gold-text)]">
                     <Sparkles className="w-5 h-5" />
                   </div>
                   <div>
@@ -1552,7 +1481,7 @@ function SettingsPageContent() {
                   onClick={() => setSettingsForm(prev => ({ ...prev, animationsEnabled: !(settingsForm.animationsEnabled) }))}
                   className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${settingsForm.animationsEnabled ? 'bg-[var(--accent-gold)]' : 'bg-[var(--border)]'} disabled:opacity-50`}
                 >
-                  <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${settingsForm.animationsEnabled ? 'left-[22px]' : 'left-0.5'}`} />
+                  <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-[var(--panel)] shadow transition-all ${settingsForm.animationsEnabled ? 'left-[22px]' : 'left-0.5'}`} />
                 </button>
               </div>
               
@@ -1596,7 +1525,7 @@ function SettingsPageContent() {
       </TabPanel>
 
       {/* Tab 2: Notifications */}
-      <TabPanel value={activeTab} index={2}>
+      <TabPanel value={displayedTab} index={2}>
         <div className="max-w-3xl">
           <DashboardPanel 
             title="Notification Rules" 
@@ -1672,7 +1601,7 @@ function SettingsPageContent() {
                             [item.key]: !prev[item.key as keyof typeof settingsForm],
                           }))}
                         />
-                        <div className="w-9 h-5 rounded-full peer bg-[var(--border)] peer-checked:bg-blue-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4" />
+                        <div className="w-9 h-5 rounded-full peer bg-[var(--border)] ring-1 ring-inset ring-[rgba(var(--text-secondary-rgb),0.25)] peer-checked:bg-blue-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4" />
                       </label>
                     </div>
                   ))}
@@ -1710,7 +1639,7 @@ function SettingsPageContent() {
                             [item.key]: !prev[item.key as keyof typeof settingsForm],
                           }))}
                         />
-                        <div className="w-9 h-5 rounded-full peer bg-[var(--border)] peer-checked:bg-amber-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4" />
+                        <div className="w-9 h-5 rounded-full peer bg-[var(--border)] ring-1 ring-inset ring-[rgba(var(--text-secondary-rgb),0.25)] peer-checked:bg-amber-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4" />
                       </label>
                     </div>
                   ))}
@@ -1748,7 +1677,7 @@ function SettingsPageContent() {
                             [item.key]: !prev[item.key as keyof typeof settingsForm],
                           }))}
                         />
-                        <div className="w-9 h-5 rounded-full peer bg-[var(--border)] peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4" />
+                        <div className="w-9 h-5 rounded-full peer bg-[var(--border)] ring-1 ring-inset ring-[rgba(var(--text-secondary-rgb),0.25)] peer-checked:bg-emerald-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4" />
                       </label>
                     </div>
                   ))}
@@ -1766,7 +1695,7 @@ function SettingsPageContent() {
       </TabPanel>
 
       {/* Tab 3: Security & Backup */}
-      <TabPanel value={activeTab} index={3}>
+      <TabPanel value={displayedTab} index={3}>
         <div className="space-y-6">
           <DashboardPanel 
             title="Account Security" 
@@ -1795,7 +1724,7 @@ function SettingsPageContent() {
       </TabPanel>
 
       {/* Tab 4: AI Connectivity */}
-      <TabPanel value={activeTab} index={4}>
+      <TabPanel value={displayedTab} index={4}>
       {isAdmin ? (
         <DashboardPanel
           title="AI Connectivity"
@@ -1827,15 +1756,15 @@ function SettingsPageContent() {
             <JXBox padding="none" border={false} component="form" onSubmit={handleSaveAiProviderSettings} style={{padding: '16px', border: '1px solid var(--border)', borderRadius: '16px', backgroundColor: 'var(--background)', display: 'flex', flexDirection: 'column', gap: '16px'}}>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', gap: '16px'}} className="items-start md:items-center flex-col md:flex-row">
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)'}}>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)'}}>
                     Editable AI Provider
                   </p>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
                     These values power dashboard AI, document extraction, OCR, and price-list parsing. Environment variables are only used as fallback defaults.
                   </p>
                 </JXBox>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--text-secondary)'}}>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>
                     {aiProviderSettings.enabled ? 'Enabled' : 'Disabled'}
                   </p>
                   <button
@@ -1846,7 +1775,7 @@ function SettingsPageContent() {
                     onClick={() => handleAiProviderFieldChange('enabled', !(aiProviderSettings.enabled))}
                     className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${aiProviderSettings.enabled ? 'bg-[var(--accent-gold)]' : 'bg-[var(--border)]'} disabled:opacity-50`}
                   >
-                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${aiProviderSettings.enabled ? 'left-[22px]' : 'left-0.5'}`} />
+                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-[var(--panel)] shadow transition-all ${aiProviderSettings.enabled ? 'left-[22px]' : 'left-0.5'}`} />
                   </button>
                 </JXBox>
               </JXBox>
@@ -1869,10 +1798,10 @@ function SettingsPageContent() {
 
               {aiProviderSettings.apiKeyNeedsReset ? (
                 <JXBox padding="none" border={false} style={{border: '1px solid rgba(245, 158, 11, 0.4)', borderRadius: '16px', backgroundColor: 'rgba(245, 158, 11, 0.12)', paddingLeft: '12px', paddingRight: '12px', paddingTop: '8px', paddingBottom: '8px'}}>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', fontWeight: 700, color: 'rgb(146, 64, 14)'}}>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', fontWeight: 700, color: 'rgb(146, 64, 14)'}}>
                     AI key needs reset
                   </p>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.78rem', color: 'rgb(146, 64, 14)'}}>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'rgb(146, 64, 14)'}}>
                     The saved AI API key cannot be decrypted in this environment. Re-enter the key in the API Key field and save.
                   </p>
                 </JXBox>
@@ -1928,15 +1857,15 @@ function SettingsPageContent() {
 
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}} className="grid-cols-1 grid lg:grid-cols-[1fr_1fr]">
               <JXBox padding="none" border={false} style={{padding: '16px', border: '1px solid var(--border)', borderRadius: '16px', backgroundColor: 'var(--background)'}}>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text-secondary)', marginBottom: '8px'}}>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text-secondary)', marginBottom: '8px'}}>
                   Latest activity
                 </p>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.92rem', fontWeight: 700, color: 'var(--text-primary)'}}>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)'}}>
                   {aiConnectivity?.latestLog
                     ? `${aiConnectivity.latestLog.provider} · ${aiConnectivity.latestLog.status}`
                     : 'No AI activity logged yet'}
                 </p>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '6px'}}>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)', marginTop: '6px'}}>
                   {aiConnectivity?.latestLog
                     ? `${aiConnectivity.latestLog.model || 'Unknown model'} · ${formatRelativeTime(aiConnectivity.latestLog.createdAt)}`
                     : 'Run a dashboard brief, document extraction, shipment draft, or connectivity test to create a log.'}
@@ -1945,23 +1874,23 @@ function SettingsPageContent() {
 
               {aiConnectivity?.latestFailure?.reason && (
                 <JXBox padding="none" border={false} style={{padding: '16px', border: '1px solid rgba(245, 158, 11, 0.35)', borderRadius: '16px', backgroundColor: 'rgba(245, 158, 11, 0.08)'}} className="col-start-1 lg:col-span-full">
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'rgb(146, 64, 14)', marginBottom: '6px'}}>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'rgb(146, 64, 14)', marginBottom: '6px'}}>
                     Latest AI failure reason
                   </p>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.88rem', color: 'rgb(146, 64, 14)'}}>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'rgb(146, 64, 14)'}}>
                     {aiConnectivity.latestFailure.reason}
                   </p>
                 </JXBox>
               )}
 
               <JXBox padding="none" border={false} style={{padding: '16px', border: '1px solid var(--border)', borderRadius: '16px', backgroundColor: 'var(--background)'}}>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text-secondary)', marginBottom: '8px'}}>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text-secondary)', marginBottom: '8px'}}>
                   Last test result
                 </p>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.92rem', fontWeight: 700, color: 'var(--text-primary)'}}>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)'}}>
                   {aiTestResult ? `${aiTestResult.latencyMs} ms · ${aiTestResult.model}` : 'No test run this session'}
                 </p>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '6px'}}>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)', marginTop: '6px'}}>
                   {aiTestResult
                     ? `${aiTestResult.responsePreview} · ${formatRelativeTime(aiTestResult.testedAt)}`
                     : aiConnectivity?.configured
@@ -1976,7 +1905,7 @@ function SettingsPageContent() {
       </TabPanel>
 
       {/* Tab 5: Communications */}
-      <TabPanel value={activeTab} index={5}>
+      <TabPanel value={displayedTab} index={5}>
       {isAdmin ? (
         <DashboardPanel
           title="Communications & WhatsApp Business Hub"
@@ -2048,16 +1977,16 @@ function SettingsPageContent() {
             <JXBox padding="none" border={false} style={{padding: '20px', border: '1px solid rgba(16, 185, 129, 0.35)', borderRadius: '16px', backgroundColor: 'var(--background)'}}>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', gap: '16px', marginBottom: '16px'}} className="items-start md:items-center flex-col md:flex-row">
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.98rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px'}}>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px'}}>
                     <MessageSquare className="w-4 h-4 text-emerald-500" />
                     WhatsApp Business Integration
                   </p>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
                     Powers the multi-lingual WhatsApp Business Studio, signed PDF document sharing, and automated milestone dispatches.
                   </p>
                 </JXBox>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--text-secondary)'}}>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>
                     {communicationSettings.whatsappEnabled ? 'Enabled' : 'Disabled'}
                   </p>
                   <button
@@ -2068,7 +1997,7 @@ function SettingsPageContent() {
                     onClick={() => handleCommunicationFieldChange('whatsappEnabled', !(communicationSettings.whatsappEnabled))}
                     className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${communicationSettings.whatsappEnabled ? 'bg-[var(--accent-gold)]' : 'bg-[var(--border)]'} disabled:opacity-50`}
                   >
-                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${communicationSettings.whatsappEnabled ? 'left-[22px]' : 'left-0.5'}`} />
+                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-[var(--panel)] shadow transition-all ${communicationSettings.whatsappEnabled ? 'left-[22px]' : 'left-0.5'}`} />
                   </button>
                 </JXBox>
               </JXBox>
@@ -2177,16 +2106,16 @@ function SettingsPageContent() {
             <JXBox padding="none" border={false} style={{padding: '16px', border: '1px solid var(--border)', borderRadius: '16px', backgroundColor: 'var(--background)'}}>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', gap: '16px', marginBottom: '16px'}} className="items-start md:items-center flex-col md:flex-row">
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px'}}>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px'}}>
                     <Mail className="w-4 h-4" />
                     Email API
                   </p>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
                     Used by invoice generation, payment reminders, shipment emails, and invoice templates.
                   </p>
                 </JXBox>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--text-secondary)'}}>{communicationSettings.emailEnabled ? 'Enabled' : 'Disabled'}</p>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>{communicationSettings.emailEnabled ? 'Enabled' : 'Disabled'}</p>
                   <button
                     type="button"
                     role="switch"
@@ -2195,7 +2124,7 @@ function SettingsPageContent() {
                     onClick={() => handleCommunicationFieldChange('emailEnabled', !(communicationSettings.emailEnabled))}
                     className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${communicationSettings.emailEnabled ? 'bg-[var(--accent-gold)]' : 'bg-[var(--border)]'} disabled:opacity-50`}
                   >
-                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${communicationSettings.emailEnabled ? 'left-[22px]' : 'left-0.5'}`} />
+                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-[var(--panel)] shadow transition-all ${communicationSettings.emailEnabled ? 'left-[22px]' : 'left-0.5'}`} />
                   </button>
                 </JXBox>
               </JXBox>
@@ -2212,16 +2141,16 @@ function SettingsPageContent() {
             <JXBox padding="none" border={false} style={{padding: '16px', border: '1px solid var(--border)', borderRadius: '16px', backgroundColor: 'var(--background)'}}>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', gap: '16px', marginBottom: '16px'}} className="items-start md:items-center flex-col md:flex-row">
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px'}}>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px'}}>
                     <Smartphone className="w-4 h-4" />
                     SMS / Cellular Messages
                   </p>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
                     Used for critical alerts and Twilio WhatsApp fallback credentials.
                   </p>
                 </JXBox>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-                  <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--text-secondary)'}}>{communicationSettings.smsEnabled ? 'Enabled' : 'Disabled'}</p>
+                  <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>{communicationSettings.smsEnabled ? 'Enabled' : 'Disabled'}</p>
                   <button
                     type="button"
                     role="switch"
@@ -2230,7 +2159,7 @@ function SettingsPageContent() {
                     onClick={() => handleCommunicationFieldChange('smsEnabled', !(communicationSettings.smsEnabled))}
                     className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${communicationSettings.smsEnabled ? 'bg-[var(--accent-gold)]' : 'bg-[var(--border)]'} disabled:opacity-50`}
                   >
-                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${communicationSettings.smsEnabled ? 'left-[22px]' : 'left-0.5'}`} />
+                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-[var(--panel)] shadow transition-all ${communicationSettings.smsEnabled ? 'left-[22px]' : 'left-0.5'}`} />
                   </button>
                 </JXBox>
               </JXBox>
@@ -2256,16 +2185,16 @@ function SettingsPageContent() {
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '32px', paddingTop: '24px', borderTop: '1px solid var(--border)'}}>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px', flexWrap: 'wrap', gap: '16px'}}>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                <p className="text-sm leading-relaxed" style={{fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px'}}>
-                  <Smartphone className="w-5 h-5 text-[var(--accent-gold)]" />
+                <p className="text-sm leading-relaxed" style={{fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px'}}>
+                  <Smartphone className="w-5 h-5 text-[var(--accent-gold-text)]" />
                   Automated WhatsApp & SMS Milestone Alerts
                 </p>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)', marginTop: '4px'}}>
                   Automatic trigger notifications dispatched to clients as vehicle cargo advances through global milestones.
                 </p>
               </JXBox>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '12px'}}>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-secondary)'}}>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text-secondary)'}}>
                   {milestoneConfig.enabled ? 'Automations Active' : 'Automations Paused'}
                 </p>
                 <button
@@ -2275,7 +2204,7 @@ function SettingsPageContent() {
                   onClick={() => setMilestoneConfig(prev => ({ ...prev, enabled: !(milestoneConfig.enabled) }))}
                   className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${milestoneConfig.enabled ? 'bg-[var(--accent-gold)]' : 'bg-[var(--border)]'} disabled:opacity-50`}
                 >
-                  <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${milestoneConfig.enabled ? 'left-[22px]' : 'left-0.5'}`} />
+                  <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-[var(--panel)] shadow transition-all ${milestoneConfig.enabled ? 'left-[22px]' : 'left-0.5'}`} />
                 </button>
               </JXBox>
             </JXBox>
@@ -2285,7 +2214,7 @@ function SettingsPageContent() {
               <DashboardGrid className="grid-cols-1 sm:grid-cols-3">
                 <JXBox padding="none" border={false} style={{padding: '16px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--background)'}}>
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px'}}>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-primary)'}}>
+                    <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)'}}>
                       WhatsApp Business
                     </p>
                     <button
@@ -2295,7 +2224,7 @@ function SettingsPageContent() {
                       onClick={() => setMilestoneConfig(prev => ({ ...prev, enableWhatsApp: !(milestoneConfig.enableWhatsApp) }))}
                       className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${milestoneConfig.enableWhatsApp ? 'bg-[var(--accent-gold)]' : 'bg-[var(--border)]'} disabled:opacity-50`}
                     >
-                      <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${milestoneConfig.enableWhatsApp ? 'left-[18px]' : 'left-0.5'}`} />
+                      <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-[var(--panel)] shadow transition-all ${milestoneConfig.enableWhatsApp ? 'left-[18px]' : 'left-0.5'}`} />
                     </button>
                   </JXBox>
                   <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
@@ -2305,7 +2234,7 @@ function SettingsPageContent() {
 
                 <JXBox padding="none" border={false} style={{padding: '16px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--background)'}}>
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px'}}>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-primary)'}}>
+                    <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)'}}>
                       Twilio SMS
                     </p>
                     <button
@@ -2315,7 +2244,7 @@ function SettingsPageContent() {
                       onClick={() => setMilestoneConfig(prev => ({ ...prev, enableSms: !(milestoneConfig.enableSms) }))}
                       className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${milestoneConfig.enableSms ? 'bg-[var(--accent-gold)]' : 'bg-[var(--border)]'} disabled:opacity-50`}
                     >
-                      <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${milestoneConfig.enableSms ? 'left-[18px]' : 'left-0.5'}`} />
+                      <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-[var(--panel)] shadow transition-all ${milestoneConfig.enableSms ? 'left-[18px]' : 'left-0.5'}`} />
                     </button>
                   </JXBox>
                   <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
@@ -2325,7 +2254,7 @@ function SettingsPageContent() {
 
                 <JXBox padding="none" border={false} style={{padding: '16px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--background)'}}>
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px'}}>
-                    <p className="text-sm leading-relaxed" style={{fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-primary)'}}>
+                    <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)'}}>
                       Telegram Bot
                     </p>
                     <button
@@ -2335,7 +2264,7 @@ function SettingsPageContent() {
                       onClick={() => setMilestoneConfig(prev => ({ ...prev, enableTelegram: !(milestoneConfig.enableTelegram) }))}
                       className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${milestoneConfig.enableTelegram ? 'bg-[var(--accent-gold)]' : 'bg-[var(--border)]'} disabled:opacity-50`}
                     >
-                      <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all ${milestoneConfig.enableTelegram ? 'left-[18px]' : 'left-0.5'}`} />
+                      <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-[var(--panel)] shadow transition-all ${milestoneConfig.enableTelegram ? 'left-[18px]' : 'left-0.5'}`} />
                     </button>
                   </JXBox>
                   <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
@@ -2346,7 +2275,7 @@ function SettingsPageContent() {
 
               {/* Webhook & Telegram Optional Credentials */}
               <JXBox padding="none" border={false} style={{padding: '16px', border: '1px solid var(--border)', borderRadius: '16px', backgroundColor: 'var(--background)'}}>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '12px'}}>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '12px'}}>
                   Telegram & Webhook Integrations
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -2358,10 +2287,10 @@ function SettingsPageContent() {
 
               {/* Milestone Template Cards */}
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}} className="space-y-6">
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px'}}>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px'}}>
                   Configurable Milestone Message Templates
                 </p>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.78rem', color: 'var(--text-secondary)', marginBottom: '16px'}}>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '16px'}}>
                   Click any variable token inside a card to insert it into the WhatsApp/SMS template.
                 </p>
 
@@ -2377,7 +2306,7 @@ function SettingsPageContent() {
                     return (
                       <JXBox padding="none" border={false} key={m.key} style={{padding: '16px', border: '1px solid var(--border)', borderRadius: '16px', backgroundColor: 'var(--background)'}}>
                         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px', flexWrap: 'wrap', gap: '8px'}}>
-                          <p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)'}}>
+                          <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)'}}>
                             {m.label}
                           </p>
                           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
@@ -2444,7 +2373,7 @@ function SettingsPageContent() {
                           ))}
                         </div>
 
-                        <div className="min-w-0 flex-1"><BareInput multiline rows={2} value={currentVal} onChange={(e) => {
+                        <div className="min-w-0 flex-1"><FormField multiline rows={2} value={currentVal} onChange={(e) => {
                             const val = e.target.value;
                             setMilestoneConfig(prev => ({
                               ...prev,
@@ -2472,17 +2401,15 @@ function SettingsPageContent() {
       </TabPanel>
 
       {/* Tab 6: Live Call Agent */}
-      <TabPanel value={activeTab} index={6}>
+      <TabPanel value={displayedTab} index={6}>
       {isAdmin ? (
         <DashboardPanel
           title="Live Call Agent"
           description="Configure Twilio voice routing, Gemini Live audio, and webhook readiness from one place."
           actions={
-            <Link href="/dashboard/settings/call-agent" style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm" icon={<ArrowRight className="w-4 h-4" />}>
+            <Button href="/dashboard/settings/call-agent" variant="outline" size="sm" icon={<ArrowRight className="w-4 h-4" />}>
                 Advanced View
               </Button>
-            </Link>
           }
         >
           <div className="mb-6">
@@ -2526,7 +2453,7 @@ function SettingsPageContent() {
 
             <DashboardGrid className="grid-cols-1 lg:grid-cols-2">
               <JXBox padding="none" border={false} style={{padding: '16px', border: '1px solid var(--border)', borderRadius: '8px', backgroundColor: 'var(--background)'}}>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px'}}>
+                <p className="text-sm leading-relaxed" style={{fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px'}}>
                   <PhoneCall className="w-4 h-4" />
                   Twilio Voice
                 </p>
@@ -2538,13 +2465,13 @@ function SettingsPageContent() {
                   <FormField label="Phone Number" value={callAgentSettings.twilioPhoneNumber} onChange={(event) => handleCallAgentFieldChange('twilioPhoneNumber', event.target.value)} disabled={savingCallAgentSettings} size="small" />
                   <FormField label="Phone Number SID" value={callAgentSettings.twilioPhoneNumberSid} onChange={(event) => handleCallAgentFieldChange('twilioPhoneNumberSid', event.target.value)} disabled={savingCallAgentSettings} size="small" />
                 </JXBox>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '16px', lineHeight: 1.6}}>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '16px', lineHeight: 1.6}}>
                   Use either Account SID + Auth Token or Account SID + API Key + API Secret. The phone number fields help the app inspect the live Twilio webhook target.
                 </p>
               </JXBox>
 
               <JXBox padding="none" border={false} style={{padding: '16px', border: '1px solid var(--border)', borderRadius: '8px', backgroundColor: 'var(--background)'}}>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px'}}>
+                <p className="text-sm leading-relaxed" style={{fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px'}}>
                   <Bot className="w-4 h-4" />
                   Gemini Live
                 </p>
@@ -2554,7 +2481,7 @@ function SettingsPageContent() {
                   <FormField label="Fallback Voice Model" value={callAgentSettings.geminiVoiceModel} onChange={(event) => handleCallAgentFieldChange('geminiVoiceModel', event.target.value)} disabled={savingCallAgentSettings} size="small" />
                   <FormField label="Live Audio Model" value={callAgentSettings.geminiLiveModel} onChange={(event) => handleCallAgentFieldChange('geminiLiveModel', event.target.value)} disabled={savingCallAgentSettings} size="small" />
                 </JXBox>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '16px', lineHeight: 1.6}}>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '16px', lineHeight: 1.6}}>
                   The live key and model power the caller audio bridge. The fallback key/model handle the IVR assistant when live audio is unavailable.
                 </p>
               </JXBox>
@@ -2562,24 +2489,24 @@ function SettingsPageContent() {
 
             <JXBox padding="none" border={false} style={{padding: '16px', border: '1px solid var(--border)', borderRadius: '8px', backgroundColor: 'var(--background)', display: 'grid', gap: '16px'}}>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 700, textTransform: 'uppercase'}}>Inbound Voice Webhook</p>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.86rem', color: 'var(--text-primary)', wordBreak: 'break-all', marginTop: '4px'}}>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)', fontWeight: 700, textTransform: 'uppercase'}}>Inbound Voice Webhook</p>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-primary)', wordBreak: 'break-all', marginTop: '4px'}}>
                   {callAgentConfig?.urls.webhookUrl || 'Load settings to see the webhook URL'}
                 </p>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '4px'}}>Method: {callAgentConfig?.urls.webhookMethod || 'POST'}</p>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px'}}>Method: {callAgentConfig?.urls.webhookMethod || 'POST'}</p>
               </JXBox>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)', fontWeight: 700, textTransform: 'uppercase'}}>Live Media WebSocket</p>
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.86rem', color: 'var(--text-primary)', wordBreak: 'break-all', marginTop: '4px'}}>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)', fontWeight: 700, textTransform: 'uppercase'}}>Live Media WebSocket</p>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-primary)', wordBreak: 'break-all', marginTop: '4px'}}>
                   {callAgentConfig?.urls.websocketUrl || 'Load settings to see the WebSocket URL'}
                 </p>
               </JXBox>
               {callAgentConfig?.twilioInspection.error ? (
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--warning)', lineHeight: 1.6}}>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--warning)', lineHeight: 1.6}}>
                   Twilio inspection: {callAgentConfig.twilioInspection.error}
                 </p>
               ) : (
-                <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--text-secondary)', lineHeight: 1.6}}>
+                <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)', lineHeight: 1.6}}>
                   Twilio inspection: {callAgentConfig?.twilioInspection.inspected ? `${callAgentConfig.twilioInspection.phoneNumber || callAgentConfig.twilioInspection.target || 'Configured number'} is ${callAgentConfig.twilioInspection.matchesExpectedWebhook ? 'pointing to this webhook' : 'not pointing to this webhook yet'}.` : 'Add Twilio credentials and a phone target to inspect webhook routing.'}
                 </p>
               )}
@@ -2596,7 +2523,7 @@ function SettingsPageContent() {
       </TabPanel>
 
       {/* Tab 7: Price Calculator */}
-      <TabPanel value={activeTab} index={7}>
+      <TabPanel value={displayedTab} index={7}>
       {isAdmin ? (
         <DashboardPanel
           title="Price Calculator"
@@ -2688,12 +2615,12 @@ function SettingsPageContent() {
       </TabPanel>
 
       {/* Tab 8: Tracking APIs */}
-      <TabPanel value={activeTab} index={8}>
+      <TabPanel value={displayedTab} index={8}>
         {isAdmin ? <TrackingApisTab /> : null}
       </TabPanel>
 
       {/* Tab 9: Automation & Invoicing */}
-      <TabPanel value={activeTab} index={9}>
+      <TabPanel value={displayedTab} index={9}>
         {isAdmin ? <AutomationSettingsTab /> : null}
       </TabPanel>
     </DashboardSurface>

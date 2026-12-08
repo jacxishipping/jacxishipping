@@ -58,7 +58,7 @@ export default function LedgerAttachmentField({
             href={value.url}
             target="_blank"
             rel="noreferrer"
-            className="flex min-w-0 items-center gap-2 text-sm text-[var(--text-primary)] hover:text-[var(--accent-gold)]"
+            className="flex min-w-0 items-center gap-2 text-sm text-[var(--text-primary)] hover:text-[var(--accent-gold-text)]"
           >
             <Paperclip className="h-4 w-4 shrink-0" />
             <span className="truncate">{value.name}</span>

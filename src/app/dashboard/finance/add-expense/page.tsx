@@ -52,15 +52,6 @@ function AddExpensePageContent() {
   const [success, setSuccess] = useState('');
   const [loadingShipments, setLoadingShipments] = useState(true);
 
-  useEffect(() => {
-    if (status === 'loading') return;
-    if (!session || session.user?.role !== 'admin') {
-      router.replace('/dashboard');
-      return;
-    }
-    fetchShipments();
-  }, [session, status, router]);
-
   const fetchShipments = async () => {
     try {
       setLoadingShipments(true);
@@ -75,6 +66,18 @@ function AddExpensePageContent() {
       setLoadingShipments(false);
     }
   };
+
+  useEffect(() => {
+    if (status === 'loading') return;
+    if (!session || session.user?.role !== 'admin') {
+      router.replace('/dashboard');
+      return;
+    }
+    const timer = setTimeout(() => {
+      void fetchShipments();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [session, status, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -164,11 +167,9 @@ function AddExpensePageContent() {
           title="Add Expense"
           description="Add a cost or expense to a shipment"
           actions={
-            <Link href={shipmentIdParam ? `/dashboard/shipments/${shipmentIdParam}` : '/dashboard/finance'}>
-              <Button variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>
+            <Button href={shipmentIdParam ? `/dashboard/shipments/${shipmentIdParam}` : '/dashboard/finance'} variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>
                 Back
               </Button>
-            </Link>
           }
         />
 
@@ -370,15 +371,13 @@ function AddExpensePageContent() {
           {/* Submit Button */}
           {selectedShipmentId && (
             <div className="flex justify-end gap-3 pt-2">
-              <Link href={shipmentIdParam ? `/dashboard/shipments/${shipmentIdParam}` : '/dashboard/finance'}>
-                <Button
+              <Button href={shipmentIdParam ? `/dashboard/shipments/${shipmentIdParam}` : '/dashboard/finance'}
                   type="button"
                   variant="outline"
                   disabled={loading}
                 >
                   Cancel
                 </Button>
-              </Link>
               <Button
                 type="submit"
                 variant="primary"

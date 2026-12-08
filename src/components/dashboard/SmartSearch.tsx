@@ -203,7 +203,7 @@ export default function SmartSearch({
             <Button onClick={() => setShowFilters(!showFilters)} style={{borderColor: showFilters ? 'rgba(var(--accent-gold-rgb), 0.4)' : 'var(--border)', backgroundColor: showFilters ? 'rgba(var(--accent-gold-rgb), 0.15)' : 'transparent', color: 'var(--text-primary)'}} variant={showFilters ? 'primary' : 'outline'} size="sm" icon={<Funnel className="h-4 w-4"/>} iconPosition="start">
               Filters
               {activeFiltersCount > 0 && (
-                <span style={{marginLeft: '8px', height: 20, fontSize: '0.75rem', backgroundColor: 'var(--accent-gold)', color: 'var(--background)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{activeFiltersCount}</span>
+                <span style={{marginLeft: '8px', height: 20, fontSize: '0.75rem', backgroundColor: 'var(--accent-gold)', color: 'var(--background)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{activeFiltersCount}</span>
               )}
             </Button>
           </div>
@@ -223,7 +223,7 @@ export default function SmartSearch({
                   triggerHaptic('light');
                   setQuery(term);
                   handleSearch({ ...filters, query: term });
-                }} style={{fontSize: '0.75rem', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.08)', color: 'var(--text-primary)', border: '1px solid rgba(var(--accent-gold-rgb), 0.2)', cursor: 'pointer'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{term}</button>
+                }} style={{fontSize: '0.75rem', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.08)', color: 'var(--text-primary)', border: '1px solid rgba(var(--accent-gold-rgb), 0.2)', cursor: 'pointer'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{term}</button>
             ))}
             <button
               type="button"
@@ -285,7 +285,7 @@ export default function SmartSearch({
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3 }} style={{ overflow: 'hidden' }}>
         <div style={{padding: '24px', backgroundColor: 'var(--panel)', border: '1px solid var(--border)', borderRadius: '24px'}}>
           <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px'}}>
-            <h6 style={{fontSize: '1.125rem', fontWeight: 600, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px'}} className="text-[0.95rem] font-semibold leading-tight">
+            <h6 style={{fontSize: '1.125rem', fontWeight: 600, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px'}} className="text-[1rem] font-semibold leading-tight">
               <Funnel className="h-5 w-5" style={{ color: 'var(--accent-gold)' }}/>
               Advanced Filters
             </h6>
@@ -348,19 +348,19 @@ export default function SmartSearch({
                     </p>
                     <div style={{display: 'flex', flexWrap: 'wrap', gap: '8px'}}>
                       {query && (
-                        <span style={{backgroundColor: 'rgba(var(--accent-gold-rgb), 0.2)', color: 'var(--accent-gold-text)', fontSize: '0.75rem'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)]">{`Query: "${query}"`}</span>
+                        <span style={{backgroundColor: 'rgba(var(--accent-gold-rgb), 0.2)', color: 'var(--accent-gold-text)', fontSize: '0.75rem'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)]">{`Query: "${query}"`}</span>
                       )}
                       {filters.status && (
-                        <span style={{backgroundColor: 'rgba(var(--accent-gold-rgb), 0.2)', color: 'var(--accent-gold-text)', fontSize: '0.75rem'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)]">{`Status: ${filters.status}`}</span>
+                        <span style={{backgroundColor: 'rgba(var(--accent-gold-rgb), 0.2)', color: 'var(--accent-gold-text)', fontSize: '0.75rem'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)]">{`Status: ${filters.status}`}</span>
                       )}
                       {filters.delivery && (
-                        <span style={{backgroundColor: 'rgba(var(--accent-gold-rgb), 0.2)', color: 'var(--accent-gold-text)', fontSize: '0.75rem'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)]">{filters.delivery === 'delivered' ? 'Delivered' : 'Not Delivered'}</span>
+                        <span style={{backgroundColor: 'rgba(var(--accent-gold-rgb), 0.2)', color: 'var(--accent-gold-text)', fontSize: '0.75rem'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)]">{filters.delivery === 'delivered' ? 'Delivered' : 'Not Delivered'}</span>
                       )}
                       {(filters.dateFrom || filters.dateTo) && (
-                        <span style={{backgroundColor: 'rgba(var(--accent-gold-rgb), 0.2)', color: 'var(--accent-gold-text)', fontSize: '0.75rem'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)]">Date Range</span>
+                        <span style={{backgroundColor: 'rgba(var(--accent-gold-rgb), 0.2)', color: 'var(--accent-gold-text)', fontSize: '0.75rem'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)]">Date Range</span>
                       )}
                       {(filters.minPrice || filters.maxPrice) && (
-                        <span style={{backgroundColor: 'rgba(var(--accent-gold-rgb), 0.2)', color: 'var(--accent-gold-text)', fontSize: '0.75rem'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)]">Price Range</span>
+                        <span style={{backgroundColor: 'rgba(var(--accent-gold-rgb), 0.2)', color: 'var(--accent-gold-text)', fontSize: '0.75rem'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)]">Price Range</span>
                       )}
                     </div>
                   </div>

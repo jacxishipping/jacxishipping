@@ -77,7 +77,7 @@ export default function CompanyPriceListDrawer({
     if (!open || !companyId || initialConfig) return;
 
     let isMounted = true;
-    setLoading(true);
+    const timer = setTimeout(() => setLoading(true), 0);
 
     fetch(`/api/finance/companies/${companyId}`)
       .then((res) => res.json())
@@ -97,11 +97,15 @@ export default function CompanyPriceListDrawer({
 
     return () => {
       isMounted = false;
+      clearTimeout(timer);
     };
   }, [open, companyId, initialConfig]);
 
   // Consolidate effective config and lists
-  const priceLists = initialPriceLists || fetchedPriceLists || [];
+  const priceLists = useMemo(
+    () => initialPriceLists || fetchedPriceLists || [],
+    [initialPriceLists, fetchedPriceLists],
+  );
 
   // Dual-leg recognition: Ocean (Leg 1) vs Overland Transit (Leg 2)
   const activeOceanList = useMemo(() => {
@@ -127,14 +131,13 @@ export default function CompanyPriceListDrawer({
     return isTransitPriceList(currentVersion);
   }, [currentVersion]);
 
-  // Auto-switch tab if user explicitly picked a transit version
-  useEffect(() => {
-    if (isCurrentVersionTransit) {
-      setActiveTab('transit');
-    } else if (activeTab === 'transit' && !activeTransitList && !isCurrentVersionTransit) {
-      setActiveTab('auction');
-    }
-  }, [isCurrentVersionTransit, activeTransitList]);
+  // Auto-switch tab if user explicitly picked a transit version (derived during
+  // render instead of syncing state in an effect).
+  const resolvedActiveTab: 'auction' | 'transit' | 'states' = isCurrentVersionTransit
+    ? 'transit'
+    : activeTab === 'transit' && !activeTransitList
+      ? 'auction'
+      : activeTab;
 
   const effectiveConfig = useMemo(() => {
     if (currentVersion?.config) {
@@ -187,8 +190,8 @@ export default function CompanyPriceListDrawer({
     return null;
   }, [currentVersion, initialConfig, fetchedConfig, activeTransitList]);
 
-  const auctionRates = effectiveConfig?.auctionRates || [];
-  const stateRates = effectiveConfig?.stateRates || {};
+  const auctionRates = useMemo(() => effectiveConfig?.auctionRates || [], [effectiveConfig]);
+  const stateRates = useMemo(() => effectiveConfig?.stateRates || {}, [effectiveConfig]);
   const destinationLabel = currentVersion?.destinationLabel || effectiveConfig?.destinationLabel || 'Standard Destination';
 
   // Filter auction rates based on search and state filter
@@ -335,7 +338,7 @@ export default function CompanyPriceListDrawer({
       actions={
         <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', gap: '8px', flexWrap: 'wrap'}}>
           <div style={{display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
-            {activeTab === 'transit' && transitData ? (
+            {resolvedActiveTab === 'transit' && transitData ? (
               <Button
                 variant="primary"
                 size="sm"
@@ -370,11 +373,9 @@ export default function CompanyPriceListDrawer({
                 )}
               </>
             )}
-            <Link href="/dashboard/finance/price-comparison" style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm" icon={<GitCompareArrows className="w-4 h-4" />}>
+            <Button href="/dashboard/finance/price-comparison" variant="outline" size="sm" icon={<GitCompareArrows className="w-4 h-4" />}>
                 Compare Rates
               </Button>
-            </Link>
             {onSwitchToManageTab && (
               <Button
                 variant="outline"
@@ -389,11 +390,9 @@ export default function CompanyPriceListDrawer({
               </Button>
             )}
             {!onSwitchToManageTab && companyId && (
-              <Link href={`/dashboard/finance/companies/${companyId}?tab=price-list`} style={{ textDecoration: 'none' }}>
-                <Button variant="outline" size="sm" icon={<ExternalLink className="w-4 h-4" />}>
+              <Button href={`/dashboard/finance/companies/${companyId}?tab=price-list`} variant="outline" size="sm" icon={<ExternalLink className="w-4 h-4" />}>
                   Full Price List Tab
                 </Button>
-              </Link>
             )}
           </div>
           <Button variant="ghost" size="sm" onClick={onClose}>
@@ -406,7 +405,7 @@ export default function CompanyPriceListDrawer({
         {/* Loading State */}
         {loading && (
           <div style={{paddingTop: '48px', paddingBottom: '48px', textAlign: 'center', color: 'var(--text-secondary)'}}>
-            <ReceiptText className="w-8 h-8 mx-auto mb-2 animate-pulse text-[var(--accent-gold)]" />
+            <ReceiptText className="w-8 h-8 mx-auto mb-2 animate-pulse text-[var(--accent-gold-text)]" />
             <div style={{fontWeight: 600}}>Loading company price list...</div>
           </div>
         )}
@@ -438,11 +437,9 @@ export default function CompanyPriceListDrawer({
                 Go to Upload & Import
               </Button>
             ) : companyId ? (
-              <Link href={`/dashboard/finance/companies/${companyId}?tab=price-list`} style={{ textDecoration: 'none' }}>
-                <Button variant="primary" size="sm" icon={<ArrowRight className="w-4 h-4" />}>
+              <Button href={`/dashboard/finance/companies/${companyId}?tab=price-list`} variant="primary" size="sm" icon={<ArrowRight className="w-4 h-4" />}>
                   Upload Price List
                 </Button>
-              </Link>
             ) : null}
           </div>
         )}
@@ -454,7 +451,7 @@ export default function CompanyPriceListDrawer({
             {priceLists.length > 1 && (
               <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '10px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)'}}>
                 <div style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
-                  <Layers className="w-4 h-4 text-[var(--accent-gold)]" />
+                  <Layers className="w-4 h-4 text-[var(--accent-gold-text)]" />
                   <div style={{fontSize: '0.85rem', fontWeight: 650}}>Version:</div>
                 </div>
                 <div style={{minWidth: 280}}><div className="relative"><select value={selectedVersionId} onChange={(val) => setSelectedVersionId(String(val))} className="ds-select-control w-full appearance-none rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors px-2.5 py-1.5 text-[0.8125rem] pr-9 border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]">
@@ -628,10 +625,10 @@ export default function CompanyPriceListDrawer({
                 <button
                   type="button"
                   role="tab"
-                  aria-selected={activeTab === 'auction'}
+                  aria-selected={resolvedActiveTab === 'auction'}
                   onClick={() => setActiveTab('auction')}
                   className="shrink-0 cursor-pointer border-x-0 border-t-0 border-b-2 bg-transparent px-3 py-2 text-[0.8125rem] font-medium transition-colors"
-                  style={{ borderBottomColor: activeTab === 'auction' ? 'var(--accent-gold)' : 'transparent', color: activeTab === 'auction' ? 'var(--accent-gold)' : 'var(--text-secondary)' }}
+                  style={{ borderBottomColor: resolvedActiveTab === 'auction' ? 'var(--accent-gold)' : 'transparent', color: resolvedActiveTab === 'auction' ? 'var(--accent-gold)' : 'var(--text-secondary)' }}
                 >
                   {`🌊 Ocean Auction Lanes (${filteredAuctionRates.length}${filteredAuctionRates.length !== auctionRates.length ? ` of ${auctionRates.length}` : ''})`}
                 </button>
@@ -639,10 +636,10 @@ export default function CompanyPriceListDrawer({
                   <button
                     type="button"
                     role="tab"
-                    aria-selected={activeTab === 'transit'}
+                    aria-selected={resolvedActiveTab === 'transit'}
                     onClick={() => setActiveTab('transit')}
                     className="shrink-0 cursor-pointer border-x-0 border-t-0 border-b-2 bg-transparent px-3 py-2 text-[0.8125rem] font-medium transition-colors"
-                    style={{ borderBottomColor: activeTab === 'transit' ? 'var(--accent-gold)' : 'transparent', color: activeTab === 'transit' ? 'var(--accent-gold)' : 'var(--text-secondary)' }}
+                    style={{ borderBottomColor: resolvedActiveTab === 'transit' ? 'var(--accent-gold)' : 'transparent', color: resolvedActiveTab === 'transit' ? 'var(--accent-gold)' : 'var(--text-secondary)' }}
                   >
                     🚚 Overland Transit Tariffs (Islam Qala)
                   </button>
@@ -650,15 +647,15 @@ export default function CompanyPriceListDrawer({
                 <button
                   type="button"
                   role="tab"
-                  aria-selected={activeTab === 'states'}
+                  aria-selected={resolvedActiveTab === 'states'}
                   onClick={() => setActiveTab('states')}
                   className="shrink-0 cursor-pointer border-x-0 border-t-0 border-b-2 bg-transparent px-3 py-2 text-[0.8125rem] font-medium transition-colors"
-                  style={{ borderBottomColor: activeTab === 'states' ? 'var(--accent-gold)' : 'transparent', color: activeTab === 'states' ? 'var(--accent-gold)' : 'var(--text-secondary)' }}
+                  style={{ borderBottomColor: resolvedActiveTab === 'states' ? 'var(--accent-gold)' : 'transparent', color: resolvedActiveTab === 'states' ? 'var(--accent-gold)' : 'var(--text-secondary)' }}
                 >
                   {`🏛️ State Flat Rates (${filteredStateRates.length})`}
                 </button>
               </div>
-              {activeTab === 'auction' && (searchQuery || selectedState) && (
+              {resolvedActiveTab === 'auction' && (searchQuery || selectedState) && (
                 <div style={{display: 'flex', gap: '4px', alignItems: 'center'}}>
                   <Button
                     variant="ghost"
@@ -683,7 +680,7 @@ export default function CompanyPriceListDrawer({
             </div>
 
             {/* Overland Transit Tariff Panel */}
-            {activeTab === 'transit' && transitData && (
+            {resolvedActiveTab === 'transit' && transitData && (
               <div style={{display: 'grid', gap: '16px'}}>
                 {/* Route Header */}
                 <div style={{padding: '16px', borderRadius: '16px', border: '1px solid rgba(16, 185, 129, 0.3)', background: 'linear-gradient(145deg, rgba(16, 185, 129, 0.08), rgba(16, 185, 129, 0.02))', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap'}}>
@@ -777,7 +774,7 @@ export default function CompanyPriceListDrawer({
                 {transitData.terms && transitData.terms.length > 0 && (
                   <div style={{padding: '16px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)'}}>
                     <div style={{fontWeight: 800, fontSize: '0.85rem', color: 'var(--text-primary)', marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '8px'}}>
-                      <FileText className="w-4 h-4 text-[var(--accent-gold)]" />
+                      <FileText className="w-4 h-4 text-[var(--accent-gold-text)]" />
                       Tariff Terms & Conditions
                     </div>
                     <div style={{display: 'grid', gap: '6px'}}>
@@ -807,7 +804,7 @@ export default function CompanyPriceListDrawer({
             )}
 
             {/* Auction Lanes Table */}
-            {activeTab === 'auction' && (
+            {resolvedActiveTab === 'auction' && (
               <div style={{border: '1px solid var(--border)', borderRadius: '16px', overflow: 'hidden'}}>
                 <div style={{maxHeight: 420, overflow: 'auto'}}>
                   <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.85rem' }}>
@@ -883,7 +880,7 @@ export default function CompanyPriceListDrawer({
             )}
 
             {/* State Flat Rates Grid */}
-            {activeTab === 'states' && (
+            {resolvedActiveTab === 'states' && (
               <div style={{display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', maxHeight: 420, overflow: 'auto', padding: '4px'}}>
                 {filteredStateRates.length > 0 ? (
                   filteredStateRates.map(([code, rate]) => {

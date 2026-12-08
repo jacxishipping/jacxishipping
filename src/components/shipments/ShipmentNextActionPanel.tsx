@@ -182,7 +182,7 @@ export default function ShipmentNextActionPanel(props: ShipmentNextActionPanelPr
     <div className={`rounded-2xl border p-4 ${toneStyles[action.tone]}`}>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex min-w-0 gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--panel)] text-[var(--accent-gold)]">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--panel)] text-[var(--accent-gold-text)]">
             {action.icon}
           </div>
           <div className="min-w-0">
@@ -195,9 +195,7 @@ export default function ShipmentNextActionPanel(props: ShipmentNextActionPanelPr
 
         <div className="flex flex-wrap gap-2 lg:justify-end">
           {action.secondary?.href ? (
-            <Link href={action.secondary.href}>
-              <Button variant="outline" size="sm">{action.secondary.label}</Button>
-            </Link>
+            <Button href={action.secondary.href} variant="outline" size="sm">{action.secondary.label}</Button>
           ) : action.secondary ? (
             <Button variant="outline" size="sm" onClick={action.secondary.onClick}>
               {action.secondary.label}
@@ -205,9 +203,7 @@ export default function ShipmentNextActionPanel(props: ShipmentNextActionPanelPr
           ) : null}
 
           {action.primary?.href ? (
-            <Link href={action.primary.href}>
-              <Button size="sm">{action.primary.label}</Button>
-            </Link>
+            <Button href={action.primary.href} size="sm">{action.primary.label}</Button>
           ) : action.primary ? (
             <Button size="sm" onClick={() => void action.primary?.onClick?.()} disabled={action.primary.disabled}>
               {action.primary.label}

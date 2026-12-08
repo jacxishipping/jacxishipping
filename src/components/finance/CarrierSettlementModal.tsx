@@ -92,9 +92,22 @@ export default function CarrierSettlementModal({
   const [payoutCurrency, setPayoutCurrency] = useState<'USD' | 'AED' | 'AFN'>('USD');
   const [fxRate, setFxRate] = useState<string>('1.0');
   const [paymentMethod, setPaymentMethod] = useState<string>('Wire Transfer');
-  const [reference, setReference] = useState<string>(`SETTLE-${Date.now().toString().slice(-6)}`);
-  const [settlementDate, setSettlementDate] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [reference, setReference] = useState<string>('');
+  const [settlementDate, setSettlementDate] = useState<string>('');
   const [notes, setNotes] = useState<string>('');
+  // Session the form was last initialised for; a new open session gets fresh defaults.
+  const [formSession, setFormSession] = useState(0);
+
+  // Default reference/date are generated when the modal opens, not during render.
+  useEffect(() => {
+    if (!open) return;
+    const timer = setTimeout(() => {
+      setReference(`SETTLE-${Date.now().toString().slice(-6)}`);
+      setSettlementDate(new Date().toISOString().split('T')[0]);
+      setFormSession((session) => session + 1);
+    }, 0);
+    return () => clearTimeout(timer);
+  }, [open]);
 
   // Fetch unsettled items & history
   const loadData = useCallback(async () => {
@@ -129,7 +142,10 @@ export default function CarrierSettlementModal({
 
   useEffect(() => {
     if (open) {
-      loadData();
+      const timer = setTimeout(() => {
+        void loadData();
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [open, loadData]);
 
@@ -381,7 +397,7 @@ export default function CarrierSettlementModal({
             <div style={{ border: '1px solid var(--border)', borderRadius: '8px', overflow: 'hidden' }}>
               <div
                 style={{
-                  background: 'var(--surface-muted, #1a2234)',
+                  background: 'var(--background, #1a2234)',
                   padding: '10px 14px',
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -482,7 +498,7 @@ export default function CarrierSettlementModal({
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 600, fontSize: '0.875rem' }}>
-                  <ArrowRightLeft className="w-4 h-4 text-[var(--accent-gold)]" />
+                  <ArrowRightLeft className="w-4 h-4 text-[var(--accent-gold-text)]" />
                   <span>Settlement Currency & Exchange Rate</span>
                 </div>
                 <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
@@ -585,7 +601,7 @@ export default function CarrierSettlementModal({
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
-                        background: 'var(--surface-muted, #1a2234)',
+                        background: 'var(--background, #1a2234)',
                       }}
                     >
                       <div>

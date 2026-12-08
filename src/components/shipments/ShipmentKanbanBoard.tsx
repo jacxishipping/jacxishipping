@@ -298,7 +298,7 @@ export function ShipmentKanbanBoard({
                           <div className="min-w-0 flex-1">
                             <Link
                               href={`/dashboard/shipments/${shipment.id}`}
-                              className="font-bold text-xs text-[var(--text-primary)] hover:text-[var(--accent-gold)] transition-colors truncate block"
+                              className="font-bold text-xs text-[var(--text-primary)] hover:text-[var(--accent-gold-text)] transition-colors truncate block"
                               title={vehicleLabel}
                             >
                               {vehicleLabel}
@@ -319,7 +319,7 @@ export function ShipmentKanbanBoard({
                               type="button"
                               onClick={() => onQuickPeek(shipment.id)}
                               title="Quick peek manifest"
-                              className="p-1 rounded-md text-[var(--text-secondary)] hover:text-[var(--accent-gold)] hover:bg-[var(--panel)] transition-colors"
+                              className="p-1 rounded-md text-[var(--text-secondary)] hover:text-[var(--accent-gold-text)] hover:bg-[var(--panel)] transition-colors"
                             >
                               <PanelRightOpen className="w-3.5 h-3.5" />
                             </button>
@@ -386,7 +386,7 @@ export function ShipmentKanbanBoard({
                               <button
                                 type="button"
                                 onClick={() => handleStepMove(shipment, col.nextStatus)}
-                                className="inline-flex items-center gap-0.5 text-[var(--accent-gold)] font-semibold hover:bg-[rgba(var(--accent-gold-rgb),0.12)] px-2 py-0.5 rounded-md transition-colors ml-auto"
+                                className="inline-flex items-center gap-0.5 text-[var(--accent-gold-text)] font-semibold hover:bg-[rgba(var(--accent-gold-rgb),0.12)] px-2 py-0.5 rounded-md transition-colors ml-auto"
                                 title="Advance to next stage"
                               >
                                 <span className="text-[10px]">Advance</span>

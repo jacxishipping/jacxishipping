@@ -192,9 +192,7 @@ export default function PortalSettingsPageContent() {
             >
               <Button variant="outline" size="sm">Open Public Site</Button>
             </a>
-            <Link href={`/portal/${portalId}/members`} style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm">Back To Members</Button>
-            </Link>
+            <Button href={`/portal/${portalId}/members`} variant="outline" size="sm">Back To Members</Button>
           </div>
         }
       />
@@ -215,7 +213,7 @@ export default function PortalSettingsPageContent() {
 
             <DashboardPanel title="Operational Defaults" description="Use portal-level defaults to shape partner notifications and customer assignment behavior.">
               <div style={{ display: 'grid', gap: 16 }}>
-                <div style={{ padding: 14, borderRadius: 20, backgroundColor: 'rgba(var(--brand-primary-rgb),0.07)', display: 'grid', gap: 8 }}>
+                <div style={{ padding: 14, borderRadius: 20, backgroundColor: 'rgba(var(--portal-accent-rgb),0.07)', display: 'grid', gap: 8 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <NotificationsActiveOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
                     <p style={{ fontSize: '0.92rem', fontWeight: 700 }}>Shipment Assignment Alerts</p>
@@ -231,7 +229,7 @@ export default function PortalSettingsPageContent() {
                   />
                 </div>
 
-                <div style={{ padding: 14, borderRadius: 20, backgroundColor: 'rgba(var(--accent-rgb),0.08)', display: 'grid', gap: 8 }}>
+                <div style={{ padding: 14, borderRadius: 20, backgroundColor: 'rgba(var(--accent-gold-rgb),0.08)', display: 'grid', gap: 8 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <AltRouteOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
                     <p style={{ fontSize: '0.92rem', fontWeight: 700 }}>Single-Customer Auto Link</p>

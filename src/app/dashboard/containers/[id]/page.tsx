@@ -1,16 +1,16 @@
 'use client';
 
 
-import { Suspense, useState, useEffect, forwardRef, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { Suspense, useState, useEffect, useCallback, forwardRef, type CSSProperties } from 'react';
 import { JXBox, JXChip } from '@/components/design-system/JxCompat';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
-import { Activity, AlertTriangle, ArrowLeft, Calendar, ChevronDown, Compass, Copy, DollarSign, Download, Eye, FileDown, FileText, Layers, MapPin, Package, Pencil, Plus, Printer, QrCode, RefreshCw, Search, ShieldCheck, Ship, Trash2, TrendingUp } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowLeft, Calendar, Compass, Copy, DollarSign, Download, Eye, FileDown, FileText, Layers, MapPin, Package, Pencil, Plus, Printer, QrCode, RefreshCw, Search, ShieldCheck, Ship, Trash2, TrendingUp } from 'lucide-react';
 import QRCode from 'react-qr-code';
 import { formatMoney as formatCurrency } from '@/lib/format';
 import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
-import { PageHeader, Breadcrumbs, Button, toast, LoadingState, EmptyState, StatsCard, DashboardPageSkeleton, DetailPageSkeleton, FormPageSkeleton, FormField, CopyButton, MilestoneStepper, StatusBadge, type MilestoneStep, Modal } from '@/components/design-system';
+import { PageHeader, Breadcrumbs, Button, toast, LoadingState, EmptyState, StatsCard, DashboardPageSkeleton, DetailPageSkeleton, FormPageSkeleton, FormField, CopyButton, MilestoneStepper, StatusBadge, type MilestoneStep, Modal, BareSelect } from '@/components/design-system';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import AddExpenseModal from '@/components/containers/AddExpenseModal';
 import AddDamageModal from '@/components/containers/AddDamageModal';
@@ -28,50 +28,8 @@ import { OceanCarrierSyncCard } from '@/components/containers/OceanCarrierSyncCa
 import { CustomsDocumentPacketModal } from '@/components/containers/CustomsDocumentPacketModal';
 import { ContainerLoadPlanner } from '@/components/dashboard/ContainerLoadPlanner';
 import { hasAnyPermission, hasPermission } from '@/lib/rbac';
+import { DataTable } from '@/components/ui/DataTable';
 import { openUniversalShipmentExport } from '@/components/shipments/UniversalShipmentExportModal';
-
-/** Bare select with the Jacxi field look (no label) — filter dropdowns. Keeps the native event onChange. */
-function BareSelect({ options, placeholder, error = false, size = 'small', leftIcon, className, style, ...rest }: BareSelectProps) {
-  return (
-    <div className="relative">
-      {leftIcon && (
-        <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{leftIcon}</span>
-      )}
-      <select
-        {...rest}
-        aria-invalid={error || undefined}
-        style={style}
-        className={[
-          'w-full appearance-none rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors',
-          size === 'small' ? 'px-2.5 py-1.5 text-[0.8125rem]' : 'px-3 py-2 text-[0.875rem]',
-          leftIcon ? 'pl-9' : '',
-          'pr-9',
-          error
-            ? 'border-[var(--error)] focus:border-[var(--error)] focus:ring-2 focus:ring-[rgba(var(--error-rgb),0.2)]'
-            : 'border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]',
-          rest.disabled ? 'opacity-50' : '',
-          className,
-        ].filter(Boolean).join(' ')}
-      >
-        {placeholder && (
-          <option value="" disabled>{placeholder}</option>
-        )}
-        {options.map((option) => (
-          <option key={option.value} value={String(option.value)} disabled={option.disabled}>{option.label}</option>
-        ))}
-      </select>
-      <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-secondary)]" aria-hidden="true" />
-    </div>
-  );
-}
-
-type BareSelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> & {
-  options: { value: string | number; label: string; disabled?: boolean }[];
-  placeholder?: string;
-  error?: boolean;
-  size?: 'small' | 'medium';
-  leftIcon?: ReactNode;
-};
 
 
 interface Shipment {
@@ -262,7 +220,19 @@ function ContainerDetailPageContent() {
 	const canViewInvoices = hasAnyPermission(userRole, ['invoices:view', 'invoices:manage', 'finance:view', 'finance:manage']);
 	const [container, setContainer] = useState<Container | null>(null);
 	const [loading, setLoading] = useState(true);
-	const [activeTab, setActiveTab] = useState('overview');
+	// The ?tab= query parameter selects the initial tab; a later change adopts it during render.
+	const [activeTab, setActiveTab] = useState(() => {
+		const tab = searchParams.get('tab');
+		return tab && containerTabSlugs.includes(tab) ? tab : 'overview';
+	});
+	const [syncedTabParam, setSyncedTabParam] = useState(searchParams.get('tab'));
+	const tabParam = searchParams.get('tab');
+	if (tabParam !== syncedTabParam) {
+		setSyncedTabParam(tabParam);
+		if (tabParam && containerTabSlugs.includes(tabParam)) setActiveTab(tabParam);
+	}
+	const [assigningShipments, setAssigningShipments] = useState(false);
+	const [shipmentSearchQuery, setShipmentSearchQuery] = useState('');
 	const [updating, setUpdating] = useState(false);
 	const [statusUpdateError, setStatusUpdateError] = useState<string | null>(null);
 	const [expenseModalOpen, setExpenseModalOpen] = useState(false);
@@ -281,6 +251,8 @@ function ContainerDetailPageContent() {
 	const [generatingInvoices, setGeneratingInvoices] = useState(false);
     const [refreshingTracking, setRefreshingTracking] = useState(false);
 	const [trackingSyncNotice, setTrackingSyncNotice] = useState<string | null>(null);
+	// Captured when container data loads so rendering the ETA countdown stays pure.
+	const [arrivalReferenceTime, setArrivalReferenceTime] = useState(0);
 	const [invoiceGenerationModalOpen, setInvoiceGenerationModalOpen] = useState(false);
     const [qrModalOpen, setQrModalOpen] = useState(false);
 	const [loadPlannerOpen, setLoadPlannerOpen] = useState(false);
@@ -296,20 +268,6 @@ function ContainerDetailPageContent() {
 	const [availableShipments, setAvailableShipments] = useState<any[]>([]);
 	const [selectedShipmentIds, setSelectedShipmentIds] = useState<string[]>([]);
 	const [loadingAvailableShipments, setLoadingAvailableShipments] = useState(false);
-
-	useEffect(() => {
-		const tab = searchParams.get('tab');
-		if (tab && containerTabSlugs.includes(tab) && tab !== activeTab) setActiveTab(tab);
-	}, [activeTab, searchParams]);
-	const [assigningShipments, setAssigningShipments] = useState(false);
-	const [shipmentSearchQuery, setShipmentSearchQuery] = useState('');
-
-	useEffect(() => {
-		if (params.id) {
-			fetchContainer();
-		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [params.id]);
 
 	useEffect(() => {
 		const fetchCompanies = async () => {
@@ -409,7 +367,7 @@ function ContainerDetailPageContent() {
 		);
 	});
 
-	const fetchContainer = async () => {
+	const fetchContainer = useCallback(async () => {
 		try {
 			setLoading(true);
 			const response = await fetch(`/api/containers/${params.id}`, { cache: 'no-store' });
@@ -433,6 +391,7 @@ function ContainerDetailPageContent() {
 				}
 				setSelectedCompanyId(containerData.companyId || '');
 				setContainer(containerData);
+				setArrivalReferenceTime(Date.now());
 				// Honest staleness: the API serves stored tracking when the live
 				// sync times out or fails — say so instead of showing it as live.
 				const syncStatus = data.trackingSync as { attempted?: boolean; fresh?: boolean; error?: string } | undefined;
@@ -451,7 +410,13 @@ function ContainerDetailPageContent() {
 		} finally {
 			setLoading(false);
 		}
-	};
+	}, [params.id, router]);
+
+	useEffect(() => {
+		if (params.id) {
+			void fetchContainer();
+		}
+	}, [params.id, fetchContainer]);
 
 	const refreshContainerPage = async () => {
 		await fetchContainer();
@@ -912,7 +877,7 @@ function ContainerDetailPageContent() {
 							<Button 
 								variant="outline" 
 								size="sm" 
-								icon={<Layers className="w-4 h-4 text-[var(--accent-gold)]" />}
+								icon={<Layers className="w-4 h-4 text-[var(--accent-gold-text)]" />}
 								onClick={() => setLoadPlannerOpen(true)}
 								className="no-print"
 							>
@@ -1477,7 +1442,7 @@ function ContainerDetailPageContent() {
 									{isContainerWorkflowLocked && (
 										<JXBox padding="none" border={false} style={{marginBottom: '12px', padding: '10px', borderRadius: '12px', border: '1px solid rgba(234, 179, 8, 0.35)', background: 'rgba(234, 179, 8, 0.08)', display: 'flex', gap: '8px', alignItems: 'flex-start'}}>
 											<AlertTriangle className="w-4 h-4" style={{ color: 'rgb(180, 83, 9)', marginTop: 2 }} />
-											<p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', color: 'rgb(146, 64, 14)'}}>
+											<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'rgb(146, 64, 14)'}}>
 												This container is closed. Status changes require workflow override permission.
 											</p>
 										</JXBox>
@@ -1485,7 +1450,7 @@ function ContainerDetailPageContent() {
 									{statusUpdateError && (
 										<JXBox padding="none" border={false} style={{marginBottom: '12px', padding: '10px', borderRadius: '12px', border: '1px solid rgba(220, 38, 38, 0.25)', background: 'rgba(220, 38, 38, 0.06)', display: 'flex', gap: '8px', alignItems: 'flex-start'}}>
 											<AlertTriangle className="w-4 h-4" style={{ color: 'rgb(185, 28, 28)', marginTop: 2 }} />
-											<p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', color: 'rgb(153, 27, 27)'}}>
+											<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'rgb(153, 27, 27)'}}>
 												{statusUpdateError}
 											</p>
 										</JXBox>
@@ -1534,95 +1499,74 @@ function ContainerDetailPageContent() {
 								/>
 							) : (
 								<div className="w-full overflow-x-auto">
-									<table className="w-full border-collapse text-sm [&_td]:py-1.5 [&_th]:py-1.5">
-										<thead>
-											<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Vehicle</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">VIN</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Payment</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Price</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Insurance</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Status</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Actions</th>
-											</tr>
-										</thead>
-										<tbody>
-											{container.shipments.map((shipment) => (
-												<tr key={shipment.id} style={{cursor: 'pointer'}} onClick={() => router.push(`/dashboard/shipments/${shipment.id}`)} className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														{shipment.vehicleMake} {shipment.vehicleModel}
-													</th>
-													<th style={{fontFamily: 'monospace', fontSize: '0.75rem'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														{shipment.vehicleVIN || 'N/A'}
-													</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '4px'}}>
-															{(shipment as any).paymentMode && (
-																<span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{fontSize: '0.7rem', width: 'fit-content', backgroundColor: (shipment as any).paymentMode === 'CASH' ? 'rgba(var(--success-rgb), 0.1)' : 'rgba(var(--warning-rgb), 0.1)', color: (shipment as any).paymentMode === 'CASH' ? 'var(--success)' : 'var(--warning)'}}>{(shipment as any).paymentMode}</span>
-															)}
-															<span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5" style={{fontSize: '0.7rem', width: 'fit-content', backgroundColor: (shipment as any).paymentStatus === 'COMPLETED' ? 'rgba(var(--success-rgb), 0.1)' : 'rgba(var(--text-secondary-rgb), 0.1)', color: (shipment as any).paymentStatus === 'COMPLETED' ? 'var(--success)' : 'var(--text-secondary)'}}>{(shipment as any).paymentStatus || 'PENDING'}</span>
-														</JXBox>
-													</th>
-													<th style={{fontWeight: 600, color: 'var(--text-primary)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-														{(shipment as any).price ? formatCurrency((shipment as any).price) : 'N/A'}
-													</th>
-													<th style={{fontWeight: 600, color: 'var(--accent-gold)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-														{(shipment as any).insuranceValue ? formatCurrency((shipment as any).insuranceValue) : 'N/A'}
-													</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														<StatusBadge 
-															status={shipment.status} 
-															size="sm"
-														/>
-													</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-														<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '4px', justifyContent: 'flex-end'}}>
-															{canManageExpenses && (
-																<Button
-																	variant="outline"
-																	size="sm"
-																	icon={<DollarSign className="w-3 h-3" />}
-																	onClick={(e) => {
-																		e.stopPropagation();
-																		setSelectedShipmentForExpense(shipment.id);
-																		setShipmentExpenseModalOpen(true);
-																	}}
-																	disabled={isContainerWorkflowLocked}
-																	style={{color: 'var(--accent-gold)', borderColor: 'var(--accent-gold)'}}
-																>
-																	Expense
-																</Button>
-															)}
-															<Button
-																variant="outline"
-																size="sm"
-																icon={<Eye className="w-3 h-3" />}
-																onClick={(e) => {
-																	e.stopPropagation();
-																	router.push(`/dashboard/shipments/${shipment.id}`);
-																}}
-															>
-																View
-															</Button>
-														</JXBox>
-													</th>
-												</tr>
-											))}
-											{/* Totals Row */}
-											<tr style={{backgroundColor: 'var(--surface)'}} className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-												<th colSpan={3} style={{fontWeight: 700, borderTop: '2px solid var(--border)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-													Total Revenue from Shipments
-												</th>
-												<th style={{fontWeight: 700, borderTop: '2px solid var(--border)', color: 'var(--success)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-													{formatCurrency(container.shipments.reduce((sum, s) => sum + ((s as any).price || 0), 0))}
-												</th>
-												<th style={{fontWeight: 700, borderTop: '2px solid var(--border)', color: 'var(--accent-gold)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-													{formatCurrency(container.shipments.reduce((sum, s) => sum + ((s as any).insuranceValue || 0), 0))}
-												</th>
-												<th colSpan={2} style={{borderTop: '2px solid var(--border)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]"></th>
-											</tr>
-										</tbody>
-									</table>
+									<DataTable
+										data={container.shipments}
+										keyField="id"
+										showToolbar={false}
+										showFooter={false}
+										zebraStripes={false}
+										enableColumnVisibility={false}
+										stickyHeader={false}
+										borderless
+										onRowClick={(shipment) => router.push(`/dashboard/shipments/${shipment.id}`)}
+										columns={[
+											{ key: 'vehicleMake', header: 'Vehicle', isRowHeader: true, render: (_, shipment) => <span className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{shipment.vehicleMake} {shipment.vehicleModel}</span> },
+											{ key: 'vehicleVIN', header: 'VIN', render: (_, shipment) => <span className="font-mono text-xs text-[var(--text-secondary)]">{shipment.vehicleVIN || 'N/A'}</span> },
+											{
+												key: 'paymentMode',
+												header: 'Payment',
+												render: (_, shipment) => (
+													<span className="flex flex-col gap-1">
+														{(shipment as any).paymentMode && (
+															<span className="inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[0.6875rem]" style={{ backgroundColor: (shipment as any).paymentMode === 'CASH' ? 'rgba(var(--success-rgb), 0.1)' : 'rgba(var(--warning-rgb), 0.1)', color: (shipment as any).paymentMode === 'CASH' ? 'var(--success)' : 'var(--warning)' }}>{(shipment as any).paymentMode}</span>
+														)}
+														<span className="inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[0.6875rem]" style={{ backgroundColor: (shipment as any).paymentStatus === 'COMPLETED' ? 'rgba(var(--success-rgb), 0.1)' : 'rgba(var(--text-secondary-rgb), 0.1)', color: (shipment as any).paymentStatus === 'COMPLETED' ? 'var(--success)' : 'var(--text-secondary)' }}>{(shipment as any).paymentStatus || 'PENDING'}</span>
+													</span>
+												),
+											},
+											{ key: 'price', header: 'Price', align: 'right', render: (_, shipment) => <span className="font-semibold text-[var(--text-primary)]">{(shipment as any).price ? formatCurrency((shipment as any).price) : 'N/A'}</span> },
+											{ key: 'insuranceValue', header: 'Insurance', align: 'right', render: (_, shipment) => <span className="font-semibold text-[var(--accent-gold-text)]">{(shipment as any).insuranceValue ? formatCurrency((shipment as any).insuranceValue) : 'N/A'}</span> },
+											{ key: 'status', header: 'Status', render: (_, shipment) => <StatusBadge status={shipment.status} size="sm" /> },
+										]}
+										renderRowActions={(shipment) => (
+											<JXBox padding="none" border={false} style={{ backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '4px', justifyContent: 'flex-end' }}>
+												{canManageExpenses && (
+													<Button
+														variant="outline"
+														size="sm"
+														icon={<DollarSign className="w-3 h-3" />}
+														onClick={(e) => {
+															e.stopPropagation();
+															setSelectedShipmentForExpense(shipment.id);
+															setShipmentExpenseModalOpen(true);
+														}}
+														disabled={isContainerWorkflowLocked}
+														style={{ color: 'var(--accent-gold-text)', borderColor: 'var(--accent-gold)' }}
+													>
+														Expense
+													</Button>
+												)}
+												<Button
+													variant="outline"
+													size="sm"
+													icon={<Eye className="w-3 h-3" />}
+													onClick={(e) => {
+														e.stopPropagation();
+														router.push(`/dashboard/shipments/${shipment.id}`);
+													}}
+												>
+													View
+												</Button>
+											</JXBox>
+										)}
+										footer={
+											<div className="flex items-center gap-3 border-t-2 border-[var(--border)] bg-[var(--panel)] px-3 py-2 text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
+												<span className="flex-1">Total Revenue from Shipments</span>
+												<span className="text-[var(--success)]">{formatCurrency(container.shipments.reduce((sum, s) => sum + ((s as any).price || 0), 0))}</span>
+												<span className="text-[var(--accent-gold-text)]">{formatCurrency(container.shipments.reduce((sum, s) => sum + ((s as any).insuranceValue || 0), 0))}</span>
+											</div>
+										}
+									/>
 								</div>
 							)}
 						</DashboardPanel>
@@ -1701,99 +1645,86 @@ function ContainerDetailPageContent() {
 								/>
 							) : (
 								<div className="w-full overflow-x-auto">
-									<table className="w-full border-collapse text-sm [&_td]:py-1.5 [&_th]:py-1.5">
-										<thead>
-											<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Type</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Vendor</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Date</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Amount</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Actions</th>
-											</tr>
-										</thead>
-										<tbody>
-											{displayedExpenses.map((expense) => (
-												<tr key={expense.id} className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{expense.type}</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{expense.vendor || 'N/A'}</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{formatDate(expense.date)}</th>
-													<th style={{fontWeight: 600, color: 'var(--error)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-														{formatCurrency(expense.amount, expense.currency)}
-													</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-														{isShipmentExpense(expense) ? (
-															<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', justifyContent: 'flex-end'}}>
-																<Button
-																	variant="outline"
-																	size="sm"
-																	onClick={() => {
-																		if (expense.shipmentId) {
-																			router.push(`/dashboard/shipments/${expense.shipmentId}`);
-																		}
-																	}}
-																>
-																	View
-																</Button>
-																{canManageExpenses && (
-																	<Button
-																		variant="outline"
-																		size="sm"
-																		icon={<Trash2 className="w-3 h-3" />}
-																		onClick={() => handleDeleteExpense(expense.id)}
-																		disabled={deletingExpenseId === expense.id || isContainerWorkflowLocked}
-																		style={{color: 'var(--error)', borderColor: 'var(--error)'}}
-																	>
-																		{deletingExpenseId === expense.id ? 'Deleting...' : 'Delete'}
-																	</Button>
-																)}
-															</JXBox>
-														) : (
-															canManageExpenses ? (
-																<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', justifyContent: 'flex-end'}}>
-																	<Button
-																		variant="outline"
-																		size="sm"
-																		icon={<Pencil className="w-3 h-3" />}
-																		onClick={() => {
-																			setSelectedExpense(expense);
-																			setExpenseModalOpen(true);
-																		}}
-																		disabled={deletingExpenseId === expense.id || isContainerWorkflowLocked}
-																	>
-																		Edit
-																	</Button>
-																	<Button
-																		variant="outline"
-																		size="sm"
-																		icon={<Trash2 className="w-3 h-3" />}
-																		onClick={() => handleDeleteExpense(expense.id)}
-																		disabled={deletingExpenseId === expense.id || isContainerWorkflowLocked}
-																		style={{color: 'var(--error)', borderColor: 'var(--error)'}}
-																	>
-																		{deletingExpenseId === expense.id ? 'Deleting...' : 'Delete'}
-																	</Button>
-																</JXBox>
-															) : null
-														)}
-													</th>
-												</tr>
-											))}
-											<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-												<th colSpan={4} style={{fontWeight: 700}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-													{expenseView === 'CONTAINER' ? 'Total Container Expenses' : 'Total Shipment Expenses'}
-												</th>
-												<th style={{fontWeight: 700, color: 'var(--error)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-													{formatCurrency(displayedExpenseTotal)}
-												</th>
-											</tr>
-											<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-												<th colSpan={4} style={{fontWeight: 700}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Grand Total (All Expenses)</th>
-												<th style={{fontWeight: 700, color: 'var(--error)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-													{formatCurrency(container.totals.expenses)}
-												</th>
-											</tr>
-										</tbody>
-									</table>
+									<DataTable
+										data={displayedExpenses}
+										keyField="id"
+										showToolbar={false}
+										showFooter={false}
+										zebraStripes={false}
+										enableColumnVisibility={false}
+										stickyHeader={false}
+										borderless
+										columns={[
+											{ key: 'type', header: 'Type', isRowHeader: true, render: (_, expense) => <span className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{expense.type}</span> },
+											{ key: 'vendor', header: 'Vendor', render: (_, expense) => <span className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{expense.vendor || 'N/A'}</span> },
+											{ key: 'date', header: 'Date', render: (_, expense) => <span className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{formatDate(expense.date)}</span> },
+											{ key: 'amount', header: 'Amount', align: 'right', render: (_, expense) => <span className="font-semibold text-[var(--error)]">{formatCurrency(expense.amount, expense.currency)}</span> },
+										]}
+										renderRowActions={(expense) =>
+											isShipmentExpense(expense) ? (
+												<JXBox padding="none" border={false} style={{ backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+													<Button
+														variant="outline"
+														size="sm"
+														onClick={() => {
+															if (expense.shipmentId) {
+																router.push(`/dashboard/shipments/${expense.shipmentId}`);
+															}
+														}}
+													>
+														View
+													</Button>
+													{canManageExpenses && (
+														<Button
+															variant="outline"
+															size="sm"
+															icon={<Trash2 className="w-3 h-3" />}
+															onClick={() => handleDeleteExpense(expense.id)}
+															disabled={deletingExpenseId === expense.id || isContainerWorkflowLocked}
+															style={{ color: 'var(--error)', borderColor: 'var(--error)' }}
+														>
+															{deletingExpenseId === expense.id ? 'Deleting...' : 'Delete'}
+														</Button>
+													)}
+												</JXBox>
+											) : canManageExpenses ? (
+												<JXBox padding="none" border={false} style={{ backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', justifyContent: 'flex-end' }}>
+													<Button
+														variant="outline"
+														size="sm"
+														icon={<Pencil className="w-3 h-3" />}
+														onClick={() => {
+															setSelectedExpense(expense);
+															setExpenseModalOpen(true);
+														}}
+														disabled={deletingExpenseId === expense.id || isContainerWorkflowLocked}
+													>
+														Edit
+													</Button>
+													<Button
+														variant="outline"
+														size="sm"
+														icon={<Trash2 className="w-3 h-3" />}
+														onClick={() => handleDeleteExpense(expense.id)}
+														disabled={deletingExpenseId === expense.id || isContainerWorkflowLocked}
+														style={{ color: 'var(--error)', borderColor: 'var(--error)' }}
+													>
+														{deletingExpenseId === expense.id ? 'Deleting...' : 'Delete'}
+													</Button>
+												</JXBox>
+											) : null
+										}
+										footer={
+											<div className="flex items-center justify-between border-t border-[var(--border)] px-3 py-2 text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
+												<span>{expenseView === 'CONTAINER' ? 'Total Container Expenses' : 'Total Shipment Expenses'}</span>
+												<span className="text-[var(--error)]">{formatCurrency(displayedExpenseTotal)}</span>
+											</div>
+										}
+									/>
+									<div className="flex items-center justify-between border-t border-[var(--border)] px-3 py-2 text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
+										<span>Grand Total (All Expenses)</span>
+										<span className="text-[var(--error)]">{formatCurrency(container.totals.expenses)}</span>
+									</div>
 								</div>
 							)}
 						</DashboardPanel>
@@ -1840,58 +1771,47 @@ function ContainerDetailPageContent() {
 								/>
 							) : (
 								<div className="w-full overflow-x-auto">
-									<table className="w-full border-collapse text-sm [&_td]:py-1.5 [&_th]:py-1.5">
-										<thead>
-											<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Shipment</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Damage Type</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Description</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Amount</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Date</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Actions</th>
-											</tr>
-										</thead>
-										<tbody>
-											{container.damages.map((damage) => (
-												<tr key={damage.id} className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8rem'}}>
-															{damage.shipment
-																? [damage.shipment.vehicleMake, damage.shipment.vehicleModel].filter(Boolean).join(' ') || 'Vehicle'
-																: damage.shipmentId}
-															{damage.shipment?.vehicleVIN && (
-																<JXBox padding="none" border={false} component="span" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)', marginLeft: '4px'}}>
-																	({damage.shipment.vehicleVIN})
-																</JXBox>
-															)}
-														</JXBox>
-													</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														<JXChip label={damage.damageType === 'WE_PAY' ? 'We Pay' : 'Company Pays'} tone="neutral" />
-													</th>
-													<th style={{maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														{damage.description}
-													</th>
-													<th style={{fontWeight: 600, color: 'var(--error)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-														{formatCurrency(damage.amount)}
-													</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{formatDate(damage.createdAt)}</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-														<Button
-															variant="outline"
-															size="sm"
-															icon={<Trash2 className="w-3 h-3" />}
-															onClick={() => handleDeleteDamage(damage.id)}
-															disabled={deletingDamageId === damage.id}
-															style={{color: 'var(--error)', borderColor: 'var(--error)'}}
-														>
-															{deletingDamageId === damage.id ? 'Deleting...' : 'Delete'}
-														</Button>
-													</th>
-												</tr>
-											))}
-										</tbody>
-									</table>
+									<DataTable
+										data={container.damages}
+										keyField="id"
+										showToolbar={false}
+										showFooter={false}
+										zebraStripes={false}
+										enableColumnVisibility={false}
+										stickyHeader={false}
+										borderless
+										columns={[
+											{
+												key: 'shipment',
+												header: 'Shipment',
+												isRowHeader: true,
+												render: (_, damage) => (
+													<span className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+														{damage.shipment
+															? [damage.shipment.vehicleMake, damage.shipment.vehicleModel].filter(Boolean).join(' ') || 'Vehicle'
+															: damage.shipmentId}
+														{damage.shipment?.vehicleVIN && <span className="ml-1 text-[var(--text-secondary)]">({damage.shipment.vehicleVIN})</span>}
+													</span>
+												),
+											},
+											{ key: 'damageType', header: 'Damage Type', render: (_, damage) => <JXChip label={damage.damageType === 'WE_PAY' ? 'We Pay' : 'Company Pays'} tone="neutral" /> },
+											{ key: 'description', header: 'Description', className: 'max-w-[200px] truncate', render: (_, damage) => <span className="block max-w-[200px] truncate text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{damage.description}</span> },
+											{ key: 'amount', header: 'Amount', align: 'right', render: (_, damage) => <span className="font-semibold text-[var(--error)]">{formatCurrency(damage.amount)}</span> },
+											{ key: 'createdAt', header: 'Date', render: (_, damage) => <span className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{formatDate(damage.createdAt)}</span> },
+										]}
+										renderRowActions={(damage) => (
+											<Button
+												variant="outline"
+												size="sm"
+												icon={<Trash2 className="w-3 h-3" />}
+												onClick={() => handleDeleteDamage(damage.id)}
+												disabled={deletingDamageId === damage.id}
+												style={{ color: 'var(--error)', borderColor: 'var(--error)' }}
+											>
+												{deletingDamageId === damage.id ? 'Deleting...' : 'Delete'}
+											</Button>
+										)}
+									/>
 								</div>
 							)}
 						</DashboardPanel>
@@ -1924,54 +1844,42 @@ function ContainerDetailPageContent() {
 								/>
 							) : (
 								<div className="w-full overflow-x-auto">
-									<table className="w-full border-collapse text-sm [&_td]:py-1.5 [&_th]:py-1.5">
-										<thead>
-											<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Invoice #</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Date</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Status</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Amount</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Actions</th>
-											</tr>
-										</thead>
-										<tbody>
-											{container.invoices.map((invoice) => (
-												<tr key={invoice.id} className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-													<th style={{fontFamily: 'monospace'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{invoice.invoiceNumber}</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{formatDate(invoice.date)}</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														<StatusBadge 
-															status={invoice.status} 
-															size="sm"
-														/>
-													</th>
-													<th style={{fontWeight: 600, color: 'var(--success)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-														{formatCurrency(invoice.amount, invoice.currency)}
-													</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-														{canManageInvoices && (
-															<Button
-																variant="outline"
-																size="sm"
-																icon={<Trash2 className="w-3 h-3" />}
-																onClick={() => handleDeleteInvoice(invoice.id)}
-																disabled={deletingInvoiceId === invoice.id}
-																style={{color: 'var(--error)', borderColor: 'var(--error)'}}
-															>
-																{deletingInvoiceId === invoice.id ? 'Deleting...' : 'Delete'}
-															</Button>
-														)}
-													</th>
-												</tr>
-											))}
-											<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-												<th colSpan={4} style={{fontWeight: 700}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Total Vendor Bills</th>
-												<th style={{fontWeight: 700, color: 'var(--error)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-													{formatCurrency(container.totals.invoices)}
-												</th>
-											</tr>
-										</tbody>
-									</table>
+									<DataTable
+										data={container.invoices}
+										keyField="id"
+										showToolbar={false}
+										showFooter={false}
+										zebraStripes={false}
+										enableColumnVisibility={false}
+										stickyHeader={false}
+										borderless
+										columns={[
+											{ key: 'invoiceNumber', header: 'Invoice #', isRowHeader: true, render: (_, invoice) => <span className="font-mono text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{invoice.invoiceNumber}</span> },
+											{ key: 'date', header: 'Date', render: (_, invoice) => <span className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{formatDate(invoice.date)}</span> },
+											{ key: 'status', header: 'Status', render: (_, invoice) => <StatusBadge status={invoice.status} size="sm" /> },
+											{ key: 'amount', header: 'Amount', align: 'right', render: (_, invoice) => <span className="font-semibold text-[var(--success)]">{formatCurrency(invoice.amount, invoice.currency)}</span> },
+										]}
+										renderRowActions={(invoice) =>
+											canManageInvoices ? (
+												<Button
+													variant="outline"
+													size="sm"
+													icon={<Trash2 className="w-3 h-3" />}
+													onClick={() => handleDeleteInvoice(invoice.id)}
+													disabled={deletingInvoiceId === invoice.id}
+													style={{ color: 'var(--error)', borderColor: 'var(--error)' }}
+												>
+													{deletingInvoiceId === invoice.id ? 'Deleting...' : 'Delete'}
+												</Button>
+											) : null
+										}
+										footer={
+											<div className="flex items-center justify-between border-t border-[var(--border)] px-3 py-2 text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
+												<span>Total Vendor Bills</span>
+												<span className="text-[var(--error)]">{formatCurrency(container.totals.invoices)}</span>
+											</div>
+										}
+									/>
 								</div>
 							)}
 						</DashboardPanel>
@@ -2037,55 +1945,42 @@ function ContainerDetailPageContent() {
 								/>
 							) : (
 								<div className="w-full overflow-x-auto">
-									<table className="w-full border-collapse text-sm [&_td]:py-1.5 [&_th]:py-1.5">
-										<thead>
-											<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Invoice #</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Customer</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Issue Date</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Status</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Total</th>
-												<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Actions</th>
-											</tr>
-										</thead>
-										<tbody>
-											{container.userInvoices.map((invoice) => (
-												<tr key={invoice.id} className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-													<th style={{fontFamily: 'monospace'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{invoice.invoiceNumber}</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-															<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600}}>{invoice.user.name || 'N/A'}</JXBox>
-															<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
-																{invoice.user.email}
-															</JXBox>
-														</JXBox>
-													</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{formatDate(invoice.issueDate)}</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														<StatusBadge 
-															status={invoice.status} 
-															size="sm"
-														/>
-													</th>
-													<th style={{fontWeight: 600, color: 'var(--success)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-														{formatCurrency(invoice.total)}
-													</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-														<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '8px', justifyContent: 'flex-end'}}>
-															<Button
-																variant="outline"
-																size="sm"
-																icon={<Eye className="w-3 h-3" />}
-																onClick={() => router.push(`/dashboard/invoices/${invoice.id}`)}
-															>
-																View
-															</Button>
-														</JXBox>
-													</th>
-												</tr>
-											))}
-										</tbody>
-									</table>
+									<DataTable
+										data={container.userInvoices}
+										keyField="id"
+										showToolbar={false}
+										showFooter={false}
+										zebraStripes={false}
+										enableColumnVisibility={false}
+										stickyHeader={false}
+										borderless
+										columns={[
+											{ key: 'invoiceNumber', header: 'Invoice #', isRowHeader: true, render: (_, invoice) => <span className="font-mono text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{invoice.invoiceNumber}</span> },
+											{
+												key: 'user',
+												header: 'Customer',
+												render: (_, invoice) => (
+													<span className="block">
+														<span className="block font-semibold text-[var(--text-primary)]">{invoice.user.name || 'N/A'}</span>
+														<span className="block text-xs text-[var(--text-secondary)]">{invoice.user.email}</span>
+													</span>
+												),
+											},
+											{ key: 'issueDate', header: 'Issue Date', render: (_, invoice) => <span className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">{formatDate(invoice.issueDate)}</span> },
+											{ key: 'status', header: 'Status', render: (_, invoice) => <StatusBadge status={invoice.status} size="sm" /> },
+											{ key: 'total', header: 'Total', align: 'right', render: (_, invoice) => <span className="font-semibold text-[var(--success)]">{formatCurrency(invoice.total)}</span> },
+										]}
+										renderRowActions={(invoice) => (
+											<Button
+												variant="outline"
+												size="sm"
+												icon={<Eye className="w-3 h-3" />}
+												onClick={() => router.push(`/dashboard/invoices/${invoice.id}`)}
+											>
+												View
+											</Button>
+										)}
+									/>
 								</div>
 							)}
 						</DashboardPanel>
@@ -2169,8 +2064,8 @@ function ContainerDetailPageContent() {
 									currentProgressPct={container.status === 'ARRIVED_PORT' || container.status === 'CUSTOMS_CLEARANCE' || container.status === 'RELEASED' || container.status === 'CLOSED' ? 100 : (container.progress ?? 68)}
 									departureDate={container.departureDate}
 									estimatedArrival={container.estimatedArrival}
-									etaDays={container.estimatedArrival 
-										? Math.max(1, Math.ceil((new Date(container.estimatedArrival).getTime() - Date.now()) / (1000 * 60 * 60 * 24)))
+									etaDays={container.estimatedArrival
+										? Math.max(1, Math.ceil((new Date(container.estimatedArrival).getTime() - arrivalReferenceTime) / (1000 * 60 * 60 * 24)))
 										: 9}
 									status={statusConfig[container.status]?.label || container.status || 'In Transit'}
 								/>
@@ -2358,16 +2253,16 @@ function ContainerDetailPageContent() {
 							/>
 						</JXBox>
 						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, textAlign: 'center'}}>
-							<p className="text-sm leading-relaxed" style={{fontWeight: 700, fontSize: '1.1rem', color: 'black'}}>
+							<p className="text-sm leading-relaxed" style={{fontWeight: 700, fontSize: '1.125rem', color: 'black'}}>
 								{container.containerNumber}
 							</p>
 							{container.trackingNumber && (
-								<p className="text-sm leading-relaxed" style={{color: 'gray', fontSize: '0.9rem'}}>
+								<p className="text-sm leading-relaxed" style={{color: 'gray', fontSize: '0.875rem'}}>
 									Tracking: {container.trackingNumber}
 								</p>
 							)}
 						</JXBox>
-						<p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'gray', textAlign: 'center', maxWidth: '80%'}}>
+						<p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'gray', textAlign: 'center', maxWidth: '80%'}}>
 							Scan to view container status and tracking details on mobile.
 						</p>
 						<Button
@@ -2423,7 +2318,7 @@ function ContainerDetailPageContent() {
 				>
 
 						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
-							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)', fontSize: '0.95rem', lineHeight: 1.6}}>
+							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)', fontSize: '1rem', lineHeight: 1.6}}>
 								Create a copy of container <strong>{container.containerNumber}</strong> with all settings.
 							</JXBox>
 							
@@ -2465,7 +2360,7 @@ function ContainerDetailPageContent() {
 										border: '1px solid var(--border)',
 										backgroundColor: 'var(--background)',
 										color: 'var(--text-primary)',
-										fontSize: '0.95rem',
+										fontSize: '1rem',
 									}}
 									autoFocus
 								/>
@@ -2502,7 +2397,7 @@ function ContainerDetailPageContent() {
 				>
 
 						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '24px'}}>
-							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)', fontSize: '0.95rem', lineHeight: 1.6}}>
+							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)', fontSize: '1rem', lineHeight: 1.6}}>
 								This is a container-wide batch shortcut for container <strong>{container.containerNumber}</strong>. Shipment Billing tabs remain the primary place to review and generate invoices one shipment at a time.
 							</JXBox>
 
@@ -2607,7 +2502,7 @@ function ContainerDetailPageContent() {
 				>
 
 						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
-							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)', fontSize: '0.95rem', lineHeight: 1.6}}>
+							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)', fontSize: '1rem', lineHeight: 1.6}}>
 								Are you sure you want to delete container <strong>{container.containerNumber}</strong>?
 							</JXBox>
 							
@@ -2619,7 +2514,7 @@ function ContainerDetailPageContent() {
 											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, color: 'var(--error)', fontSize: '0.875rem', marginBottom: '4px'}}>
 												Warning: Container has {container.shipments.length} assigned shipment{container.shipments.length !== 1 ? 's' : ''}
 											</JXBox>
-											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8rem', color: 'var(--text-secondary)'}}>
+											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>
 												You must remove all shipments from this container before deleting it.
 											</JXBox>
 										</JXBox>
@@ -2688,7 +2583,7 @@ function ContainerDetailPageContent() {
 				>
 
 						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
-							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)', fontSize: '0.95rem', lineHeight: 1.6}}>
+							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-primary)', fontSize: '1rem', lineHeight: 1.6}}>
 								Select shipments to assign to container <strong>{container.containerNumber}</strong>.
 							</JXBox>
 
@@ -2746,62 +2641,41 @@ function ContainerDetailPageContent() {
 								</JXBox>
 							) : (
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', maxHeight: '40vh', overflow: 'auto', borderRadius: '8px', border: '1px solid var(--border)'}}>
-									<div className="w-full overflow-x-auto">
-										<table className="w-full border-collapse text-sm [&_td]:py-1.5 [&_th]:py-1.5">
-											<thead>
-												<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-													<th style={{backgroundColor: 'var(--background)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] w-10 px-2">
-														<input type="checkbox" ref={(el) => { if (el) el.indeterminate = selectedShipmentIds.length > 0 && selectedShipmentIds.length < filteredAvailableShipments.length; }} onChange={(e) => {
-																if (e.target.checked) {
-																	const remaining = container.maxCapacity - container.currentCount;
-																	setSelectedShipmentIds(filteredAvailableShipments.slice(0, remaining).map((s: any) => s.id));
-																} else {
-																	setSelectedShipmentIds([]);
-																}
-															}} checked={filteredAvailableShipments.length > 0 && selectedShipmentIds.length === filteredAvailableShipments.length} style={{color: 'var(--text-secondary)'}} className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-50" />
-													</th>
-													<th style={{fontWeight: 600, fontSize: '0.8rem', color: 'var(--text-secondary)', backgroundColor: 'var(--background)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Vehicle</th>
-													<th style={{fontWeight: 600, fontSize: '0.8rem', color: 'var(--text-secondary)', backgroundColor: 'var(--background)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">VIN</th>
-													<th style={{fontWeight: 600, fontSize: '0.8rem', color: 'var(--text-secondary)', backgroundColor: 'var(--background)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Customer</th>
-													<th style={{fontWeight: 600, fontSize: '0.8rem', color: 'var(--text-secondary)', backgroundColor: 'var(--background)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Status</th>
-												</tr>
-											</thead>
-											<tbody>
-												{filteredAvailableShipments.map((shipment: any) => {
-													const isSelected = selectedShipmentIds.includes(shipment.id);
-													const remaining = container.maxCapacity - container.currentCount;
-													const isDisabled = !isSelected && selectedShipmentIds.length >= remaining;
-													return (
-														<tr key={shipment.id} style={{cursor: isDisabled ? 'not-allowed' : 'pointer', opacity: isDisabled ? 0.5 : 1}} onClick={() => {
-																if (isDisabled) return;
-																setSelectedShipmentIds((prev) =>
-																	isSelected ? prev.filter((id) => id !== shipment.id) : [...prev, shipment.id]
-																);
-															}} className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-															<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] w-10 px-2">
-																<input type="checkbox" checked={isSelected} disabled={isDisabled} style={{color: 'var(--text-secondary)'}} className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-50" />
-															</th>
-															<th style={{fontSize: '0.875rem', color: 'var(--text-primary)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-																{shipment.vehicleMake} {shipment.vehicleModel}
-															</th>
-															<th style={{fontFamily: 'monospace', fontSize: '0.75rem', color: 'var(--text-secondary)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-																{shipment.vehicleVIN || 'N/A'}
-															</th>
-															<th style={{fontSize: '0.875rem', color: 'var(--text-primary)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-																{shipment.user?.name || shipment.user?.email || 'N/A'}
-															</th>
-															<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-																<StatusBadge
-																	status={shipment.status}
-																	size="sm"
-																/>
-															</th>
-														</tr>
-													);
-												})}
-											</tbody>
-										</table>
-									</div>
+									<DataTable
+										data={filteredAvailableShipments.map((shipment: any) => {
+											const isSelected = selectedShipmentIds.includes(shipment.id);
+											const remaining = container.maxCapacity - container.currentCount;
+											return { ...shipment, rowSelected: isSelected, rowDisabled: !isSelected && selectedShipmentIds.length >= remaining };
+										})}
+										keyField="id"
+										showToolbar={false}
+										showFooter={false}
+										zebraStripes={false}
+										enableColumnVisibility={false}
+										stickyHeader={false}
+										borderless
+										onRowClick={(row) => {
+											if (row.rowDisabled) return;
+											setSelectedShipmentIds((prev) =>
+												row.rowSelected ? prev.filter((id) => id !== row.id) : [...prev, row.id]
+											);
+										}}
+										getRowClassName={(row) => (row.rowDisabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer')}
+										columns={[
+											{
+												key: 'rowSelected',
+												header: '',
+												width: '40px',
+												render: (_, row) => (
+													<input type="checkbox" checked={row.rowSelected} disabled={row.rowDisabled} readOnly style={{ color: 'var(--text-secondary)' }} className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-50" />
+												),
+											},
+											{ key: 'vehicleMake', header: 'Vehicle', isRowHeader: true, render: (_, s) => <span className="text-sm text-[var(--text-primary)]">{s.vehicleMake} {s.vehicleModel}</span> },
+											{ key: 'vehicleVIN', header: 'VIN', render: (_, s) => <span className="font-mono text-xs text-[var(--text-secondary)]">{s.vehicleVIN || 'N/A'}</span> },
+											{ key: 'customer', header: 'Customer', render: (_, s) => <span className="text-sm text-[var(--text-primary)]">{s.user?.name || s.user?.email || 'N/A'}</span> },
+											{ key: 'status', header: 'Status', render: (_, s) => <StatusBadge status={s.status} size="sm" /> },
+										]}
+									/>
 								</JXBox>
 							)}
 						</JXBox>

@@ -130,11 +130,17 @@ export default function DispatchesPage() {
   };
 
   useEffect(() => {
-    void fetchDispatches(page, pageSize);
+    const loadDispatches = async () => {
+      await fetchDispatches(page, pageSize);
+    };
+    void loadDispatches();
   }, [page, pageSize, search, statusFilter]);
 
   useEffect(() => {
-    void fetchCompanies();
+    const loadCompanies = async () => {
+      await fetchCompanies();
+    };
+    void loadCompanies();
   }, []);
 
   const handleCreate = async () => {
@@ -294,7 +300,7 @@ export default function DispatchesPage() {
       key: 'origin',
       header: 'Route',
       render: (_, row) => (
-        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8rem'}}>
+        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8125rem'}}>
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>{row.origin}</JXBox>
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>→ {row.destination}</JXBox>
         </JXBox>
@@ -380,11 +386,9 @@ export default function DispatchesPage() {
           ]}
           actions={
             <div className="flex flex-wrap items-center gap-2">
-              <Link href="/dashboard/operations" style={{ textDecoration: 'none' }}>
-                <Button variant="outline" icon={<Layers className="w-4 h-4 text-[var(--accent-gold)]" />}>
+              <Button href="/dashboard/operations" variant="outline" icon={<Layers className="w-4 h-4 text-[var(--accent-gold-text)]" />}>
                   Operations Board
                 </Button>
-              </Link>
               <Button variant="primary" icon={<Plus className="w-4 h-4" />} onClick={() => setOpenCreate(true)}>
                 New Dispatch
               </Button>

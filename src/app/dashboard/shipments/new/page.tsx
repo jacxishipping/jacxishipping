@@ -712,7 +712,7 @@ export default function NewShipmentPage() {
 												onClick={() => setScannerOpen(true)}
 												className="shrink-0 text-xs"
 											>
-												<Camera className="w-3.5 h-3.5 mr-1 text-[var(--accent-gold)]" />
+												<Camera className="w-3.5 h-3.5 mr-1 text-[var(--accent-gold-text)]" />
 												Scan
 											</Button>
 											<Button
@@ -1051,7 +1051,7 @@ export default function NewShipmentPage() {
 										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px', flexWrap: 'wrap', gap: '8px'}}>
 											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
 												<Camera className="w-5 h-5 text-amber-400" />
-												<p className="text-sm leading-relaxed" style={{fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+												<p className="text-sm leading-relaxed" style={{fontSize: '1rem', fontWeight: 600, color: 'var(--text-primary)'}}>
 													Vehicle Photos ({vehiclePhotos.length} loaded from {auctionNameValue || 'Auction'})
 												</p>
 											</JXBox>
@@ -1079,10 +1079,10 @@ export default function NewShipmentPage() {
 											))}
 											{vehiclePhotos.length > 10 && (
 												<JXBox padding="none" border={false} onClick={() => setActiveStep(1)} style={{width: '88px', height: '88px', flexShrink: 0, borderRadius: '12px', border: '1px dashed rgba(var(--accent-gold-rgb), 0.4)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.05)', transition: 'all 0.2s ease'}}>
-													<p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', fontWeight: 700, color: 'var(--accent-gold)'}}>
+													<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--accent-gold)'}}>
 														+{vehiclePhotos.length - 10}
 													</p>
-													<p className="text-sm leading-relaxed" style={{fontSize: '0.65rem', color: 'var(--text-secondary)'}}>
+													<p className="text-sm leading-relaxed" style={{fontSize: '0.625rem', color: 'var(--text-secondary)'}}>
 														more
 													</p>
 												</JXBox>
@@ -1137,14 +1137,14 @@ export default function NewShipmentPage() {
 										{uploadingFiles.size > 0 ? (
 											<>
 												<Loader2 style={{ fontSize: 40, color: 'var(--accent-gold)' }} className="animate-spin" />
-												<p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', color: 'var(--text-secondary)'}}>
+												<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
 													Uploading {uploadingFiles.size} photo{uploadingFiles.size !== 1 ? 's' : ''}...
 												</p>
 											</>
 										) : (
 											<>
 												<Upload style={{ fontSize: 40, color: 'var(--accent-gold)' }} />
-												<p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 500, color: 'var(--text-primary)'}}>
+												<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 500, color: 'var(--text-primary)'}}>
 													Click to upload vehicle photos
 												</p>
 												<p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
@@ -1241,7 +1241,7 @@ export default function NewShipmentPage() {
 										{loadingContainers ? (
 											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '12px', color: 'var(--text-secondary)'}}>
 												<Loader2 style={{ fontSize: 18 }} className="animate-spin" />
-												<p className="text-sm leading-relaxed" style={{fontSize: '0.85rem'}}>Loading containers...</p>
+												<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem'}}>Loading containers...</p>
 											</JXBox>
 										) : (
 											<>
@@ -1286,7 +1286,7 @@ export default function NewShipmentPage() {
 									{loadingUsers ? (
 										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '12px', color: 'var(--text-secondary)'}}>
 											<Loader2 style={{ fontSize: 18 }} className="animate-spin" />
-											<p className="text-sm leading-relaxed" style={{fontSize: '0.85rem'}}>Loading customers...</p>
+											<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem'}}>Loading customers...</p>
 										</JXBox>
 									) : (
 																				<Autocomplete
@@ -1312,7 +1312,7 @@ export default function NewShipmentPage() {
 												{...register('paymentMode')}
 												style={{ display: 'none' }}
 											/>
-											<p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+											<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
 												Cash
 											</p>
 										</JXBox>
@@ -1323,7 +1323,7 @@ export default function NewShipmentPage() {
 												{...register('paymentMode')}
 												style={{ display: 'none' }}
 											/>
-											<p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+											<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
 												Due
 											</p>
 										</JXBox>
@@ -1344,7 +1344,7 @@ export default function NewShipmentPage() {
 									</p>
 									<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}} className="grid-cols-1 sm:grid-cols-2">
 										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-											<p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+											<p className="text-sm leading-relaxed" style={{fontSize: '0.6875rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
 												Service Type
 											</p>
 											<JXBox padding="none" border={false} style={{display: 'inline-block', paddingLeft: '12px', paddingRight: '12px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '8px', backgroundColor: formValues.serviceType === 'PURCHASE_AND_SHIPPING' ? 'rgba(var(--accent-gold-rgb), 0.15)' : 'rgba(99, 102, 241, 0.15)', color: formValues.serviceType === 'PURCHASE_AND_SHIPPING' ? 'var(--accent-gold)' : 'rgb(99, 102, 241)', fontSize: '0.75rem', fontWeight: 600}}>
@@ -1352,31 +1352,31 @@ export default function NewShipmentPage() {
 											</JXBox>
 										</JXBox>
 										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-											<p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+											<p className="text-sm leading-relaxed" style={{fontSize: '0.6875rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
 												Vehicle
 											</p>
-											<p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+											<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
 												{formValues.vehicleYear} {formValues.vehicleMake} {formValues.vehicleModel}
 											</p>
 										</JXBox>
 										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-											<p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+											<p className="text-sm leading-relaxed" style={{fontSize: '0.6875rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
 												VIN
 											</p>
-											<p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'monospace'}}>
+											<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)', fontFamily: 'monospace'}}>
 												{formValues.vehicleVIN || 'N/A'}
 											</p>
 										</JXBox>
 										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-											<p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+											<p className="text-sm leading-relaxed" style={{fontSize: '0.6875rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
 												Type
 											</p>
-											<p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)', textTransform: 'capitalize'}}>
+											<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)', textTransform: 'capitalize'}}>
 												{formValues.vehicleType}
 											</p>
 										</JXBox>
 										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-											<p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+											<p className="text-sm leading-relaxed" style={{fontSize: '0.6875rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
 												Status
 											</p>
 											<JXBox padding="none" border={false} style={{display: 'inline-block', paddingLeft: '12px', paddingRight: '12px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '8px', backgroundColor: formValues.status === 'IN_TRANSIT' ? 'rgba(99, 102, 241, 0.15)' : 'rgba(156, 163, 175, 0.15)', color: formValues.status === 'IN_TRANSIT' ? 'rgb(99, 102, 241)' : 'rgb(156, 163, 175)', fontSize: '0.75rem', fontWeight: 600}}>
@@ -1385,10 +1385,10 @@ export default function NewShipmentPage() {
 										</JXBox>
 										{formValues.serviceType === 'PURCHASE_AND_SHIPPING' && formValues.purchasePrice && (
 											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-												<p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+												<p className="text-sm leading-relaxed" style={{fontSize: '0.6875rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
 													Purchase Price
 												</p>
-												<p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 600, color: 'var(--accent-gold)'}}>
+												<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--accent-gold)'}}>
 													${parseFloat(formValues.purchasePrice).toLocaleString()}
 												</p>
 											</JXBox>
@@ -1404,30 +1404,30 @@ export default function NewShipmentPage() {
 											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}} className="grid-cols-1 sm:grid-cols-2">
 												{formValues.dealerName && (
 													<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-														<p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+														<p className="text-sm leading-relaxed" style={{fontSize: '0.6875rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
 															Dealer/Auction
 														</p>
-														<p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+														<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
 															{formValues.dealerName}
 														</p>
 													</JXBox>
 												)}
 												{formValues.purchaseLocation && (
 													<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-														<p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+														<p className="text-sm leading-relaxed" style={{fontSize: '0.6875rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
 															Location
 														</p>
-														<p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+														<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
 															{formValues.purchaseLocation}
 														</p>
 													</JXBox>
 												)}
 												{formValues.purchaseDate && (
 													<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-														<p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+														<p className="text-sm leading-relaxed" style={{fontSize: '0.6875rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
 															Purchase Date
 														</p>
-														<p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+														<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
 															{new Date(formValues.purchaseDate).toLocaleDateString()}
 														</p>
 													</JXBox>
@@ -1435,10 +1435,10 @@ export default function NewShipmentPage() {
 											</JXBox>
 											{formValues.purchaseNotes && (
 												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '16px'}}>
-													<p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
+													<p className="text-sm leading-relaxed" style={{fontSize: '0.6875rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '4px'}}>
 														Purchase Notes
 													</p>
-													<p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', color: 'var(--text-secondary)'}}>
+													<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
 														{formValues.purchaseNotes}
 													</p>
 												</JXBox>
@@ -1448,10 +1448,10 @@ export default function NewShipmentPage() {
 
 									{vehiclePhotos.length > 0 && (
 										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '16px', paddingTop: '16px', borderTop: '1px solid var(--border)'}}>
-											<p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '8px'}}>
+											<p className="text-sm leading-relaxed" style={{fontSize: '0.6875rem', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '8px'}}>
 												Photos Uploaded
 											</p>
-											<p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+											<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
 												{vehiclePhotos.length} photo{vehiclePhotos.length !== 1 ? 's' : ''}
 											</p>
 										</JXBox>

@@ -107,7 +107,10 @@ export default function PortalMembersPage() {
   };
 
   useEffect(() => {
-    void fetchMemberships();
+    const timer = setTimeout(() => {
+      void fetchMemberships();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [portalId]);
 
   const handleCopyValue = async (value: string, label: string) => {
@@ -355,9 +358,7 @@ export default function PortalMembersPage() {
             >
               Create Portal User
             </Button>
-            <Link href={`/portal/${portalId}/settings`} style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm">Open Settings</Button>
-            </Link>
+            <Button href={`/portal/${portalId}/settings`} variant="outline" size="sm">Open Settings</Button>
           </div>
         ) : undefined}
       />
@@ -385,7 +386,7 @@ export default function PortalMembersPage() {
 
             <DashboardPanel title="Access Snapshot" description="Keep an operational view of account ownership and recent portal changes.">
               <div style={{ display: 'grid', gap: 12 }}>
-                <div style={{ padding: 14, borderRadius: 20, backgroundColor: 'rgba(var(--brand-primary-rgb),0.07)' }}>
+                <div style={{ padding: 14, borderRadius: 20, backgroundColor: 'rgba(var(--portal-accent-rgb),0.07)' }}>
                   <p style={{ fontSize: '0.75rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Admin Coverage</p>
                   <p style={{ fontSize: '1.45rem', fontWeight: 800 }}>{adminCount}</p>
                   <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>At least one portal admin is always preserved for access continuity.</p>
@@ -397,7 +398,7 @@ export default function PortalMembersPage() {
                         <p style={{ fontSize: '0.9rem', fontWeight: 700 }}>{membership.user.name || membership.user.email}</p>
                         <p style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>{membership.user.email}</p>
                       </div>
-                      <div style={{ paddingLeft: 8.8, paddingRight: 8.8, paddingTop: 3.6, paddingBottom: 3.6, borderRadius: 7992, backgroundColor: membership.role === 'ADMIN' ? 'rgba(var(--brand-primary-rgb),0.12)' : 'rgba(var(--text-primary-rgb),0.06)', color: membership.role === 'ADMIN' ? 'var(--brand-primary)' : 'var(--text-secondary)', fontSize: '0.74rem', fontWeight: 700 }}>
+                      <div style={{ paddingLeft: 8.8, paddingRight: 8.8, paddingTop: 3.6, paddingBottom: 3.6, borderRadius: 7992, backgroundColor: membership.role === 'ADMIN' ? 'rgba(var(--portal-accent-rgb),0.12)' : 'rgba(var(--text-primary-rgb),0.06)', color: membership.role === 'ADMIN' ? 'var(--portal-accent)' : 'var(--text-secondary)', fontSize: '0.74rem', fontWeight: 700 }}>
                         {membership.role}
                       </div>
                     </div>
@@ -447,9 +448,7 @@ export default function PortalMembersPage() {
                   emptyDescription="Role changes, member invites, removals, and login-code refreshes will appear here."
                 />
                 <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 16 }}>
-                  <Link href={`/portal/${portalId}/activity`} style={{ textDecoration: 'none' }}>
-                    <Button variant="outline" size="sm">View All Activity</Button>
-                  </Link>
+                  <Button href={`/portal/${portalId}/activity`} variant="outline" size="sm">View All Activity</Button>
                 </div>
               </DashboardPanel>
             ) : null}

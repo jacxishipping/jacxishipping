@@ -3,7 +3,7 @@
 import { useSession } from 'next-auth/react';
 import { JXBox } from '@/components/design-system/JxCompat';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, useMemo, forwardRef, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { useCallback, useEffect, useState, useMemo, type CSSProperties } from 'react';
 import {
   Plus,
   Check,
@@ -28,76 +28,6 @@ import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { hasPermission } from '@/lib/rbac';
 import { formatMoney as formatCurrency } from '@/lib/format';
 import LedgerAttachmentField, { LedgerAttachment } from '@/components/finance/LedgerAttachmentField';
-
-/** Bare input with the Jacxi field look (no label) — search fields, table-cell editors. */
-const BareInput = forwardRef<HTMLInputElement | HTMLTextAreaElement, BareInputProps>(function BareInput(
-  { leftIcon, rightIcon, rightElement, error = false, helperText, size = 'small', multiline = false, rows, minRows, inputProps, className, style, ...rest },
-  ref,
-) {
-  const controlClass = [
-    'w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)]',
-    size === 'small' ? 'px-2.5 py-1.5 text-[0.8125rem]' : 'px-3 py-2 text-[0.875rem]',
-    leftIcon ? 'pl-9' : '',
-    rightIcon || rightElement ? 'pr-9' : '',
-    error
-      ? 'border-[var(--error)] focus:border-[var(--error)] focus:ring-2 focus:ring-[rgba(var(--error-rgb),0.2)]'
-      : 'border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]',
-    rest.disabled ? 'opacity-50' : '',
-    className,
-  ].filter(Boolean).join(' ');
-  return (
-    <div>
-      <div className="relative">
-        {leftIcon && (
-          <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{leftIcon}</span>
-        )}
-        {multiline ? (
-          <textarea
-            {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}
-            {...(inputProps as unknown as TextareaHTMLAttributes<HTMLTextAreaElement>)}
-            ref={ref as React.Ref<HTMLTextAreaElement>}
-            rows={rows ?? minRows ?? 3}
-            aria-invalid={error || undefined}
-            style={style}
-            className={`${controlClass} min-h-[80px] resize-y leading-[1.5]`}
-          />
-        ) : (
-          <input
-            {...rest}
-            {...inputProps}
-            ref={ref as React.Ref<HTMLInputElement>}
-            aria-invalid={error || undefined}
-            style={style}
-            className={controlClass}
-          />
-        )}
-        {rightIcon && (
-          <span className="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{rightIcon}</span>
-        )}
-        {rightElement && (
-          <span className="absolute right-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{rightElement}</span>
-        )}
-      </div>
-      {helperText && (
-        <p className="mt-0.5 text-[0.75rem]" style={{ color: error ? 'var(--error)' : 'var(--text-secondary)' }}>{helperText}</p>
-      )}
-    </div>
-  );
-});
-
-type BareInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & {
-  leftIcon?: ReactNode;
-  rightIcon?: ReactNode;
-  /** Interactive element on the right (e.g. password visibility toggle). */
-  rightElement?: ReactNode;
-  error?: boolean;
-  helperText?: ReactNode;
-  size?: 'small' | 'medium';
-  multiline?: boolean;
-  rows?: number;
-  minRows?: number;
-  inputProps?: InputHTMLAttributes<HTMLInputElement>;
-};
 
 
 interface LedgerEntry {
@@ -181,16 +111,7 @@ export default function LedgerPage() {
   });
   const [attachment, setAttachment] = useState<LedgerAttachment | null>(null);
 
-  useEffect(() => {
-    if (status === 'loading') return;
-    if (!session) {
-      router.replace('/auth/signin');
-      return;
-    }
-    fetchLedgerEntries();
-  }, [session, status, page, filters, router]);
-
-  const fetchLedgerEntries = async () => {
+  const fetchLedgerEntries = useCallback(async () => {
     try {
       setLoading(true);
       const params = new URLSearchParams({
@@ -206,7 +127,7 @@ export default function LedgerPage() {
       });
 
       const response = await fetch(`/api/ledger?recalc=true&${params}`);
-      
+
       if (!response.ok) {
         throw new Error('Failed to fetch ledger entries');
       }
@@ -221,7 +142,46 @@ export default function LedgerPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [session, page, filters]);
+
+  useEffect(() => {
+    if (status === 'loading') return;
+    if (!session) {
+      router.replace('/auth/signin');
+      return;
+    }
+    // Fetching an async resource; state updates happen in the promise callbacks.
+    void (async () => {
+      try {
+        const params = new URLSearchParams({
+          ...(session.user?.id && { userId: session.user.id }),
+          page: page.toString(),
+          limit: '20',
+          ...(filters.search && { search: filters.search }),
+          ...(filters.type && { type: filters.type }),
+          ...(filters.source && { source: filters.source }),
+          ...(filters.transactionInfoType && { transactionInfoType: filters.transactionInfoType }),
+          ...(filters.startDate && { startDate: filters.startDate }),
+          ...(filters.endDate && { endDate: filters.endDate }),
+        });
+
+        const response = await fetch(`/api/ledger?recalc=true&${params}`);
+        if (!response.ok) {
+          throw new Error('Failed to fetch ledger entries');
+        }
+
+        const data = await response.json();
+        setEntries(data.entries);
+        setLedgerScope(data.scope === 'all' ? 'all' : data.scope === 'own' ? 'own' : 'single');
+        setSummary(data.summary);
+        setTotalPages(data.pagination.totalPages);
+      } catch (error) {
+        console.error('Error fetching ledger:', error);
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [session, status, page, filters, router]);
 
   const handleExport = async (format: 'csv' | 'pdf' | 'excel') => {
     try {
@@ -279,7 +239,7 @@ export default function LedgerPage() {
     window.print();
   };
 
-  const handleDeleteEntry = async (entryId: string) => {
+  const handleDeleteEntry = useCallback(async (entryId: string) => {
     if (!window.confirm('Delete this transaction? This cannot be undone.')) {
       return;
     }
@@ -299,7 +259,7 @@ export default function LedgerPage() {
         description: error instanceof Error ? error.message : 'Please try again',
       });
     }
-  };
+  }, [fetchLedgerEntries]);
 
   const openEditEntry = (entry: LedgerEntry) => {
     setEditEntry(entry);
@@ -424,7 +384,7 @@ export default function LedgerPage() {
             header: 'Customer',
             width: '18%',
             render: (_: unknown, row: LedgerEntry) => (
-              <span style={{ fontSize: '0.85rem', color: 'var(--text-primary)' }}>
+              <span style={{ fontSize: '0.875rem', color: 'var(--text-primary)' }}>
                 {row.user?.name || row.user?.email || '—'}
               </span>
             ),
@@ -438,7 +398,7 @@ export default function LedgerPage() {
       width: '15%',
       className: 'whitespace-nowrap',
       render: (_, row) => (
-        <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+        <span style={{ fontSize: '0.875rem', color: 'var(--text-secondary)' }}>
           {formatDate(row.transactionDate)}
         </span>
       )
@@ -456,26 +416,26 @@ export default function LedgerPage() {
         return (
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap'}}>
-              <p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', color: 'var(--text-primary)', fontWeight: 500}}>
+              <p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-primary)', fontWeight: 500}}>
                 {normalizeShipmentReference(row)}
               </p>
               {isBankImport && (
-                <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(59, 130, 246, 0.12)', color: '#2563eb', border: '1px solid rgba(59, 130, 246, 0.22)', textTransform: 'uppercase'}}>
+                <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.625rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(59, 130, 246, 0.12)', color: '#2563eb', border: '1px solid rgba(59, 130, 246, 0.22)', textTransform: 'uppercase'}}>
                   Bank Import
                 </JXBox>
               )}
               {isPending && (
-                <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(234, 179, 8, 0.15)', color: '#ca8a04', border: '1px solid rgba(234, 179, 8, 0.3)', textTransform: 'uppercase'}}>
+                <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.625rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(234, 179, 8, 0.15)', color: '#ca8a04', border: '1px solid rgba(234, 179, 8, 0.3)', textTransform: 'uppercase'}}>
                   Pending Invoice
                 </JXBox>
               )}
               {isInvoicePaid && (
-                <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(34, 197, 94, 0.15)', color: '#16a34a', border: '1px solid rgba(34, 197, 94, 0.3)', textTransform: 'uppercase'}}>
+                <JXBox padding="none" border={false} component="span" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontSize: '0.625rem', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(34, 197, 94, 0.15)', color: '#16a34a', border: '1px solid rgba(34, 197, 94, 0.3)', textTransform: 'uppercase'}}>
                   Invoice Paid
                 </JXBox>
               )}
             </JXBox>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: '4px', fontWeight: 600}}>
+            <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '4px', fontWeight: 600}}>
               {row.transactionInfoType ? transactionInfoTypeLabels[row.transactionInfoType] : 'Not specified'}
             </p>
             {row.notes && (
@@ -488,7 +448,7 @@ export default function LedgerPage() {
                 href={row.metadata.attachmentUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-1 inline-flex text-xs font-semibold text-[var(--accent-gold)] hover:underline"
+                className="mt-1 inline-flex text-xs font-semibold text-[var(--accent-gold-text)] hover:underline"
               >
                 Attachment: {typeof row.metadata.attachmentName === 'string' ? row.metadata.attachmentName : 'View file'}
               </a>
@@ -524,7 +484,7 @@ export default function LedgerPage() {
       align: 'right' as const,
       width: '15%',
       render: (_, row) => (
-        <span style={{ fontSize: '0.9rem', fontWeight: 600, color: row.type === 'DEBIT' ? '#ef4444' : '#22c55e' }}>
+        <span style={{ fontSize: '0.875rem', fontWeight: 600, color: row.type === 'DEBIT' ? '#ef4444' : '#22c55e' }}>
           {/* Money direction (Round 3 F4): DEBIT is money out (−, red),
               CREDIT is money in (+, green). */}
           {row.type === 'DEBIT' ? '−' : '+'}{formatCurrency(row.amount)}
@@ -538,7 +498,7 @@ export default function LedgerPage() {
       align: 'right' as const,
       width: '15%',
       render: (_, row) => (
-        <span style={{ fontSize: '0.9rem', fontWeight: 600, color: getBalanceColor(row.balance) }}>
+        <span style={{ fontSize: '0.875rem', fontWeight: 600, color: getBalanceColor(row.balance) }}>
           {formatCurrency(row.balance)}
         </span>
       )
@@ -559,7 +519,7 @@ export default function LedgerPage() {
         </JXBox>
       ),
     }] : [])
-  ], [canManageLedger, ledgerScope]);
+  ], [canManageLedger, ledgerScope, handleDeleteEntry]);
 
   if (status === 'loading' || loading) {
     return (
@@ -639,7 +599,7 @@ export default function LedgerPage() {
           <div className="flex flex-col gap-3 border-b border-[var(--border)] px-3 py-3">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
               <div className="min-w-0 flex-1">
-                <BareInput aria-label="Search transactions" placeholder="Search transactions..." value={filters.search} onChange={(e) => setFilters({ ...filters, search: e.target.value })} leftIcon={<Search size={18} />} size="small" />
+                <FormField aria-label="Search transactions" placeholder="Search transactions..." value={filters.search} onChange={(e) => setFilters({ ...filters, search: e.target.value })} leftIcon={<Search size={18} />} size="small" />
               </div>
               <Button
                 variant="outline"

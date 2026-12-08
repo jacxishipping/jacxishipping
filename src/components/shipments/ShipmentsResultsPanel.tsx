@@ -344,7 +344,7 @@ export default function ShipmentsResultsPanel({
 									>
 										{selectedIds.size === shipments.length ? (
 											<>
-												<CheckSquare className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
+												<CheckSquare className="w-3.5 h-3.5 text-[var(--accent-gold-text)]" />
 												<span>Deselect all ({shipments.length})</span>
 											</>
 										) : (
@@ -355,7 +355,7 @@ export default function ShipmentsResultsPanel({
 										)}
 									</button>
 									{selectedIds.size > 0 && (
-										<span className="text-xs font-bold text-[var(--accent-gold)]">
+										<span className="text-xs font-bold text-[var(--accent-gold-text)]">
 											{selectedIds.size} selected
 										</span>
 									)}

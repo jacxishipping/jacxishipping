@@ -220,14 +220,13 @@ function ShipmentDetailPageContent() {
   const [uploadProgress, setUploadProgress] = useState<Array<{ name: string; progress: number }>>([]);
   const [lightbox, setLightbox] = useState<ShipmentPhotoLightboxState>(null);
   const [downloading, setDownloading] = useState(false);
-  const [activeTab, setActiveTab] = useState(0);
+  const [tabState, setActiveTab] = useState(0);
   const [openAssignDispatch, setOpenAssignDispatch] = useState(false);
   const [openAssignTransit, setOpenAssignTransit] = useState(false);
   const [dispatchIdToAssign, setDispatchIdToAssign] = useState('');
   const [transitIdToAssign, setTransitIdToAssign] = useState('');
   const [releaseTokenToAssign, setReleaseTokenToAssign] = useState('');
-  const [showReleaseToken, setShowReleaseToken] = useState(false);
-  const [availableDispatches, setAvailableDispatches] = useState<AvailableDispatchOption[]>([]);
+  const [showReleaseToken, setShowReleaseToken] = useState(false);  const [availableDispatches, setAvailableDispatches] = useState<AvailableDispatchOption[]>([]);
   const [loadingDispatches, setLoadingDispatches] = useState(false);
   const [availableTransits, setAvailableTransits] = useState<AvailableTransitOption[]>([]);
   const [loadingTransits, setLoadingTransits] = useState(false);
@@ -239,11 +238,11 @@ function ShipmentDetailPageContent() {
   const [expenseSourceFilter, setExpenseSourceFilter] = useState<ExpenseSourceFilter>('ALL');
   const [deletingExpenseId, setDeletingExpenseId] = useState<string | null>(null);
 
-  useEffect(() => {
-    const tab = searchParams.get('tab');
-    const index = tab ? shipmentTabSlugs.indexOf(tab) : -1;
-    if (index >= 0 && index !== activeTab) setActiveTab(index);
-  }, [activeTab, searchParams]);
+  // The tab is mirrored in the URL (?tab=slug); derive it during render
+  // instead of syncing it into state from an effect.
+  const tabFromUrl = searchParams.get('tab');
+  const urlTabIndex = tabFromUrl ? shipmentTabSlugs.indexOf(tabFromUrl) : -1;
+  const activeTab = urlTabIndex >= 0 ? urlTabIndex : tabState;
 
   const fetchShipment = useCallback(async () => {
     try {
@@ -271,8 +270,25 @@ function ShipmentDetailPageContent() {
   }, [fetchShipment, router]);
 
   useEffect(() => {
-    void fetchShipment();
-  }, [fetchShipment]);
+    // Fetching an async resource; state updates happen in the promise callbacks.
+    void (async () => {
+      try {
+        const response = await fetch(`/api/shipments/${params.id}`, { cache: 'no-store' });
+        const data = await response.json();
+        if (response.ok) {
+          setShipment(data.shipment);
+          setArrivalPhotos(data.shipment.arrivalPhotos || []);
+        } else {
+          setError(data.message || 'Failed to load shipment');
+        }
+      } catch (error) {
+        console.error('Error fetching shipment:', error);
+        setError('An error occurred while loading the shipment');
+      } finally {
+        setLoading(false);
+      }
+    })();
+  }, [params.id]);
 
   useEffect(() => {
     if (!openAssignDispatch) return;
@@ -1094,7 +1110,10 @@ function ShipmentDetailPageContent() {
   }
   const netUserCharged = userLedgerDebitsTotal - userLedgerCreditsTotal;
 
-  const companyLedgerEntries = shipment?.companyLedgerEntries || [];
+  const companyLedgerEntries = useMemo(
+    () => shipment?.companyLedgerEntries || [],
+    [shipment?.companyLedgerEntries]
+  );
   const companyLedgerCompanies = useMemo(() => {
     const candidates = [
       shipment?.shippingCompany ? { ...shipment.shippingCompany, source: 'Shipping' as const } : null,

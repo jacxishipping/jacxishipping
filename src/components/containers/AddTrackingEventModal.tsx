@@ -170,7 +170,7 @@ export default function AddTrackingEventModal({
 
 					<FormField label="Description" value={formData.description} onChange={(e) => handleChange('description', e.target.value)} multiline rows={3} placeholder="Additional details about this event..." size="small" />
 
-					<div style={{border: '1px solid var(--border)', borderRadius: '8px', padding: '16px', backgroundColor: 'var(--surface)'}}>
+					<div style={{border: '1px solid var(--border)', borderRadius: '8px', padding: '16px', backgroundColor: 'var(--panel)'}}>
 						<div style={{fontSize: '0.875rem', fontWeight: 600, marginBottom: '12px'}}>
 							GPS Coordinates (Optional)
 						</div>

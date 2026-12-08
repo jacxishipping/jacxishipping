@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { DataTable } from '@/components/ui/DataTable';
 
 type CustomerDashboardSummaryProps = {
   role?: string;
@@ -100,28 +101,25 @@ export default function CustomerDashboardSummary({ role: _role }: CustomerDashbo
         {shipments.length === 0 ? (
           <p className="px-4 py-8 text-sm text-[var(--text-secondary)]">No shipments yet.</p>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="text-xs text-[var(--text-secondary)]">
-                <th className="px-4 py-2 font-medium">Vehicle</th>
-                <th className="px-4 py-2 font-medium">Status</th>
-                <th className="px-4 py-2 font-medium">Container</th>
-              </tr>
-            </thead>
-            <tbody>
-              {shipments.map((shipment) => (
-                <tr key={shipment.id} className="border-t border-[var(--border)]">
-                  <td className="px-4 py-2.5">
-                    <Link href={`/dashboard/shipments/${shipment.id}`} className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-gold-text)]">
-                      {vehicleLabel(shipment)}
-                    </Link>
-                  </td>
-                  <td className="px-4 py-2.5 text-[var(--text-secondary)]">{labelStatus(shipment.status || 'Unknown')}</td>
-                  <td className="px-4 py-2.5 text-[var(--text-secondary)]">{shipment.container?.containerNumber || '—'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <DataTable
+            data={shipments}
+            keyField="id"
+            showToolbar={false}
+            zebraStripes={false}
+            columns={[
+              {
+                key: 'vehicle',
+                header: 'Vehicle',
+                render: (_, shipment) => (
+                  <Link href={`/dashboard/shipments/${shipment.id}`} className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-gold-text)]">
+                    {vehicleLabel(shipment)}
+                  </Link>
+                ),
+              },
+              { key: 'status', header: 'Status', render: (_, shipment) => <span className="text-[var(--text-secondary)]">{labelStatus(shipment.status || 'Unknown')}</span> },
+              { key: 'container', header: 'Container', render: (_, shipment) => <span className="text-[var(--text-secondary)]">{shipment.container?.containerNumber || '—'}</span> },
+            ]}
+          />
         )}
       </section>
 
@@ -135,30 +133,34 @@ export default function CustomerDashboardSummary({ role: _role }: CustomerDashbo
         {invoices.length === 0 ? (
           <p className="px-4 py-8 text-sm text-[var(--text-secondary)]">No open invoices.</p>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="text-xs text-[var(--text-secondary)]">
-                <th className="px-4 py-2 font-medium">Invoice</th>
-                <th className="px-4 py-2 font-medium">Status</th>
-                <th className="px-4 py-2 text-right font-medium">Balance</th>
-              </tr>
-            </thead>
-            <tbody>
-              {invoices.map((invoice) => (
-                <tr key={invoice.id} className="border-t border-[var(--border)]">
-                  <td className="px-4 py-2.5">
-                    <Link href={`/dashboard/invoices/${invoice.id}`} className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-gold-text)]">
-                      {invoice.invoiceNumber || 'Invoice'}
-                    </Link>
-                  </td>
-                  <td className="px-4 py-2.5 text-[var(--text-secondary)]">{labelStatus(invoice.status || 'Open')}</td>
-                  <td className="px-4 py-2.5 text-right tabular-nums text-[var(--text-primary)]">
+          <DataTable
+            data={invoices}
+            keyField="id"
+            showToolbar={false}
+            zebraStripes={false}
+            columns={[
+              {
+                key: 'invoiceNumber',
+                header: 'Invoice',
+                render: (_, invoice) => (
+                  <Link href={`/dashboard/invoices/${invoice.id}`} className="font-medium text-[var(--text-primary)] hover:text-[var(--accent-gold-text)]">
+                    {invoice.invoiceNumber || 'Invoice'}
+                  </Link>
+                ),
+              },
+              { key: 'status', header: 'Status', render: (_, invoice) => <span className="text-[var(--text-secondary)]">{labelStatus(invoice.status || 'Open')}</span> },
+              {
+                key: 'total',
+                header: 'Balance',
+                align: 'right',
+                render: (_, invoice) => (
+                  <span className="tabular-nums text-[var(--text-primary)]">
                     {formatCurrency(Math.max(0, Number(invoice.total || 0) - Number(invoice.amountPaid || 0)))}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+                  </span>
+                ),
+              },
+            ]}
+          />
         )}
       </section>
     </div>

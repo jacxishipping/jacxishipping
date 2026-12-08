@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { JXBox } from '@/components/design-system/JxCompat';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
@@ -108,7 +108,7 @@ export default function DocumentsPage() {
     const [category, setCategory] = useState('OTHER');
     const [isProcessing, setIsProcessing] = useState(false);
 
-	const fetchDocuments = async () => {
+	const fetchDocuments = useCallback(async () => {
         setLoading(true);
         try {
             const params = new URLSearchParams({
@@ -130,9 +130,9 @@ export default function DocumentsPage() {
         } finally {
             setLoading(false);
         }
-    };
+    }, [page, search]);
 
-    const fetchInvoices = async () => {
+    const fetchInvoices = useCallback(async () => {
         setLoadingInvoices(true);
         try {
             const response = await fetch('/api/invoices?limit=40');
@@ -145,15 +145,17 @@ export default function DocumentsPage() {
         } finally {
             setLoadingInvoices(false);
         }
-    };
+    }, []);
 
 	useEffect(() => {
 		if (status === 'authenticated') {
-			fetchDocuments();
-            fetchInvoices();
+			const load = async () => {
+				await fetchDocuments();
+				await fetchInvoices();
+			};
+			void load();
 		}
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [status, page, search]); // Debounce search in real app
+	}, [status, fetchDocuments, fetchInvoices]); // Debounce search in real app
 
     const currentDocIndex = useMemo(() => {
         if (!previewDocument) return -1;
@@ -345,7 +347,7 @@ export default function DocumentsPage() {
 						</Button>
 						<Button 
 							variant="outline" 
-							icon={<Brain className="w-4 h-4 text-[var(--accent-gold)]" />} 
+							icon={<Brain className="w-4 h-4 text-[var(--accent-gold-text)]" />} 
 							size="sm" 
 							onClick={() => setIsOcrOpen(true)}
 						>
@@ -429,7 +431,7 @@ export default function DocumentsPage() {
             >
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                     <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 rounded-xl bg-[rgba(var(--accent-gold-rgb),0.12)] border border-[rgba(var(--accent-gold-rgb),0.25)] flex items-center justify-center text-[var(--accent-gold)] shrink-0">
+                        <div className="w-12 h-12 rounded-xl bg-[rgba(var(--accent-gold-rgb),0.12)] border border-[rgba(var(--accent-gold-rgb),0.25)] flex items-center justify-center text-[var(--accent-gold-text)] shrink-0">
                             <Newspaper className="w-6 h-6 text-amber-500" />
                         </div>
                         <div>
@@ -464,7 +466,7 @@ export default function DocumentsPage() {
 					className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-sm ${
 						activeTab === 'documents'
 							? 'bg-[var(--accent-gold)] text-white'
-							: 'bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border)]'
+							: 'bg-[var(--background)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border)]'
 					}`}
 				>
 					<FileText className="w-4 h-4" />
@@ -479,7 +481,7 @@ export default function DocumentsPage() {
 					className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 shadow-sm ${
 						activeTab === 'invoices'
 							? 'bg-[var(--accent-gold)] text-white'
-							: 'bg-[var(--surface-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border)]'
+							: 'bg-[var(--background)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border)]'
 					}`}
 				>
 					<Receipt className="w-4 h-4" />
@@ -542,22 +544,22 @@ export default function DocumentsPage() {
 											<JXBox padding="none" border={false} key={document.id} className="hover:-translate-y-0.5 hover:!shadow-[0_16px_32px_rgba(var(--text-primary-rgb),0.1)]" style={{borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)', boxShadow: '0 8px 20px rgba(var(--text-primary-rgb), 0.06)', padding: '20px', cursor: 'pointer', transition: 'all 0.2s ease', display: 'flex', flexDirection: 'column', justifyContent: 'space-between'}} onClick={() => setPreviewDocument(document)}>
 												<div>
 													<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'start', marginBottom: '12px'}}>
-														<p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)', flex: 1, wordBreak: 'break-all'}}>
+														<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', flex: 1, wordBreak: 'break-all'}}>
 															{document.name}
 														</p>
-														<JXBox padding="none" border={false} style={{paddingLeft: '8px', paddingRight: '8px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '8px', fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase', backgroundColor: 'var(--surface-subtle)', border: '1px solid var(--border)', color: 'var(--text-secondary)', marginLeft: '8px', flexShrink: 0}}>
+														<JXBox padding="none" border={false} style={{paddingLeft: '8px', paddingRight: '8px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '8px', fontSize: '0.625rem', fontWeight: 700, textTransform: 'uppercase', backgroundColor: 'var(--background)', border: '1px solid var(--border)', color: 'var(--text-secondary)', marginLeft: '8px', flexShrink: 0}}>
 															{document.fileType.split('/')[1] || 'FILE'}
 														</JXBox>
 													</JXBox>
 
 													<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '16px', marginBottom: '12px', fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
-														<JXBox padding="none" border={false} style={{paddingLeft: '12px', paddingRight: '12px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '8px', backgroundColor: 'var(--surface-subtle)', border: '1px solid var(--border-subtle)', textTransform: 'capitalize', fontWeight: 600}}>
+														<JXBox padding="none" border={false} style={{paddingLeft: '12px', paddingRight: '12px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '8px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', textTransform: 'capitalize', fontWeight: 600}}>
 															{document.category.replace('_', ' ').toLowerCase()}
 														</JXBox>
 														<span className="self-center font-mono">{formatSize(document.fileSize)}</span>
 													</JXBox>
 													
-													<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-tertiary)'}}>
+													<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
 														Uploaded by {document.uploadedBy} on {new Date(document.createdAt).toLocaleDateString()}
 													</JXBox>
 												</div>
@@ -659,13 +661,13 @@ export default function DocumentsPage() {
 									})}>
 									<div>
 										<div className="flex items-center justify-between gap-2 mb-2">
-											<span className="font-mono font-bold text-sm text-[var(--accent-gold)]">
+											<span className="font-mono font-bold text-sm text-[var(--accent-gold-text)]">
 												{inv.invoiceNumber}
 											</span>
 											<StatusBadge status={inv.status} size="sm" />
 										</div>
 
-										<p className="text-sm leading-relaxed" style={{fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px'}}>
+										<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '4px'}}>
 											{inv.user?.name || inv.user?.email || 'Customer'}
 										</p>
 
@@ -752,11 +754,11 @@ export default function DocumentsPage() {
                             <JXBox padding="none" border={false} key={item.title} style={{padding: '12px', border: '1px solid var(--border)', borderRadius: '16px', backgroundColor: 'var(--background)'}}>
                                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--accent-gold)', marginBottom: '6px'}}>
                                     {item.icon}
-                                    <p className="text-sm leading-relaxed" style={{fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-primary)'}}>
+                                    <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-primary)'}}>
                                         {item.title}
                                     </p>
                                 </JXBox>
-                                <p className="text-sm leading-relaxed" style={{fontSize: '0.74rem', color: 'var(--text-secondary)', lineHeight: 1.55}}>
+                                <p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)', lineHeight: 1.55}}>
                                     {item.text}
                                 </p>
                             </JXBox>

@@ -36,6 +36,7 @@ import {
   StatusBadge,
   toast,
 } from '@/components/design-system';
+import { DataTable } from '@/components/ui/DataTable';
 import {
   DashboardGrid,
   DashboardPanel,
@@ -207,7 +208,10 @@ export default function McpDashboardPage() {
       router.replace('/dashboard');
       return;
     }
-    void fetchMcpDashboard();
+    const timer = setTimeout(() => {
+      void fetchMcpDashboard();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [canAccessMcp, fetchMcpDashboard, router, session, status]);
 
   const handleSelectTool = (tool: McpTool) => {
@@ -669,10 +673,10 @@ export default function McpDashboardPage() {
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="rounded-md bg-[var(--background)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-gold)] border border-[var(--border)]">
+                    <span className="rounded-md bg-[var(--background)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-gold-text)] border border-[var(--border)]">
                       {item.badge}
                     </span>
-                    <Sparkles className="h-4 w-4 text-[var(--accent-gold)]" />
+                    <Sparkles className="h-4 w-4 text-[var(--accent-gold-text)]" />
                   </div>
                   <div className="mt-3">
                     <div className="font-semibold text-sm text-[var(--text-primary)]">
@@ -1257,7 +1261,7 @@ response = client.chat.completions.create(
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <Lock className="h-5 w-5 text-[var(--accent-gold)]" />
+                    <Lock className="h-5 w-5 text-[var(--accent-gold-text)]" />
                     {data.settings.authMode === 'required' && (
                       <StatusBadge status="success" label="ACTIVE" />
                     )}
@@ -1384,49 +1388,28 @@ response = client.chat.completions.create(
                 No MCP activity recorded yet. Run a tool in the Playground tab to see live logs.
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-sm">
-                  <thead>
-                    <tr className="border-b border-[var(--border)] text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                      <th className="py-3 px-4">Timestamp</th>
-                      <th className="py-3 px-4">Tool / Feature</th>
-                      <th className="py-3 px-4">Source</th>
-                      <th className="py-3 px-4">Query / Input</th>
-                      <th className="py-3 px-4">Result Summary</th>
-                      <th className="py-3 px-4">Status</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[var(--border)]">
-                    {data.logs.map((log) => (
-                      <tr key={log.id} className="hover:bg-[var(--background)]/60">
-                        <td className="py-3 px-4 text-xs text-[var(--text-secondary)] whitespace-nowrap">
-                          {new Date(log.createdAt).toLocaleString()}
-                        </td>
-                        <td className="py-3 px-4 font-mono text-xs font-semibold text-[var(--text-primary)]">
-                          {log.model || log.feature}
-                        </td>
-                        <td className="py-3 px-4 text-xs text-[var(--text-secondary)]">
-                          {log.provider}
-                        </td>
-                        <td className="py-3 px-4 font-mono text-xs text-[var(--text-primary)] max-w-xs truncate">
-                          {log.prompt}
-                        </td>
-                        <td className="py-3 px-4 text-xs text-[var(--text-secondary)]">
-                          {log.response}
-                        </td>
-                        <td className="py-3 px-4">
-                          {/* Round 3 C-1: badges inside tables are sm. */}
-                          <StatusBadge
-                            size="sm"
-                            status={log.status === 'SUCCESS' ? 'success' : 'error'}
-                            label={log.status}
-                          />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <DataTable
+                data={data.logs}
+                keyField="id"
+                showToolbar={false}
+                showFooter={false}
+                zebraStripes={false}
+                enableColumnVisibility={false}
+                forceTableView
+                columns={[
+                  { key: 'createdAt', header: 'Timestamp', render: (_, log) => <span className="whitespace-nowrap text-xs text-[var(--text-secondary)]">{new Date(log.createdAt).toLocaleString()}</span> },
+                  { key: 'model', header: 'Tool / Feature', render: (_, log) => <span className="font-mono text-xs font-semibold text-[var(--text-primary)]">{log.model || log.feature}</span> },
+                  { key: 'provider', header: 'Source', render: (_, log) => <span className="text-xs text-[var(--text-secondary)]">{log.provider}</span> },
+                  { key: 'prompt', header: 'Query / Input', className: 'max-w-xs', render: (_, log) => <span className="block max-w-xs truncate font-mono text-xs text-[var(--text-primary)]">{log.prompt}</span> },
+                  { key: 'response', header: 'Result Summary', render: (_, log) => <span className="text-xs text-[var(--text-secondary)]">{log.response}</span> },
+                  {
+                    key: 'status',
+                    header: 'Status',
+                    // Round 3 C-1: badges inside tables are sm.
+                    render: (_, log) => <StatusBadge size="sm" status={log.status === 'SUCCESS' ? 'success' : 'error'} label={log.status} />,
+                  },
+                ]}
+              />
             )}
           </DashboardPanel>
 
@@ -1446,7 +1429,7 @@ response = client.chat.completions.create(
                       <span className="font-semibold text-sm text-[var(--text-primary)]">
                         {res.name}
                       </span>
-                      <code className="text-xs font-mono text-[var(--accent-gold)]">
+                      <code className="text-xs font-mono text-[var(--accent-gold-text)]">
                         {res.uri}
                       </code>
                     </div>

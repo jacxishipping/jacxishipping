@@ -235,7 +235,11 @@ export default function DispatchDetailPage() {
   };
 
   useEffect(() => {
-    if (dispatchId) void fetchDispatch();
+    if (!dispatchId) return;
+    const loadDispatch = async () => {
+      await fetchDispatch();
+    };
+    void loadDispatch();
   }, [dispatchId]);
 
   useEffect(() => {
@@ -636,9 +640,7 @@ export default function DispatchDetailPage() {
             title="Dispatch unavailable"
             description={loadError || 'The dispatch could not be loaded.'}
             actions={
-              <Link href="/dashboard/dispatches" style={{ textDecoration: 'none' }}>
-                <Button variant="outline" icon={<ArrowLeft className="w-4 h-4" />}>Back</Button>
-              </Link>
+              <Button href="/dashboard/dispatches" variant="outline" icon={<ArrowLeft className="w-4 h-4" />}>Back</Button>
             }
           >
             <p className="text-sm leading-relaxed" style={{color: 'var(--text-secondary)'}}>
@@ -697,12 +699,8 @@ export default function DispatchDetailPage() {
                   Handoff to Container
                 </Button>
               ) : null}
-              <Link href={`/dashboard/finance/companies/${dispatch.company.id}`} style={{ textDecoration: 'none' }}>
-                <Button variant="outline" size="sm" icon={<DollarSign className="w-4 h-4" />}>Company Ledger</Button>
-              </Link>
-              <Link href="/dashboard/dispatches" style={{ textDecoration: 'none' }}>
-                <Button variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>Back</Button>
-              </Link>
+              <Button href={`/dashboard/finance/companies/${dispatch.company.id}`} variant="outline" size="sm" icon={<DollarSign className="w-4 h-4" />}>Company Ledger</Button>
+              <Button href="/dashboard/dispatches" variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>Back</Button>
               {canManageWorkflow ? <Button variant="primary" size="sm" icon={<Pencil className="w-4 h-4" />} onClick={openEditDialog} disabled={isDispatchWorkflowLocked}>Edit</Button> : null}
             </JXBox>
           }
@@ -940,7 +938,7 @@ export default function DispatchDetailPage() {
                     By {entry.performedByLabel || entry.performedBy}
                   </p>
                   {entry.changes ? (
-                    <JXBox padding="none" border={false} component="pre" style={{margin: '0px', padding: '8px', borderRadius: '12px', backgroundColor: 'var(--background)', color: 'var(--text-secondary)', fontSize: '0.7rem', overflowX: 'auto', whiteSpace: 'pre-wrap', wordBreak: 'break-word'}}>
+                    <JXBox padding="none" border={false} component="pre" style={{margin: '0px', padding: '8px', borderRadius: '12px', backgroundColor: 'var(--background)', color: 'var(--text-secondary)', fontSize: '0.6875rem', overflowX: 'auto', whiteSpace: 'pre-wrap', wordBreak: 'break-word'}}>
                       {JSON.stringify(entry.changes, null, 2)}
                     </JXBox>
                   ) : null}
@@ -985,7 +983,7 @@ export default function DispatchDetailPage() {
           </>}
         >
 
-            <p className="text-sm leading-relaxed" style={{color: 'var(--text-secondary)', fontSize: '0.95rem'}}>
+            <p className="text-sm leading-relaxed" style={{color: 'var(--text-secondary)', fontSize: '1rem'}}>
               Select the shipment batch for this handoff. Each handoff is logged separately on the dispatch, the destination container, and the affected shipments.
             </p>
                         <Autocomplete

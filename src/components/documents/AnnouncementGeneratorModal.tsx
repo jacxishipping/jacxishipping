@@ -216,7 +216,7 @@ export function AnnouncementGeneratorModal({
       size="full"
       title={
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[rgba(var(--accent-gold-rgb),0.12)] text-[var(--accent-gold)] flex items-center justify-center border border-[rgba(var(--accent-gold-rgb),0.25)]">
+          <div className="w-10 h-10 rounded-xl bg-[rgba(var(--accent-gold-rgb),0.12)] text-[var(--accent-gold-text)] flex items-center justify-center border border-[rgba(var(--accent-gold-rgb),0.25)]">
             <FileText className="w-5 h-5 text-amber-500" />
           </div>
           <div>
@@ -263,7 +263,7 @@ export function AnnouncementGeneratorModal({
         {/* Left Column: Form Inputs (5 cols on lg) */}
         <div className="lg:col-span-5 flex flex-col gap-4 overflow-y-auto max-h-[78vh] pr-2">
           {/* Document Direction (RTL / LTR) Option */}
-          <div className="bg-[var(--surface-subtle)] border border-[var(--border-subtle)] rounded-xl p-3">
+          <div className="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
                 <Languages className="w-4 h-4 text-amber-500" />
@@ -284,7 +284,7 @@ export function AnnouncementGeneratorModal({
                 className={`py-2.5 px-3 rounded-lg text-xs font-bold border transition-all flex items-center justify-center gap-2 ${
                   direction === 'rtl'
                     ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 border-amber-400 shadow-md ring-2 ring-amber-500/20'
-                    : 'bg-[var(--surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-amber-500/50 hover:text-[var(--text-primary)]'
+                    : 'bg-[var(--panel)] text-[var(--text-secondary)] border-[var(--border)] hover:border-amber-500/50 hover:text-[var(--text-primary)]'
                 }`}
               >
                 <span className="text-sm font-black">←</span>
@@ -296,7 +296,7 @@ export function AnnouncementGeneratorModal({
                 className={`py-2.5 px-3 rounded-lg text-xs font-bold border transition-all flex items-center justify-center gap-2 ${
                   direction === 'ltr'
                     ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 border-amber-400 shadow-md ring-2 ring-amber-500/20'
-                    : 'bg-[var(--surface)] text-[var(--text-secondary)] border-[var(--border-subtle)] hover:border-amber-500/50 hover:text-[var(--text-primary)]'
+                    : 'bg-[var(--panel)] text-[var(--text-secondary)] border-[var(--border)] hover:border-amber-500/50 hover:text-[var(--text-primary)]'
                 }`}
               >
                 <span>LTR (English / Latin)</span>
@@ -306,7 +306,7 @@ export function AnnouncementGeneratorModal({
           </div>
 
           {/* Quick Preset Toolbar */}
-          <div className="bg-[var(--surface-subtle)] border border-[var(--border-subtle)] rounded-xl p-3">
+          <div className="bg-[var(--background)] border border-[var(--border)] rounded-xl p-3">
             <div className="text-xs font-semibold text-[var(--text-secondary)] uppercase tracking-wider mb-2 flex items-center justify-between">
               <span className="flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-amber-500" />
@@ -315,7 +315,7 @@ export function AnnouncementGeneratorModal({
               <button
                 type="button"
                 onClick={handleClearBlank}
-                className="text-xs text-[var(--text-tertiary)] hover:text-[var(--text-primary)] flex items-center gap-1 transition-colors"
+                className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1 transition-colors"
               >
                 <RotateCcw className="w-3 h-3" />
                 Clear
@@ -325,7 +325,7 @@ export function AnnouncementGeneratorModal({
               <button
                 type="button"
                 onClick={handleLoadPashtoPreset}
-                className="px-3 py-2 text-xs font-medium rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-right flex flex-col transition-all hover:border-[var(--accent-gold)]"
+                className="px-3 py-2 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--panel)] hover:bg-[var(--border)] text-right flex flex-col transition-all hover:border-[var(--accent-gold)]"
                 dir="rtl"
               >
                 <span className="font-bold text-[var(--text-primary)]">پښتو خبرتیا (DMV)</span>
@@ -334,7 +334,7 @@ export function AnnouncementGeneratorModal({
               <button
                 type="button"
                 onClick={handleLoadEnglishPreset}
-                className="px-3 py-2 text-xs font-medium rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-left flex flex-col transition-all hover:border-[var(--accent-gold)]"
+                className="px-3 py-2 text-xs font-medium rounded-lg border border-[var(--border)] bg-[var(--panel)] hover:bg-[var(--border)] text-left flex flex-col transition-all hover:border-[var(--accent-gold)]"
               >
                 <span className="font-bold text-[var(--text-primary)]">English Circular</span>
                 <span className="text-[10px] text-[var(--text-secondary)]">Operational Notice</span>
@@ -354,7 +354,7 @@ export function AnnouncementGeneratorModal({
                 value={date}
                 onChange={(e) => setDate(e.target.value)}
                 placeholder="e.g. 09/18/2026"
-                className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)]"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)]"
                 dir={direction}
                 style={{ textAlign: direction === 'rtl' ? 'right' : 'left' }}
               />
@@ -369,7 +369,7 @@ export function AnnouncementGeneratorModal({
                 value={badgeText}
                 onChange={(e) => setBadgeText(e.target.value)}
                 placeholder="e.g. اړینه خبرتیا or IMPORTANT NOTICE"
-                className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)]"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)]"
                 dir={direction}
                 style={{ textAlign: direction === 'rtl' ? 'right' : 'left' }}
               />
@@ -382,7 +382,7 @@ export function AnnouncementGeneratorModal({
               <label htmlFor={titleInputId} className="block text-xs font-semibold text-[var(--text-primary)]">
                 Document Title (Dark Banner Pill) <span className="text-red-500">*</span>
               </label>
-              <span className="text-[10px] text-[var(--text-tertiary)]">Rendered in the dark rounded pill</span>
+              <span className="text-[10px] text-[var(--text-secondary)]">Rendered in the dark rounded pill</span>
             </div>
             <textarea
               id={titleInputId}
@@ -390,7 +390,7 @@ export function AnnouncementGeneratorModal({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder={direction === 'rtl' ? 'د سند سرلیک دلته داخل کړئ...' : 'Enter document title...'}
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)] font-medium"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)] font-medium"
               dir={direction}
               style={{
                 fontFamily: direction === 'rtl' ? "'Noto Naskh Arabic', 'Segoe UI', Tahoma, sans-serif" : undefined,
@@ -410,7 +410,7 @@ export function AnnouncementGeneratorModal({
               value={salutation}
               onChange={(e) => setSalutation(e.target.value)}
               placeholder="e.g. ګرانه پیرودونکیه، or Dear Valued Customer,"
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)]"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)]"
               dir={direction}
               style={{ textAlign: direction === 'rtl' ? 'right' : 'left' }}
             />
@@ -422,7 +422,7 @@ export function AnnouncementGeneratorModal({
               <label htmlFor={bodyTextareaId} className="block text-xs font-semibold text-[var(--text-primary)]">
                 Body Text <span className="text-red-500">*</span>
               </label>
-              <span className="text-[10px] text-[var(--text-tertiary)]">Separate paragraphs with blank lines. Use **bold** for highlights.</span>
+              <span className="text-[10px] text-[var(--text-secondary)]">Separate paragraphs with blank lines. Use **bold** for highlights.</span>
             </div>
             <textarea
               id={bodyTextareaId}
@@ -430,7 +430,7 @@ export function AnnouncementGeneratorModal({
               value={bodyText}
               onChange={(e) => setBodyText(e.target.value)}
               placeholder={direction === 'rtl' ? 'د خبرتیا متن دلته ولیکئ...' : 'Type or paste the announcement text here...'}
-              className="w-full flex-1 px-3 py-2 text-sm rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)] font-normal leading-relaxed resize-y"
+              className="w-full flex-1 px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)] font-normal leading-relaxed resize-y"
               dir={direction}
               style={{
                 fontFamily: direction === 'rtl' ? "'Noto Naskh Arabic', 'Segoe UI', Tahoma, sans-serif" : undefined,
@@ -450,18 +450,18 @@ export function AnnouncementGeneratorModal({
               value={closingNote}
               onChange={(e) => setClosingNote(e.target.value)}
               placeholder="e.g. ستاسو له دوامدارې همکارۍ او ملګرتیا څخه مننه"
-              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)] font-semibold"
+              className="w-full px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--accent-gold)] font-semibold"
               dir={direction}
               style={{ textAlign: direction === 'rtl' ? 'right' : 'left' }}
             />
           </div>
 
           {/* Advanced Details Toggle (Contact Info) */}
-          <div className="border border-[var(--border-subtle)] rounded-xl overflow-hidden bg-[var(--surface-subtle)]">
+          <div className="border border-[var(--border)] rounded-xl overflow-hidden bg-[var(--background)]">
             <button
               type="button"
               onClick={() => setShowAdvanced(!showAdvanced)}
-              className="w-full px-3 py-2.5 text-xs font-semibold text-[var(--text-secondary)] flex items-center justify-between hover:bg-[var(--surface-hover)] transition-colors"
+              className="w-full px-3 py-2.5 text-xs font-semibold text-[var(--text-secondary)] flex items-center justify-between hover:bg-[var(--border)] transition-colors"
             >
               <span className="flex items-center gap-1.5">
                 <Info className="w-3.5 h-3.5 text-amber-500" />
@@ -471,7 +471,7 @@ export function AnnouncementGeneratorModal({
             </button>
 
             {showAdvanced && (
-              <div className="p-3 border-t border-[var(--border-subtle)] flex flex-col gap-3 bg-[var(--surface)]">
+              <div className="p-3 border-t border-[var(--border)] flex flex-col gap-3 bg-[var(--panel)]">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <div>
                     <label htmlFor={phoneInputId} className="block text-[11px] font-medium text-[var(--text-secondary)] mb-1">
@@ -482,7 +482,7 @@ export function AnnouncementGeneratorModal({
                       type="text"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs rounded border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-primary)]"
+                      className="w-full px-2.5 py-1.5 text-xs rounded border border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)]"
                     />
                   </div>
                   <div>
@@ -494,7 +494,7 @@ export function AnnouncementGeneratorModal({
                       type="text"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs rounded border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-primary)]"
+                      className="w-full px-2.5 py-1.5 text-xs rounded border border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)]"
                     />
                   </div>
                   <div>
@@ -506,7 +506,7 @@ export function AnnouncementGeneratorModal({
                       type="text"
                       value={website}
                       onChange={(e) => setWebsite(e.target.value)}
-                      className="w-full px-2.5 py-1.5 text-xs rounded border border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--text-primary)]"
+                      className="w-full px-2.5 py-1.5 text-xs rounded border border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)]"
                     />
                   </div>
                 </div>
@@ -519,7 +519,7 @@ export function AnnouncementGeneratorModal({
         <div 
           className="lg:col-span-7 flex flex-col rounded-2xl border p-3 shadow-inner"
           style={{
-            backgroundColor: 'var(--surface-subtle)',
+            backgroundColor: 'var(--background)',
             borderColor: 'var(--border)',
           }}
         >
@@ -537,20 +537,20 @@ export function AnnouncementGeneratorModal({
               <button
                 type="button"
                 onClick={() => setDirection(d => d === 'rtl' ? 'ltr' : 'rtl')}
-                className="px-2 py-0.5 rounded bg-[var(--panel)] hover:bg-[var(--surface-hover)] text-[11px] font-bold text-amber-600 dark:text-amber-400 border border-[var(--border)] transition-colors cursor-pointer flex items-center gap-1 shadow-sm"
+                className="px-2 py-0.5 rounded bg-[var(--panel)] hover:bg-[var(--border)] text-[11px] font-bold text-amber-600 dark:text-amber-400 border border-[var(--border)] transition-colors cursor-pointer flex items-center gap-1 shadow-sm"
                 title="Click to toggle RTL / LTR layout"
               >
                 <span>{direction === 'rtl' ? 'RTL' : 'LTR'}</span>
-                <span className="text-[10px] text-[var(--text-tertiary)]">⇄</span>
+                <span className="text-[10px] text-[var(--text-secondary)]">⇄</span>
               </button>
-              <span className="px-1.5 py-0.5 rounded bg-[var(--panel)] text-[10px] text-[var(--text-tertiary)] border border-[var(--border)]">
+              <span className="px-1.5 py-0.5 rounded bg-[var(--panel)] text-[10px] text-[var(--text-secondary)] border border-[var(--border)]">
                 A4 Portrait
               </span>
             </div>
 
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-1 bg-[var(--panel)] px-2 py-1 rounded-lg border border-[var(--border)] shadow-sm">
-                <span className="text-[10px] text-[var(--text-tertiary)]">Zoom:</span>
+                <span className="text-[10px] text-[var(--text-secondary)]">Zoom:</span>
                 <button
                   type="button"
                   onClick={() => setPreviewScale((s) => Math.max(0.5, s - 0.1))}
@@ -573,7 +573,7 @@ export function AnnouncementGeneratorModal({
               <button
                 type="button"
                 onClick={handleCopyHtml}
-                className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-lg hover:bg-[var(--surface-hover)] border border-transparent hover:border-[var(--border)] transition-colors flex items-center gap-1"
+                className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] rounded-lg hover:bg-[var(--border)] border border-transparent hover:border-[var(--border)] transition-colors flex items-center gap-1"
                 title="Copy Standalone HTML"
               >
                 {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
@@ -585,8 +585,8 @@ export function AnnouncementGeneratorModal({
           <div 
             className="flex-1 overflow-auto flex justify-center items-start p-4 rounded-xl mt-3 min-h-[640px] border shadow-inner"
             style={{
-              backgroundColor: 'var(--surface)',
-              borderColor: 'var(--border-subtle)',
+              backgroundColor: 'var(--panel)',
+              borderColor: 'var(--border)',
             }}
           >
             <div

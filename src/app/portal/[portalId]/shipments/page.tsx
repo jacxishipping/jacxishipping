@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { DashboardSurface, DashboardPanel, DashboardGrid, DashboardHeader } from '@/components/dashboard/DashboardSurface';
@@ -93,7 +93,7 @@ export default function PortalShipmentsPage() {
   const [bulkUnassignTargets, setBulkUnassignTargets] = useState<string[] | null>(null);
   const [lastRefreshedAt, setLastRefreshedAt] = useState<Date | null>(null);
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       setLoading(true);
       const [shipmentsResponse, customersResponse] = await Promise.all([
@@ -127,11 +127,14 @@ export default function PortalShipmentsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [portalId]);
 
   useEffect(() => {
-    void fetchData();
-  }, [portalId]);
+    const load = async () => {
+      await fetchData();
+    };
+    void load();
+  }, [fetchData]);
 
   const filteredAssignments = useMemo(() => {
     const value = query.trim().toLowerCase();
@@ -171,7 +174,7 @@ export default function PortalShipmentsPage() {
     return Array.from(counts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 4);
   }, [assignments]);
 
-  const handleLinkCustomer = async (shipmentId: string) => {
+  const handleLinkCustomer = useCallback(async (shipmentId: string) => {
     try {
       setSavingId(shipmentId);
       const response = await fetch(`/api/partner-portals/${portalId}/shipments/${shipmentId}`, {
@@ -194,7 +197,7 @@ export default function PortalShipmentsPage() {
     } finally {
       setSavingId(null);
     }
-  };
+  }, [portalId, selectedCustomers, fetchData]);
 
   const runBulkAction = async (
     action: 'UNASSIGN' | 'LINK_CUSTOMER' | 'SET_NOTES' | 'CLEAR_NOTES',
@@ -301,7 +304,7 @@ export default function PortalShipmentsPage() {
       render: (_, row) => {
         const noteSource = getAssignmentNoteSource(row);
         return (
-          <div style={{ paddingLeft: 9.6, paddingRight: 9.6, paddingTop: 3.6, paddingBottom: 3.6, borderRadius: 7992, display: 'inline-flex', alignItems: 'center', backgroundColor: noteSource.tone === 'manual' ? 'rgba(var(--brand-primary-rgb),0.12)' : noteSource.tone === 'default' ? 'rgba(59,130,246,0.12)' : 'rgba(var(--text-primary-rgb),0.08)', color: noteSource.tone === 'manual' ? 'var(--brand-primary)' : noteSource.tone === 'default' ? 'var(--info)' : 'var(--text-secondary)', fontSize: '0.75rem', fontWeight: 700 }}>
+          <div style={{ paddingLeft: 9.6, paddingRight: 9.6, paddingTop: 3.6, paddingBottom: 3.6, borderRadius: 7992, display: 'inline-flex', alignItems: 'center', backgroundColor: noteSource.tone === 'manual' ? 'rgba(var(--portal-accent-rgb),0.12)' : noteSource.tone === 'default' ? 'rgba(59,130,246,0.12)' : 'rgba(var(--text-primary-rgb),0.08)', color: noteSource.tone === 'manual' ? 'var(--portal-accent)' : noteSource.tone === 'default' ? 'var(--info)' : 'var(--text-secondary)', fontSize: '0.75rem', fontWeight: 700 }}>
             {noteSource.label}
           </div>
         );
@@ -338,16 +341,14 @@ export default function PortalShipmentsPage() {
       align: 'right',
       render: (_, row) => (
         <div style={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'nowrap', whiteSpace: 'nowrap' }} onClick={(e) => e.stopPropagation()}>
-          <Link href={`/portal/${portalId}/shipments/${row.shipment.id}`} style={{ textDecoration: 'none' }}>
-            <Button variant="outline" size="sm">
+          <Button href={`/portal/${portalId}/shipments/${row.shipment.id}`} variant="outline" size="sm">
               <VisibilityOutlinedIcon size={16} />
               View
             </Button>
-          </Link>
         </div>
       ),
     },
-  ], [customers, portal, portalId, savingId, selectedCustomers]);
+  ], [customers, portal, portalId, savingId, selectedCustomers, handleLinkCustomer]);
 
   return (
     <DashboardSurface>
@@ -388,9 +389,7 @@ export default function PortalShipmentsPage() {
             <Button variant="outline" size="sm" onClick={() => void fetchData()} disabled={loading}>
               Refresh
             </Button>
-            <Link href={`/portal/${portalId}/customers`} style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm">Open Customers</Button>
-            </Link>
+            <Button href={`/portal/${portalId}/customers`} variant="outline" size="sm">Open Customers</Button>
           </div>
         }
       />
@@ -416,12 +415,12 @@ export default function PortalShipmentsPage() {
       ) : (
         <>
           <DashboardGrid className="grid-cols-1 gap-3 md:grid-cols-3 xl:grid-cols-5">
-            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--brand-primary-rgb),0.08)', display: 'grid', gap: 6 }}>
+            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--portal-accent-rgb),0.08)', display: 'grid', gap: 6 }}>
               <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Assigned Units</p>
               <p style={{ fontSize: '1.55rem', fontWeight: 800 }}>{filteredAssignments.length}</p>
               <LocalShippingOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
-            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--accent-rgb),0.08)', display: 'grid', gap: 6 }}>
+            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--accent-gold-rgb),0.08)', display: 'grid', gap: 6 }}>
               <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Customer Linked</p>
               <p style={{ fontSize: '1.55rem', fontWeight: 800 }}>{linkedCount}</p>
               <AssignmentTurnedInOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
@@ -531,7 +530,7 @@ export default function PortalShipmentsPage() {
 
             <DashboardPanel title="Assignment Board" description="Use customer mapping to turn shared logistics into partner-owned workload.">
               <div style={{ display: 'grid', gap: 16 }}>
-                <div style={{ padding: 14, borderRadius: 20, backgroundColor: 'rgba(var(--brand-primary-rgb),0.07)' }}>
+                <div style={{ padding: 14, borderRadius: 20, backgroundColor: 'rgba(var(--portal-accent-rgb),0.07)' }}>
                   <p style={{ fontSize: '0.75rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Coverage</p>
                   <p style={{ fontSize: '1.45rem', fontWeight: 800 }}>{assignments.length === 0 ? '0%' : `${Math.round((assignments.filter((assignment) => assignment.partnerCustomer).length / assignments.length) * 100)}%`}</p>
                   <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
@@ -562,7 +561,7 @@ export default function PortalShipmentsPage() {
                       <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
                         {assignment.partnerCustomer?.name || 'Awaiting portal customer link'}
                       </p>
-                      <p style={{ fontSize: '0.8rem', color: getAssignmentNoteSource(assignment).tone === 'manual' ? 'var(--brand-primary)' : getAssignmentNoteSource(assignment).tone === 'default' ? 'var(--info)' : 'var(--text-secondary)', fontWeight: 700 }}>
+                      <p style={{ fontSize: '0.8rem', color: getAssignmentNoteSource(assignment).tone === 'manual' ? 'var(--portal-accent)' : getAssignmentNoteSource(assignment).tone === 'default' ? 'var(--info)' : 'var(--text-secondary)', fontWeight: 700 }}>
                         {getAssignmentNoteSource(assignment).label}
                       </p>
                       <p style={{ fontSize: '0.8rem', color: getPortalReadiness(portal, assignment).tone === 'ready' ? 'var(--success)' : 'var(--warning)', fontWeight: 700 }}>

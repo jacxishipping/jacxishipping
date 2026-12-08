@@ -83,7 +83,10 @@ export default function PortalCustomersPage() {
   };
 
   useEffect(() => {
-    void fetchCustomers();
+    const timer = setTimeout(() => {
+      void fetchCustomers();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [portalId]);
 
   const filteredCustomers = useMemo(() => {
@@ -103,6 +106,76 @@ export default function PortalCustomersPage() {
 
   const totalAssignedShipments = customers.reduce((sum, customer) => sum + (customer._count?.shipmentAssignments || 0), 0);
   const locationsTracked = new Set(customers.map((customer) => [customer.city, customer.country].filter(Boolean).join(', ')).filter(Boolean)).size;
+
+  const resetForm = () => {
+    setForm({ name: '', email: '', phone: '', city: '', country: '', notes: '' });
+    setEditingCustomerId(null);
+  };
+
+  const handleDeleteCustomer = async (customerId: string) => {
+    if (!confirm('Delete this portal customer? Shipments linked to it will become unassigned.')) {
+      return;
+    }
+
+    try {
+      setDeletingCustomerId(customerId);
+      const response = await fetch(`/api/partner-portals/${portalId}/customers/${customerId}`, { method: 'DELETE' });
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to delete customer');
+      }
+
+      toast.success('Customer deleted');
+      if (editingCustomerId === customerId) {
+        resetForm();
+      }
+      await fetchCustomers();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to delete customer');
+    } finally {
+      setDeletingCustomerId(null);
+    }
+  };
+
+  const handleIssueCustomerAccess = async (customer: PortalCustomer) => {
+    const fallbackEmail = customer.email || prompt('Enter the email address that should receive portal login access:', '') || '';
+    const email = fallbackEmail.trim();
+
+    if (!email) {
+      toast.error('An email address is required before portal access can be issued');
+      return;
+    }
+
+    try {
+      setIssuingAccessCustomerId(customer.id);
+      const response = await fetch(`/api/partner-portals/${portalId}/customers/${customer.id}/access`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, name: customer.name }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to issue portal access');
+      }
+
+      setAccessResult({
+        name: data.customer?.name || customer.name,
+        email: data.customer?.email || email,
+        loginCode: data.loginCode,
+        simpleLoginUrl: data.simpleLoginUrl,
+        portalUrl: data.portalUrl,
+      });
+      toast.success('Portal customer access issued');
+      await fetchCustomers();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to issue portal access');
+    } finally {
+      setIssuingAccessCustomerId(null);
+    }
+  };
+
 
   const columns = useMemo<Column<PortalCustomer>[]>(() => [
     { key: 'name', header: 'Customer', sortable: true },
@@ -179,11 +252,6 @@ export default function PortalCustomersPage() {
     },
   ], [deletingCustomerId, issuingAccessCustomerId, viewer.canManageCustomers]);
 
-  const resetForm = () => {
-    setForm({ name: '', email: '', phone: '', city: '', country: '', notes: '' });
-    setEditingCustomerId(null);
-  };
-
   const handleSaveCustomer = async () => {
     if (!form.name.trim()) {
       toast.error('Customer name is required');
@@ -210,70 +278,6 @@ export default function PortalCustomersPage() {
       toast.error(error instanceof Error ? error.message : 'Failed to save customer');
     } finally {
       setCreating(false);
-    }
-  };
-
-  const handleDeleteCustomer = async (customerId: string) => {
-    if (!confirm('Delete this portal customer? Shipments linked to it will become unassigned.')) {
-      return;
-    }
-
-    try {
-      setDeletingCustomerId(customerId);
-      const response = await fetch(`/api/partner-portals/${portalId}/customers/${customerId}`, { method: 'DELETE' });
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to delete customer');
-      }
-
-      toast.success('Customer deleted');
-      if (editingCustomerId === customerId) {
-        resetForm();
-      }
-      await fetchCustomers();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to delete customer');
-    } finally {
-      setDeletingCustomerId(null);
-    }
-  };
-
-  const handleIssueCustomerAccess = async (customer: PortalCustomer) => {
-    const fallbackEmail = customer.email || prompt('Enter the email address that should receive portal login access:', '') || '';
-    const email = fallbackEmail.trim();
-
-    if (!email) {
-      toast.error('An email address is required before portal access can be issued');
-      return;
-    }
-
-    try {
-      setIssuingAccessCustomerId(customer.id);
-      const response = await fetch(`/api/partner-portals/${portalId}/customers/${customer.id}/access`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, name: customer.name }),
-      });
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to issue portal access');
-      }
-
-      setAccessResult({
-        name: data.customer?.name || customer.name,
-        email: data.customer?.email || email,
-        loginCode: data.loginCode,
-        simpleLoginUrl: data.simpleLoginUrl,
-        portalUrl: data.portalUrl,
-      });
-      toast.success('Portal customer access issued');
-      await fetchCustomers();
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to issue portal access');
-    } finally {
-      setIssuingAccessCustomerId(null);
     }
   };
 
@@ -345,7 +349,7 @@ export default function PortalCustomersPage() {
             <DashboardPanel title="Customer Directory" description="Search, review, and refine the customer roster tied to this portal workspace.">
               <div style={{ display: 'grid', gap: 20 }}>
                 {accessResult ? (
-                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 14.4, display: 'grid', gap: 6.4, backgroundColor: 'rgba(var(--brand-primary-rgb),0.05)' }}>
+                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 14.4, display: 'grid', gap: 6.4, backgroundColor: 'rgba(var(--portal-accent-rgb),0.05)' }}>
                     <p style={{ fontWeight: 700 }}>Portal customer login issued</p>
                     <p style={{ color: 'var(--text-secondary)' }}>
                       Share the sign-in page and code with {accessResult.name}. The workspace route is where they land after sign-in.
@@ -358,12 +362,12 @@ export default function PortalCustomersPage() {
                 ) : null}
 
                 <DashboardGrid className="grid-cols-1 gap-3 md:grid-cols-3">
-                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 14.4, backgroundColor: 'rgba(var(--brand-primary-rgb),0.08)', display: 'grid', gap: 5.2 }}>
+                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 14.4, backgroundColor: 'rgba(var(--portal-accent-rgb),0.08)', display: 'grid', gap: 5.2 }}>
                     <p style={{ fontSize: '0.75rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Directory Size</p>
                     <p style={{ fontSize: '1.4rem', fontWeight: 800 }}>{customers.length}</p>
                     <GroupsOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
                   </div>
-                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 14.4, backgroundColor: 'rgba(var(--accent-rgb),0.08)', display: 'grid', gap: 5.2 }}>
+                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 14.4, backgroundColor: 'rgba(var(--accent-gold-rgb),0.08)', display: 'grid', gap: 5.2 }}>
                     <p style={{ fontSize: '0.75rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Shipment Load</p>
                     <p style={{ fontSize: '1.4rem', fontWeight: 800 }}>{totalAssignedShipments}</p>
                     <Inventory2OutlinedIcon style={{ color: 'var(--text-secondary)' }} />

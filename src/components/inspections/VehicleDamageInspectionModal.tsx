@@ -121,19 +121,15 @@ export default function VehicleDamageInspectionModal({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Initialize inspector name from session
-  useEffect(() => {
-    if (session?.user?.name && !inspectorName) {
-      setInspectorName(session.user.name);
-    }
-  }, [session, inspectorName]);
+  // Initialize inspector name from session (applied during render so no state sync effect is needed)
+  const effectiveInspectorName = inspectorName || session?.user?.name || '';
 
   // Load existing inspection data if available
   useEffect(() => {
     if (!isOpen || !shipment.id) return;
 
     let isMounted = true;
-    setIsLoadingInspection(true);
+    const timer = setTimeout(() => setIsLoadingInspection(true), 0);
 
     fetch(`/api/shipments/${shipment.id}/inspection`)
       .then((res) => (res.ok ? res.json() : null))
@@ -166,10 +162,9 @@ export default function VehicleDamageInspectionModal({
 
     return () => {
       isMounted = false;
+      clearTimeout(timer);
     };
   }, [isOpen, shipment.id]);
-
-  if (!isOpen) return null;
 
   // Handler when user clicks on blueprint to add pin
   const handleAddPinFromBlueprint = (
@@ -334,7 +329,7 @@ export default function VehicleDamageInspectionModal({
     return {
       shipmentId: shipment.id,
       reportNumber: reportNum,
-      inspectorName: inspectorName || 'Yard Inspector',
+      inspectorName: effectiveInspectorName || 'Yard Inspector',
       yardLocation: yardLocation || 'Savannah Terminal',
       inspectedAt: new Date().toISOString(),
       odometerReading: odometerReading ? parseInt(odometerReading, 10) : null,
@@ -360,7 +355,7 @@ export default function VehicleDamageInspectionModal({
     shipment.id,
     shipment.vehicleVIN,
     lastSavedInspection?.reportNumber,
-    inspectorName,
+    effectiveInspectorName,
     yardLocation,
     odometerReading,
     odometerUnit,
@@ -410,13 +405,15 @@ export default function VehicleDamageInspectionModal({
     .filter(Boolean)
     .join(' ') || 'Vehicle';
 
+  if (!isOpen) return null;
+
   return (
     <>
       <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
         <div className="relative w-full max-w-6xl max-h-[94vh] flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--background)] shadow-2xl overflow-hidden animate-in fade-in-0 zoom-in-95">
           
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-3.5 border-b border-[var(--border)] bg-[var(--card)]">
+          <div className="flex items-center justify-between px-6 py-3.5 border-b border-[var(--border)] bg-[var(--panel)]">
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-xl bg-[var(--accent-gold)]/10 text-[var(--accent-gold)] border border-[var(--accent-gold)]/20">
                 <Car className="w-5 h-5" />
@@ -440,7 +437,7 @@ export default function VehicleDamageInspectionModal({
               <button
                 type="button"
                 onClick={() => setIsReceiptModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--card)] text-[var(--text-primary)] border border-[var(--border)] hover:bg-[var(--border)]/20 transition-all shadow-sm"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--panel)] text-[var(--text-primary)] border border-[var(--border)] hover:bg-[var(--border)]/20 transition-all shadow-sm"
               >
                 <Printer className="w-3.5 h-3.5 text-blue-400" />
                 <span>Condition Receipt</span>
@@ -475,7 +472,7 @@ export default function VehicleDamageInspectionModal({
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-sm font-bold text-[var(--text-primary)] flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4 text-[var(--accent-gold)]" />
+                    <Sparkles className="w-4 h-4 text-[var(--accent-gold-text)]" />
                     <span>Interactive 2D Vehicle Blueprint</span>
                   </h3>
                   <p className="text-xs text-[var(--text-secondary)]">
@@ -506,7 +503,7 @@ export default function VehicleDamageInspectionModal({
               />
 
               {/* Tagged Hotspots Manifest Card */}
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-3">
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4 space-y-3">
                 <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                     Tagged Damage Hotspots ({markers.length})
@@ -521,7 +518,7 @@ export default function VehicleDamageInspectionModal({
                         'Exterior Body Panel'
                       );
                     }}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-gold)] hover:underline"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-gold-text)] hover:underline"
                   >
                     <Plus className="w-3.5 h-3.5" /> Add Pin Manually
                   </button>
@@ -579,7 +576,7 @@ export default function VehicleDamageInspectionModal({
                               </span>
                             )}
                             {marker.estimatedCost && (
-                              <span className="text-xs font-semibold text-[var(--accent-gold)]">
+                              <span className="text-xs font-semibold text-[var(--accent-gold-text)]">
                                 ${marker.estimatedCost.toFixed(2)}
                               </span>
                             )}
@@ -612,7 +609,7 @@ export default function VehicleDamageInspectionModal({
               
               {isPinFormOpen ? (
                 /* Add / Edit Pin Flyout */
-                <div className="rounded-xl border border-[var(--accent-gold)]/50 bg-[var(--card)] p-4 shadow-lg space-y-3.5 animate-in fade-in-0 duration-200">
+                <div className="rounded-xl border border-[var(--accent-gold)]/50 bg-[var(--panel)] p-4 shadow-lg space-y-3.5 animate-in fade-in-0 duration-200">
                   <div className="flex items-center justify-between border-b border-[var(--border)] pb-2.5">
                     <div className="flex items-center gap-2">
                       <span className="flex items-center justify-center w-6 h-6 rounded-full bg-[var(--accent-gold)] text-white text-xs font-bold">
@@ -802,10 +799,10 @@ export default function VehicleDamageInspectionModal({
               ) : null}
 
               {/* Custody Checklist Form */}
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-4">
+              <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4 space-y-4">
                 <div className="flex items-center justify-between border-b border-[var(--border)] pb-2.5">
                   <div className="flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-[var(--accent-gold)]" />
+                    <ShieldCheck className="w-4 h-4 text-[var(--accent-gold-text)]" />
                     <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
                       Yard Custody & Mechanical Intake
                     </h4>
@@ -985,7 +982,7 @@ export default function VehicleDamageInspectionModal({
                     </label>
                     <input
                       type="text"
-                      value={inspectorName}
+                      value={effectiveInspectorName}
                       onChange={(e) => setInspectorName(e.target.value)}
                       placeholder="Inspector name"
                       className="w-full px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--text-primary)]"
@@ -1013,7 +1010,7 @@ export default function VehicleDamageInspectionModal({
                     id="disclaimer"
                     checked={disclaimerAgreed}
                     onChange={(e) => setDisclaimerAgreed(e.target.checked)}
-                    className="mt-0.5 rounded border-slate-700 text-[var(--accent-gold)] focus:ring-[var(--accent-gold)]"
+                    className="mt-0.5 rounded border-slate-700 text-[var(--accent-gold-text)] focus:ring-[var(--accent-gold)]"
                   />
                   <label htmlFor="disclaimer" className="text-[11px] text-[var(--text-secondary)] leading-tight cursor-pointer">
                     <span className="font-semibold text-[var(--text-primary)]">
@@ -1030,7 +1027,7 @@ export default function VehicleDamageInspectionModal({
           </div>
 
           {/* Footer Bar */}
-          <div className="flex items-center justify-between px-6 py-3.5 border-t border-[var(--border)] bg-[var(--card)]">
+          <div className="flex items-center justify-between px-6 py-3.5 border-t border-[var(--border)] bg-[var(--panel)]">
             <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)]">
               <ShieldAlert className="w-4 h-4 text-emerald-400" />
               <span>Inspection automatically creates audit log & syncs with condition reports</span>
@@ -1048,7 +1045,7 @@ export default function VehicleDamageInspectionModal({
               <button
                 type="button"
                 onClick={() => setIsReceiptModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--card)] text-[var(--text-primary)] border border-[var(--border)] hover:bg-[var(--background)] transition-all shadow-sm"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-[var(--panel)] text-[var(--text-primary)] border border-[var(--border)] hover:bg-[var(--background)] transition-all shadow-sm"
               >
                 <Printer className="w-3.5 h-3.5 text-blue-400" />
                 <span>Print Condition Receipt</span>

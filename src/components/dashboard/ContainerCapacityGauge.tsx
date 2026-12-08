@@ -52,12 +52,12 @@ export function ContainerCapacityGauge({
       <div className="flex justify-between items-center mb-4">
         <div className="flex items-center gap-2">
           <BoxIcon size={18} style={{ color: 'var(--accent-gold)' }} />
-          <span className="font-bold text-[0.92rem] text-[var(--text-primary)]">
+          <span className="font-bold text-[0.875rem] text-[var(--text-primary)]">
             Stowing &amp; Capacity Utilization
           </span>
         </div>
         <div
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[0.72rem] font-bold"
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[0.75rem] font-bold"
           style={{
             backgroundColor: isFull
               ? 'rgba(34, 197, 94, 0.12)'
@@ -101,7 +101,7 @@ export function ContainerCapacityGauge({
                 Vehicle Slots
               </span>
             </div>
-            <span className="text-[0.82rem] font-extrabold text-[var(--text-primary)]">
+            <span className="text-[0.8125rem] font-extrabold text-[var(--text-primary)]">
               {itemCount} / {spec.maxCars}
             </span>
           </div>
@@ -114,7 +114,7 @@ export function ContainerCapacityGauge({
               }}
             />
           </div>
-          <span className="block text-[0.68rem] text-[var(--text-secondary)] mt-1.5">
+          <span className="block text-[0.625rem] text-[var(--text-secondary)] mt-1.5">
             {spec.label} standard limit
           </span>
         </JXBox>
@@ -128,7 +128,7 @@ export function ContainerCapacityGauge({
                 Volume (CBM)
               </span>
             </div>
-            <span className="text-[0.82rem] font-extrabold text-[var(--text-primary)]">
+            <span className="text-[0.8125rem] font-extrabold text-[var(--text-primary)]">
               {estimatedCBM.toFixed(1)} / {spec.maxCBM} m³
             </span>
           </div>
@@ -141,7 +141,7 @@ export function ContainerCapacityGauge({
               }}
             />
           </div>
-          <span className="block text-[0.68rem] text-[var(--text-secondary)] mt-1.5">
+          <span className="block text-[0.625rem] text-[var(--text-secondary)] mt-1.5">
             {cbmPercent}% volumetric occupancy
           </span>
         </JXBox>
@@ -155,7 +155,7 @@ export function ContainerCapacityGauge({
                 Payload Weight
               </span>
             </div>
-            <span className="text-[0.82rem] font-extrabold text-[var(--text-primary)]">
+            <span className="text-[0.8125rem] font-extrabold text-[var(--text-primary)]">
               {(estimatedWeight / 1000).toFixed(1)} / {(spec.maxWeightKg / 1000).toFixed(1)} T
             </span>
           </div>
@@ -168,7 +168,7 @@ export function ContainerCapacityGauge({
               }}
             />
           </div>
-          <span className="block text-[0.68rem] text-[var(--text-secondary)] mt-1.5">
+          <span className="block text-[0.625rem] text-[var(--text-secondary)] mt-1.5">
             {weightPercent}% max permissible mass
           </span>
         </JXBox>

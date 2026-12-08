@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, use, forwardRef, type CSSProperties, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { useEffect, useState, use, type CSSProperties } from 'react';
 import { JXBox } from '@/components/design-system/JxCompat';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -31,76 +31,6 @@ import {
 import { Alert, Button, FormField, IconButton, FormPageSkeleton, PageHeader, toast } from '@/components/design-system';
 import { formatLoginCode, loginCodeToVoiceDigits } from '@/lib/loginCode';
 import { hasPermission } from '@/lib/rbac';
-
-/** Bare input with the Jacxi field look (no label) — search fields, table-cell editors. */
-const BareInput = forwardRef<HTMLInputElement | HTMLTextAreaElement, BareInputProps>(function BareInput(
-  { leftIcon, rightIcon, rightElement, error = false, helperText, size = 'small', multiline = false, rows, minRows, inputProps, className, style, ...rest },
-  ref,
-) {
-  const controlClass = [
-    'w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)]',
-    size === 'small' ? 'px-2.5 py-1.5 text-[0.8125rem]' : 'px-3 py-2 text-[0.875rem]',
-    leftIcon ? 'pl-9' : '',
-    rightIcon || rightElement ? 'pr-9' : '',
-    error
-      ? 'border-[var(--error)] focus:border-[var(--error)] focus:ring-2 focus:ring-[rgba(var(--error-rgb),0.2)]'
-      : 'border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]',
-    rest.disabled ? 'opacity-50' : '',
-    className,
-  ].filter(Boolean).join(' ');
-  return (
-    <div>
-      <div className="relative">
-        {leftIcon && (
-          <span className="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{leftIcon}</span>
-        )}
-        {multiline ? (
-          <textarea
-            {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}
-            {...(inputProps as unknown as TextareaHTMLAttributes<HTMLTextAreaElement>)}
-            ref={ref as React.Ref<HTMLTextAreaElement>}
-            rows={rows ?? minRows ?? 3}
-            aria-invalid={error || undefined}
-            style={style}
-            className={`${controlClass} min-h-[80px] resize-y leading-[1.5]`}
-          />
-        ) : (
-          <input
-            {...rest}
-            {...inputProps}
-            ref={ref as React.Ref<HTMLInputElement>}
-            aria-invalid={error || undefined}
-            style={style}
-            className={controlClass}
-          />
-        )}
-        {rightIcon && (
-          <span className="pointer-events-none absolute right-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{rightIcon}</span>
-        )}
-        {rightElement && (
-          <span className="absolute right-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">{rightElement}</span>
-        )}
-      </div>
-      {helperText && (
-        <p className="mt-0.5 text-[0.75rem]" style={{ color: error ? 'var(--error)' : 'var(--text-secondary)' }}>{helperText}</p>
-      )}
-    </div>
-  );
-});
-
-type BareInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & {
-  leftIcon?: ReactNode;
-  rightIcon?: ReactNode;
-  /** Interactive element on the right (e.g. password visibility toggle). */
-  rightElement?: ReactNode;
-  error?: boolean;
-  helperText?: ReactNode;
-  size?: 'small' | 'medium';
-  multiline?: boolean;
-  rows?: number;
-  minRows?: number;
-  inputProps?: InputHTMLAttributes<HTMLInputElement>;
-};
 
 
 const userSchema = z
@@ -360,11 +290,9 @@ export default function EditUserPage({ params }: { params: Promise<{ id: string 
         title="Edit User"
         description="Update user profile information and security credentials"
         actions={
-          <Link href={`/dashboard/users/${id}`} style={{ textDecoration: 'none' }}>
-            <Button variant="outline" icon={<ArrowLeft className="w-4 h-4" />}>
+          <Button href={`/dashboard/users/${id}`} variant="outline" icon={<ArrowLeft className="w-4 h-4" />}>
               Cancel
             </Button>
-          </Link>
         }
       />
 
@@ -451,7 +379,7 @@ export default function EditUserPage({ params }: { params: Promise<{ id: string 
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
               <p className="text-sm font-medium" style={{fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px'}}>
-                <Shield className="w-4 h-4 text-[var(--accent-gold)]" />
+                <Shield className="w-4 h-4 text-[var(--accent-gold-text)]" />
                 Password & Security
               </p>
               <Button
@@ -474,14 +402,14 @@ export default function EditUserPage({ params }: { params: Promise<{ id: string 
                 <span className="text-xs text-[var(--text-secondary)]" style={{color: 'var(--text-secondary)', marginBottom: '4px', display: 'block'}}>
                   New Password
                 </span>
-                <div className="min-w-0 flex-1"><BareInput type={showPassword ? 'text' : 'password'} placeholder="Enter new password" error={!!errors.password} helperText={errors.password?.message} rightElement={<IconButton icon={showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />} ariaLabel={showPassword ? 'Hide password' : 'Show password'} variant="ghost" size="sm" onClick={() => setShowPassword((prev) => !prev)} title={showPassword ? 'Hide password' : 'Show password'} />} size="small" /></div>
+                <div className="min-w-0 flex-1"><FormField type={showPassword ? 'text' : 'password'} placeholder="Enter new password" error={!!errors.password} helperText={errors.password?.message} rightElement={<IconButton icon={showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />} ariaLabel={showPassword ? 'Hide password' : 'Show password'} variant="ghost" size="sm" onClick={() => setShowPassword((prev) => !prev)} title={showPassword ? 'Hide password' : 'Show password'} />} size="small" /></div>
               </JXBox>
 
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
                 <span className="text-xs text-[var(--text-secondary)]" style={{color: 'var(--text-secondary)', marginBottom: '4px', display: 'block'}}>
                   Confirm New Password
                 </span>
-                <div className="min-w-0 flex-1"><BareInput type={showConfirmPassword ? 'text' : 'password'} placeholder="Confirm new password" error={!!errors.confirmPassword} helperText={errors.confirmPassword?.message} rightElement={<IconButton icon={showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />} ariaLabel={showConfirmPassword ? 'Hide password' : 'Show password'} variant="ghost" size="sm" onClick={() => setShowConfirmPassword((prev) => !prev)} title={showConfirmPassword ? 'Hide password' : 'Show password'} />} size="small" /></div>
+                <div className="min-w-0 flex-1"><FormField type={showConfirmPassword ? 'text' : 'password'} placeholder="Confirm new password" error={!!errors.confirmPassword} helperText={errors.confirmPassword?.message} rightElement={<IconButton icon={showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />} ariaLabel={showConfirmPassword ? 'Hide password' : 'Show password'} variant="ghost" size="sm" onClick={() => setShowConfirmPassword((prev) => !prev)} title={showConfirmPassword ? 'Hide password' : 'Show password'} />} size="small" /></div>
               </JXBox>
             </JXBox>
 
@@ -614,9 +542,7 @@ export default function EditUserPage({ params }: { params: Promise<{ id: string 
           </JXBox>
 
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'flex-end', gap: '16px', paddingTop: '16px'}}>
-            <Link href={`/dashboard/users/${id}`} style={{ textDecoration: 'none' }}>
-              <Button variant="ghost" type="button">Cancel</Button>
-            </Link>
+            <Button href={`/dashboard/users/${id}`} variant="ghost" type="button">Cancel</Button>
             <Button 
               type="submit" 
               variant="primary" 

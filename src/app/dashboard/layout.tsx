@@ -75,6 +75,7 @@ function DashboardLayoutInner({ children }: { children: React.ReactNode }) {
 
         {/* Main Content - This is the scroll container for Lenis */}
         <main
+          id="main-content"
           ref={mainContentRef}
           className="dashboard-scroll min-h-0 min-w-0 flex-1 overflow-auto bg-[var(--background)] pb-[calc(76px+env(safe-area-inset-bottom,0px))] md:pb-0"
         >

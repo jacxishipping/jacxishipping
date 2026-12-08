@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import {
   AlertCircle,
@@ -72,6 +72,16 @@ export type LedgerComparisonTableProps = {
   onOpenDispatchExpense?: () => void;
   onOpenTransitExpense?: () => void;
 };
+
+// Clock value for date-preset filtering, refreshed every minute. Reading it
+// through a hook keeps Date.now() out of render.
+function useNow() {
+  const subscribe = (onChange: () => void) => {
+    const intervalId = window.setInterval(onChange, 60_000);
+    return () => window.clearInterval(intervalId);
+  };
+  return useSyncExternalStore(subscribe, () => Math.floor(Date.now() / 60_000) * 60_000, () => 0);
+}
 
 type SourceFilter = 'ALL' | 'COMPANY' | 'CUSTOMER';
 type TypeFilter = 'ALL' | 'DEBIT' | 'CREDIT';
@@ -195,14 +205,6 @@ export function LedgerComparisonTable({
     });
   };
 
-  const toggleAllExpanded = () => {
-    if (expandedRowIds.size === filteredTransactions.length) {
-      setExpandedRowIds(new Set());
-    } else {
-      setExpandedRowIds(new Set(filteredTransactions.map((t) => t.id)));
-    }
-  };
-
   // Selection Helpers
   const toggleRowSelected = (id: string) => {
     setSelectedRowIds((prev) => {
@@ -213,16 +215,8 @@ export function LedgerComparisonTable({
     });
   };
 
-  const toggleSelectAll = () => {
-    if (selectedRowIds.size === pagedTransactions.length) {
-      setSelectedRowIds(new Set());
-    } else {
-      setSelectedRowIds(new Set(pagedTransactions.map((t) => t.id)));
-    }
-  };
-
   // Helper: Determine if an entry is in deficit / negative margin
-  const getEntryDiscrepancy = (entry: ComparisonTransactionWithDrillDown) => {
+  const getEntryDiscrepancy = useCallback((entry: ComparisonTransactionWithDrillDown) => {
     if (entry.source === 'CUSTOMER') {
       if (!entry.linkedCompanyLedgerEntry) {
         return { isLinked: false, isDeficit: false, marginDiff: entry.amount, carrierCost: 0 };
@@ -240,14 +234,15 @@ export function LedgerComparisonTable({
       const isDeficit = entry.amount > customerRevenue;
       return { isLinked: true, isDeficit, marginDiff, customerRevenue };
     }
-  };
+  }, []);
 
   // Filtered & Sorted Transactions
+  const nowMs = useNow();
   const filteredTransactions = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    const now = new Date();
+    const now = new Date(nowMs);
 
-    return transactions
+    const filtered = transactions
       .filter((entry) => {
         // Source filter
         if (sourceFilter !== 'ALL' && entry.source !== sourceFilter) return false;
@@ -297,23 +292,32 @@ export function LedgerComparisonTable({
         }
 
         return true;
-      })
-      .sort((a, b) => {
-        if (sortOption === 'DATE_DESC') {
-          return new Date(b.transactionDate).getTime() - new Date(a.transactionDate).getTime();
-        }
-        if (sortOption === 'DATE_ASC') {
-          return new Date(a.transactionDate).getTime() - new Date(b.transactionDate).getTime();
-        }
-        if (sortOption === 'AMOUNT_DESC') {
-          return b.amount - a.amount;
-        }
-        if (sortOption === 'AMOUNT_ASC') {
-          return a.amount - b.amount;
-        }
-        return 0;
       });
-  }, [transactions, sourceFilter, typeFilter, discrepancyFilter, datePreset, searchQuery, sortOption]);
+
+    return filtered.sort((a, b) => {
+      if (sortOption === 'DATE_DESC') {
+        return new Date(b.transactionDate).getTime() - new Date(a.transactionDate).getTime();
+      }
+      if (sortOption === 'DATE_ASC') {
+        return new Date(a.transactionDate).getTime() - new Date(b.transactionDate).getTime();
+      }
+      if (sortOption === 'AMOUNT_DESC') {
+        return b.amount - a.amount;
+      }
+      if (sortOption === 'AMOUNT_ASC') {
+        return a.amount - b.amount;
+      }
+      return 0;
+    });
+  }, [transactions, sourceFilter, typeFilter, discrepancyFilter, datePreset, searchQuery, sortOption, getEntryDiscrepancy, nowMs]);
+
+  const toggleAllExpanded = () => {
+    if (expandedRowIds.size === filteredTransactions.length) {
+      setExpandedRowIds(new Set());
+    } else {
+      setExpandedRowIds(new Set(filteredTransactions.map((t) => t.id)));
+    }
+  };
 
   // Pagination
   const totalPages = pageSize === 'ALL' ? 1 : Math.ceil(filteredTransactions.length / pageSize);
@@ -322,6 +326,14 @@ export function LedgerComparisonTable({
     const start = (page - 1) * pageSize;
     return filteredTransactions.slice(start, start + pageSize);
   }, [filteredTransactions, page, pageSize]);
+
+  const toggleSelectAll = () => {
+    if (selectedRowIds.size === pagedTransactions.length) {
+      setSelectedRowIds(new Set());
+    } else {
+      setSelectedRowIds(new Set(pagedTransactions.map((t) => t.id)));
+    }
+  };
 
   // Selected Transactions for Bulk Actions
   const selectedTransactions = useMemo(
@@ -1142,7 +1154,7 @@ export function LedgerComparisonTable({
                             selectedRowIds.size === pagedTransactions.length
                           }
                           onChange={toggleSelectAll}
-                          className="h-3.5 w-3.5 rounded border-[var(--border)] text-[var(--accent-gold)] focus:ring-[var(--accent-gold)]"
+                          className="h-3.5 w-3.5 rounded border-[var(--border)] text-[var(--accent-gold-text)] focus:ring-[var(--accent-gold)]"
                           aria-label="Select all transactions on page"
                         />
                       </th>
@@ -1207,7 +1219,7 @@ export function LedgerComparisonTable({
                                   type="checkbox"
                                   checked={isSelected}
                                   onChange={() => toggleRowSelected(entry.id)}
-                                  className="h-3.5 w-3.5 rounded border-[var(--border)] text-[var(--accent-gold)] focus:ring-[var(--accent-gold)]"
+                                  className="h-3.5 w-3.5 rounded border-[var(--border)] text-[var(--accent-gold-text)] focus:ring-[var(--accent-gold)]"
                                   aria-label={`Select transaction ${entry.description}`}
                                 />
                                 <button
@@ -2200,7 +2212,7 @@ export function LedgerComparisonTable({
                           value={cand.id}
                           checked={isCandSelected}
                           onChange={() => setSelectedCounterpartId(cand.id)}
-                          className="h-4 w-4 border-[var(--border)] text-[var(--accent-gold)] focus:ring-[var(--accent-gold)]"
+                          className="h-4 w-4 border-[var(--border)] text-[var(--accent-gold-text)] focus:ring-[var(--accent-gold)]"
                         />
                         <div>
                           <p className="font-semibold text-[var(--text-primary)]">{cand.description}</p>

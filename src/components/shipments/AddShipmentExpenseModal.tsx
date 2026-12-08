@@ -91,22 +91,28 @@ export default function AddShipmentExpenseModal({
 
 	const [expenseItems, setExpenseItems] = useState([createEmptyItem()]);
 
-	// Sync pre-selected shipmentId when a different row is clicked
-	useEffect(() => {
-		setSelectedShipmentId(shipmentIdProp || singleShipmentId || '');
-	}, [shipmentIdProp, singleShipmentId]);
+	// Sync pre-selected shipmentId when a different row is clicked (adjust during render,
+	// so no effect round-trip).
+	const resolvedShipmentId = shipmentIdProp || singleShipmentId || '';
+	const [syncedShipmentId, setSyncedShipmentId] = useState(resolvedShipmentId);
+	if (syncedShipmentId !== resolvedShipmentId) {
+		setSyncedShipmentId(resolvedShipmentId);
+		setSelectedShipmentId(resolvedShipmentId);
+	}
 
-	useEffect(() => {
-		if (contextTypeProp) {
-			setSelectedContextType(contextTypeProp);
-		}
-	}, [contextTypeProp]);
+	const [syncedContextType, setSyncedContextType] = useState(contextTypeProp || '');
+	if (contextTypeProp && syncedContextType !== contextTypeProp) {
+		setSyncedContextType(contextTypeProp);
+		setSelectedContextType(contextTypeProp);
+	}
 
-	useEffect(() => {
-		if (open && isBulkMode) {
-			setExpenseItems([createEmptyItem()]);
-		}
-	}, [open, isBulkMode, createEmptyItem]);
+	// A fresh bulk row list whenever the bulk session (re)opens.
+	const bulkResetKey = open && isBulkMode ? `${open}|${isBulkMode}|${singleShipmentId}` : null;
+	const [lastBulkResetKey, setLastBulkResetKey] = useState<string | null>(bulkResetKey);
+	if (bulkResetKey !== null && lastBulkResetKey !== bulkResetKey) {
+		setLastBulkResetKey(bulkResetKey);
+		setExpenseItems([createEmptyItem()]);
+	}
 
 	const handleChange = useCallback((field: string, value: string) => {
 		setFormData((prev) => ({ ...prev, [field]: value }));
@@ -430,7 +436,7 @@ export default function AddShipmentExpenseModal({
 								<div style={{display: 'flex', alignItems: 'center', gap: '12px', marginTop: '4px'}}>
 									{item.receiptUrl ? (
 										<div style={{display: 'flex', alignItems: 'center', gap: '8px', paddingLeft: '12px', paddingRight: '12px', paddingTop: '6px', paddingBottom: '6px', border: '1px solid var(--border)', borderRadius: '12px', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.08)'}}>
-											<Paperclip className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
+											<Paperclip className="w-3.5 h-3.5 text-[var(--accent-gold-text)]" />
 											<span className="text-xs truncate max-w-[200px] text-[var(--text-primary)]">{item.receiptName || 'Attached Receipt'}</span>
 											<button
 												type="button"
@@ -444,7 +450,7 @@ export default function AddShipmentExpenseModal({
 											</button>
 										</div>
 									) : (
-										<label className="inline-flex items-center gap-1.5 px-3 py-1 border border-dashed border-[var(--border)] rounded text-xs text-[var(--text-secondary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] cursor-pointer transition-colors">
+										<label className="inline-flex items-center gap-1.5 px-3 py-1 border border-dashed border-[var(--border)] rounded text-xs text-[var(--text-secondary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold-text)] cursor-pointer transition-colors">
 											<Paperclip className="w-3.5 h-3.5" />
 											<span>Attach Receipt (PDF/Image)</span>
 											<input
@@ -533,7 +539,7 @@ export default function AddShipmentExpenseModal({
 							{formData.receiptUrl ? (
 								<div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px', border: '1px solid rgba(var(--accent-gold-rgb), 0.35)', borderRadius: '12px', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.08)'}}>
 									<div style={{display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0}}>
-										<Paperclip className="w-4 h-4 text-[var(--accent-gold)] shrink-0" />
+										<Paperclip className="w-4 h-4 text-[var(--accent-gold-text)] shrink-0" />
 										<div style={{fontSize: '0.8125rem', fontWeight: 500, color: 'var(--text-primary)'}} className="truncate">
 											{formData.receiptName || 'Receipt Document Attached'}
 										</div>

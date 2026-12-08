@@ -102,13 +102,10 @@ export default function ShipmentQuickPeek({
   const [notificationPayload, setNotificationPayload] = useState<CustomerNotificationPayload | null>(null);
 
   useEffect(() => {
-    if (!open || !shipmentId) {
-      setShipment(null);
-      return;
-    }
+    if (!open || !shipmentId) return;
 
     let cancelled = false;
-    setLoading(true);
+    const timer = setTimeout(() => setLoading(true), 0);
 
     async function fetchDetails() {
       try {
@@ -129,16 +126,22 @@ export default function ShipmentQuickPeek({
 
     return () => {
       cancelled = true;
+      clearTimeout(timer);
     };
   }, [open, shipmentId]);
 
-  const vehicleTitle = shipment
-    ? [shipment.vehicleYear, shipment.vehicleMake, shipment.vehicleModel].filter(Boolean).join(' ') || 'Vehicle Shipment'
+  // Hide data from a previous shipment as soon as the peek target changes,
+  // without needing an effect to reset state.
+  const visibleShipment = shipment && shipment.id === shipmentId ? shipment : null;
+
+  const vehicleTitle = visibleShipment
+    ? [visibleShipment.vehicleYear, visibleShipment.vehicleMake, visibleShipment.vehicleModel].filter(Boolean).join(' ') || 'Vehicle Shipment'
     : 'Shipment Details';
 
-  const remainingBalance = shipment ? Math.max(0, (shipment.price || 0) - (shipment.paidAmount || 0)) : 0;
+  const remainingBalance = visibleShipment ? Math.max(0, (visibleShipment.price || 0) - (visibleShipment.paidAmount || 0)) : 0;
 
   const handleOpenWhatsAppStudio = () => {
+    const shipment = visibleShipment;
     if (!shipment) return;
     setNotificationPayload({
       shipmentId: shipment.id,
@@ -167,29 +170,29 @@ export default function ShipmentQuickPeek({
         onClose={onClose}
         size="lg"
         title={
-          shipment ? (
+          visibleShipment ? (
             <div style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
               <span className="font-bold tracking-tight text-base sm:text-lg">
                 {vehicleTitle}
               </span>
             </div>
           ) : (
-            'Shipment Details'
+            'visibleShipment Details'
           )
         }
         description={
-          shipment?.vehicleVIN ? (
+          visibleShipment?.vehicleVIN ? (
             <div style={{display: 'flex', alignItems: 'center', gap: '8px', marginTop: '2px'}}>
               <span className="font-mono text-xs text-gray-500 font-semibold">
-                VIN: {shipment.vehicleVIN}
+                VIN: {visibleShipment.vehicleVIN}
               </span>
-              <CopyButton value={shipment.vehicleVIN} label="VIN" />
+              <CopyButton value={visibleShipment.vehicleVIN} label="VIN" />
             </div>
           ) : undefined
         }
-        badge={shipment ? <StatusBadge status={shipment.status} /> : undefined}
+        badge={visibleShipment ? <StatusBadge status={visibleShipment.status} /> : undefined}
         actions={
-          shipment && (
+          visibleShipment && (
             <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: '8px', flexWrap: 'wrap'}}>
               <Button variant="outline" size="sm" onClick={onClose}>
                 Close
@@ -208,8 +211,8 @@ export default function ShipmentQuickPeek({
                   size="sm"
                   onClick={() =>
                     openUniversalShipmentExport({
-                      shipmentIds: [shipment.id],
-                      title: `Export Shipment (${shipment.vehicleVIN || shipment.id})`,
+                      shipmentIds: [visibleShipment.id],
+                      title: `Export visibleShipment (${visibleShipment.vehicleVIN || visibleShipment.id})`,
                     })
                   }
                   icon={<Download className="w-4 h-4 text-emerald-500" />}
@@ -217,15 +220,15 @@ export default function ShipmentQuickPeek({
                   Export
                 </Button>
                 <Button
-                  href={`/tracking?vin=${encodeURIComponent(shipment.vehicleVIN && shipment.vehicleVIN !== '-' ? shipment.vehicleVIN : shipment.id)}`}
+                  href={`/tracking?vin=${encodeURIComponent(visibleShipment.vehicleVIN && visibleShipment.vehicleVIN !== '-' ? visibleShipment.vehicleVIN : visibleShipment.id)}`}
                   variant="outline"
                   size="sm"
-                  icon={<Ship className="w-4 h-4 text-[var(--accent-gold)]" />}
+                  icon={<Ship className="w-4 h-4 text-[var(--accent-gold-text)]" />}
                 >
                   Live Tracking
                 </Button>
                 <Button
-                  href={`/dashboard/shipments/${shipment.id}`}
+                  href={`/dashboard/shipments/${visibleShipment.id}`}
                   onClick={onClose}
                   variant="primary"
                   size="sm"
@@ -244,7 +247,7 @@ export default function ShipmentQuickPeek({
             <Skeleton variant="rounded" height={120} />
             <Skeleton variant="rounded" height={160} />
           </div>
-        ) : shipment ? (
+        ) : visibleShipment ? (
           <div style={{display: 'flex', flexDirection: 'column', gap: '20px'}}>
             {/* Milestone Progression */}
             <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background, #F9FAFB)', border: '1px solid var(--border, #E5E7EB)'}}>
@@ -253,7 +256,7 @@ export default function ShipmentQuickPeek({
               </span>
               <MilestoneStepper
                 steps={SHIPMENT_STEPS}
-                currentStepId={shipment.status}
+                currentStepId={visibleShipment.status}
                 orientation="horizontal"
               />
             </div>
@@ -279,7 +282,7 @@ export default function ShipmentQuickPeek({
                   </button>
                 </div>
                 <p style={{whiteSpace: 'nowrap', fontWeight: 700, fontSize: '0.9375rem', color: 'var(--text-primary, #111827)'}} className="truncate">
-                  {shipment.user?.name || shipment.user?.email || 'Direct / Unassigned'}
+                  {visibleShipment.user?.name || visibleShipment.user?.email || 'Direct / Unassigned'}
                 </p>
               </div>
 
@@ -291,47 +294,47 @@ export default function ShipmentQuickPeek({
                     Container
                   </span>
                 </div>
-                {shipment.container ? (
+                {visibleShipment.container ? (
                   <>
                     <Link
-                      href={`/dashboard/containers/${shipment.container.id}`}
+                      href={`/dashboard/containers/${visibleShipment.container.id}`}
                       onClick={onClose}
                       style={{ textDecoration: 'none' }}
                     >
                       <span className="font-mono font-bold text-sm text-[var(--accent-gold-text,#8D7A1F)] hover:underline block truncate">
-                        {shipment.container.containerNumber}
+                        {visibleShipment.container.containerNumber}
                       </span>
                     </Link>
-                    {shipment.container.destinationPort && (
-                      <p style={{whiteSpace: 'nowrap', fontSize: '0.72rem', color: 'var(--text-secondary, #6B7280)', marginTop: '2px'}} className="truncate">
-                        {shipment.container.destinationPort}
+                    {visibleShipment.container.destinationPort && (
+                      <p style={{whiteSpace: 'nowrap', fontSize: '0.75rem', color: 'var(--text-secondary, #6B7280)', marginTop: '2px'}} className="truncate">
+                        {visibleShipment.container.destinationPort}
                       </p>
                     )}
-                    {shipment.container.estimatedArrival && (
-                      <p style={{whiteSpace: 'nowrap', fontSize: '0.68rem', color: 'var(--text-secondary, #6B7280)'}} className="truncate">
-                        ETA: {new Date(shipment.container.estimatedArrival).toLocaleDateString()}
+                    {visibleShipment.container.estimatedArrival && (
+                      <p style={{whiteSpace: 'nowrap', fontSize: '0.625rem', color: 'var(--text-secondary, #6B7280)'}} className="truncate">
+                        ETA: {new Date(visibleShipment.container.estimatedArrival).toLocaleDateString()}
                       </p>
                     )}
                   </>
-                ) : shipment.transit ? (
+                ) : visibleShipment.transit ? (
                   <>
                     <Link
-                      href={`/dashboard/transits/${shipment.transit.id}`}
+                      href={`/dashboard/transits/${visibleShipment.transit.id}`}
                       onClick={onClose}
                       style={{ textDecoration: 'none' }}
                     >
                       <span className="font-mono font-bold text-sm text-[var(--accent-gold-text,#8D7A1F)] hover:underline block truncate">
-                        Transit {shipment.transit.referenceNumber}
+                        Transit {visibleShipment.transit.referenceNumber}
                       </span>
                     </Link>
-                    {shipment.transit.currentEvent ? (
-                      <p style={{whiteSpace: 'nowrap', fontSize: '0.72rem', color: 'rgb(99, 102, 241)', fontWeight: 600, marginTop: '2px'}} className="truncate">
-                        Event: {shipment.transit.currentEvent.status}
-                        {shipment.transit.currentEvent.location ? ` (${shipment.transit.currentEvent.location})` : ''}
+                    {visibleShipment.transit.currentEvent ? (
+                      <p style={{whiteSpace: 'nowrap', fontSize: '0.75rem', color: 'rgb(99, 102, 241)', fontWeight: 600, marginTop: '2px'}} className="truncate">
+                        Event: {visibleShipment.transit.currentEvent.status}
+                        {visibleShipment.transit.currentEvent.location ? ` (${visibleShipment.transit.currentEvent.location})` : ''}
                       </p>
                     ) : (
-                      <p style={{whiteSpace: 'nowrap', fontSize: '0.72rem', color: 'var(--text-secondary, #6B7280)', marginTop: '2px'}} className="truncate">
-                        Status: {shipment.transit.status}
+                      <p style={{whiteSpace: 'nowrap', fontSize: '0.75rem', color: 'var(--text-secondary, #6B7280)', marginTop: '2px'}} className="truncate">
+                        Status: {visibleShipment.transit.status}
                       </p>
                     )}
                   </>
@@ -351,7 +354,7 @@ export default function ShipmentQuickPeek({
                   </span>
                 </div>
                 <p style={{fontWeight: 700, fontSize: '0.9375rem', color: 'var(--text-primary, #111827)'}}>
-                  {formatCurrency(shipment.price || 0)}
+                  {formatCurrency(visibleShipment.price || 0)}
                 </p>
               </div>
 
@@ -364,13 +367,13 @@ export default function ShipmentQuickPeek({
                   </span>
                 </div>
                 <div style={{marginTop: '2px'}}>
-                  <StatusBadge status={shipment.paymentStatus || 'PENDING'} size="sm" />
+                  <StatusBadge status={visibleShipment.paymentStatus || 'PENDING'} size="sm" />
                 </div>
               </div>
             </div>
 
             {/* Vehicle Metadata Box */}
-            <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--panel-bg, #FFFFFF)', border: '1px solid var(--border, #E5E7EB)', display: 'flex', flexDirection: 'column', gap: '12px'}}>
+            <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--panel, #FFFFFF)', border: '1px solid var(--border, #E5E7EB)', display: 'flex', flexDirection: 'column', gap: '12px'}}>
               <p style={{fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text-secondary, #6B7280)', textTransform: 'uppercase', letterSpacing: '0.05em'}}>
                 Vehicle Specifications
               </p>
@@ -378,16 +381,16 @@ export default function ShipmentQuickPeek({
               <div style={{display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px'}}>
                 <div>
                   <span className="text-xs text-gray-500 block">Color</span>
-                  <span className="text-sm font-semibold text-gray-900">{shipment.vehicleColor || 'Standard'}</span>
+                  <span className="text-sm font-semibold text-gray-900">{visibleShipment.vehicleColor || 'Standard'}</span>
                 </div>
                 <div>
                   <span className="text-xs text-gray-500 block">Lot Number</span>
-                  <span className="font-mono text-sm font-semibold text-gray-900">{shipment.lotNumber || 'N/A'}</span>
+                  <span className="font-mono text-sm font-semibold text-gray-900">{visibleShipment.lotNumber || 'N/A'}</span>
                 </div>
                 <div>
                   <span className="text-xs text-gray-500 block">Booking Date</span>
                   <span className="text-sm font-semibold text-gray-900">
-                    {shipment.createdAt ? new Date(shipment.createdAt).toLocaleDateString() : 'N/A'}
+                    {visibleShipment.createdAt ? new Date(visibleShipment.createdAt).toLocaleDateString() : 'N/A'}
                   </span>
                 </div>
                 <div>

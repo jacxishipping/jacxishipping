@@ -136,7 +136,9 @@ export function LiveSeaRouteMap({
 }: LiveSeaRouteMapProps) {
   // Scrubber & Playback state
   const [isLiveAIS, setIsLiveAIS] = useState(true);
-  const [scrubberProgress, setScrubberProgress] = useState(currentProgressPct);
+  // Manual scrub, playback and historical positions override the live
+  // progress; while live, the progress comes straight from the parent prop.
+  const [scrubberOverride, setScrubberOverride] = useState<number | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [playbackSpeed, setPlaybackSpeed] = useState<1 | 2 | 5>(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
@@ -144,12 +146,16 @@ export function LiveSeaRouteMap({
   const [centerTarget, setCenterTarget] = useState<[number, number] | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Sync scrubber if live progress updates from parent
-  useEffect(() => {
-    if (isLiveAIS) {
-      setScrubberProgress(currentProgressPct);
-    }
-  }, [currentProgressPct, isLiveAIS]);
+  const scrubberProgress = isLiveAIS ? currentProgressPct : scrubberOverride ?? currentProgressPct;
+  const setScrubberProgress = useCallback(
+    (value: number | ((prev: number) => number)) => {
+      setIsLiveAIS(false);
+      setScrubberOverride((prev) =>
+        typeof value === 'function' ? value(prev ?? currentProgressPct) : value
+      );
+    },
+    [currentProgressPct]
+  );
 
   // Compute Maritime Route & Waypoints based on scrubber progress
   const routeAnalysis = useMemo<SeaRouteAnalysis>(() => {
@@ -176,9 +182,12 @@ export function LiveSeaRouteMap({
   // Fetch real AIS data when provider is not simulated
   useEffect(() => {
     if (selectedAISProvider === 'simulated') {
-      setRealAISPosition(null);
-      setAisProviderStatus('idle');
-      return;
+      // Defer clearing so the effect never sets state synchronously.
+      const clear = setTimeout(() => {
+        setRealAISPosition(null);
+        setAisProviderStatus('idle');
+      }, 0);
+      return () => clearTimeout(clear);
     }
 
     let mounted = true;
@@ -290,21 +299,15 @@ export function LiveSeaRouteMap({
           return historicalPositions.length - 1;
         }
         setHistoricalPlaybackDate(historicalPositions[Math.min(next, historicalPositions.length - 1)]?.timestamp || new Date());
+        // Keep the scrubber in step with the playback position.
+        setScrubberProgress((next / (historicalPositions.length - 1)) * 100);
         return next;
       });
     };
 
     const interval = window.setInterval(animate, 200);
     return () => window.clearInterval(interval);
-  }, [isHistoricalPlayback, historicalPositions.length, playbackSpeed]);
-
-  // Sync scrubber with historical playback position
-  useEffect(() => {
-    if (isHistoricalPlayback && historicalPositions.length > 1) {
-      const progress = (historicalPlaybackIndex / (historicalPositions.length - 1)) * 100;
-      setScrubberProgress(progress);
-    }
-  }, [isHistoricalPlayback, historicalPlaybackIndex, historicalPositions.length]);
+  }, [isHistoricalPlayback, historicalPositions, playbackSpeed, setScrubberProgress]);
 
   // Stop historical playback
   const stopHistoricalPlayback = useCallback(() => {
@@ -312,8 +315,8 @@ export function LiveSeaRouteMap({
     setHistoricalPositions([]);
     setHistoricalPlaybackIndex(0);
     setIsLiveAIS(true);
-    setScrubberProgress(currentProgressPct);
-  }, [currentProgressPct]);
+    setScrubberOverride(null);
+  }, []);
 
   // Live ETA countdown timer ticking every second
   const [timeRemaining, setTimeRemaining] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
@@ -352,7 +355,7 @@ export function LiveSeaRouteMap({
     }, 100);
 
     return () => clearInterval(interval);
-  }, [isPlaying, playbackSpeed]);
+  }, [isPlaying, playbackSpeed, setScrubberProgress]);
 
   // Split dense route coordinates into Traveled vs Remaining
   const { traveledCoords, remainingCoords } = useMemo(() => {
@@ -524,7 +527,7 @@ export function LiveSeaRouteMap({
       <div 
         className="relative z-10 flex flex-wrap items-center justify-between gap-3 p-4 backdrop-blur-md border-b"
         style={{
-          backgroundColor: 'var(--surface)',
+          backgroundColor: 'var(--panel)',
           borderColor: 'var(--border)',
         }}
       >
@@ -546,10 +549,10 @@ export function LiveSeaRouteMap({
                   {telemetry.flag.emoji}
                 </span>
               </h3>
-              <span className="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-[var(--surface-subtle)] border border-[var(--border)] text-cyan-600 dark:text-cyan-400">
+              <span className="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-[var(--background)] border border-[var(--border)] text-cyan-600 dark:text-cyan-400">
                 {telemetry.imoNumber}
               </span>
-              <span className="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-[var(--surface-subtle)] text-[var(--text-secondary)] border border-[var(--border)]">
+              <span className="px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded bg-[var(--background)] text-[var(--text-secondary)] border border-[var(--border)]">
                 {voyageNumber}
               </span>
             </div>
@@ -576,7 +579,7 @@ export function LiveSeaRouteMap({
         <div className="flex items-center gap-4 flex-wrap">
           {/* Fleet Container Switcher (if list provided) */}
           {containersList && containersList.length > 0 && onSelectContainer && (
-            <div className="hidden md:flex items-center gap-2 bg-[var(--surface-subtle)] px-3 py-1.5 rounded-xl border border-[var(--border)]">
+            <div className="hidden md:flex items-center gap-2 bg-[var(--background)] px-3 py-1.5 rounded-xl border border-[var(--border)]">
               <Navigation className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
               <select
                 value={selectedContainerId || containersList.find(c => c.containerNumber === containerNumber)?.id || ''}
@@ -584,7 +587,7 @@ export function LiveSeaRouteMap({
                 className="bg-transparent text-xs font-mono font-bold text-[var(--text-primary)] outline-none cursor-pointer pr-1 py-0.5"
               >
                 {containersList.map((c) => (
-                  <option key={c.id} value={c.id} className="bg-[var(--surface)] text-[var(--text-primary)] font-mono">
+                  <option key={c.id} value={c.id} className="bg-[var(--panel)] text-[var(--text-primary)] font-mono">
                     {c.containerNumber} — {c.progress}% ({c.destinationPort || 'In Transit'})
                   </option>
                 ))}
@@ -593,7 +596,7 @@ export function LiveSeaRouteMap({
           )}
 
           {/* AIS Provider Selector */}
-          <div className="hidden md:flex items-center gap-1.5 bg-[var(--surface-subtle)] px-2.5 py-1.5 rounded-xl border border-[var(--border)]">
+          <div className="hidden md:flex items-center gap-1.5 bg-[var(--background)] px-2.5 py-1.5 rounded-xl border border-[var(--border)]">
             <Radio className={`w-3 h-3 shrink-0 ${aisProviderStatus === 'active' ? 'text-emerald-500 animate-pulse' : 'text-[var(--text-secondary)]'}`} />
             <select
               value={selectedAISProvider}
@@ -601,10 +604,10 @@ export function LiveSeaRouteMap({
               className="bg-transparent text-[10px] font-mono font-bold text-[var(--text-primary)] outline-none cursor-pointer pr-1 py-0.5"
               title="AIS Data Source"
             >
-              <option value="simulated" className="bg-[var(--surface)] text-[var(--text-primary)]">Simulated AIS</option>
-              <option value="marinetraffic" className="bg-[var(--surface)] text-[var(--text-primary)]">MarineTraffic</option>
-              <option value="vesselfinder" className="bg-[var(--surface)] text-[var(--text-primary)]">VesselFinder</option>
-              <option value="aishub" className="bg-[var(--surface)] text-[var(--text-primary)]">AISHub</option>
+              <option value="simulated" className="bg-[var(--panel)] text-[var(--text-primary)]">Simulated AIS</option>
+              <option value="marinetraffic" className="bg-[var(--panel)] text-[var(--text-primary)]">MarineTraffic</option>
+              <option value="vesselfinder" className="bg-[var(--panel)] text-[var(--text-primary)]">VesselFinder</option>
+              <option value="aishub" className="bg-[var(--panel)] text-[var(--text-primary)]">AISHub</option>
             </select>
             {aisProviderStatus === 'loading' && (
               <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" title="Connecting..." />
@@ -648,12 +651,12 @@ export function LiveSeaRouteMap({
           </div>
 
           {/* Map Controls Group */}
-          <div className="flex items-center gap-1.5 bg-[var(--surface-subtle)] p-1 rounded-xl border border-[var(--border)]">
+          <div className="flex items-center gap-1.5 bg-[var(--background)] p-1 rounded-xl border border-[var(--border)]">
             {/* Center on vessel button */}
             <button
               type="button"
               onClick={handleCenterOnVessel}
-              className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-cyan-600 dark:hover:text-cyan-400 hover:bg-[var(--surface-hover)] transition-colors"
+              className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-cyan-600 dark:hover:text-cyan-400 hover:bg-[var(--border)] transition-colors"
               title="Center Map on Vessel"
             >
               <Crosshair className="w-4 h-4" />
@@ -666,7 +669,7 @@ export function LiveSeaRouteMap({
               className={`p-1.5 rounded-lg transition-colors ${
                 showWeatherOverlay
                   ? 'text-cyan-600 dark:text-cyan-400 bg-cyan-500/10'
-                  : 'text-[var(--text-secondary)] hover:text-cyan-600 dark:hover:text-cyan-400 hover:bg-[var(--surface-hover)]'
+                  : 'text-[var(--text-secondary)] hover:text-cyan-600 dark:hover:text-cyan-400 hover:bg-[var(--border)]'
               }`}
               title={showWeatherOverlay ? 'Hide Weather Overlay' : 'Show Weather Overlay'}
             >
@@ -680,7 +683,7 @@ export function LiveSeaRouteMap({
               className={`p-1.5 rounded-lg transition-colors ${
                 isHistoricalPlayback
                   ? 'text-amber-600 dark:text-amber-400 bg-amber-500/10'
-                  : 'text-[var(--text-secondary)] hover:text-amber-600 dark:hover:text-amber-400 hover:bg-[var(--surface-hover)]'
+                  : 'text-[var(--text-secondary)] hover:text-amber-600 dark:hover:text-amber-400 hover:bg-[var(--border)]'
               }`}
               title={isHistoricalPlayback ? 'Stop Historical Playback' : 'Start Historical Track Playback'}
             >
@@ -696,7 +699,7 @@ export function LiveSeaRouteMap({
                   prev === 'satellite' ? 'nautical-dark' : 'ocean-light'
                 );
               }}
-              className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-cyan-600 dark:hover:text-cyan-400 hover:bg-[var(--surface-hover)] transition-colors"
+              className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-cyan-600 dark:hover:text-cyan-400 hover:bg-[var(--border)] transition-colors"
               title={`Switch Map Theme (Current: ${mapTheme})`}
             >
               <Layers className="w-4 h-4" />
@@ -706,7 +709,7 @@ export function LiveSeaRouteMap({
             <button
               type="button"
               onClick={toggleFullscreen}
-              className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-cyan-600 dark:hover:text-cyan-400 hover:bg-[var(--surface-hover)] transition-colors"
+              className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-cyan-600 dark:hover:text-cyan-400 hover:bg-[var(--border)] transition-colors"
               title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
             >
               {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
@@ -1096,7 +1099,7 @@ export function LiveSeaRouteMap({
           <div 
             className="backdrop-blur-md border px-3 py-2 rounded-xl text-xs shadow-lg max-w-[280px]"
             style={{
-              backgroundColor: 'var(--surface)',
+              backgroundColor: 'var(--panel)',
               borderColor: 'var(--border)',
               color: 'var(--text-primary)',
             }}
@@ -1181,7 +1184,7 @@ export function LiveSeaRouteMap({
       <div 
         className="relative z-10 p-4 backdrop-blur-md border-t space-y-3"
         style={{
-          backgroundColor: 'var(--surface)',
+          backgroundColor: 'var(--panel)',
           borderColor: 'var(--border)',
           color: 'var(--text-primary)',
         }}
@@ -1202,7 +1205,7 @@ export function LiveSeaRouteMap({
           <button
             type="button"
             onClick={() => setPlaybackSpeed(s => (s === 1 ? 2 : s === 2 ? 5 : 1))}
-            className="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-cyan-600 dark:text-cyan-300 border border-[var(--border)] shrink-0"
+            className="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-[var(--background)] hover:bg-[var(--border)] text-cyan-600 dark:text-cyan-300 border border-[var(--border)] shrink-0"
             title="Simulation Speed"
           >
             {playbackSpeed}x
@@ -1233,7 +1236,7 @@ export function LiveSeaRouteMap({
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0 ${
               isLiveAIS
                 ? 'bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400'
-                : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--text-secondary)] border border-[var(--border)]'
+                : 'bg-[var(--background)] hover:bg-[var(--border)] text-[var(--text-secondary)] border border-[var(--border)]'
             }`}
           >
             <Radio className={`w-3.5 h-3.5 ${isLiveAIS ? 'animate-pulse' : ''}`} />

@@ -135,7 +135,10 @@ export default function UsersPage() {
 		if (status === 'loading') return;
 		const role = session?.user?.role;
 		if (!session || !hasPermission(role, 'users:manage')) return;
-		fetchUsers(currentPage);
+		const load = async () => {
+			await fetchUsers(currentPage);
+		};
+		void load();
 	}, [session, status, router, currentPage, fetchUsers]);
 
 	const handleSearch = (filters: SearchFilters) => {
@@ -178,7 +181,7 @@ export default function UsersPage() {
 		return `${maskedName}@${domain}`;
 	};
 
-	const handleDeleteUser = async (user: UserData) => {
+	const handleDeleteUser = useCallback(async (user: UserData) => {
 		const confirmed = await confirmAction({
 			title: 'Delete User Account',
 			message: `Delete internal user "${user.name || user.email}"? This action cannot be undone.`,
@@ -204,7 +207,7 @@ export default function UsersPage() {
 		} finally {
 			setLoading(false);
 		}
-	};
+	}, [confirmAction, currentPage, users.length, fetchUsers, searchFilters.query]);
 
 	const userColumns = useMemo<Column<UserData>[]>(() => [
 		{
@@ -213,7 +216,7 @@ export default function UsersPage() {
 			sortable: true,
 			render: (_, row) => (
 				<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '12px'}}>
-					<JXBox padding="none" border={false} style={{width: '32px', height: '32px', borderRadius: '50%', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.15)', color: 'var(--accent-gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600, fontSize: '0.8rem'}}>
+					<JXBox padding="none" border={false} style={{width: '32px', height: '32px', borderRadius: '50%', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.15)', color: 'var(--accent-gold)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600, fontSize: '0.8125rem'}}>
 						{(row.name || row.email || 'U')[0].toUpperCase()}
 					</JXBox>
 					<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
@@ -248,7 +251,7 @@ export default function UsersPage() {
 			sortable: true,
 			render: (_, row) => (
 				<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-					<p className="text-sm leading-relaxed" style={{fontSize: '0.85rem', color: 'var(--text-primary)'}}>
+					<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', color: 'var(--text-primary)'}}>
 						{showEmailsFor.has(row.id) ? row.email : maskEmail(row.email)}
 					</p>
 					<Tooltip title={showEmailsFor.has(row.id) ? 'Hide email' : 'Show email'} arrow={false}>
@@ -285,7 +288,7 @@ export default function UsersPage() {
 			header: 'Joined',
 			sortable: true,
 			render: (_, row) => (
-				<p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)'}}>
+				<p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>
 					{row.createdAt ? new Date(row.createdAt).toLocaleDateString() : '—'}
 				</p>
 			),
@@ -296,24 +299,20 @@ export default function UsersPage() {
 			align: 'right',
 			render: (_, row) => (
 				<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '6px', justifyContent: 'flex-end', flexWrap: 'nowrap', whiteSpace: 'nowrap'}} onClick={(e) => e.stopPropagation()}>
-					<Link href={`/dashboard/users/${row.id}`} style={{ textDecoration: 'none' }}>
-						<Button
+					<Button href={`/dashboard/users/${row.id}`}
 							variant="outline"
 							size="sm"
 							icon={<Eye className="w-3.5 h-3.5" />}
 						>
 							View
 						</Button>
-					</Link>
-					<Link href={`/dashboard/users/${row.id}/edit`} style={{ textDecoration: 'none' }}>
-						<Button
+					<Button href={`/dashboard/users/${row.id}/edit`}
 							variant="outline"
 							size="sm"
 							icon={<Pencil className="w-3.5 h-3.5" />}
 						>
 							Edit
 						</Button>
-					</Link>
 					<Button
 						variant="outline"
 						size="sm"
@@ -326,7 +325,7 @@ export default function UsersPage() {
 				</JXBox>
 			),
 		},
-	], [showEmailsFor, copiedEmail]);
+	], [showEmailsFor, copiedEmail, handleDeleteUser]);
 
 	const totalPages = Math.max(1, Math.ceil(totalUsers / PAGE_SIZE));
 	const paginatedUsers = users;
@@ -354,11 +353,9 @@ export default function UsersPage() {
 					{ label: 'On page', value: users.length },
 				]}
 				actions={
-					<Link href="/dashboard/users/new?accountType=user" style={{ textDecoration: 'none' }}>
-						<Button variant="primary" icon={<UserPlus className="w-4 h-4" />}>
+					<Button href="/dashboard/users/new?accountType=user" variant="primary" icon={<UserPlus className="w-4 h-4" />}>
 							Create Internal User
 						</Button>
-					</Link>
 				}
 			/>
 
@@ -391,11 +388,9 @@ export default function UsersPage() {
 					<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, minHeight: '240px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '8px'}}>
 						<User style={{ width: 48, height: 48, color: 'var(--text-secondary)', opacity: 0.5 }} />
 						<p className="text-sm leading-relaxed" style={{color: 'var(--text-secondary)'}}>No internal users found</p>
-						<Link href="/dashboard/users/new?accountType=user" style={{ textDecoration: 'none' }}>
-							<Button variant="primary" size="sm" icon={<UserPlus className="w-4 h-4" />}>
+						<Button href="/dashboard/users/new?accountType=user" variant="primary" size="sm" icon={<UserPlus className="w-4 h-4" />}>
 								Create Internal User
 							</Button>
-						</Link>
 					</JXBox>
 				) : (
 					<>

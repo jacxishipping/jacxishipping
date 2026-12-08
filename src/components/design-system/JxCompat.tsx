@@ -44,7 +44,7 @@ export type JXAvatarProps = {
   className?: string;
 };
 
-export function JXAvatar({ name = 'User', src, shape = 'circle', size = 'md', className = '' }: JXAvatarProps) {
+export function JXAvatar({ name = 'User', src, shape = 'circle', size = 'md', gradientClass = '', className = '' }: JXAvatarProps) {
   const initial = name.trim().charAt(0).toUpperCase() || 'U';
   const sizeClass = size === 'sm' ? 'h-8 w-8 text-[12px]' : size === 'lg' ? 'h-20 w-20 text-[20px]' : 'h-10 w-10 text-[14px]';
   const shapeClass = shape === 'circle' ? 'rounded-full' : 'rounded-lg';
@@ -53,7 +53,10 @@ export function JXAvatar({ name = 'User', src, shape = 'circle', size = 'md', cl
     // eslint-disable-next-line @next/next/no-img-element
     <img src={src} alt={name} className={`object-cover ${sizeClass} ${shapeClass} ${className}`} />
   ) : (
-    <span className={`inline-flex shrink-0 items-center justify-center bg-[var(--surface-subtle)] font-semibold text-[var(--text-primary)] ${sizeClass} ${shapeClass} ${className}`} aria-label={name}>
+    <span
+      className={`inline-flex shrink-0 items-center justify-center font-semibold ${gradientClass ? `bg-gradient-to-br ${gradientClass} text-[var(--accent-gold-foreground)]` : 'bg-[var(--background)] text-[var(--text-primary)]'} ${sizeClass} ${shapeClass} ${className}`}
+      aria-label={name}
+    >
       {initial}
     </span>
   );
@@ -70,10 +73,54 @@ export type JXButtonProps = ComponentPropsWithoutRef<'button'> & {
   endIcon?: ReactNode;
 };
 
+const JX_BUTTON_VARIANTS: Record<NonNullable<JXButtonProps['variant']>, string> = {
+  contained: 'border-transparent',
+  solid: 'border-transparent',
+  outlined: 'bg-transparent',
+  outline: 'bg-transparent',
+  text: 'border-transparent bg-transparent',
+  soft: '',
+  glass: 'bg-[rgba(var(--panel-rgb),0.72)] backdrop-blur-[12px]',
+};
+
+const JX_BUTTON_TONES: Record<NonNullable<JXButtonProps['tone']>, { solid: string; outline: string; soft: string }> = {
+  primary: {
+    solid: 'bg-[var(--accent-gold)] text-[var(--accent-gold-foreground)]',
+    outline: 'border-[var(--accent-gold)] text-[var(--accent-gold-text)]',
+    soft: 'border-[rgba(var(--accent-gold-rgb),0.35)] bg-[rgba(var(--accent-gold-rgb),0.12)] text-[var(--accent-gold-text)]',
+  },
+  secondary: {
+    solid: 'bg-[var(--text-primary)] text-[var(--panel)]',
+    outline: 'border-[var(--border)] text-[var(--text-primary)]',
+    soft: 'border-[var(--border)] bg-[var(--background)] text-[var(--text-secondary)]',
+  },
+  success: {
+    solid: 'bg-[var(--success)] text-white',
+    outline: 'border-[var(--success)] text-[var(--success-dark)]',
+    soft: 'border-[rgba(var(--success-rgb),0.28)] bg-[rgba(var(--success-rgb),0.08)] text-[var(--success-dark)]',
+  },
+  warning: {
+    solid: 'bg-[var(--warning)] text-[var(--text-primary)]',
+    outline: 'border-[var(--warning)] text-[var(--warning-dark)]',
+    soft: 'border-[rgba(var(--warning-rgb),0.28)] bg-[rgba(var(--warning-rgb),0.08)] text-[var(--warning-dark)]',
+  },
+  danger: {
+    solid: 'bg-[var(--error)] text-white',
+    outline: 'border-[var(--error)] text-[var(--error-dark)]',
+    soft: 'border-[rgba(var(--error-rgb),0.28)] bg-[rgba(var(--error-rgb),0.08)] text-[var(--error-dark)]',
+  },
+  neutral: {
+    solid: 'bg-[var(--background)] text-[var(--text-primary)]',
+    outline: 'border-[var(--border)] text-[var(--text-secondary)]',
+    soft: 'border-[var(--border)] bg-[var(--background)] text-[var(--text-secondary)]',
+  },
+};
+
 export function JXButton({
   variant = 'contained',
+  tone = 'primary',
   size = 'md',
-  spring,
+  spring: _spring,
   loading,
   fullWidth,
   startIcon,
@@ -84,11 +131,20 @@ export function JXButton({
   ...props
 }: JXButtonProps) {
   const sizeClass = size === 'sm' ? 'h-8 px-3 text-xs' : size === 'lg' ? 'h-12 px-5 text-base' : 'h-10 px-4 text-sm';
+  const toneSet = JX_BUTTON_TONES[tone];
+  const toneClass =
+    variant === 'outlined' || variant === 'outline'
+      ? toneSet.outline
+      : variant === 'text' || variant === 'glass'
+        ? `border-transparent ${toneSet.outline.replace(/^border-\S+\s*/, '')}`
+        : variant === 'soft'
+          ? toneSet.soft
+          : toneSet.solid;
   return (
     <button
       {...props}
       disabled={disabled || loading}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg border font-semibold shadow-none transition-colors ${sizeClass} ${fullWidth ? 'w-full' : ''} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg border font-semibold shadow-none transition-colors ${JX_BUTTON_VARIANTS[variant]} ${toneClass} ${sizeClass} ${fullWidth ? 'w-full' : ''} ${className}`}
     >
       {startIcon}
       {loading ? 'Loading...' : children}
@@ -116,7 +172,7 @@ export function JXChip({ label, tone = 'neutral', className = '' }: JXChipProps)
         ? 'border-[rgba(var(--error-rgb),0.28)] bg-[rgba(var(--error-rgb),0.08)] text-[var(--error-dark)]'
         : tone === 'info'
           ? 'border-[rgba(var(--info-rgb),0.28)] bg-[rgba(var(--info-rgb),0.08)] text-[var(--info-dark)]'
-          : 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]';
+          : 'border-[var(--border)] bg-[var(--background)] text-[var(--text-secondary)]';
 
   return <span className={`inline-flex items-center rounded-md border px-2 py-1 text-xs font-medium ${toneClass} ${className}`}>{label}</span>;
 }

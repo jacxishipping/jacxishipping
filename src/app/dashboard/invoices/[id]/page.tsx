@@ -2,7 +2,7 @@
 import { formatMoney as formatCurrency } from '@/lib/format';
 import { JXBox } from '@/components/design-system/JxCompat';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useCallback, useState, useEffect, useMemo } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { hasPermission } from '@/lib/rbac';
@@ -36,6 +36,7 @@ import { DashboardSurface, DashboardPanel } from '@/components/dashboard/Dashboa
 import { ActivityLog } from '@/components/dashboard/ActivityLog';
 import InvoicePreviewModal from '@/components/invoices/InvoicePreviewModal';
 import { Breadcrumbs, Button, CopyButton, DetailPageSkeleton, EmptyState, FormField, IconButton, PageHeader, Select, StatusBadge, toast, Modal } from '@/components/design-system';
+import { DataTable } from '@/components/ui/DataTable';
 import { AdminRoute } from '@/components/auth/AdminRoute';
 
 interface LineItem {
@@ -195,32 +196,12 @@ export default function InvoiceDetailPage() {
 		amount: string;
 		companyAmount: string;
 	}>>({});
+	// The invoice the edits were seeded from; edits only apply to it.
+	const [editsForInvoiceId, setEditsForInvoiceId] = useState<string | null>(null);
 
 	const isAdmin = hasPermission(session?.user?.role, 'invoices:manage');
 
-	useEffect(() => {
-		fetchInvoice();
-	}, [params.id]);
-
-	useEffect(() => {
-		if (!invoice) return;
-		setLineItemEdits(
-			Object.fromEntries(
-				invoice.lineItems.map((item) => [
-					item.id,
-					{
-						description: item.description,
-						type: item.type,
-						quantity: String(item.quantity ?? 1),
-						amount: String(item.amount ?? 0),
-						companyAmount: String((item as any).linkedCompanyLedgerEntry?.amount ?? 0),
-					},
-				])
-			)
-		);
-	}, [invoice]);
-
-	const fetchInvoice = async () => {
+	const fetchInvoice = useCallback(async () => {
 		try {
 			setLoading(true);
 			const response = await fetch(`/api/invoices/${params.id}`);
@@ -238,6 +219,43 @@ export default function InvoiceDetailPage() {
 		} finally {
 			setLoading(false);
 		}
+	}, [params.id]);
+
+	useEffect(() => {
+		// Fetching an async resource; state updates happen in the promise callbacks.
+		void (async () => {
+			try {
+				const response = await fetch(`/api/invoices/${params.id}`);
+				const data = await response.json();
+				if (response.ok) {
+					setInvoice(data);
+					setPdfRefreshKey((k) => k + 1);
+				} else {
+					toast.error('Failed to load invoice');
+				}
+			} catch (error) {
+				console.error('Error fetching invoice:', error);
+				toast.error('An error occurred');
+			} finally {
+				setLoading(false);
+			}
+		})();
+	}, [params.id]);
+
+	// Edits for the current invoice, falling back to the invoice's own values.
+	// Deriving this during render replaces the effect that used to mirror the
+	// invoice into edit state.
+	const currentLineItemEdits = useMemo(() => {
+		if (!invoice || editsForInvoiceId !== invoice.id) return {};
+		return lineItemEdits;
+	}, [invoice, editsForInvoiceId, lineItemEdits]);
+
+	const updateLineItemEdits = (
+		updater: (current: typeof lineItemEdits) => typeof lineItemEdits
+	) => {
+		if (!invoice) return;
+		setEditsForInvoiceId(invoice.id);
+		setLineItemEdits((current) => updater(editsForInvoiceId === invoice.id ? current : {}));
 	};
 
 	const handleDisputeLine = async (line: { id: string; description: string; amount: number }, shipmentId: string | null) => {
@@ -281,7 +299,7 @@ export default function InvoiceDetailPage() {
 		const item = invoice.lineItems.find((entry) => entry.id === lineItemId);
 		if (!item) return;
 
-		setLineItemEdits((current) => ({
+		updateLineItemEdits((current) => ({
 			...current,
 			[lineItemId]: {
 				description: item.description,
@@ -295,24 +313,12 @@ export default function InvoiceDetailPage() {
 
 	const resetAllLineItemEdits = () => {
 		if (!invoice) return;
-		setLineItemEdits(
-			Object.fromEntries(
-				invoice.lineItems.map((item) => [
-					item.id,
-					{
-						description: item.description,
-						type: item.type,
-						quantity: String(item.quantity ?? 1),
-						amount: String(item.amount ?? 0),
-						companyAmount: String((item as any).linkedCompanyLedgerEntry?.amount ?? 0),
-					},
-				])
-			)
-		);
+		setEditsForInvoiceId(invoice.id);
+		setLineItemEdits({});
 	};
 
 	const isLineItemDirty = (item: LineItem) => {
-		const edit = lineItemEdits[item.id];
+		const edit = currentLineItemEdits[item.id];
 		if (!edit) return false;
 		const origCompanyAmount = String((item as any).linkedCompanyLedgerEntry?.amount ?? 0);
 		return (
@@ -326,18 +332,29 @@ export default function InvoiceDetailPage() {
 
 	const hasAnyDirtyLineItems = useMemo(() => {
 		if (!invoice?.lineItems) return false;
-		return invoice.lineItems.some((item) => isLineItemDirty(item));
-	}, [invoice?.lineItems, lineItemEdits]);
+		return invoice.lineItems.some((item) => {
+			const edit = currentLineItemEdits[item.id];
+			if (!edit) return false;
+			const origCompanyAmount = String((item as any).linkedCompanyLedgerEntry?.amount ?? 0);
+			return (
+				edit.description !== item.description ||
+				edit.type !== item.type ||
+				edit.quantity !== String(item.quantity ?? 1) ||
+				edit.amount !== String(item.amount ?? 0) ||
+				edit.companyAmount !== origCompanyAmount
+			);
+		});
+	}, [invoice, currentLineItemEdits]);
 
 	const liveLineItemsSubtotal = useMemo(() => {
 		if (!invoice?.lineItems) return 0;
 		return invoice.lineItems.reduce((sum, item) => {
-			const itemEdit = lineItemEdits[item.id];
+			const itemEdit = currentLineItemEdits[item.id];
 			const amount = itemEdit ? parseFloat(itemEdit.amount) || 0 : item.amount;
 			const qty = itemEdit ? parseFloat(itemEdit.quantity) || 1 : item.quantity;
 			return sum + amount * qty;
 		}, 0);
-	}, [invoice?.lineItems, lineItemEdits]);
+	}, [invoice, currentLineItemEdits]);
 
 	const liveDiscount = Math.max(0, parseFloat(editForm.discount) || 0);
 	const liveTax = Math.max(0, parseFloat(editForm.tax) || 0);
@@ -446,7 +463,7 @@ export default function InvoiceDetailPage() {
 
 	const handleUpdateLineItem = async (lineItemId: string) => {
 		if (!invoice) return;
-		const edit = lineItemEdits[lineItemId];
+		const edit = currentLineItemEdits[lineItemId];
 		if (!edit) return;
 
 		const description = edit.description.trim();
@@ -713,10 +730,10 @@ export default function InvoiceDetailPage() {
 								<Pencil className="w-5 h-5" />
 							</JXBox>
 							<div>
-								<p className="text-sm leading-relaxed" style={{fontWeight: 700, fontSize: '1.15rem', color: 'var(--text-primary)', lineHeight: 1.2}}>
+								<p className="text-sm leading-relaxed" style={{fontWeight: 700, fontSize: '1.125rem', color: 'var(--text-primary)', lineHeight: 1.2}}>
 									Edit Invoice & Charges
 								</p>
-								<p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)'}}>
+								<p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>
 									Invoice #{invoice.invoiceNumber} &bull; {invoice.user.name || invoice.user.email}
 								</p>
 							</div>
@@ -765,25 +782,25 @@ export default function InvoiceDetailPage() {
 
 					{/* Live Totals Bar */}
 					<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap'}}>
-						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.85rem'}}>
+						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.875rem'}}>
 							<span className="text-[var(--text-secondary)]">Subtotal:</span>
 							<span className="font-semibold text-[var(--text-primary)]">{formatCurrency(liveLineItemsSubtotal)}</span>
 						</JXBox>
 						{liveDiscount > 0 && (
-							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.85rem'}}>
+							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.875rem'}}>
 								<span className="text-[var(--text-secondary)]">Discount:</span>
 								<span className="font-semibold text-emerald-500">-{formatCurrency(liveDiscount)}</span>
 							</JXBox>
 						)}
 						{liveTax > 0 && (
-							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.85rem'}}>
+							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.875rem'}}>
 								<span className="text-[var(--text-secondary)]">Tax:</span>
 								<span className="font-semibold text-[var(--text-primary)]">+{formatCurrency(liveTax)}</span>
 							</JXBox>
 						)}
 						<JXBox padding="none" border={false} style={{display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.12)', border: '1px solid rgba(var(--accent-gold-rgb), 0.3)', borderRadius: '12px', paddingLeft: '14px', paddingRight: '14px', paddingTop: '4px', paddingBottom: '4px'}}>
-							<span className="text-[0.7rem] font-bold uppercase tracking-wider text-[var(--accent-gold)]">Grand Total:</span>
-							<span className="text-[0.95rem] font-bold text-[var(--accent-gold)]">{formatCurrency(liveGrandTotal)}</span>
+							<span className="text-[0.6875rem] font-bold uppercase tracking-wider text-[var(--accent-gold-text)]">Grand Total:</span>
+							<span className="text-[1rem] font-bold text-[var(--accent-gold-text)]">{formatCurrency(liveGrandTotal)}</span>
 						</JXBox>
 					</JXBox>
 
@@ -809,7 +826,7 @@ export default function InvoiceDetailPage() {
 							{/* Section 1: Schedule & Payment */}
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-									<Calendar className="w-4 h-4 text-[var(--accent-gold)]" />
+									<Calendar className="w-4 h-4 text-[var(--accent-gold-text)]" />
 									<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
 										Schedule & Payment Terms
 									</p>
@@ -826,7 +843,7 @@ export default function InvoiceDetailPage() {
 							{/* Section 2: Adjustments */}
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-									<DollarSign className="w-4 h-4 text-[var(--accent-gold)]" />
+									<DollarSign className="w-4 h-4 text-[var(--accent-gold-text)]" />
 									<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
 										Discounts & Taxes
 									</p>
@@ -842,7 +859,7 @@ export default function InvoiceDetailPage() {
 							{/* Section 3: Notes & Disclosures */}
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-									<FileText className="w-4 h-4 text-[var(--accent-gold)]" />
+									<FileText className="w-4 h-4 text-[var(--accent-gold-text)]" />
 									<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
 										Notes & Disclosures
 									</p>
@@ -887,7 +904,7 @@ export default function InvoiceDetailPage() {
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
 									{invoice.lineItems.map((item) => {
 										const isDirty = isLineItemDirty(item);
-										const edit = lineItemEdits[item.id];
+										const edit = currentLineItemEdits[item.id];
 										const qty = edit ? parseFloat(edit.quantity) || 1 : item.quantity;
 										const unitPrice = edit ? parseFloat(edit.amount) || 0 : item.amount;
 										const lineTotal = qty * unitPrice;
@@ -898,7 +915,7 @@ export default function InvoiceDetailPage() {
 												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px'}}>
 													<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '12px'}}>
 														<JXBox padding="none" border={false} style={{padding: '6px', borderRadius: '12px', backgroundColor: 'var(--panel)', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-															<Tag className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
+															<Tag className="w-3.5 h-3.5 text-[var(--accent-gold-text)]" />
 														</JXBox>
 														<p className="text-sm leading-relaxed" style={{fontWeight: 600, fontSize: '0.875rem', color: 'var(--text-primary)'}}>
 															{item.description || 'Expense Line'}
@@ -913,10 +930,10 @@ export default function InvoiceDetailPage() {
 													</JXBox>
 													<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '12px'}}>
 														<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, textAlign: 'right', marginRight: '4px'}}>
-															<p className="text-sm leading-relaxed" style={{fontSize: '0.65rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em'}}>
+															<p className="text-sm leading-relaxed" style={{fontSize: '0.625rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.05em'}}>
 																Line Total
 															</p>
-															<p className="text-sm leading-relaxed" style={{fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-primary)'}}>
+															<p className="text-sm leading-relaxed" style={{fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)'}}>
 																{formatCurrency(lineTotal)}
 															</p>
 														</JXBox>
@@ -955,7 +972,7 @@ export default function InvoiceDetailPage() {
 
 												{/* Row 1: Description & Type */}
 												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '12px'}} className="grid-cols-1 grid md:grid-cols-[2fr_1.2fr]">
-													<div className="min-w-0 flex-1"><FormField label="Description" value={lineItemEdits[item.id]?.description ?? item.description} onChange={(event) => setLineItemEdits((current) => ({
+													<div className="min-w-0 flex-1"><FormField label="Description" value={currentLineItemEdits[item.id]?.description ?? item.description} onChange={(event) => updateLineItemEdits((current) => ({
 															...current,
 															[item.id]: {
 																type: current[item.id]?.type ?? item.type,
@@ -965,7 +982,7 @@ export default function InvoiceDetailPage() {
 																description: event.target.value,
 															},
 														}))} size="small" /></div>
-													<div className="min-w-0 flex-1"><Select label="Category / Type" options={[{ value: "OTHER_FEE", label: 'Other Fee' }, { value: "SHIPPING_FEE", label: 'Shipping Fee' }, { value: "INSURANCE", label: 'Insurance' }, { value: "CUSTOMS_FEE", label: 'Customs Fee' }, { value: "STORAGE_FEE", label: 'Storage Fee' }, { value: "HANDLING_FEE", label: 'Handling Fee' }]} value={lineItemEdits[item.id]?.type ?? item.type} size="small" onChange={(val) => setLineItemEdits((current) => ({
+													<div className="min-w-0 flex-1"><Select label="Category / Type" options={[{ value: "OTHER_FEE", label: 'Other Fee' }, { value: "SHIPPING_FEE", label: 'Shipping Fee' }, { value: "INSURANCE", label: 'Insurance' }, { value: "CUSTOMS_FEE", label: 'Customs Fee' }, { value: "STORAGE_FEE", label: 'Storage Fee' }, { value: "HANDLING_FEE", label: 'Handling Fee' }]} value={currentLineItemEdits[item.id]?.type ?? item.type} size="small" onChange={(val) => updateLineItemEdits((current) => ({
 																...current,
 																[item.id]: {
 																	description: current[item.id]?.description ?? item.description,
@@ -979,7 +996,7 @@ export default function InvoiceDetailPage() {
 
 												{/* Row 2: Quantity, Amount, Company Cost */}
 												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '12px'}} className="grid grid-cols-[1fr_1fr]">
-													<FormField label="Quantity" type="number" value={lineItemEdits[item.id]?.quantity ?? String(item.quantity ?? 1)} onChange={(event) => setLineItemEdits((current) => ({
+													<FormField label="Quantity" type="number" value={currentLineItemEdits[item.id]?.quantity ?? String(item.quantity ?? 1)} onChange={(event) => updateLineItemEdits((current) => ({
 															...current,
 															[item.id]: {
 																description: current[item.id]?.description ?? item.description,
@@ -989,7 +1006,7 @@ export default function InvoiceDetailPage() {
 																companyAmount: current[item.id]?.companyAmount ?? String((item as any).linkedCompanyLedgerEntry?.amount ?? 0),
 															},
 														}))} inputProps={{ min: 0, step: '1' }} size="small" />
-													<div className="min-w-0 flex-1"><FormField label="Unit Price" type="number" value={lineItemEdits[item.id]?.amount ?? String(item.amount ?? 0)} onChange={(event) => setLineItemEdits((current) => ({
+													<div className="min-w-0 flex-1"><FormField label="Unit Price" type="number" value={currentLineItemEdits[item.id]?.amount ?? String(item.amount ?? 0)} onChange={(event) => updateLineItemEdits((current) => ({
 															...current,
 															[item.id]: {
 																description: current[item.id]?.description ?? item.description,
@@ -1000,7 +1017,7 @@ export default function InvoiceDetailPage() {
 															},
 														}))} inputProps={{ min: 0, step: '0.01' }} leftIcon="$" size="small" /></div>
 													{isAdmin && (
-														<div className="min-w-0 flex-1"><FormField label="Company Cost" type="number" value={lineItemEdits[item.id]?.companyAmount ?? String((item as any).linkedCompanyLedgerEntry?.amount ?? 0)} onChange={(event) => setLineItemEdits((current) => ({
+														<div className="min-w-0 flex-1"><FormField label="Company Cost" type="number" value={currentLineItemEdits[item.id]?.companyAmount ?? String((item as any).linkedCompanyLedgerEntry?.amount ?? 0)} onChange={(event) => updateLineItemEdits((current) => ({
 																...current,
 																[item.id]: {
 																	description: current[item.id]?.description ?? item.description,
@@ -1134,7 +1151,7 @@ export default function InvoiceDetailPage() {
 							<Button
 								variant="outline"
 								size="sm"
-								icon={<Eye className="w-4 h-4 text-[var(--accent-gold)]" />}
+								icon={<Eye className="w-4 h-4 text-[var(--accent-gold-text)]" />}
 								onClick={() => setIsPreviewOpen(true)}
 							>
 								Preview PDF
@@ -1228,7 +1245,7 @@ export default function InvoiceDetailPage() {
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
 									<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '4px'}}>Name</JXBox>
-									<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.95rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+									<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '1rem', fontWeight: 600, color: 'var(--text-primary)'}}>
 										{invoice.user.name || 'N/A'}
 									</JXBox>
 								</JXBox>
@@ -1394,140 +1411,127 @@ export default function InvoiceDetailPage() {
 							}
 						>
 						<div style={{border: '1px solid var(--border)', borderRadius: '16px'}} className="w-full overflow-x-auto">
-							<table style={{}} className="w-full border-collapse text-sm [&_td]:py-1.5 [&_th]:py-1.5">
-								<thead>
-									<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-										<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Description</th>
-										<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Type</th>
-										<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-center">Qty</th>
-										<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-center">Unit Price</th>
-										<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-center">Amount</th>
-									</tr>
-								</thead>
-								<tbody>
-									{groupedEntries.map(([key, group]) => (
-										<React.Fragment key={key}>
-											{group.shipment && hasMultipleShipmentGroups && (
-												<tr key={`header-${key}`} className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-													<th colSpan={5} style={{backgroundColor: 'var(--background)', fontWeight: 600, fontSize: '0.875rem', paddingTop: '8px', paddingBottom: '8px'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														{group.shipment.vehicleYear} {group.shipment.vehicleMake} {group.shipment.vehicleModel}
-														{group.shipment.vehicleVIN && ` (VIN: ${group.shipment.vehicleVIN})`}
-													</th>
-												</tr>
-											)}
-											{group.items.map((item) => (
-													<tr key={item.id} className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-													<th style={{paddingLeft: '16px', paddingRight: '16px'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: '8px', flexWrap: 'wrap', textAlign: 'left'}}>
-															<span>{getExpenseShortLabel(item)}</span>
-								{canDisputeLines && !disputedLineIds.has(item.id) && (
-									<Button
-										variant="outline"
-										size="sm"
-										onClick={() =>
-											void handleDisputeLine(
-												{ id: item.id, description: item.description, amount: item.amount },
-												group.shipment?.id ?? null,
-											)}
-										style={{minWidth: 'auto', paddingLeft: '8px', paddingRight: '8px'}}
-									>
-										Dispute
-									</Button>
-								)}
-															{(item.type === 'PURCHASE_PRICE' || item.type === 'VEHICLE_PRICE') &&
-																invoice.shipment?.paymentStatus === 'COMPLETED' && (
-																<StatusBadge
-																	status="PAID"
-																	label="Purchase Paid"
-																	size="sm"
-																/>
-															)}
-															{isAdmin && item.linkedCompanyLedgerEntry && (
-																<Button
-																	variant="outline"
-																	size="sm"
-																	onClick={() => openCompanyLedgerEntry(item.linkedCompanyLedgerEntry!)}
-																	style={{minWidth: 'auto', paddingLeft: '8px', paddingRight: '8px'}}
-																>
-																	Company Ledger
-																</Button>
-															)}
-														</JXBox>
-													</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-														<StatusBadge 
-															status="DEFAULT"
-															label={getLineItemTypeLabel(item)} 
+							<DataTable
+								data={groupedEntries.flatMap(([key, group]) => [
+									...(group.shipment && hasMultipleShipmentGroups
+										? [{ kind: 'group-header' as const, key: `header-${key}`, id: `header-${key}`, shipment: group.shipment }]
+										: []),
+									...group.items.map((item) => ({ kind: 'item' as const, key: item.id, id: item.id, item, shipmentId: group.shipment?.id ?? null })),
+								])}
+								keyField="id"
+								showToolbar={false}
+								showFooter={false}
+								zebraStripes={false}
+								enableColumnVisibility={false}
+								stickyHeader={false}
+								forceTableView
+								borderless
+								tableClassName="border-collapse text-sm [&_td]:py-1.5 [&_th]:py-1.5"
+								columns={[
+									{
+										key: 'description',
+										header: 'Description',
+										render: (_, row) => {
+											if (row.kind === 'group-header') {
+												return (
+													<span className="block text-sm font-semibold text-[var(--text-secondary)]">
+														{row.shipment?.vehicleYear} {row.shipment?.vehicleMake} {row.shipment?.vehicleModel}
+														{row.shipment?.vehicleVIN && ` (VIN: ${row.shipment.vehicleVIN})`}
+													</span>
+												);
+											}
+											const item = row.item;
+											return (
+												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', justifyContent: 'flex-start', gap: '8px', flexWrap: 'wrap', textAlign: 'left'}}>
+													<span>{getExpenseShortLabel(item)}</span>
+													{canDisputeLines && !disputedLineIds.has(item.id) && (
+														<Button
+															variant="outline"
+															size="sm"
+															onClick={() =>
+																void handleDisputeLine(
+																	{ id: item.id, description: item.description, amount: item.amount },
+																	row.shipmentId,
+																)}
+															style={{minWidth: 'auto', paddingLeft: '8px', paddingRight: '8px'}}
+														>
+															Dispute
+														</Button>
+													)}
+													{(item.type === 'PURCHASE_PRICE' || item.type === 'VEHICLE_PRICE') &&
+														invoice.shipment?.paymentStatus === 'COMPLETED' && (
+														<StatusBadge
+															status="PAID"
+															label="Purchase Paid"
 															size="sm"
 														/>
-													</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-center">{item.quantity}</th>
-													<th className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-center">{formatCurrency(item.unitPrice)}</th>
-													<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-center">
-														{formatCurrency(item.amount)}
-													</th>
-												</tr>
-											))}
-										</React.Fragment>
-									))}
-									<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-										<th colSpan={4} style={{fontWeight: 600, borderTop: '2px solid var(--border)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-											Subtotal
-										</th>
-										<th style={{fontWeight: 600, borderTop: '2px solid var(--border)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-											{formatCurrency(invoice.subtotal)}
-										</th>
-									</tr>
-									{invoice.discount > 0 && (
-										<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-											<th colSpan={4} style={{fontWeight: 600, color: 'var(--success)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-												Discount
-											</th>
-											<th style={{fontWeight: 600, color: 'var(--success)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-												-{formatCurrency(invoice.discount)}
-											</th>
-										</tr>
-									)}
-									{invoice.tax > 0 && (
-										<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-											<th colSpan={4} style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-												Tax
-											</th>
-											<th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-												{formatCurrency(invoice.tax)}
-											</th>
-										</tr>
-									)}
-									<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-										<th colSpan={4} style={{fontWeight: 700, fontSize: '1.1rem', borderTop: '2px solid var(--border)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-											TOTAL
-										</th>
-										<th style={{fontWeight: 700, fontSize: '1.1rem', color: 'var(--accent-gold)', borderTop: '2px solid var(--border)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-											{formatCurrency(invoice.total)}
-										</th>
-									</tr>
-									{purchasePaid > 0 && (
-										<>
-											<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-												<th colSpan={4} style={{color: 'var(--success)', fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-													Purchase Price Already Paid
-												</th>
-												<th style={{color: 'var(--success)', fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-													-{formatCurrency(purchasePaid)}
-												</th>
-											</tr>
-											<tr className="hover:bg-[rgba(var(--border-rgb),0.25)]">
-												<th colSpan={4} style={{fontWeight: 700, fontSize: '1.1rem', borderTop: '2px solid var(--border)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-													BALANCE DUE
-												</th>
-												<th style={{fontWeight: 700, fontSize: '1.1rem', color: balanceDue > 0 ? 'var(--error, #d32f2f)' : 'var(--success)', borderTop: '2px solid var(--border)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">
-													{formatCurrency(balanceDue)}
-												</th>
-											</tr>
-										</>
-									)}
-								</tbody>
-							</table>
+													)}
+													{isAdmin && (item as any).linkedCompanyLedgerEntry && (
+														<Button
+															variant="outline"
+															size="sm"
+															onClick={() => openCompanyLedgerEntry((item as any).linkedCompanyLedgerEntry!)}
+															style={{minWidth: 'auto', paddingLeft: '8px', paddingRight: '8px'}}
+														>
+															Company Ledger
+														</Button>
+													)}
+												</JXBox>
+											);
+										},
+									},
+									{
+										key: 'type',
+										header: 'Type',
+										render: (_, row) =>
+											row.kind === 'item' ? <StatusBadge status="DEFAULT" label={getLineItemTypeLabel(row.item)} size="sm" /> : null,
+									},
+									{ key: 'quantity', header: 'Qty', align: 'center', render: (_, row) => (row.kind === 'item' ? row.item.quantity : null) },
+									{ key: 'unitPrice', header: 'Unit Price', align: 'center', render: (_, row) => (row.kind === 'item' ? formatCurrency(row.item.unitPrice) : null) },
+									{
+										key: 'amount',
+										header: 'Amount',
+										align: 'center',
+										render: (_, row) => (row.kind === 'item' ? <span className="font-semibold">{formatCurrency(row.item.amount)}</span> : null),
+									},
+								]}
+								footer={
+									<div className="border-t border-[var(--border)] text-sm">
+										<div className="flex justify-between border-b border-[var(--border)] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+											<span>Subtotal</span>
+											<span>{formatCurrency(invoice.subtotal)}</span>
+										</div>
+										{invoice.discount > 0 && (
+											<div className="flex justify-between border-b border-[var(--border)] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--success)]">
+												<span>Discount</span>
+												<span>-{formatCurrency(invoice.discount)}</span>
+											</div>
+										)}
+										{invoice.tax > 0 && (
+											<div className="flex justify-between border-b border-[var(--border)] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+												<span>Tax</span>
+												<span>{formatCurrency(invoice.tax)}</span>
+											</div>
+										)}
+										<div className="flex justify-between border-b border-[var(--border)] px-3 py-2 text-base font-bold uppercase tracking-wide">
+											<span>Total</span>
+											<span className="text-[var(--accent-gold-text)]">{formatCurrency(invoice.total)}</span>
+										</div>
+										{purchasePaid > 0 && (
+											<>
+												<div className="flex justify-between border-b border-[var(--border)] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--success)]">
+													<span>Purchase Price Already Paid</span>
+													<span>-{formatCurrency(purchasePaid)}</span>
+												</div>
+												<div className="flex justify-between px-3 py-2 text-base font-bold uppercase tracking-wide">
+													<span>Balance Due</span>
+													<span style={{ color: balanceDue > 0 ? 'var(--error, #d32f2f)' : 'var(--success)' }}>{formatCurrency(balanceDue)}</span>
+												</div>
+											</>
+										)}
+									</div>
+								}
+							/>
 						</div>
 						</DashboardPanel>
 					</JXBox>
@@ -1587,10 +1591,10 @@ export default function InvoiceDetailPage() {
 										<FileText className="w-4 h-4" />
 									</JXBox>
 									<div>
-										<p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.2}}>
+										<p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.2}}>
 											Live PDF Preview
 										</p>
-										<p className="text-sm leading-relaxed" style={{fontSize: '0.7rem', color: 'var(--text-secondary)'}}>
+										<p className="text-sm leading-relaxed" style={{fontSize: '0.6875rem', color: 'var(--text-secondary)'}}>
 											{invoice.invoiceNumber} &bull; Auto-syncs on edit
 										</p>
 									</div>
@@ -1674,10 +1678,10 @@ export default function InvoiceDetailPage() {
 								<CreditCard className="w-5 h-5" />
 							</JXBox>
 							<div>
-								<p className="text-sm leading-relaxed" style={{fontWeight: 700, fontSize: '1.15rem', color: 'var(--text-primary)', lineHeight: 1.2}}>
+								<p className="text-sm leading-relaxed" style={{fontWeight: 700, fontSize: '1.125rem', color: 'var(--text-primary)', lineHeight: 1.2}}>
 									Pay Invoice
 								</p>
-								<p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)'}}>
+								<p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>
 									{invoice.invoiceNumber} &bull; {formatCurrency(balanceDue > 0 ? balanceDue : invoice.total)} due
 								</p>
 							</div>
@@ -1761,19 +1765,19 @@ export default function InvoiceDetailPage() {
 							</p>
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '12px'}}>
 								<JXBox padding="none" border={false} onClick={() => setPaymentMethod('card')} style={{flex: 1, padding: '16px', borderRadius: '16px', border: paymentMethod === 'card' ? '2px solid var(--accent-gold)' : '1px solid var(--border)', backgroundColor: paymentMethod === 'card' ? 'rgba(var(--accent-gold-rgb), 0.05)' : 'var(--background)', cursor: 'pointer', textAlign: 'center', transition: 'all 0.2s'}}>
-									<CreditCard className={`h-6 w-6 mx-auto mb-1 ${paymentMethod === 'card' ? 'text-[var(--accent-gold)]' : 'text-[var(--text-secondary)]'}`} />
+									<CreditCard className={`h-6 w-6 mx-auto mb-1 ${paymentMethod === 'card' ? 'text-[var(--accent-gold-text)]' : 'text-[var(--text-secondary)]'}`} />
 									<p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 600, color: paymentMethod === 'card' ? 'var(--accent-gold)' : 'var(--text-primary)'}}>
 										Credit Card
 									</p>
 								</JXBox>
 								<JXBox padding="none" border={false} onClick={() => setPaymentMethod('bank')} style={{flex: 1, padding: '16px', borderRadius: '16px', border: paymentMethod === 'bank' ? '2px solid var(--accent-gold)' : '1px solid var(--border)', backgroundColor: paymentMethod === 'bank' ? 'rgba(var(--accent-gold-rgb), 0.05)' : 'var(--background)', cursor: 'pointer', textAlign: 'center', transition: 'all 0.2s'}}>
-									<Building2 className={`h-6 w-6 mx-auto mb-1 ${paymentMethod === 'bank' ? 'text-[var(--accent-gold)]' : 'text-[var(--text-secondary)]'}`} />
+									<Building2 className={`h-6 w-6 mx-auto mb-1 ${paymentMethod === 'bank' ? 'text-[var(--accent-gold-text)]' : 'text-[var(--text-secondary)]'}`} />
 									<p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 600, color: paymentMethod === 'bank' ? 'var(--accent-gold)' : 'var(--text-primary)'}}>
 										Bank Transfer
 									</p>
 								</JXBox>
 								<JXBox padding="none" border={false} onClick={() => setPaymentMethod('wallet')} style={{flex: 1, padding: '16px', borderRadius: '16px', border: paymentMethod === 'wallet' ? '2px solid var(--accent-gold)' : '1px solid var(--border)', backgroundColor: paymentMethod === 'wallet' ? 'rgba(var(--accent-gold-rgb), 0.05)' : 'var(--background)', cursor: 'pointer', textAlign: 'center', transition: 'all 0.2s'}}>
-									<Wallet className={`h-6 w-6 mx-auto mb-1 ${paymentMethod === 'wallet' ? 'text-[var(--accent-gold)]' : 'text-[var(--text-secondary)]'}`} />
+									<Wallet className={`h-6 w-6 mx-auto mb-1 ${paymentMethod === 'wallet' ? 'text-[var(--accent-gold-text)]' : 'text-[var(--text-secondary)]'}`} />
 									<p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 600, color: paymentMethod === 'wallet' ? 'var(--accent-gold)' : 'var(--text-primary)'}}>
 										Wallet Balance
 									</p>
@@ -1786,7 +1790,7 @@ export default function InvoiceDetailPage() {
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'flex-start', gap: '12px'}}>
 								<Shield className="h-4 w-4 text-[var(--info)] shrink-0 mt-0.5" />
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-									<p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', fontWeight: 600, color: 'var(--text-primary)'}}>
+									<p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text-primary)'}}>
 										Secure Payment
 									</p>
 									<p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '2px'}}>

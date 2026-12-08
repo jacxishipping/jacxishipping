@@ -310,7 +310,7 @@ export default function Header({ onMenuClick, mobileMenuOpen = false, pageTitle 
                 triggerLabel="Quick Actions"
               >
                 <JXBox padding="none" border={false} className="px-4 py-3 pb-2 !rounded-none !bg-transparent" style={{ fontFamily: "inherit" }}>
-                  <span className="text-[0.7rem] font-semibold uppercase text-[var(--text-secondary)]">
+                  <span className="text-[0.6875rem] font-semibold uppercase text-[var(--text-secondary)]">
                     Create New
                   </span>
                 </JXBox>
@@ -332,12 +332,12 @@ export default function Header({ onMenuClick, mobileMenuOpen = false, pageTitle 
                     openUniversalShipmentExport();
                   }}
                 >
-                  <span className="mr-3 flex min-w-9 items-center text-[var(--accent-gold)]">
+                  <span className="mr-3 flex min-w-9 items-center text-[var(--accent-gold-text)]">
                     <FileSpreadsheet style={{ width: 20, height: 20 }} />
                   </span>
                   <span>
                     <span className="block text-[0.875rem] font-medium">Export Shipments</span>
-                    <span className="block text-[0.72rem] text-[var(--text-secondary)]">Excel / CSV download</span>
+                    <span className="block text-[0.75rem] text-[var(--text-secondary)]">Excel / CSV download</span>
                   </span>
                 </HeaderMenuItem>
               </HeaderMenu>

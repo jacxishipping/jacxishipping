@@ -220,7 +220,10 @@ export default function PortalCustomerFinanceDetailPage() {
 
   useEffect(() => {
     if (portalId && customerId) {
-      void fetchDetail();
+      const timer = setTimeout(() => {
+        void fetchDetail();
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [activityEndDate, activityStartDate, customerId, portalId]);
 
@@ -243,8 +246,11 @@ export default function PortalCustomerFinanceDetailPage() {
 
     if (data.shipments.length === 1) {
       const onlyShipmentId = data.shipments[0].id;
-      setLedgerForm((current) => (current.shipmentId ? current : { ...current, shipmentId: onlyShipmentId }));
-      setPaymentForm((current) => (current.shipmentId ? current : { ...current, shipmentId: onlyShipmentId }));
+      const timer = setTimeout(() => {
+        setLedgerForm((current) => (current.shipmentId ? current : { ...current, shipmentId: onlyShipmentId }));
+        setPaymentForm((current) => (current.shipmentId ? current : { ...current, shipmentId: onlyShipmentId }));
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [data?.shipments]);
 
@@ -387,12 +393,10 @@ export default function PortalCustomerFinanceDetailPage() {
       align: 'right',
       render: (_, row) => (
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', flexWrap: 'nowrap', whiteSpace: 'nowrap' }} onClick={(e) => e.stopPropagation()}>
-          <Link href={`/portal/${portalId}/shipments/${row.shipmentId}`} style={{ textDecoration: 'none' }}>
-            <Button variant="outline" size="sm">
+          <Button href={`/portal/${portalId}/shipments/${row.shipmentId}`} variant="outline" size="sm">
               <OpenInNewOutlinedIcon size={16} />
               Shipment
             </Button>
-          </Link>
           <a href={`/api/partner-portals/${portalId}/finance/invoices/${row.id}/pdf`} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>
             <Button variant="outline" size="sm">View PDF</Button>
           </a>
@@ -441,12 +445,10 @@ export default function PortalCustomerFinanceDetailPage() {
       align: 'right',
       render: (_, row) => (
         <div style={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'nowrap', whiteSpace: 'nowrap' }} onClick={(e) => e.stopPropagation()}>
-          <Link href={`/portal/${portalId}/shipments/${row.shipmentId}`} style={{ textDecoration: 'none' }}>
-            <Button variant="outline" size="sm">
+          <Button href={`/portal/${portalId}/shipments/${row.shipmentId}`} variant="outline" size="sm">
               <OpenInNewOutlinedIcon size={16} />
               Shipment
             </Button>
-          </Link>
         </div>
       ),
     },
@@ -484,9 +486,7 @@ export default function PortalCustomerFinanceDetailPage() {
       align: 'right',
       render: (_, row) => (
         <div style={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'nowrap', whiteSpace: 'nowrap' }} onClick={(e) => e.stopPropagation()}>
-          <Link href={`/portal/${portalId}/shipments/${row.id}`} style={{ textDecoration: 'none' }}>
-            <Button variant="outline" size="sm">Open</Button>
-          </Link>
+          <Button href={`/portal/${portalId}/shipments/${row.id}`} variant="outline" size="sm">Open</Button>
         </div>
       ),
     },
@@ -571,12 +571,8 @@ export default function PortalCustomerFinanceDetailPage() {
             <a href={activityExportHref} style={{ textDecoration: 'none' }}>
               <Button variant="outline" size="sm">Export Portal-Only Activity</Button>
             </a>
-            <Link href={`/portal/${portalId}/finance`} style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm">Back To Finance</Button>
-            </Link>
-            <Link href={`/portal/${portalId}/customers`} style={{ textDecoration: 'none' }}>
-              <Button variant="outline" size="sm">Customers</Button>
-            </Link>
+            <Button href={`/portal/${portalId}/finance`} variant="outline" size="sm">Back To Finance</Button>
+            <Button href={`/portal/${portalId}/customers`} variant="outline" size="sm">Customers</Button>
           </div>
         }
       />
@@ -619,7 +615,7 @@ export default function PortalCustomerFinanceDetailPage() {
                     <p style={{ color: 'var(--text-secondary)' }}>{data.customer.notes}</p>
                   </div>
                 ) : null}
-                <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12, backgroundColor: 'rgba(var(--brand-primary-rgb),0.06)' }}>
+                <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12, backgroundColor: 'rgba(var(--portal-accent-rgb),0.06)' }}>
                   <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: 6 }}>Main Invoice Aging</p>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
                     {[
@@ -643,7 +639,7 @@ export default function PortalCustomerFinanceDetailPage() {
             <DashboardPanel title="Portal Ledger Controls" description="Create portal-only debits, credits, and payment records without changing the main shipment or customer finance tables.">
               {data.viewer?.canManageFinance ? (
                 <div style={{ display: 'grid', gap: 20 }}>
-                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 14, display: 'grid', gap: 10, backgroundColor: 'rgba(var(--brand-primary-rgb),0.05)' }}>
+                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 14, display: 'grid', gap: 10, backgroundColor: 'rgba(var(--portal-accent-rgb),0.05)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <NoteAddOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
                       <p style={{ fontSize: '0.95rem', fontWeight: 700 }}>Create Manual Ledger Entry</p>
@@ -730,7 +726,7 @@ export default function PortalCustomerFinanceDetailPage() {
                 </div>
 
                 <DashboardGrid className="grid-cols-1 gap-3 md:grid-cols-4">
-                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12.8, backgroundColor: 'rgba(var(--brand-primary-rgb),0.08)', display: 'grid', gap: 5.2 }}>
+                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12.8, backgroundColor: 'rgba(var(--portal-accent-rgb),0.08)', display: 'grid', gap: 5.2 }}>
                     <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Current Portal-Only Balance</p>
                     <p style={{ fontSize: '1.35rem', fontWeight: 800 }}>{formatCurrency(data.portalLedgerSummary.balance)}</p>
                   </div>
@@ -783,7 +779,7 @@ export default function PortalCustomerFinanceDetailPage() {
           </DashboardGrid>
 
           <DashboardGrid className="grid-cols-1 gap-3 md:grid-cols-4">
-            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--brand-primary-rgb),0.08)', display: 'grid', gap: 6 }}>
+            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--portal-accent-rgb),0.08)', display: 'grid', gap: 6 }}>
               <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Invoice History</p>
               <p style={{ fontSize: '1.55rem', fontWeight: 800 }}>{data.summary.invoiceCount}</p>
               <HistoryOutlinedIcon style={{ color: 'var(--text-secondary)' }} />

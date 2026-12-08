@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import {
   MessageSquare,
   Send,
@@ -126,15 +126,20 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
     waMeUrl?: string;
     message?: string;
   } | null>(null);
+  const [syncedPayload, setSyncedPayload] = useState(activePayload);
 
-  useEffect(() => {
+  // Re-seed recipient-specific state when the active recipient changes. This
+  // is the documented "adjust state when a prop changes" render-time pattern
+  // instead of a state-syncing effect.
+  if (activePayload !== syncedPayload) {
+    setSyncedPayload(activePayload);
     setCustomPhone(activePayload.customerPhone || '');
     setCustomEmail(activePayload.customerEmail || '');
     setSignedLinks(null);
     setAttachReceipt(false);
     setAttachGatePass(false);
     setLastDispatchInfo(null);
-  }, [activePayload]);
+  }
 
   const templates: NotificationTemplate[] = useMemo(() => {
     const customer = activePayload.customerName || 'Valued Customer';
@@ -257,9 +262,34 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
   }, [selectedTemplateId, templates]);
 
   const [messageBody, setMessageBody] = useState(activeTemplate.bodies[language]);
+  const [syncedTemplateState, setSyncedTemplateState] = useState(() => ({
+    templateId: selectedTemplateId,
+    language,
+    templates,
+    attachReceipt,
+    attachGatePass,
+    signedLinks,
+  }));
 
-  // Synchronize template text when template, language, or recipient changes
-  useEffect(() => {
+  // Synchronize template text when template, language, or recipient changes.
+  // Done during render (the documented "adjust state when a prop changes"
+  // pattern) instead of in an effect.
+  if (
+    syncedTemplateState.templateId !== selectedTemplateId ||
+    syncedTemplateState.language !== language ||
+    syncedTemplateState.templates !== templates ||
+    syncedTemplateState.attachReceipt !== attachReceipt ||
+    syncedTemplateState.attachGatePass !== attachGatePass ||
+    syncedTemplateState.signedLinks !== signedLinks
+  ) {
+    setSyncedTemplateState({
+      templateId: selectedTemplateId,
+      language,
+      templates,
+      attachReceipt,
+      attachGatePass,
+      signedLinks,
+    });
     const tmpl = templates.find((t) => t.id === selectedTemplateId) || templates[0];
     let nextBody = tmpl.bodies[language];
     if (attachReceipt && signedLinks?.receiptUrl) {
@@ -270,7 +300,7 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
     }
     setMessageBody(nextBody);
     setCustomSubject(tmpl.subject);
-  }, [selectedTemplateId, language, templates, attachReceipt, attachGatePass, signedLinks]);
+  }
 
   const isRtl = useMemo(() => LANGUAGES.find((l) => l.id === language)?.rtl ?? false, [language]);
   const normalizedE164Phone = useMemo(
@@ -488,7 +518,7 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
-                <span className="font-bold text-[var(--accent-gold)]">
+                <span className="font-bold text-[var(--accent-gold-text)]">
                   {recipientIndex + 1} / {recipients.length}
                 </span>
                 <button
@@ -551,7 +581,7 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
 
               <div className="sm:col-span-5">
                 <label className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5 flex items-center gap-1">
-                  <Globe className="w-3 h-3 text-[var(--accent-gold)]" />
+                  <Globe className="w-3 h-3 text-[var(--accent-gold-text)]" />
                   Template Language
                 </label>
                 <div className="grid grid-cols-4 gap-1">
@@ -687,7 +717,7 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
                           {tmpl.name}
                         </span>
                         <span
-                          className={`px-1.5 py-0.5 text-[9px] font-bold rounded ${
+                          className={`px-1.5 py-0.5 text-[10px] font-bold rounded ${
                             isSel
                               ? 'bg-emerald-600 text-white'
                               : 'bg-[var(--panel)] text-[var(--text-secondary)] border border-[var(--border)]'
@@ -706,11 +736,11 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
             <div className="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-1.5">
-                  <FileText className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
+                  <FileText className="w-3.5 h-3.5 text-[var(--accent-gold-text)]" />
                   1-Click Official Document Links (Signed PDFs)
                 </span>
                 {loadingLinks && (
-                  <span className="text-[10px] text-[var(--accent-gold)] animate-pulse font-semibold">
+                  <span className="text-[10px] text-[var(--accent-gold-text)] animate-pulse font-semibold">
                     Generating signed links...
                   </span>
                 )}
@@ -883,7 +913,7 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
                       <p className="text-[11px] font-bold leading-none">JACXI Shipping</p>
                       <ShieldCheck className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
                     </div>
-                    <p className="text-[9px] text-emerald-100 leading-none mt-1 font-mono">
+                    <p className="text-[10px] text-emerald-100 leading-none mt-1 font-mono">
                       {normalizedE164Phone || '+93 70 411 7413'} • Official Business
                     </p>
                   </div>
@@ -903,7 +933,7 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
                   {(attachReceipt || attachGatePass) && (
                     <div className="self-end w-[90%] bg-[#DCF8C6] dark:bg-[#005C4B] p-2 rounded-xl shadow-xs border border-black/5 dark:border-white/5">
                       <div className="flex items-center gap-2 p-2 rounded-lg bg-black/5 dark:bg-black/25">
-                        <div className="w-8 h-8 rounded-lg bg-red-600 text-white flex items-center justify-center text-[9px] font-black shrink-0">
+                        <div className="w-8 h-8 rounded-lg bg-red-600 text-white flex items-center justify-center text-[10px] font-black shrink-0">
                           PDF
                         </div>
                         <div className="min-w-0 flex-1">
@@ -925,7 +955,7 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
                     {/* Rich Link Preview Header */}
                     {messageBody.includes('http') && (
                       <div className="mb-2 p-2 rounded-lg bg-black/5 dark:bg-black/20 border-l-2 border-[#DDA853]">
-                        <p className="text-[9.5px] font-bold text-[#075E54] dark:text-emerald-300 truncate">
+                        <p className="text-[10px] font-bold text-[#075E54] dark:text-emerald-300 truncate">
                           JACXI Shipping — Live Cargo & Document Portal
                         </p>
                         <p className="text-[8.5px] opacity-75 truncate">
@@ -936,23 +966,23 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
 
                     <p
                       dir={isRtl ? 'rtl' : 'ltr'}
-                      className="text-[10.5px] font-sans whitespace-pre-wrap leading-relaxed break-words"
+                      className="text-[11px] font-sans whitespace-pre-wrap leading-relaxed break-words"
                     >
                       {messageBody}
                     </p>
 
                     <div className="flex items-center justify-end gap-1 mt-1">
                       <span className="text-[8px] text-neutral-500 dark:text-neutral-300">Just now</span>
-                      <span className="text-[9px] text-sky-500 font-bold">✓✓</span>
+                      <span className="text-[10px] text-sky-500 font-bold">✓✓</span>
                     </div>
 
                     {/* Interactive WhatsApp Business Quick Action Buttons */}
                     <div className="mt-2 pt-1.5 border-t border-black/10 dark:border-white/10 flex flex-col gap-1">
-                      <div className="text-center py-1 text-[9.5px] font-bold text-[#00A884] flex items-center justify-center gap-1">
+                      <div className="text-center py-1 text-[10px] font-bold text-[#00A884] flex items-center justify-center gap-1">
                         <ExternalLink className="w-2.5 h-2.5" />
                         Track Live Shipment
                       </div>
-                      <div className="text-center py-1 text-[9.5px] font-bold text-[#00A884] border-t border-black/5 dark:border-white/5 flex items-center justify-center gap-1">
+                      <div className="text-center py-1 text-[10px] font-bold text-[#00A884] border-t border-black/5 dark:border-white/5 flex items-center justify-center gap-1">
                         <Phone className="w-2.5 h-2.5" />
                         Call JACXI Desk (+93 70 411 7413)
                       </div>

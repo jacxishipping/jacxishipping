@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { siteBrandAssets } from '@/lib/site-branding';
@@ -62,14 +62,11 @@ function SiteMarkFallback({ size, className, label }: { size: number; className?
 }
 
 export function SiteMark({ size = 40, className, priority = false }: SiteMarkProps) {
-  const [hasError, setHasError] = useState(false);
+  const [erroredSrc, setErroredSrc] = useState<string | null>(null);
   const { branding } = useSiteBranding();
 
   const markSrc = branding.faviconUrl || branding.logoUrl || siteBrandAssets.favicon;
-
-  useEffect(() => {
-    setHasError(false);
-  }, [markSrc]);
+  const hasError = erroredSrc === markSrc;
 
   if (hasError) {
     return <SiteMarkFallback size={size} className={className} label={branding.companyName} />;
@@ -86,13 +83,13 @@ export function SiteMark({ size = 40, className, priority = false }: SiteMarkPro
       priority={priority}
       unoptimized={isExternalOrSvg}
       className={cn('h-auto w-auto object-contain', className)}
-      onError={() => setHasError(true)}
+      onError={() => setErroredSrc(markSrc)}
     />
   );
 }
 
 export default function SiteLogo({ variant = 'header', theme = 'light', className, priority = false }: SiteLogoProps) {
-  const [hasError, setHasError] = useState(false);
+  const [erroredSrc, setErroredSrc] = useState<string | null>(null);
   const { branding } = useSiteBranding();
   const config = logoConfig[variant];
 
@@ -106,9 +103,7 @@ export default function SiteLogo({ variant = 'header', theme = 'light', classNam
     return branding.logoUrl || config.src;
   }, [branding.headerLogoUrl, branding.logoUrl, config.src, variant]);
 
-  useEffect(() => {
-    setHasError(false);
-  }, [activeSrc]);
+  const hasError = erroredSrc === activeSrc;
 
   const companyName = branding.companyName || 'JACXI SHIPPING';
   const companyTagline = branding.companyTagline !== undefined ? branding.companyTagline : (config.caption || '');
@@ -145,7 +140,7 @@ export default function SiteLogo({ variant = 'header', theme = 'light', classNam
       priority={priority}
       unoptimized={isExternalOrSvg}
       className={cn('h-auto w-auto max-w-full object-contain', className)}
-      onError={() => setHasError(true)}
+      onError={() => setErroredSrc(activeSrc)}
     />
   );
 }

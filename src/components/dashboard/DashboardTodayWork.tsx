@@ -347,7 +347,7 @@ export default function DashboardTodayWork({
             <span>Exceptions ({displayedWorkItems.length})</span>
             {perspective !== 'all' && (
               <span 
-                className="px-1.5 py-0.5 rounded text-[9px] font-bold tracking-normal uppercase"
+                className="px-1.5 py-0.5 rounded text-[10px] font-bold tracking-normal uppercase"
                 style={{ backgroundColor: activePerspectiveMeta.badgeBg, color: activePerspectiveMeta.color }}
               >
                 {activePerspectiveMeta.shortLabel} Spotlight
@@ -487,7 +487,7 @@ export default function DashboardTodayWork({
                         title="Send SMS/WhatsApp notification or nudge"
                         aria-label="Send notification"
                         style={{ fontFamily: 'inherit' }}
-                          className="!inline-flex !min-h-11 !min-w-11 !items-center !justify-center !rounded-lg !border !border-[var(--border)] !bg-transparent !p-1.5 !text-xs !text-[var(--text-secondary)] shadow-none transition-all duration-200 hover:!border-[var(--border-hover)] hover:!bg-[var(--background)] hover:!text-[var(--text-primary)] focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] cursor-pointer"
+                          className="!inline-flex !min-h-11 !min-w-11 !items-center !justify-center !rounded-lg !border !border-[var(--border)] !bg-transparent !p-1.5 !text-xs !text-[var(--text-secondary)] shadow-none transition-all duration-200 hover:!border-[var(--accent-gold)] hover:!bg-[var(--background)] hover:!text-[var(--text-primary)] focus-visible:!ring-2 focus-visible:!ring-[rgba(var(--accent-gold-rgb),0.35)] cursor-pointer"
                         >
                           <MessageSquare className="h-3.5 w-3.5" />
                         </JacxiButton>
@@ -544,7 +544,7 @@ export default function DashboardTodayWork({
                 href={activity.href}
                 className="flex min-h-[32px] items-center gap-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors py-1.5"
               >
-                <Bot className="h-3 w-3 text-[var(--accent-gold)] shrink-0" />
+                <Bot className="h-3 w-3 text-[var(--accent-gold-text)] shrink-0" />
                 <span className="truncate">{activity.label}: {activity.description}</span>
                 <span className="ml-auto shrink-0 text-[10px] opacity-60">{formatActivityTime(activity.timestamp)}</span>
               </Link>

@@ -254,7 +254,22 @@ export default function TransitDetailPage() {
   };
 
   useEffect(() => {
-    if (transitId) void fetchTransit();
+    if (!transitId) return;
+    // Fetching an async resource; state updates happen in the promise callbacks.
+    void (async () => {
+      try {
+        const response = await fetch(`/api/transits/${transitId}`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Failed to fetch');
+        setTransit(data.transit);
+        setTotalExpenses(data.totalExpenses || 0);
+      } catch (error) {
+        console.error(error);
+        toast.error('Failed to load transit');
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, [transitId]);
 
   useEffect(() => {
@@ -782,7 +797,7 @@ export default function TransitDetailPage() {
         <DashboardSurface>
           <DashboardPanel title="Transit not found">
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>The requested transit could not be found.</JXBox>
-            <Link href="/dashboard/transits"><Button variant="outline">Back to Transits</Button></Link>
+            <Button href="/dashboard/transits" variant="outline">Back to Transits</Button>
           </DashboardPanel>
         </DashboardSurface>
       </PermissionRoute>
@@ -827,9 +842,7 @@ export default function TransitDetailPage() {
               >
                 Export Shipments
               </Button>
-              <Link href="/dashboard/transits" style={{ textDecoration: 'none' }}>
-                <Button variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>Back</Button>
-              </Link>
+              <Button href="/dashboard/transits" variant="outline" size="sm" icon={<ArrowLeft className="w-4 h-4" />}>Back</Button>
               {canConfirmDelivery && (
                 <Button
                   variant="primary"
@@ -865,7 +878,7 @@ export default function TransitDetailPage() {
           </DashboardGrid>
 
           {isClosedTransitState && (
-            <JXBox padding="none" border={false} style={{marginBottom: '16px', padding: '16px', borderRadius: '16px', background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--text-secondary)'}}>
+            <JXBox padding="none" border={false} style={{marginBottom: '16px', padding: '16px', borderRadius: '16px', background: 'var(--panel)', border: '1px solid var(--border)', color: 'var(--text-secondary)'}}>
               {canOverrideClosedStages
                 ? 'This transit is closed. Admin override is enabled for workflow corrections and protected expense changes.'
                 : 'This transit is closed. Workflow changes are locked and expense updates are limited to admin overrides.'}
@@ -873,10 +886,10 @@ export default function TransitDetailPage() {
           )}
 
           {/* Status Badge + Info */}
-          <JXBox padding="none" border={false} style={{display: 'flex', gap: '24px', flexWrap: 'wrap', marginBottom: '16px', padding: '16px', borderRadius: '16px', background: 'var(--surface)', border: '1px solid var(--border)'}}>
+          <JXBox padding="none" border={false} style={{display: 'flex', gap: '24px', flexWrap: 'wrap', marginBottom: '16px', padding: '16px', borderRadius: '16px', background: 'var(--panel)', border: '1px solid var(--border)'}}>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '4px'}}>STATUS</JXBox>
-              <span style={{ display: 'inline-flex', padding: '3px 12px', borderRadius: 9999, fontSize: '0.8rem', fontWeight: 600, background: statusColor.bg, color: statusColor.text, border: `1px solid ${statusColor.border}` }}>
+              <span style={{ display: 'inline-flex', padding: '3px 12px', borderRadius: 9999, fontSize: '0.8125rem', fontWeight: 600, background: statusColor.bg, color: statusColor.text, border: `1px solid ${statusColor.border}` }}>
                 {statusLabels[transit.status] || transit.status}
               </span>
             </JXBox>
@@ -923,7 +936,7 @@ export default function TransitDetailPage() {
           </JXBox>
 
           {transit.status === 'DELIVERED' && (transit.deliveryNotes || transit.deliveryProofType) && (
-            <JXBox padding="none" border={false} style={{marginBottom: '16px', padding: '16px', borderRadius: '16px', background: 'var(--surface)', border: '1px solid var(--border)'}}>
+            <JXBox padding="none" border={false} style={{marginBottom: '16px', padding: '16px', borderRadius: '16px', background: 'var(--panel)', border: '1px solid var(--border)'}}>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '8px'}}>DELIVERY CONFIRMATION</JXBox>
               {transit.deliveryProofType && (
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '4px'}}>
@@ -1016,7 +1029,7 @@ export default function TransitDetailPage() {
           </TabPanel>
 
           <TabPanel value={activeTab} index={2}>
-            <JXBox padding="none" border={false} style={{padding: '16px', background: 'var(--surface-secondary)', borderRadius: '16px', border: '1px solid var(--border)'}}>
+            <JXBox padding="none" border={false} style={{padding: '16px', background: 'var(--panel)', borderRadius: '16px', border: '1px solid var(--border)'}}>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.875rem', color: 'var(--text-secondary)'}}>
                 Transit expenses and shipment transit expenses post against the latest transit event. Add a new event whenever the route or company changes.
               </JXBox>
@@ -1028,19 +1041,19 @@ export default function TransitDetailPage() {
 
           <TabPanel value={activeTab} index={3}>
             {transit.currentCompany ? (
-              <JXBox padding="none" border={false} style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', padding: '16px', background: 'var(--surface)', borderRadius: '16px', border: '1px solid var(--border)'}}>
+              <JXBox padding="none" border={false} style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', padding: '16px', background: 'var(--panel)', borderRadius: '16px', border: '1px solid var(--border)'}}>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}><JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>COMPANY NAME</JXBox><JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, marginTop: '4px'}}>{transit.currentCompany.name}</JXBox></JXBox>
                 {transit.currentCompany.code && <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}><JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>CODE</JXBox><JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, marginTop: '4px'}}>{transit.currentCompany.code}</JXBox></JXBox>}
                 {transit.currentCompany.phone && <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}><JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>PHONE</JXBox><JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, marginTop: '4px'}}>{transit.currentCompany.phone}</JXBox></JXBox>}
                 {transit.currentCompany.email && <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}><JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)'}}>EMAIL</JXBox><JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600, marginTop: '4px'}}>{transit.currentCompany.email}</JXBox></JXBox>}
               </JXBox>
             ) : (
-              <JXBox padding="none" border={false} style={{padding: '16px', background: 'var(--surface)', borderRadius: '16px', border: '1px solid var(--border)', color: 'var(--text-secondary)'}}>
+              <JXBox padding="none" border={false} style={{padding: '16px', background: 'var(--panel)', borderRadius: '16px', border: '1px solid var(--border)', color: 'var(--text-secondary)'}}>
                 No transit company is assigned yet. Add a transit event to set the active leg company.
               </JXBox>
             )}
             {transit.notes && (
-              <JXBox padding="none" border={false} style={{marginTop: '16px', padding: '16px', background: 'var(--surface)', borderRadius: '16px', border: '1px solid var(--border)'}}>
+              <JXBox padding="none" border={false} style={{marginTop: '16px', padding: '16px', background: 'var(--panel)', borderRadius: '16px', border: '1px solid var(--border)'}}>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.75rem', color: 'var(--text-secondary)', marginBottom: '4px'}}>NOTES</JXBox>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, whiteSpace: 'pre-wrap'}}>{transit.notes}</JXBox>
               </JXBox>
@@ -1200,7 +1213,7 @@ export default function TransitDetailPage() {
                 })}
               </JXBox>
             )}
-            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '8px', fontSize: '0.8rem', color: 'var(--text-secondary)'}}>
+            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '8px', fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>
               {selectedShipmentIds.length > 0
                 ? `${selectedShipmentIds.length} shipment(s) selected - release tokens are verified automatically.`
                 : 'Select one or more released shipments to add. You can add another batch right after.'}
@@ -1226,7 +1239,7 @@ export default function TransitDetailPage() {
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px', paddingTop: '12px'}}>
             <FormField label="Delivered Date" type="datetime-local" InputLabelProps={{ shrink: true }} value={deliveryForm.deliveredDate} onChange={(e) => setDeliveryForm((prev) => ({ ...prev, deliveredDate: e.target.value }))} />
             <FormField label="Receiver Name" value={deliveryForm.receiverName} onChange={(e) => setDeliveryForm((prev) => ({ ...prev, receiverName: e.target.value }))} helperText="Person who accepted the vehicle(s)" />
-            <JXBox padding="none" border={false} style={{padding: '16px', borderRadius: '16px', border: '1px dashed var(--border)', background: 'var(--surface)'}}>
+            <JXBox padding="none" border={false} style={{padding: '16px', borderRadius: '16px', border: '1px dashed var(--border)', background: 'var(--panel)'}}>
               <input
                 ref={proofInputRef}
                 type="file"

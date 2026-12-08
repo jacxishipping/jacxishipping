@@ -77,16 +77,14 @@ export default function ContainerQuickPeek({
   onClose,
 }: ContainerQuickPeekProps) {
   const [container, setContainer] = useState<ContainerDetail | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
 
   useEffect(() => {
     if (!open || !containerId) {
-      setContainer(null);
       return;
     }
 
     let cancelled = false;
-    setLoading(true);
 
     async function fetchDetails() {
       try {
@@ -99,7 +97,7 @@ export default function ContainerQuickPeek({
       } catch (err) {
         console.error('Error loading container quick peek:', err);
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setLoadedKey(containerId);
       }
     }
 
@@ -110,8 +108,14 @@ export default function ContainerQuickPeek({
     };
   }, [open, containerId]);
 
-  const capacityPercent = container && container.maxCapacity > 0
-    ? Math.min(100, Math.round((container.currentCount / container.maxCapacity) * 100))
+  // While a container is open but its details have not loaded yet, show the
+  // skeleton rather than stale or empty content.
+  const requestKey = open && containerId ? containerId : null;
+  const loading = requestKey !== null && loadedKey !== requestKey;
+  const visibleContainer = requestKey !== null ? container : null;
+
+  const capacityPercent = visibleContainer && visibleContainer.maxCapacity > 0
+    ? Math.min(100, Math.round((visibleContainer.currentCount / visibleContainer.maxCapacity) * 100))
     : 0;
 
   return (
@@ -120,27 +124,27 @@ export default function ContainerQuickPeek({
       onClose={onClose}
       size="lg"
       title={
-        container ? (
+        visibleContainer ? (
           <div style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
             <span className="font-mono font-bold tracking-tight text-base sm:text-lg">
-              {container.containerNumber}
+              {visibleContainer.containerNumber}
             </span>
-            <CopyButton value={container.containerNumber} label="Container Number" />
+            <CopyButton value={visibleContainer.containerNumber} label="Container Number" />
           </div>
         ) : (
           'Container Details'
         )
       }
-      description={container?.shippingLine ? `${container.shippingLine} • ${container.destinationPort || 'Port TBD'}` : undefined}
-      badge={container ? <StatusBadge status={container.status} /> : undefined}
+      description={visibleContainer?.shippingLine ? `${visibleContainer.shippingLine} • ${visibleContainer.destinationPort || 'Port TBD'}` : undefined}
+      badge={visibleContainer ? <StatusBadge status={visibleContainer.status} /> : undefined}
       actions={
-        container && (
+        visibleContainer && (
           <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%'}}>
             <Button variant="outline" size="sm" onClick={onClose}>
               Close
             </Button>
             <Button
-              href={`/dashboard/containers/${container.id}`}
+              href={`/dashboard/containers/${visibleContainer.id}`}
               onClick={onClose}
               variant="primary"
               size="sm"
@@ -158,7 +162,7 @@ export default function ContainerQuickPeek({
           <Skeleton variant="rounded" height={120} />
           <Skeleton variant="rounded" height={160} />
         </div>
-      ) : container ? (
+      ) : visibleContainer ? (
         <div style={{display: 'flex', flexDirection: 'column', gap: '24px'}}>
           {/* Milestone Stepper */}
           <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--background, #F9FAFB)', border: '1px solid var(--border, #E5E7EB)'}}>
@@ -167,19 +171,19 @@ export default function ContainerQuickPeek({
             </span>
             <MilestoneStepper
               steps={CONTAINER_STEPS}
-              currentStepId={container.status}
+              currentStepId={visibleContainer.status}
               orientation="horizontal"
             />
           </div>
 
           {/* Capacity Progress Bar */}
-          <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--panel-bg, #FFFFFF)', border: '1px solid var(--border, #E5E7EB)'}}>
+          <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--panel, #FFFFFF)', border: '1px solid var(--border, #E5E7EB)'}}>
             <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px'}}>
               <p style={{fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text-secondary, #6B7280)'}}>
                 Cargo Loading Capacity
               </p>
               <p style={{fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text-primary, #111827)'}}>
-                {container.currentCount} / {container.maxCapacity} ({capacityPercent}%)
+                {visibleContainer.currentCount} / {visibleContainer.maxCapacity} ({capacityPercent}%)
               </p>
             </div>
             <div style={{height: 8, borderRadius: '32px', backgroundColor: 'var(--background, #F3F4F6)'}} className="relative h-1.5 w-full overflow-hidden rounded-full bg-[var(--border)]" role="progressbar" aria-valuenow={capacityPercent} aria-valuemin={0} aria-valuemax={100}><div className="h-full rounded-full" style={{ width: `${capacityPercent}%`, backgroundColor: 'var(--accent-gold)' }} /></div>
@@ -193,7 +197,7 @@ export default function ContainerQuickPeek({
                 <span style={{fontWeight: 600}} className="text-[0.75rem]">Vessel</span>
               </div>
               <p style={{whiteSpace: 'nowrap', fontWeight: 700, fontSize: '0.9375rem', color: 'var(--text-primary, #111827)'}} className="truncate">
-                {container.vesselName || 'Unassigned'}
+                {visibleContainer.vesselName || 'Unassigned'}
               </p>
             </div>
 
@@ -203,7 +207,7 @@ export default function ContainerQuickPeek({
                 <span style={{fontWeight: 600}} className="text-[0.75rem]">Destination Port</span>
               </div>
               <p style={{whiteSpace: 'nowrap', fontWeight: 700, fontSize: '0.9375rem', color: 'var(--text-primary, #111827)'}} className="truncate">
-                {container.destinationPort || 'TBD'}
+                {visibleContainer.destinationPort || 'TBD'}
               </p>
             </div>
 
@@ -213,7 +217,7 @@ export default function ContainerQuickPeek({
                 <span style={{fontWeight: 600}} className="text-[0.75rem]">ETA</span>
               </div>
               <p style={{whiteSpace: 'nowrap', fontWeight: 700, fontSize: '0.9375rem', color: 'var(--text-primary, #111827)'}} className="truncate">
-                {container.estimatedArrival ? new Date(container.estimatedArrival).toLocaleDateString() : 'Pending'}
+                {visibleContainer.estimatedArrival ? new Date(visibleContainer.estimatedArrival).toLocaleDateString() : 'Pending'}
               </p>
             </div>
 
@@ -223,20 +227,20 @@ export default function ContainerQuickPeek({
                 <span style={{fontWeight: 600}} className="text-[0.75rem]">Manifest Items</span>
               </div>
               <p style={{fontWeight: 700, fontSize: '0.9375rem', color: 'var(--text-primary, #111827)'}}>
-                {container._count?.shipments ?? container.shipments?.length ?? 0} Vehicles
+                {visibleContainer._count?.shipments ?? visibleContainer.shipments?.length ?? 0} Vehicles
               </p>
             </div>
           </div>
 
           {/* Manifest Preview List */}
-          {container.shipments && container.shipments.length > 0 && (
+          {visibleContainer.shipments && visibleContainer.shipments.length > 0 && (
             <div style={{display: 'flex', flexDirection: 'column', gap: '12px'}}>
               <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
                 <p style={{fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-primary, #111827)'}}>
-                  Loaded Cargo Manifest ({container.shipments.length})
+                  Loaded Cargo Manifest ({visibleContainer.shipments.length})
                 </p>
                 <Link
-                  href={`/dashboard/containers/${container.id}?tab=cargo`}
+                  href={`/dashboard/containers/${visibleContainer.id}?tab=cargo`}
                   onClick={onClose}
                   style={{ fontSize: '0.75rem', color: 'var(--accent-gold-text, #8D7A1F)', fontWeight: 600, textDecoration: 'underline', textDecorationColor: 'var(--accent-gold)' }}
                 >
@@ -245,7 +249,7 @@ export default function ContainerQuickPeek({
               </div>
 
               <div style={{display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: 220, overflowY: 'auto'}}>
-                {container.shipments.map((shipment) => (
+                {visibleContainer.shipments.map((shipment) => (
                   <div key={shipment.id} style={{padding: '12px', borderRadius: '12px', border: '1px solid var(--border, #E5E7EB)', backgroundColor: 'var(--background, #F9FAFB)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', transition: 'all 150ms ease'}}>
                     <div style={{minWidth: 0}}>
                       <p style={{whiteSpace: 'nowrap', fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text-primary, #111827)'}} className="truncate">

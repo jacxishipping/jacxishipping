@@ -123,7 +123,10 @@ export default function TransitsPage() {
   };
 
   useEffect(() => {
-    void fetchTransits();
+    const loadTransits = async () => {
+      await fetchTransits();
+    };
+    void loadTransits();
   }, [search, statusFilter]);
 
   useEffect(() => {
@@ -374,7 +377,7 @@ export default function TransitsPage() {
       key: 'origin',
       header: 'Route',
       render: (_, row) => (
-        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8rem'}}>
+        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.8125rem'}}>
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>{row.currentEvent?.origin || row.origin}</JXBox>
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>→ {row.currentEvent?.destination || row.destination}</JXBox>
         </JXBox>

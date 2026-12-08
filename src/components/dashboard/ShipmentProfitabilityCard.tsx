@@ -42,7 +42,7 @@ export function ShipmentProfitabilityCard({
       surface="elevated"
       padding="none"
       className={[
-        '!rounded-xl !border-[var(--border)] !bg-[var(--panel)] jx-elevation-1 jx-spring',
+        '!rounded-xl !border-[var(--border)] !bg-[var(--panel)]',
         compact ? 'p-4' : 'p-5',
       ].join(' ')}
       style={{ fontFamily: 'inherit' }}
@@ -62,7 +62,7 @@ export function ShipmentProfitabilityCard({
           <span
             className={[
               'font-bold text-[var(--text-primary)]',
-              compact ? 'text-[0.875rem]' : 'text-[0.95rem]',
+              compact ? 'text-[0.875rem]' : 'text-[1rem]',
             ].join(' ')}
           >
             Shipment Unit Economics &amp; Profitability
@@ -109,26 +109,26 @@ export function ShipmentProfitabilityCard({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
         {/* Customer Invoiced Revenue */}
         <JXBox surface="subtle" padding="none" className="p-3 !rounded-lg !bg-[var(--background)] !border-[var(--border)] shadow-none">
-          <span className="block text-[0.725rem] font-semibold text-[var(--text-secondary)] uppercase mb-0.5">
+          <span className="block text-[0.75rem] font-semibold text-[var(--text-secondary)] uppercase mb-0.5">
             Customer Revenue
           </span>
-          <div className="text-[1.15rem] font-extrabold text-[var(--text-primary)]">
+          <div className="text-[1.125rem] font-extrabold text-[var(--text-primary)]">
             {formatCurrency(billedRevenue)}
           </div>
-          <span className="block text-[0.7rem] text-[var(--text-secondary)]">
+          <span className="block text-[0.6875rem] text-[var(--text-secondary)]">
             Total invoiced &amp; billed charges
           </span>
         </JXBox>
 
         {/* Total Cost / Expenses */}
         <JXBox surface="subtle" padding="none" className="p-3 !rounded-lg !bg-[var(--background)] !border-[var(--border)] shadow-none">
-          <span className="block text-[0.725rem] font-semibold text-[var(--text-secondary)] uppercase mb-0.5">
+          <span className="block text-[0.75rem] font-semibold text-[var(--text-secondary)] uppercase mb-0.5">
             Direct Expenses
           </span>
-          <div className="text-[1.15rem] font-extrabold text-[#dc2626]">
+          <div className="text-[1.125rem] font-extrabold text-[#dc2626]">
             {formatCurrency(totalExpenses)}
           </div>
-          <span className="block text-[0.7rem] text-[var(--text-secondary)]">
+          <span className="block text-[0.6875rem] text-[var(--text-secondary)]">
             Towing, freight &amp; port fees
           </span>
         </JXBox>
@@ -145,7 +145,7 @@ export function ShipmentProfitabilityCard({
         >
           <span
             className={[
-              'block text-[0.725rem] font-semibold uppercase mb-0.5',
+              'block text-[0.75rem] font-semibold uppercase mb-0.5',
               isProfitable ? 'text-[#16a34a]' : 'text-[#dc2626]',
             ].join(' ')}
           >
@@ -154,7 +154,7 @@ export function ShipmentProfitabilityCard({
           <div className="flex items-baseline gap-2">
             <div
               className={[
-                'text-[1.15rem] font-extrabold',
+                'text-[1.125rem] font-extrabold',
                 isProfitable ? 'text-[#16a34a]' : 'text-[#dc2626]',
               ].join(' ')}
             >
@@ -162,14 +162,14 @@ export function ShipmentProfitabilityCard({
             </div>
             <span
               className={[
-                'text-[0.85rem] font-bold',
+                'text-[0.875rem] font-bold',
                 isProfitable ? 'text-[#16a34a]' : 'text-[#dc2626]',
               ].join(' ')}
             >
               ({marginPercent.toFixed(1)}%)
             </span>
           </div>
-          <span className="block text-[0.7rem] text-[var(--text-secondary)]">
+          <span className="block text-[0.6875rem] text-[var(--text-secondary)]">
             {isProfitable ? 'Net profit captured' : 'Operating at an expense loss'}
           </span>
         </JXBox>
@@ -216,7 +216,7 @@ export function ShipmentProfitabilityCard({
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-[#3b82f6] shrink-0" />
           <div className="min-w-0">
-            <span className="block truncate text-[0.7rem] text-[var(--text-secondary)]">
+            <span className="block truncate text-[0.6875rem] text-[var(--text-secondary)]">
               Towing / Dispatch
             </span>
             <div className="text-[0.8125rem] font-bold text-[var(--text-primary)]">
@@ -228,7 +228,7 @@ export function ShipmentProfitabilityCard({
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-[#8b5cf6] shrink-0" />
           <div className="min-w-0">
-            <span className="block truncate text-[0.7rem] text-[var(--text-secondary)]">
+            <span className="block truncate text-[0.6875rem] text-[var(--text-secondary)]">
               Ocean Freight
             </span>
             <div className="text-[0.8125rem] font-bold text-[var(--text-primary)]">
@@ -240,7 +240,7 @@ export function ShipmentProfitabilityCard({
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-[#f59e0b] shrink-0" />
           <div className="min-w-0">
-            <span className="block truncate text-[0.7rem] text-[var(--text-secondary)]">
+            <span className="block truncate text-[0.6875rem] text-[var(--text-secondary)]">
               Storage &amp; Customs
             </span>
             <div className="text-[0.8125rem] font-bold text-[var(--text-primary)]">
@@ -252,7 +252,7 @@ export function ShipmentProfitabilityCard({
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-[var(--text-secondary)] shrink-0" />
           <div className="min-w-0">
-            <span className="block truncate text-[0.7rem] text-[var(--text-secondary)]">
+            <span className="block truncate text-[0.6875rem] text-[var(--text-secondary)]">
               Other Expenses
             </span>
             <div className="text-[0.8125rem] font-bold text-[var(--text-primary)]">

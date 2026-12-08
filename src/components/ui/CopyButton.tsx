@@ -39,7 +39,7 @@ export function CopyButton({ value, label, className = '', size = 'sm' }: CopyBu
         type="button"
         onClick={handleCopy}
         aria-label={`Copy ${label || value}`}
-        className={`inline-flex items-center justify-center rounded-md border border-transparent text-[var(--text-secondary)] transition-all hover:border-[var(--border)] hover:bg-[var(--background)] hover:text-[var(--accent-gold)] active:scale-95 ${padding} ${className}`}
+        className={`inline-flex items-center justify-center rounded-md border border-transparent text-[var(--text-secondary)] transition-all hover:border-[var(--border)] hover:bg-[var(--background)] hover:text-[var(--accent-gold-text)] active:scale-95 ${padding} ${className}`}
       >
         {copied ? (
           <Check className={`${iconSize} text-emerald-500 animate-in zoom-in-50 duration-150`} />

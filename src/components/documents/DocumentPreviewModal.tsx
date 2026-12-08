@@ -75,18 +75,15 @@ export default function DocumentPreviewModal({
   hasNext = false,
   hasPrev = false,
 }: DocumentPreviewModalProps) {
-  const [scale, setScale] = useState(1);
-  const [rotation, setRotation] = useState(0);
+  const [viewState, setViewState] = useState({ scale: 1, rotation: 0, iframeLoaded: false, loadedDocumentId: document?.id ?? null });
   const [showMetadata, setShowMetadata] = useState(false);
-  const [iframeLoaded, setIframeLoaded] = useState(false);
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
-  // Reset zoom & rotation whenever active document changes
-  useEffect(() => {
-    setScale(1);
-    setRotation(0);
-    setIframeLoaded(false);
-  }, [document?.id]);
+  // Reset zoom & rotation whenever active document changes (derived, not synced via an effect)
+  const documentChanged = viewState.loadedDocumentId !== (document?.id ?? null);
+  const viewScale = documentChanged ? 1 : viewState.scale;
+  const viewRotation = documentChanged ? 0 : viewState.rotation;
+  const isIframeLoaded = !documentChanged && viewState.iframeLoaded === true;
 
   // Keyboard navigation
   useEffect(() => {
@@ -162,20 +159,20 @@ export default function DocumentPreviewModal({
       <div 
         className="flex items-center justify-between px-4 py-3 border-b shrink-0 flex-wrap gap-2"
         style={{
-          backgroundColor: 'var(--surface)',
+          backgroundColor: 'var(--panel)',
           borderColor: 'var(--border)',
           color: 'var(--text-primary)',
         }}
       >
         {/* Left: Document Info & Badges */}
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-9 h-9 rounded-xl bg-[rgba(var(--accent-gold-rgb),0.12)] border border-[rgba(var(--accent-gold-rgb),0.3)] flex items-center justify-center text-[var(--accent-gold)] shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-[rgba(var(--accent-gold-rgb),0.12)] border border-[rgba(var(--accent-gold-rgb),0.3)] flex items-center justify-center text-[var(--accent-gold-text)] shrink-0">
             {isPdf ? (
               <FileText className="w-5 h-5 text-red-500" />
             ) : isImage ? (
               <ImageIcon className="w-5 h-5 text-cyan-600 dark:text-cyan-400" />
             ) : (
-              <FileCheck className="w-5 h-5 text-[var(--accent-gold)]" />
+              <FileCheck className="w-5 h-5 text-[var(--accent-gold-text)]" />
             )}
           </div>
           <div className="min-w-0">
@@ -183,7 +180,7 @@ export default function DocumentPreviewModal({
               {document.name}
             </h3>
             <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)] mt-0.5 flex-wrap">
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-[var(--surface-subtle)] border border-[var(--border)] text-[var(--text-secondary)]">
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase bg-[var(--background)] border border-[var(--border)] text-[var(--text-secondary)]">
                 {document.category.replace(/_/g, ' ')}
               </span>
               <span>•</span>
@@ -202,7 +199,7 @@ export default function DocumentPreviewModal({
         <div className="flex items-center gap-1.5 ml-auto flex-wrap">
           {/* Navigation previous / next */}
           {(hasPrev || hasNext) && (
-            <div className="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] p-0.5 mr-2">
+            <div className="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 mr-2">
               <button
                 type="button"
                 onClick={onNavigatePrev}
@@ -226,21 +223,21 @@ export default function DocumentPreviewModal({
 
           {/* Zoom controls for image / view */}
           {isImage && (
-            <div className="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] p-0.5 mr-1">
+            <div className="inline-flex items-center rounded-lg border border-[var(--border)] bg-[var(--background)] p-0.5 mr-1">
               <button
                 type="button"
-                onClick={() => setScale(s => Math.max(0.4, s - 0.2))}
+                onClick={() => setViewState((v) => ({ ...v, scale: Math.max(0.4, v.scale - 0.2) }))}
                 className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                 title="Zoom Out"
               >
                 <ZoomOut className="w-4 h-4" />
               </button>
               <span className="px-1 text-[11px] font-mono text-[var(--text-secondary)] font-bold min-w-[42px] text-center">
-                {Math.round(scale * 100)}%
+                {Math.round(viewScale * 100)}%
               </span>
               <button
                 type="button"
-                onClick={() => setScale(s => Math.min(3, s + 0.2))}
+                onClick={() => setViewState((v) => ({ ...v, scale: Math.min(3, v.scale + 0.2) }))}
                 className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
                 title="Zoom In"
               >
@@ -248,7 +245,7 @@ export default function DocumentPreviewModal({
               </button>
               <button
                 type="button"
-                onClick={() => setRotation(r => (r + 90) % 360)}
+                onClick={() => setViewState((v) => ({ ...v, rotation: (v.rotation + 90) % 360 }))}
                 className="p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors border-l border-[var(--border)]"
                 title="Rotate 90°"
               >
@@ -263,8 +260,8 @@ export default function DocumentPreviewModal({
             onClick={() => setShowMetadata(m => !m)}
             className={`p-2 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors ${
               showMetadata
-                ? 'border-[var(--accent-gold)] bg-[rgba(var(--accent-gold-rgb),0.12)] text-[var(--accent-gold)]'
-                : 'border-[var(--border)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                ? 'border-[var(--accent-gold)] bg-[rgba(var(--accent-gold-rgb),0.12)] text-[var(--accent-gold-text)]'
+                : 'border-[var(--border)] bg-[var(--background)] hover:bg-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
             title="Toggle Document Details"
           >
@@ -276,7 +273,7 @@ export default function DocumentPreviewModal({
           <button
             type="button"
             onClick={handlePrint}
-            className="p-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1.5 text-xs font-semibold"
+            className="p-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1.5 text-xs font-semibold"
             title="Print Document"
           >
             <Printer className="w-4 h-4" />
@@ -287,7 +284,7 @@ export default function DocumentPreviewModal({
           <button
             type="button"
             onClick={handleDownload}
-            className="p-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1.5 text-xs font-semibold"
+            className="p-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1.5 text-xs font-semibold"
             title="Download Document"
           >
             <Download className="w-4 h-4" />
@@ -299,7 +296,7 @@ export default function DocumentPreviewModal({
             href={document.fileUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="p-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1.5 text-xs font-semibold"
+            className="p-2 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--border)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors flex items-center gap-1.5 text-xs font-semibold"
             title="Open in New Tab"
           >
             <ExternalLink className="w-4 h-4" />
@@ -323,13 +320,13 @@ export default function DocumentPreviewModal({
         <div 
           className="flex-1 overflow-auto flex items-center justify-center p-2 sm:p-4 transition-all relative"
           style={{
-            backgroundColor: 'var(--surface-subtle)',
+            backgroundColor: 'var(--background)',
           }}
         >
           {isPdf ? (
             <div className="w-full h-full rounded-xl overflow-hidden border shadow-sm bg-white relative flex flex-col" style={{ borderColor: 'var(--border)' }}>
-              {!iframeLoaded && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center bg-[var(--surface)] text-[var(--text-secondary)] gap-3 z-10">
+              {!isIframeLoaded && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-[var(--panel)] text-[var(--text-secondary)] gap-3 z-10">
                   <div className="w-8 h-8 rounded-full border-2 border-[var(--accent-gold)] border-t-transparent animate-spin" />
                   <p className="text-xs font-medium">Loading document PDF preview...</p>
                 </div>
@@ -339,7 +336,7 @@ export default function DocumentPreviewModal({
                 src={`${document.fileUrl}#toolbar=1&navpanes=0`}
                 title={document.name}
                 className="w-full h-full border-0 flex-1"
-                onLoad={() => setIframeLoaded(true)}
+                onLoad={() => setViewState((v) => ({ ...v, iframeLoaded: true, loadedDocumentId: document?.id ?? null }))}
               />
             </div>
           ) : isImage ? (
@@ -348,10 +345,10 @@ export default function DocumentPreviewModal({
                 src={document.fileUrl}
                 alt={document.name}
                 style={{
-                  transform: `scale(${scale}) rotate(${rotation}deg)`,
+                  transform: `scale(${viewScale}) rotate(${viewRotation}deg)`,
                   transition: 'transform 0.15s ease-out',
-                  maxWidth: scale <= 1 ? '100%' : 'none',
-                  maxHeight: scale <= 1 ? '100%' : 'none',
+                  maxWidth: viewScale <= 1 ? '100%' : 'none',
+                  maxHeight: viewScale <= 1 ? '100%' : 'none',
                   objectFit: 'contain',
                 }}
                 className="rounded-lg shadow-xl border border-[var(--border)] select-none"
@@ -366,8 +363,8 @@ export default function DocumentPreviewModal({
                 borderColor: 'var(--border)',
               }}
             >
-              <div className="w-16 h-16 rounded-2xl bg-[rgba(var(--accent-gold-rgb),0.12)] border border-[rgba(var(--accent-gold-rgb),0.3)] flex items-center justify-center text-[var(--accent-gold)]">
-                <FileText className="w-8 h-8 text-[var(--accent-gold)]" />
+              <div className="w-16 h-16 rounded-2xl bg-[rgba(var(--accent-gold-rgb),0.12)] border border-[rgba(var(--accent-gold-rgb),0.3)] flex items-center justify-center text-[var(--accent-gold-text)]">
+                <FileText className="w-8 h-8 text-[var(--accent-gold-text)]" />
               </div>
               <div>
                 <h4 className="text-base font-bold text-[var(--text-primary)] break-all">{document.name}</h4>
@@ -389,7 +386,7 @@ export default function DocumentPreviewModal({
                   href={document.fileUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-2 rounded-xl text-xs font-bold border border-[var(--border)] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--text-primary)] transition-colors flex items-center gap-2"
+                  className="px-4 py-2 rounded-xl text-xs font-bold border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--border)] text-[var(--text-primary)] transition-colors flex items-center gap-2"
                 >
                   <ExternalLink className="w-4 h-4" />
                   <span>Open in Browser</span>
@@ -410,7 +407,7 @@ export default function DocumentPreviewModal({
           >
             <div className="flex items-center justify-between pb-3 border-b border-[var(--border)]">
               <h4 className="font-bold text-sm text-[var(--text-primary)] flex items-center gap-1.5">
-                <Info className="w-4 h-4 text-[var(--accent-gold)]" />
+                <Info className="w-4 h-4 text-[var(--accent-gold-text)]" />
                 <span>Document Details</span>
               </h4>
               <button
@@ -432,7 +429,7 @@ export default function DocumentPreviewModal({
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block">Category</span>
                 <div className="mt-1">
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[rgba(var(--accent-gold-rgb),0.12)] text-[var(--accent-gold)] border border-[rgba(var(--accent-gold-rgb),0.25)]">
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[rgba(var(--accent-gold-rgb),0.12)] text-[var(--accent-gold-text)] border border-[rgba(var(--accent-gold-rgb),0.25)]">
                     {document.category.replace(/_/g, ' ')}
                   </span>
                 </div>
@@ -478,7 +475,7 @@ export default function DocumentPreviewModal({
               {document.extractedTextPreview && (
                 <div className="pt-2 border-t border-[var(--border)]">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block">AI Extracted Content</span>
-                  <div className="mt-1 p-2.5 rounded-lg bg-[var(--surface-subtle)] border border-[var(--border)] text-[11px] text-[var(--text-secondary)] font-mono max-h-40 overflow-y-auto leading-relaxed">
+                  <div className="mt-1 p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-[11px] text-[var(--text-secondary)] font-mono max-h-40 overflow-y-auto leading-relaxed">
                     {document.extractedTextPreview}
                   </div>
                 </div>

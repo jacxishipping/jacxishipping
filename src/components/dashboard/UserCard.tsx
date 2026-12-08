@@ -87,7 +87,7 @@ export default function UserCard({
               />
             </div>
             <div className="flex-1 min-w-0">
-              <span className="block truncate text-[0.9rem] font-bold text-[var(--text-primary)]">
+              <span className="block truncate text-[0.875rem] font-bold text-[var(--text-primary)]">
                 {user.name || "Unnamed User"}
               </span>
               <span className="block truncate text-xs text-[var(--text-secondary)]">
@@ -179,7 +179,7 @@ export default function UserCard({
               variant="outline"
               size="sm"
               icon={<VisibilityIcon />}
-              style={{textTransform: "none", fontSize: "0.7rem"}}
+              style={{textTransform: "none", fontSize: "0.6875rem"}}
             >
               View
             </Button>
@@ -189,7 +189,7 @@ export default function UserCard({
                 size="sm"
                 icon={<Key style={{ width: 14, height: 14 }} />}
                 onClick={() => onResetPassword(user)}
-                className="!normal-case !text-[0.7rem]"
+                className="!normal-case !text-[0.6875rem]"
               >
                 Password
               </Button>
@@ -199,7 +199,7 @@ export default function UserCard({
               variant="ghost"
               size="sm"
               icon={<EditIcon />}
-              style={{textTransform: "none", fontSize: "0.7rem"}}
+              style={{textTransform: "none", fontSize: "0.6875rem"}}
             >
               Edit
             </Button>

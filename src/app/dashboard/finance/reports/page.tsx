@@ -176,7 +176,31 @@ export default function FinancialReportsPage() {
       router.replace('/dashboard');
       return;
     }
-    fetchReport();
+    const loadReport = async () => {
+      try {
+        setLoading(true);
+        const params = new URLSearchParams({
+          type: reportType,
+          ...(filters.startDate && { startDate: filters.startDate }),
+          ...(filters.endDate && { endDate: filters.endDate }),
+          ...(filters.userId && { userId: filters.userId }),
+        });
+
+        const response = await fetch(`/api/reports/financial?${params}`);
+
+        if (!response.ok) {
+          throw new Error('Failed to fetch report');
+        }
+
+        const data = await response.json();
+        setReportData(data);
+      } catch (error) {
+        console.error('Error fetching report:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    void loadReport();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session, status, router, reportType]);
 
@@ -344,7 +368,7 @@ export default function FinancialReportsPage() {
             <button
               type="button"
               onClick={() => router.push(`/dashboard/finance/companies/${linkedRecoveries[0].linkedCompanyLedgerEntry!.companyId}?entryId=${linkedRecoveries[0].linkedCompanyLedgerEntry!.id}`)}
-              className="rounded border border-[var(--border)] px-2 py-1 text-xs font-semibold text-[var(--accent-gold)] hover:border-[var(--accent-gold)]"
+              className="rounded border border-[var(--border)] px-2 py-1 text-xs font-semibold text-[var(--accent-gold-text)] hover:border-[var(--accent-gold)]"
             >
               View Entry
             </button>
@@ -375,12 +399,10 @@ export default function FinancialReportsPage() {
           description="Generate and export detailed financial reports"
           actions={
             <div className="flex gap-2 flex-wrap items-center">
-              <Link href="/dashboard/finance">
-                <Button variant="outline" size="sm" className="border-[var(--border)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
+              <Button href="/dashboard/finance" variant="outline" size="sm" className="border-[var(--border)] text-[var(--text-primary)] hover:border-[var(--accent-gold)]">
                   <ArrowLeft className="w-4 h-4 mr-2" />
                   Back
                 </Button>
-              </Link>
               <Button
                 variant="outline"
                 size="sm"
@@ -491,7 +513,7 @@ export default function FinancialReportsPage() {
                     {/* Revenue Section */}
                     <div className="py-3">
                       <div className="flex items-center justify-between font-bold text-foreground mb-2">
-                        <span className="text-base text-[var(--accent-gold)]">1. Operating Revenue</span>
+                        <span className="text-base text-[var(--accent-gold-text)]">1. Operating Revenue</span>
                         <span className="text-base">{formatCurrency(reportData.revenue?.totalRevenue || 0)}</span>
                       </div>
                       <div className="pl-4 space-y-1.5 text-xs text-muted-foreground">
@@ -784,7 +806,7 @@ export default function FinancialReportsPage() {
                                 <p className="text-sm font-semibold text-[var(--text-primary)]">{shipment.vehicle}</p>
                                 <p className="text-xs text-[var(--text-secondary)]">{linkedExpenses.length} linked recovery entr{linkedExpenses.length === 1 ? 'y' : 'ies'}</p>
                               </div>
-                              <span className="text-sm font-semibold text-[var(--accent-gold)]">{formatCurrency(linkedExpenses.reduce((sum, expense) => sum + expense.amount, 0))}</span>
+                              <span className="text-sm font-semibold text-[var(--accent-gold-text)]">{formatCurrency(linkedExpenses.reduce((sum, expense) => sum + expense.amount, 0))}</span>
                             </div>
 
                             <div className="mt-3 space-y-2">
@@ -799,7 +821,7 @@ export default function FinancialReportsPage() {
                                     <button
                                       type="button"
                                       onClick={() => router.push(`/dashboard/finance/companies/${expense.linkedCompanyLedgerEntry!.companyId}?entryId=${expense.linkedCompanyLedgerEntry!.id}`)}
-                                      className="rounded border border-[var(--border)] px-2 py-1 text-xs font-semibold text-[var(--accent-gold)] hover:border-[var(--accent-gold)]"
+                                      className="rounded border border-[var(--border)] px-2 py-1 text-xs font-semibold text-[var(--accent-gold-text)] hover:border-[var(--accent-gold)]"
                                     >
                                       Company Entry
                                     </button>

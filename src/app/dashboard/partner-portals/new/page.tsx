@@ -186,7 +186,7 @@ export default function NewPartnerPortalPage() {
           <div className="min-w-0 flex-1"><FormField label="Logo URL" value={form.logoUrl} onChange={(event) => updateForm('logoUrl', event.target.value)} placeholder="https://example.com/logo.png" /></div>
           <div className="min-w-0 flex-1"><FormField label="Accent Color" type="color" value={form.accentColor} onChange={(event) => updateForm('accentColor', event.target.value)} helperText="Used for the partner workspace theme" /></div>
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', border: '1px solid var(--border)', borderRadius: '16px', padding: '16px', display: 'grid', gap: '8px'}}>
-            <p className="text-sm leading-relaxed" style={{fontSize: '0.8rem', color: 'var(--text-secondary)'}}>Preview</p>
+            <p className="text-sm leading-relaxed" style={{fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>Preview</p>
             <JXBox padding="none" border={false} style={{height: '48px', borderRadius: '8px', backgroundColor: form.accentColor || '#D4AF37'}} />
             <p className="text-sm leading-relaxed" style={{fontWeight: 700}}>{form.companyLabel || form.name || 'Partner Portal'}</p>
           </JXBox>
@@ -239,9 +239,7 @@ export default function NewPartnerPortalPage() {
         description="Set up the workspace details, branding, owner, and review before creation"
         showBreadcrumbs
         actions={
-          <Link href="/dashboard/partner-portals" style={{ textDecoration: 'none' }}>
-            <Button variant="outline" icon={<ArrowBackIcon />}>Back</Button>
-          </Link>
+          <Button href="/dashboard/partner-portals" variant="outline" icon={<ArrowBackIcon />}>Back</Button>
         }
       />
 

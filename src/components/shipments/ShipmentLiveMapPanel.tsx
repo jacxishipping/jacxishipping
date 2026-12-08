@@ -69,23 +69,23 @@ export default function ShipmentLiveMapPanel({
     if (shipment.container?.destinationPort) return shipment.container.destinationPort;
     if (shipment.transit?.destination) return shipment.transit.destination;
     return hasContainer ? 'Port of Jebel Ali (AEJEA)' : 'Destination Port (Pending Container)';
-  }, [shipment.container?.destinationPort, shipment.transit?.destination, hasContainer]);
+  }, [shipment.container, shipment.transit, hasContainer]);
 
   const vesselName = useMemo(() => {
     if (shipment.container?.vesselName) return shipment.container.vesselName;
     if (hasContainer) return 'MAERSK VOYAGER';
     return 'Pending Container Assignment';
-  }, [shipment.container?.vesselName, hasContainer]);
+  }, [shipment.container, hasContainer]);
 
   const voyageNumber = useMemo(() => {
     if (shipment.container?.voyageNumber) return shipment.container.voyageNumber;
     return hasContainer ? 'V-2409W' : 'Unassigned';
-  }, [shipment.container?.voyageNumber, hasContainer]);
+  }, [shipment.container, hasContainer]);
 
   const containerNumber = useMemo(() => {
     if (shipment.container?.containerNumber) return shipment.container.containerNumber;
     return 'Unassigned';
-  }, [shipment.container?.containerNumber]);
+  }, [shipment.container]);
 
   // Compute calculated progress
   const progressPercent = useMemo(() => {
@@ -98,7 +98,7 @@ export default function ShipmentLiveMapPanel({
     if (shipment.status === 'DISPATCHING') return 25;
     if (shipment.status === 'ON_HAND') return 10;
     return 15;
-  }, [shipment.container?.progress, shipment.status]);
+  }, [shipment.container, shipment.status]);
 
   const departureDate = useMemo(() => {
     return (
@@ -126,7 +126,7 @@ export default function ShipmentLiveMapPanel({
     if (shipment.status === 'DISPATCHING') return 'Inland Transit to Port';
     if (shipment.status === 'ON_HAND') return 'Export Yard (Awaiting Container)';
     return 'Origin Yard / Loading';
-  }, [shipment.container?.currentLocation, shipment.status]);
+  }, [shipment.container, shipment.status]);
 
   const activeStage = useMemo<'dispatch' | 'sea' | 'transit' | 'delivered'>(() => {
     if (shipment.status === 'DELIVERED') return 'delivered';

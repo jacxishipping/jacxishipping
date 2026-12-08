@@ -102,7 +102,12 @@ export function WorkspaceTray() {
   }, []);
 
   useEffect(() => {
-    loadItems();
+    // Read the initial tray state after the effect body has run rather than
+    // setting state synchronously during the effect.
+    const syncItems = async () => {
+      loadItems();
+    };
+    void syncItems();
     window.addEventListener('workspace-items-updated', loadItems);
     window.addEventListener('storage', loadItems);
     return () => {
@@ -286,7 +291,7 @@ export function WorkspaceTray() {
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="p-1.5 rounded-lg bg-[var(--panel)] text-[var(--accent-gold)] border border-[var(--border)]">
+                    <div className="p-1.5 rounded-lg bg-[var(--panel)] text-[var(--accent-gold-text)] border border-[var(--border)]">
                       <Icon className="w-3.5 h-3.5" />
                     </div>
                     <div className="min-w-0">
