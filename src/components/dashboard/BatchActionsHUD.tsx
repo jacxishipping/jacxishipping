@@ -125,7 +125,7 @@ export function BatchActionsHUD({
             className="flex items-center gap-1.5 !h-auto !min-h-0 !px-3 !py-1.5 !rounded-xl !border !border-[var(--border)] !bg-[var(--background)] hover:!border-[var(--accent-gold)] !text-xs !font-semibold !text-[var(--text-primary)] shadow-sm"
             title="Batch Print 4x6 Thermal Yard QR Stickers"
           >
-            <QrCode className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
+            <QrCode className="w-3.5 h-3.5 text-[var(--accent-gold-text)]" />
             <span>Thermal Badges</span>
           </JacxiButton>
 

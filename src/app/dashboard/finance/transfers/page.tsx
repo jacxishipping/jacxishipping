@@ -447,7 +447,7 @@ export default function LedgerTransfersPage() {
                   <tr>
                     <td colSpan={8} className="py-8 text-center text-muted-foreground">
                       <div className="flex items-center justify-center gap-2">
-                        <RefreshCw className="w-4 h-4 animate-spin text-[var(--accent-gold)]" />
+                        <RefreshCw className="w-4 h-4 animate-spin text-[var(--accent-gold-text)]" />
                         Loading transfer history...
                       </div>
                     </td>
@@ -626,7 +626,7 @@ export default function LedgerTransfersPage() {
                       }`}
                     >
                       <div className="flex items-center gap-2 font-semibold text-sm text-foreground mb-1">
-                        <Icon className="w-4 h-4 text-[var(--accent-gold)]" />
+                        <Icon className="w-4 h-4 text-[var(--accent-gold-text)]" />
                         {item.label}
                       </div>
                       <p className="text-xs text-muted-foreground">{item.desc}</p>
@@ -758,7 +758,7 @@ export default function LedgerTransfersPage() {
             {/* Dynamic Ledger Impact Preview */}
             {selectedSourceParty && selectedDestParty && numericAmount > 0 && (
               <div className="p-3.5 rounded-xl border border-[rgba(var(--accent-gold-rgb),0.3)] bg-[rgba(var(--accent-gold-rgb),0.04)] space-y-2">
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-gold)]">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-gold-text)]">
                   <Info className="w-3.5 h-3.5" />
                   Projected Double-Entry Impact
                 </div>

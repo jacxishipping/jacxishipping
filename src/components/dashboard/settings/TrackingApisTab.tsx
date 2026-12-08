@@ -305,7 +305,7 @@ export function TrackingApisTab() {
   if (loading) {
     return (
       <div style={{padding: '32px', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '16px'}}>
-        <RefreshCw className="w-5 h-5 animate-spin text-[var(--accent-gold)]" />
+        <RefreshCw className="w-5 h-5 animate-spin text-[var(--accent-gold-text)]" />
         <p style={{color: 'var(--text-secondary)'}}>Loading tracking APIs status...</p>
       </div>
     );
@@ -432,7 +432,7 @@ export function TrackingApisTab() {
                 Token Expiration
               </p>
               <div style={{display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px'}}>
-                <Clock className="w-4 h-4 text-[var(--accent-gold)]" />
+                <Clock className="w-4 h-4 text-[var(--accent-gold-text)]" />
                 <p style={{fontSize: '0.88rem', color: 'var(--text-primary)', fontWeight: 600}}>
                   {supabase?.tokenExpiresAt
                     ? `${new Date(supabase.tokenExpiresAt).toLocaleString()} (${formatExpiryTime(supabase.secondsUntilExpiry)})`
@@ -454,7 +454,7 @@ export function TrackingApisTab() {
           {/* Quick Renewal Action Callout */}
           <div style={{padding: '16px', borderRadius: '8px', border: '1px solid rgba(var(--accent-gold-rgb), 0.25)', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.05)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px'}}>
             <div style={{display: 'flex', alignItems: 'center', gap: '12px'}}>
-              <Zap className="w-5 h-5 text-[var(--accent-gold)]" />
+              <Zap className="w-5 h-5 text-[var(--accent-gold-text)]" />
               <div>
                 <p style={{fontSize: '0.88rem', fontWeight: 650, color: 'var(--text-primary)'}}>
                   Test Automatic Token Renewal

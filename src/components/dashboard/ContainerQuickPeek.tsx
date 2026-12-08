@@ -173,7 +173,7 @@ export default function ContainerQuickPeek({
           </div>
 
           {/* Capacity Progress Bar */}
-          <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--panel-bg, #FFFFFF)', border: '1px solid var(--border, #E5E7EB)'}}>
+          <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--panel, #FFFFFF)', border: '1px solid var(--border, #E5E7EB)'}}>
             <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px'}}>
               <p style={{fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text-secondary, #6B7280)'}}>
                 Cargo Loading Capacity

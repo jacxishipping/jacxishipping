@@ -180,7 +180,7 @@ export function ContainerLoadPlanner({
         {vehicle ? (
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <Car className="w-4 h-4 text-[var(--accent-gold)] shrink-0" />
+              <Car className="w-4 h-4 text-[var(--accent-gold-text)] shrink-0" />
               <p className="text-xs font-bold text-[var(--text-primary)] truncate">
                 {vehicle.year} {vehicle.make} {vehicle.model}
               </p>
@@ -218,7 +218,7 @@ export function ContainerLoadPlanner({
               <h2 className="text-base font-bold text-[var(--text-primary)]">
                 2D Visual Container Load Planner
               </h2>
-              <span className="px-2 py-0.5 text-xs font-mono font-bold rounded bg-[var(--panel)] border border-[var(--border)] text-[var(--accent-gold)]">
+              <span className="px-2 py-0.5 text-xs font-mono font-bold rounded bg-[var(--panel)] border border-[var(--border)] text-[var(--accent-gold-text)]">
                 {containerNumber}
               </span>
             </div>
@@ -232,7 +232,7 @@ export function ContainerLoadPlanner({
           {/* Container Selector Dropdown */}
           {containersList && containersList.length > 0 && onSelectContainer && (
             <div className="flex items-center gap-2 bg-[var(--panel)] px-3 py-1.5 rounded-xl border border-[var(--border)] shadow-sm hover:border-[var(--accent-gold)] transition-colors">
-              <Package className="w-3.5 h-3.5 text-[var(--accent-gold)] shrink-0" />
+              <Package className="w-3.5 h-3.5 text-[var(--accent-gold-text)] shrink-0" />
               <label htmlFor="planner-container-select" className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                 Container:
               </label>
@@ -277,7 +277,7 @@ export function ContainerLoadPlanner({
             <span className="text-xs font-mono font-bold text-neutral-400">
               FRONT (NOSE WALL) ◄────────────────────────────────────────► REAR (DOOR END)
             </span>
-            <span className="text-xs font-bold text-[var(--accent-gold)]">
+            <span className="text-xs font-bold text-[var(--accent-gold-text)]">
               {Object.values(slots).filter(Boolean).length} / 4 BAYS LOADED
             </span>
           </div>
@@ -318,7 +318,7 @@ export function ContainerLoadPlanner({
               <span className="text-xs font-bold text-[var(--text-secondary)] uppercase">
                 Gross Vehicle Weight
               </span>
-              <Scale className="w-4 h-4 text-[var(--accent-gold)]" />
+              <Scale className="w-4 h-4 text-[var(--accent-gold-text)]" />
             </div>
             <p className="text-lg font-bold text-[var(--text-primary)]">
               {totalWeightKg.toLocaleString()} <span className="text-xs font-normal text-[var(--text-secondary)]">/ {MAX_PAYLOAD_KG.toLocaleString()} kg</span>

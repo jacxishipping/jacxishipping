@@ -125,7 +125,7 @@ export default function PortalHomePage() {
             {portals.map((portal) => (
               <div
                 key={portal.id}
-                style={{ border: '1px solid var(--border)', background: 'linear-gradient(180deg, rgba(255,255,255,0.92), rgba(var(--brand-primary-rgb),0.05))', borderRadius: 24, padding: 24, display: 'grid', gap: 16, boxShadow: '0 16px 40px rgba(var(--text-primary-rgb),0.08)' }}
+                style={{ border: '1px solid var(--border)', background: 'linear-gradient(180deg, rgba(255,255,255,0.92), rgba(var(--portal-accent-rgb),0.05))', borderRadius: 24, padding: 24, display: 'grid', gap: 16, boxShadow: '0 16px 40px rgba(var(--text-primary-rgb),0.08)' }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'flex-start' }}>
                   <div>
@@ -134,20 +134,20 @@ export default function PortalHomePage() {
                       {portal.code || 'No workspace code'}
                     </p>
                   </div>
-                  <div style={{ paddingLeft: 9.6, paddingRight: 9.6, paddingTop: 3.6, paddingBottom: 3.6, borderRadius: 7992, backgroundColor: portal.isActive ? 'rgba(var(--brand-primary-rgb),0.12)' : 'rgba(15,23,42,0.06)', color: portal.isActive ? 'var(--brand-primary)' : 'var(--text-secondary)', fontSize: '0.72rem', fontWeight: 700 }}>
+                  <div style={{ paddingLeft: 9.6, paddingRight: 9.6, paddingTop: 3.6, paddingBottom: 3.6, borderRadius: 7992, backgroundColor: portal.isActive ? 'rgba(var(--portal-accent-rgb),0.12)' : 'rgba(15,23,42,0.06)', color: portal.isActive ? 'var(--portal-accent)' : 'var(--text-secondary)', fontSize: '0.72rem', fontWeight: 700 }}>
                     {portal.isActive ? 'Active' : 'Inactive'}
                   </div>
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
-                  <div style={{ padding: 11.2, borderRadius: 20, backgroundColor: 'rgba(var(--brand-primary-rgb),0.08)' }}>
+                  <div style={{ padding: 11.2, borderRadius: 20, backgroundColor: 'rgba(var(--portal-accent-rgb),0.08)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
                       <p style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text-secondary)' }}>Shipments</p>
                       <Inventory2OutlinedIcon size={16} style={{ color: 'var(--text-secondary)' }} />
                     </div>
                     <p style={{ fontSize: '1.25rem', fontWeight: 800 }}>{portal._count?.shipmentAssignments || 0}</p>
                   </div>
-                  <div style={{ padding: 11.2, borderRadius: 20, backgroundColor: 'rgba(var(--accent-rgb),0.10)' }}>
+                  <div style={{ padding: 11.2, borderRadius: 20, backgroundColor: 'rgba(var(--accent-gold-rgb),0.10)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
                       <p style={{ fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text-secondary)' }}>Customers</p>
                       <PeopleAltOutlinedIcon size={16} style={{ color: 'var(--text-secondary)' }} />

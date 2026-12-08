@@ -491,7 +491,7 @@ export default function RecordPaymentPage() {
                           <JXBox padding="none" border={false} key={user.id} onClick={() => {
                               setSelectedUserId(user.id);
                               setCustomerSearch('');
-                            }} style={{borderRadius: 0, display: 'flex', alignItems: 'center', gap: '12px', paddingLeft: '16px', paddingRight: '16px', paddingTop: '12px', paddingBottom: '12px', cursor: 'pointer', borderTop: idx > 0 ? '1px solid var(--border)' : 'none', backgroundColor: 'var(--surface)', transition: 'background 0.15s'}}>
+                            }} style={{borderRadius: 0, display: 'flex', alignItems: 'center', gap: '12px', paddingLeft: '16px', paddingRight: '16px', paddingTop: '12px', paddingBottom: '12px', cursor: 'pointer', borderTop: idx > 0 ? '1px solid var(--border)' : 'none', backgroundColor: 'var(--panel)', transition: 'background 0.15s'}}>
                             <User className="w-4 h-4" style={{ color: 'var(--text-secondary)', flexShrink: 0 }} />
                             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
                               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 500, fontSize: '0.9rem', color: 'var(--text-primary)'}}>
@@ -802,7 +802,7 @@ export default function RecordPaymentPage() {
                   <div style={{border: '1px solid var(--border)'}} className="w-full overflow-x-auto">
                     <table className="w-full border-collapse text-sm [&_td]:py-1.5 [&_th]:py-1.5">
                       <thead>
-                        <tr style={{backgroundColor: 'var(--surface)'}} className="hover:bg-[rgba(var(--border-rgb),0.25)]">
+                        <tr style={{backgroundColor: 'var(--panel)'}} className="hover:bg-[rgba(var(--border-rgb),0.25)]">
                           <th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Tracking #</th>
                           <th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Vehicle</th>
                           <th style={{fontWeight: 600}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)] text-right">Outstanding Due</th>
@@ -852,7 +852,7 @@ export default function RecordPaymentPage() {
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-secondary)', marginBottom: '8px'}}>
                       Notes
                     </JXBox>
-                    <JXBox padding="none" border={false} style={{padding: '16px', backgroundColor: 'var(--surface)', borderRadius: '8px', fontSize: '0.9rem', color: 'var(--text-primary)'}}>
+                    <JXBox padding="none" border={false} style={{padding: '16px', backgroundColor: 'var(--panel)', borderRadius: '8px', fontSize: '0.9rem', color: 'var(--text-primary)'}}>
                       {notes}
                     </JXBox>
                   </JXBox>

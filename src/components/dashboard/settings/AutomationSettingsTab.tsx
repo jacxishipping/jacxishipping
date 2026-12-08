@@ -94,7 +94,7 @@ export function AutomationSettingsTab() {
   if (isLoading) {
     return (
       <div className="flex flex-col items-center justify-center py-20 space-y-3">
-        <Loader2 className="w-8 h-8 animate-spin text-[var(--accent-gold)]" />
+        <Loader2 className="w-8 h-8 animate-spin text-[var(--accent-gold-text)]" />
         <p className="text-sm text-[var(--text-secondary)]">Loading automation settings...</p>
       </div>
     );
@@ -103,7 +103,7 @@ export function AutomationSettingsTab() {
   return (
     <div className="space-y-6">
       {/* Master Automation Hero Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-sm">
+      <div className="relative overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-start gap-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-md shadow-amber-500/20 shrink-0">
@@ -252,7 +252,7 @@ export function AutomationSettingsTab() {
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
                       settings.autoInvoicePaymentTermsDays === term.days
                         ? 'bg-[var(--accent-gold)] text-white border-[var(--accent-gold)] font-bold'
-                        : 'bg-[var(--card)] text-[var(--text-secondary)] border-[var(--border)] hover:text-[var(--text-primary)]'
+                        : 'bg-[var(--panel)] text-[var(--text-secondary)] border-[var(--border)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     {term.label}
@@ -362,7 +362,7 @@ export function AutomationSettingsTab() {
         <button
           type="button"
           onClick={handleReset}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--card)] transition-all"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--panel)] transition-all"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span>Reset to Defaults</span>

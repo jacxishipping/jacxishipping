@@ -123,7 +123,7 @@ export function KeyboardShortcutsModal() {
                       className="flex items-center justify-between p-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--accent-gold)]/40 transition-colors"
                     >
                       <div className="flex items-center gap-3">
-                        {Icon && <Icon className="w-4 h-4 text-[var(--accent-gold)]" />}
+                        {Icon && <Icon className="w-4 h-4 text-[var(--accent-gold-text)]" />}
                         <span className="text-sm font-medium text-[var(--text-primary)]">
                           {sc.description}
                         </span>

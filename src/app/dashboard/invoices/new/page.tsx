@@ -289,7 +289,7 @@ function NewInvoicePageContent() {
 								<button
 									type="button"
 									onClick={() => setSelectedShipmentIds(availableShipments.map((shipment) => shipment.id))}
-									className="text-xs text-[var(--accent-gold)] hover:underline font-medium"
+									className="text-xs text-[var(--accent-gold-text)] hover:underline font-medium"
 								>
 									Select All
 								</button>
@@ -336,7 +336,7 @@ function NewInvoicePageContent() {
 													setSelectedShipmentIds((prev) => prev.filter((id) => id !== shipment.id));
 												}
 											}}
-											className="w-4 h-4 rounded border-[var(--border)] text-[var(--accent-gold)] focus:ring-[rgba(var(--accent-gold-rgb),0.3)]"
+											className="w-4 h-4 rounded border-[var(--border)] text-[var(--accent-gold-text)] focus:ring-[rgba(var(--accent-gold-rgb),0.3)]"
 										/>
 										<div className="flex-1 min-w-0">
 											<div className="flex items-center gap-4 flex-wrap">
@@ -349,7 +349,7 @@ function NewInvoicePageContent() {
 												)}
 											</div>
 										</div>
-										<span className="text-sm font-bold text-[var(--accent-gold)]">
+										<span className="text-sm font-bold text-[var(--accent-gold-text)]">
 											${shipmentServiceTotal(shipment).toFixed(2)}
 										</span>
 									</label>

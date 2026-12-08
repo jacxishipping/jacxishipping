@@ -381,7 +381,7 @@ export default function CarrierSettlementModal({
             <div style={{ border: '1px solid var(--border)', borderRadius: '8px', overflow: 'hidden' }}>
               <div
                 style={{
-                  background: 'var(--surface-muted, #1a2234)',
+                  background: 'var(--background, #1a2234)',
                   padding: '10px 14px',
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -585,7 +585,7 @@ export default function CarrierSettlementModal({
                         display: 'flex',
                         justifyContent: 'space-between',
                         alignItems: 'center',
-                        background: 'var(--surface-muted, #1a2234)',
+                        background: 'var(--background, #1a2234)',
                       }}
                     >
                       <div>

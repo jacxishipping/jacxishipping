@@ -193,7 +193,7 @@ export default function ShipmentAiDamageModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-5xl max-h-[92vh] flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-2xl overflow-hidden">
+      <div className="relative w-full max-w-5xl max-h-[92vh] flex flex-col rounded-2xl border border-[var(--border)] bg-[var(--panel)] shadow-2xl overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border)] bg-[var(--background)]">
           <div className="flex items-center gap-3">
@@ -218,7 +218,7 @@ export default function ShipmentAiDamageModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--card)] transition-all"
+            className="p-2 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--panel)] transition-all"
           >
             <X className="w-5 h-5" />
           </button>
@@ -235,7 +235,7 @@ export default function ShipmentAiDamageModal({
                   <Sparkles className="w-4 h-4 text-amber-400" />
                   <span className="text-xs font-bold text-[var(--text-primary)]">Analysis Mode:</span>
                 </div>
-                <div className="flex items-center gap-1.5 bg-[var(--card)] p-1 rounded-lg border border-[var(--border)]">
+                <div className="flex items-center gap-1.5 bg-[var(--panel)] p-1 rounded-lg border border-[var(--border)]">
                   <button
                     type="button"
                     onClick={() => setScanMode('INSPECTION')}
@@ -278,7 +278,7 @@ export default function ShipmentAiDamageModal({
                   <button
                     type="button"
                     onClick={handleSelectAll}
-                    className="px-2.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--card)] text-[var(--text-primary)]"
+                    className="px-2.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--panel)] text-[var(--text-primary)]"
                   >
                     All ({allPhotos.length})
                   </button>
@@ -286,7 +286,7 @@ export default function ShipmentAiDamageModal({
                     <button
                       type="button"
                       onClick={handleSelectVehicleOnly}
-                      className="px-2.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--card)] text-[var(--text-primary)]"
+                      className="px-2.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--panel)] text-[var(--text-primary)]"
                     >
                       Vehicle ({shipment.vehiclePhotos.length})
                     </button>
@@ -295,7 +295,7 @@ export default function ShipmentAiDamageModal({
                     <button
                       type="button"
                       onClick={handleSelectArrivalOnly}
-                      className="px-2.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--card)] text-[var(--text-primary)]"
+                      className="px-2.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--panel)] text-[var(--text-primary)]"
                     >
                       Arrival ({shipment.arrivalPhotos.length})
                     </button>
@@ -303,7 +303,7 @@ export default function ShipmentAiDamageModal({
                   <button
                     type="button"
                     onClick={handleSelectNone}
-                    className="px-2.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--card)] text-[var(--text-secondary)]"
+                    className="px-2.5 py-1 rounded-md bg-[var(--background)] border border-[var(--border)] hover:bg-[var(--panel)] text-[var(--text-secondary)]"
                   >
                     Clear
                   </button>
@@ -385,7 +385,7 @@ export default function ShipmentAiDamageModal({
               {/* Executive Summary Banner */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-4 rounded-2xl bg-[var(--background)] border border-[var(--border)] shadow-sm">
                 {/* Condition Grade */}
-                <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+                <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--panel)] border border-[var(--border)]">
                   <div
                     className="w-12 h-12 rounded-xl flex items-center justify-center font-black text-base shadow-sm"
                     style={{
@@ -407,7 +407,7 @@ export default function ShipmentAiDamageModal({
                 </div>
 
                 {/* Hotspots Count */}
-                <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+                <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--panel)] border border-[var(--border)]">
                   <div className="w-12 h-12 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center font-bold text-base">
                     {scanResult.damagesCount}
                   </div>
@@ -422,7 +422,7 @@ export default function ShipmentAiDamageModal({
                 </div>
 
                 {/* Claim Impact */}
-                <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+                <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--panel)] border border-[var(--border)]">
                   <div className="w-12 h-12 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 flex items-center justify-center font-bold text-base">
                     ${scanResult.totalEstimatedCost.toFixed(0)}
                   </div>
@@ -437,7 +437,7 @@ export default function ShipmentAiDamageModal({
                 </div>
 
                 {/* AI Provider Tag */}
-                <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--card)] border border-[var(--border)]">
+                <div className="flex items-center gap-3 p-3 rounded-xl bg-[var(--panel)] border border-[var(--border)]">
                   <div className="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 flex items-center justify-center">
                     <Sparkles className="w-6 h-6" />
                   </div>
@@ -580,7 +580,7 @@ export default function ShipmentAiDamageModal({
                     <p className="text-xs text-[var(--text-primary)] font-medium leading-relaxed">
                       {scanResult.transitComparison.executiveSummary}
                     </p>
-                    <div className="p-3 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs text-amber-400/90 flex items-start gap-2">
+                    <div className="p-3 rounded-lg bg-[var(--panel)] border border-[var(--border)] text-xs text-amber-400/90 flex items-start gap-2">
                       <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                       <span>{scanResult.transitComparison.carrierLiabilityRecommendation}</span>
                     </div>
@@ -635,7 +635,7 @@ export default function ShipmentAiDamageModal({
 
                             <p className="text-xs text-[var(--text-secondary)]">{dmg.description}</p>
                             {dmg.claimNotes && (
-                              <p className="text-[11px] text-amber-400/80 italic bg-[var(--card)] p-2 rounded border border-[var(--border)]">
+                              <p className="text-[11px] text-amber-400/80 italic bg-[var(--panel)] p-2 rounded border border-[var(--border)]">
                                 Claim Note: {dmg.claimNotes}
                               </p>
                             )}

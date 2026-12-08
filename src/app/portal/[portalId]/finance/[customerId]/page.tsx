@@ -619,7 +619,7 @@ export default function PortalCustomerFinanceDetailPage() {
                     <p style={{ color: 'var(--text-secondary)' }}>{data.customer.notes}</p>
                   </div>
                 ) : null}
-                <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12, backgroundColor: 'rgba(var(--brand-primary-rgb),0.06)' }}>
+                <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12, backgroundColor: 'rgba(var(--portal-accent-rgb),0.06)' }}>
                   <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: 6 }}>Main Invoice Aging</p>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
                     {[
@@ -643,7 +643,7 @@ export default function PortalCustomerFinanceDetailPage() {
             <DashboardPanel title="Portal Ledger Controls" description="Create portal-only debits, credits, and payment records without changing the main shipment or customer finance tables.">
               {data.viewer?.canManageFinance ? (
                 <div style={{ display: 'grid', gap: 20 }}>
-                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 14, display: 'grid', gap: 10, backgroundColor: 'rgba(var(--brand-primary-rgb),0.05)' }}>
+                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 14, display: 'grid', gap: 10, backgroundColor: 'rgba(var(--portal-accent-rgb),0.05)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <NoteAddOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
                       <p style={{ fontSize: '0.95rem', fontWeight: 700 }}>Create Manual Ledger Entry</p>
@@ -730,7 +730,7 @@ export default function PortalCustomerFinanceDetailPage() {
                 </div>
 
                 <DashboardGrid className="grid-cols-1 gap-3 md:grid-cols-4">
-                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12.8, backgroundColor: 'rgba(var(--brand-primary-rgb),0.08)', display: 'grid', gap: 5.2 }}>
+                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12.8, backgroundColor: 'rgba(var(--portal-accent-rgb),0.08)', display: 'grid', gap: 5.2 }}>
                     <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Current Portal-Only Balance</p>
                     <p style={{ fontSize: '1.35rem', fontWeight: 800 }}>{formatCurrency(data.portalLedgerSummary.balance)}</p>
                   </div>
@@ -783,7 +783,7 @@ export default function PortalCustomerFinanceDetailPage() {
           </DashboardGrid>
 
           <DashboardGrid className="grid-cols-1 gap-3 md:grid-cols-4">
-            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--brand-primary-rgb),0.08)', display: 'grid', gap: 6 }}>
+            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--portal-accent-rgb),0.08)', display: 'grid', gap: 6 }}>
               <p style={{ fontSize: '0.76rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Invoice History</p>
               <p style={{ fontSize: '1.55rem', fontWeight: 800 }}>{data.summary.invoiceCount}</p>
               <HistoryOutlinedIcon style={{ color: 'var(--text-secondary)' }} />

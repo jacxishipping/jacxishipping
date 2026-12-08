@@ -240,7 +240,7 @@ export default function InvoiceQuickPeek({
             </p>
 
             {invoice.items && invoice.items.length > 0 ? (
-              <div style={{border: '1px solid var(--border, #E5E7EB)', borderRadius: '16px', overflow: 'hidden', backgroundColor: 'var(--panel-bg, #FFFFFF)'}}>
+              <div style={{border: '1px solid var(--border, #E5E7EB)', borderRadius: '16px', overflow: 'hidden', backgroundColor: 'var(--panel, #FFFFFF)'}}>
                 <div className="grid grid-cols-12 bg-[var(--background,#F9FAFB)] px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary,#6B7280)] border-b border-[var(--border,#E5E7EB)]">
                   <div className="col-span-7">Description</div>
                   <div className="col-span-2 text-center">Qty</div>

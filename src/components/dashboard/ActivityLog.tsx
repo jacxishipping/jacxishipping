@@ -189,7 +189,7 @@ export function ActivityLog({ logs }: ActivityLogProps) {
       case 'EXPENSE_ADDED':
         return <BadgeDollarSign className="w-4 h-4 text-blue-500" />;
       case 'STATUS_CHANGE':
-        return <CheckCircle className="w-4 h-4 text-[var(--accent-gold)]" />;
+        return <CheckCircle className="w-4 h-4 text-[var(--accent-gold-text)]" />;
       case 'DELETE':
       case 'CONTAINER_REMOVED':
       case 'SHIPMENT_REMOVED':

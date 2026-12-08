@@ -1352,7 +1352,7 @@ function CompanyLedgerDetailPageContent() {
                   target="_blank"
                   rel="noreferrer"
                   onClick={(event) => event.stopPropagation()}
-                  className="mt-1 inline-flex text-xs font-semibold text-[var(--accent-gold)] hover:underline"
+                  className="mt-1 inline-flex text-xs font-semibold text-[var(--accent-gold-text)] hover:underline"
                 >
                   Attachment: {typeof metadata.attachmentName === 'string' ? metadata.attachmentName : 'View file'}
                 </a>
@@ -1687,7 +1687,7 @@ function CompanyLedgerDetailPageContent() {
               </Button>
               <Button
                 variant="outline"
-                icon={<ReceiptText className="w-4 h-4 text-[var(--accent-gold)]" />}
+                icon={<ReceiptText className="w-4 h-4 text-[var(--accent-gold-text)]" />}
                 onClick={() => setOpenPriceListDrawer(true)}
               >
                 Price List {activePriceList ? `(${activePriceListLaneCount})` : ''}
@@ -1701,7 +1701,7 @@ function CompanyLedgerDetailPageContent() {
               </Button>
               <Button
                 variant="outline"
-                icon={<ReceiptText className="w-4 h-4 text-[var(--accent-gold)]" />}
+                icon={<ReceiptText className="w-4 h-4 text-[var(--accent-gold-text)]" />}
                 onClick={() => setOpenSettlementModal(true)}
               >
                 Settle Payables / SOA
@@ -1765,7 +1765,7 @@ function CompanyLedgerDetailPageContent() {
               <Button
                 variant="outline"
                 size="sm"
-                icon={<ReceiptText className="w-4 h-4 text-[var(--accent-gold)]" />}
+                icon={<ReceiptText className="w-4 h-4 text-[var(--accent-gold-text)]" />}
                 onClick={() => setOpenPriceListDrawer(true)}
               >
                 {activePriceList ? `View Price List (${activePriceListLaneCount} rates)` : 'View Price List'}
@@ -1830,7 +1830,7 @@ function CompanyLedgerDetailPageContent() {
                     <Button
                       variant="outline"
                       size="sm"
-                      icon={<ReceiptText className="w-4 h-4 text-[var(--accent-gold)]" />}
+                      icon={<ReceiptText className="w-4 h-4 text-[var(--accent-gold-text)]" />}
                       onClick={() => setOpenPriceListDrawer(true)}
                     >
                       View Full Rate Sheet ({activePriceListLaneCount})
@@ -1949,7 +1949,7 @@ function CompanyLedgerDetailPageContent() {
           {filters.shipmentId && (
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap'}}>
               <span className="text-xs text-[var(--text-secondary)] font-medium">Filtered by shipment:</span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[rgba(var(--accent-gold-rgb),0.12)] text-[var(--accent-gold)] border border-[rgba(var(--accent-gold-rgb),0.25)]">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-[rgba(var(--accent-gold-rgb),0.12)] text-[var(--accent-gold-text)] border border-[rgba(var(--accent-gold-rgb),0.25)]">
                 <Car className="w-3.5 h-3.5" />
                 {(() => {
                   const s = (company.shipments || []).find((c) => c.id === filters.shipmentId);
@@ -1997,7 +1997,7 @@ function CompanyLedgerDetailPageContent() {
                     <Button
                       variant="outline"
                       size="sm"
-                      icon={<ReceiptText className="w-3.5 h-3.5 text-[var(--accent-gold)]" />}
+                      icon={<ReceiptText className="w-3.5 h-3.5 text-[var(--accent-gold-text)]" />}
                       onClick={() => setOpenPriceListDrawer(true)}
                     >
                       Check Price List
@@ -2253,7 +2253,7 @@ function CompanyLedgerDetailPageContent() {
 
             <JXBox padding="none" border={false} style={{padding: '16px', borderRadius: '16px', border: '1px solid rgba(var(--accent-gold-rgb), 0.32)', background: 'rgba(var(--accent-gold-rgb), 0.08)'}}>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 800, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px'}}>
-                <Navigation className="w-4 h-4 text-[var(--accent-gold)]" />
+                <Navigation className="w-4 h-4 text-[var(--accent-gold-text)]" />
                 Dual-Leg Pricing Architecture (USA ➔ Port ➔ Islam Qala)
               </JXBox>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '6px', fontSize: '0.84rem', color: 'var(--text-secondary)', lineHeight: 1.7}}>

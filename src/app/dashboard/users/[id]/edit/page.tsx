@@ -451,7 +451,7 @@ export default function EditUserPage({ params }: { params: Promise<{ id: string 
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
               <p className="text-sm font-medium" style={{fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px'}}>
-                <Shield className="w-4 h-4 text-[var(--accent-gold)]" />
+                <Shield className="w-4 h-4 text-[var(--accent-gold-text)]" />
                 Password & Security
               </p>
               <Button

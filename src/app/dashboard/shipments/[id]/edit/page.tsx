@@ -1157,7 +1157,7 @@ export default function EditShipmentPage() {
                                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px', paddingTop: '32px', paddingBottom: '32px'}}>
                                     {Array.from(uploadingFiles).some(id => !id.includes('arrival')) ? (
                                         <>
-                                            <Loader2 className="w-8 h-8 animate-spin text-[var(--accent-gold)]" />
+                                            <Loader2 className="w-8 h-8 animate-spin text-[var(--accent-gold-text)]" />
                                             <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
                                                 Uploading {Array.from(uploadingFiles).filter(id => !id.includes('arrival')).length} photo{Array.from(uploadingFiles).filter(id => !id.includes('arrival')).length !== 1 ? 's' : ''}...
                                             </p>
@@ -1242,7 +1242,7 @@ export default function EditShipmentPage() {
                                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px', paddingTop: '32px', paddingBottom: '32px'}}>
                                     {Array.from(uploadingFiles).some(id => id.includes('arrival')) ? (
                                         <>
-                                            <Loader2 className="w-8 h-8 animate-spin text-[var(--accent-gold)]" />
+                                            <Loader2 className="w-8 h-8 animate-spin text-[var(--accent-gold-text)]" />
                                             <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
                                                 Uploading {Array.from(uploadingFiles).filter(id => id.includes('arrival')).length} photo{Array.from(uploadingFiles).filter(id => id.includes('arrival')).length !== 1 ? 's' : ''}...
                                             </p>

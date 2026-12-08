@@ -101,8 +101,8 @@ function MetricCard({
   tone?: 'brand' | 'accent' | 'neutral' | 'warm';
 }) {
   const backgrounds = {
-    brand: 'linear-gradient(135deg, rgba(var(--brand-primary-rgb),0.16), rgba(var(--brand-primary-rgb),0.06))',
-    accent: 'linear-gradient(135deg, rgba(var(--accent-rgb),0.16), rgba(var(--accent-rgb),0.06))',
+    brand: 'linear-gradient(135deg, rgba(var(--portal-accent-rgb),0.16), rgba(var(--portal-accent-rgb),0.06))',
+    accent: 'linear-gradient(135deg, rgba(var(--accent-gold-rgb),0.16), rgba(var(--accent-gold-rgb),0.06))',
     neutral: 'linear-gradient(135deg, rgba(15,23,42,0.08), rgba(15,23,42,0.03))',
     warm: 'linear-gradient(135deg, rgba(245,158,11,0.18), rgba(245,158,11,0.06))',
   } as const;
@@ -418,7 +418,7 @@ export default function PortalOverviewPage() {
                           <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{count}</p>
                         </div>
                         <div style={{ width: '100%', height: 10, borderRadius: 7992, backgroundColor: 'rgba(var(--text-primary-rgb),0.08)', overflow: 'hidden' }}>
-                          <div style={{ width: `${ratio}%`, height: '100%', backgroundColor: 'var(--brand-primary)', borderRadius: 7992 }} />
+                          <div style={{ width: `${ratio}%`, height: '100%', backgroundColor: 'var(--portal-accent)', borderRadius: 7992 }} />
                         </div>
                       </div>
                     );
@@ -437,7 +437,7 @@ export default function PortalOverviewPage() {
               }
             >
               <div style={{ display: 'grid', gap: 10 }}>
-                <div style={{ padding: 12, borderRadius: 20, backgroundColor: 'rgba(var(--brand-primary-rgb),0.07)' }}>
+                <div style={{ padding: 12, borderRadius: 20, backgroundColor: 'rgba(var(--portal-accent-rgb),0.07)' }}>
                   <p style={{ fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text-secondary)' }}>
                     Assignment coverage
                   </p>
@@ -514,7 +514,7 @@ export default function PortalOverviewPage() {
                         <p style={{ fontSize: '0.9rem', fontWeight: 600 }}>{membership.user.name || membership.user.email || 'Portal member'}</p>
                         <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>{membership.user.email || 'No email'}</p>
                       </div>
-                      <div style={{ paddingLeft: 9.6, paddingRight: 9.6, paddingTop: 3.6, paddingBottom: 3.6, borderRadius: 7992, backgroundColor: membership.role === 'ADMIN' ? 'rgba(var(--brand-primary-rgb),0.12)' : 'rgba(var(--text-primary-rgb),0.06)', color: membership.role === 'ADMIN' ? 'var(--brand-primary)' : 'var(--text-secondary)', fontSize: '0.75rem', fontWeight: 700, whiteSpace: 'nowrap' }}>
+                      <div style={{ paddingLeft: 9.6, paddingRight: 9.6, paddingTop: 3.6, paddingBottom: 3.6, borderRadius: 7992, backgroundColor: membership.role === 'ADMIN' ? 'rgba(var(--portal-accent-rgb),0.12)' : 'rgba(var(--text-primary-rgb),0.06)', color: membership.role === 'ADMIN' ? 'var(--portal-accent)' : 'var(--text-secondary)', fontSize: '0.75rem', fontWeight: 700, whiteSpace: 'nowrap' }}>
                         {membership.role}
                       </div>
                     </div>

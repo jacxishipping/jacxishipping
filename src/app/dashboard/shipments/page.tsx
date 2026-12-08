@@ -318,7 +318,7 @@ export default function ShipmentsListPage() {
 					<button
 						type="button"
 						onClick={(e) => handleOpenQR(row, e)}
-						className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--accent-gold)] hover:bg-[rgba(var(--accent-gold-rgb),0.12)] transition-colors min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center"
+						className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--accent-gold-text)] hover:bg-[rgba(var(--accent-gold-rgb),0.12)] transition-colors min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center"
 						title="Print Yard QR Sticker"
 						aria-label="Print Yard QR Sticker"
 					>

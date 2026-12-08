@@ -446,7 +446,7 @@ export default function VehicleDamageBlueprint({
 
       {/* Pin Hover / Preview Tooltip Drawer */}
       {hoveredMarker && (
-        <div className="rounded-lg border border-[var(--border)] bg-[var(--card)] p-3 shadow-md transition-all flex items-center justify-between gap-3">
+        <div className="rounded-lg border border-[var(--border)] bg-[var(--panel)] p-3 shadow-md transition-all flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div
               className="flex items-center justify-center w-7 h-7 rounded-full text-white text-xs font-bold shrink-0"

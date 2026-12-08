@@ -286,7 +286,7 @@ export function WorkspaceTray() {
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="p-1.5 rounded-lg bg-[var(--panel)] text-[var(--accent-gold)] border border-[var(--border)]">
+                    <div className="p-1.5 rounded-lg bg-[var(--panel)] text-[var(--accent-gold-text)] border border-[var(--border)]">
                       <Icon className="w-3.5 h-3.5" />
                     </div>
                     <div className="min-w-0">

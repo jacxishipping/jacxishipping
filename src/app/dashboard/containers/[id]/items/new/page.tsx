@@ -137,7 +137,7 @@ export default function NewItemPage() {
 					<DashboardPanel
 						title={
 							<div className="flex items-center gap-2">
-								<Package className="w-5 h-5 text-[var(--accent-gold)]" />
+								<Package className="w-5 h-5 text-[var(--accent-gold-text)]" />
 								<span>Item Information</span>
 							</div>
 						}
@@ -194,7 +194,7 @@ export default function NewItemPage() {
 					<DashboardPanel
 						title={
 							<div className="flex items-center gap-2">
-								<DollarSign className="w-5 h-5 text-[var(--accent-gold)]" />
+								<DollarSign className="w-5 h-5 text-[var(--accent-gold-text)]" />
 								<span>Costs (USD)</span>
 							</div>
 						}
@@ -229,7 +229,7 @@ export default function NewItemPage() {
 						<div className="mt-6 p-4 rounded-xl bg-[var(--background)] border border-[var(--border)]">
 							<div className="flex items-center justify-between">
 								<span className="text-sm font-medium text-[var(--text-secondary)]">Total Cost:</span>
-								<span className="text-xl font-bold text-[var(--accent-gold)]">${totalCost.toFixed(2)}</span>
+								<span className="text-xl font-bold text-[var(--accent-gold-text)]">${totalCost.toFixed(2)}</span>
 							</div>
 						</div>
 					</DashboardPanel>

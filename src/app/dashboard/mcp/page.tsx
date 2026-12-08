@@ -669,10 +669,10 @@ export default function McpDashboardPage() {
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="rounded-md bg-[var(--background)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-gold)] border border-[var(--border)]">
+                    <span className="rounded-md bg-[var(--background)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--accent-gold-text)] border border-[var(--border)]">
                       {item.badge}
                     </span>
-                    <Sparkles className="h-4 w-4 text-[var(--accent-gold)]" />
+                    <Sparkles className="h-4 w-4 text-[var(--accent-gold-text)]" />
                   </div>
                   <div className="mt-3">
                     <div className="font-semibold text-sm text-[var(--text-primary)]">
@@ -1257,7 +1257,7 @@ response = client.chat.completions.create(
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <Lock className="h-5 w-5 text-[var(--accent-gold)]" />
+                    <Lock className="h-5 w-5 text-[var(--accent-gold-text)]" />
                     {data.settings.authMode === 'required' && (
                       <StatusBadge status="success" label="ACTIVE" />
                     )}
@@ -1446,7 +1446,7 @@ response = client.chat.completions.create(
                       <span className="font-semibold text-sm text-[var(--text-primary)]">
                         {res.name}
                       </span>
-                      <code className="text-xs font-mono text-[var(--accent-gold)]">
+                      <code className="text-xs font-mono text-[var(--accent-gold-text)]">
                         {res.uri}
                       </code>
                     </div>

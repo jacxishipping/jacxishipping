@@ -1295,11 +1295,11 @@ function SettingsPageContent() {
             title={
               <div className="flex items-center justify-between w-full">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-[var(--accent-gold)]" />
+                  <Sparkles className="w-5 h-5 text-[var(--accent-gold-text)]" />
                   <span>Live Interface Preview</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[rgba(var(--accent-gold-rgb),0.15)] text-[var(--accent-gold)] border border-[rgba(var(--accent-gold-rgb),0.3)] uppercase tracking-wider">
+                  <span className="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[rgba(var(--accent-gold-rgb),0.15)] text-[var(--accent-gold-text)] border border-[rgba(var(--accent-gold-rgb),0.3)] uppercase tracking-wider">
                     {settingsForm.theme || currentTheme} mode
                   </span>
                   <span className="px-2.5 py-0.5 text-xs font-bold rounded-full bg-[var(--background)] text-[var(--text-secondary)] border border-[var(--border)] capitalize">
@@ -1317,7 +1317,7 @@ function SettingsPageContent() {
                 <div className="p-3.5 rounded-xl border border-[var(--border)] bg-[var(--panel)] shadow-sm">
                   <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] mb-1">
                     <span className="font-semibold uppercase tracking-wider text-[10px]">Active Freight</span>
-                    <Car className="w-4 h-4 text-[var(--accent-gold)]" />
+                    <Car className="w-4 h-4 text-[var(--accent-gold-text)]" />
                   </div>
                   <div className="text-xl font-black text-[var(--text-primary)]">
                     42 Vehicles
@@ -1357,7 +1357,7 @@ function SettingsPageContent() {
               {/* Sample Table Row Preview */}
               <div className="p-3 rounded-xl border border-[var(--border)] bg-[var(--panel)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-[rgba(var(--accent-gold-rgb),0.12)] border border-[rgba(var(--accent-gold-rgb),0.3)] flex items-center justify-center text-[var(--accent-gold)] font-bold text-xs">
+                  <div className="w-9 h-9 rounded-lg bg-[rgba(var(--accent-gold-rgb),0.12)] border border-[rgba(var(--accent-gold-rgb),0.3)] flex items-center justify-center text-[var(--accent-gold-text)] font-bold text-xs">
                     VIN
                   </div>
                   <div>
@@ -1371,7 +1371,7 @@ function SettingsPageContent() {
                 </div>
                 <div className="flex items-center gap-2 self-end sm:self-center">
                   <StatusBadge status="IN_TRANSIT" size="sm" />
-                  <span className="text-xs font-bold text-[var(--accent-gold)] px-2 py-1 rounded bg-[rgba(var(--accent-gold-rgb),0.08)] border border-[rgba(var(--accent-gold-rgb),0.2)]">
+                  <span className="text-xs font-bold text-[var(--accent-gold-text)] px-2 py-1 rounded bg-[rgba(var(--accent-gold-rgb),0.08)] border border-[rgba(var(--accent-gold-rgb),0.2)]">
                     $4,250.00
                   </span>
                   <button
@@ -1533,7 +1533,7 @@ function SettingsPageContent() {
               {/* Motion & Transition Behavior */}
               <div className="p-4 rounded-xl border border-[var(--border)] bg-[var(--background)] flex items-center justify-between gap-4">
                 <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-[var(--panel)] border border-[var(--border)] text-[var(--accent-gold)]">
+                  <div className="p-2 rounded-lg bg-[var(--panel)] border border-[var(--border)] text-[var(--accent-gold-text)]">
                     <Sparkles className="w-5 h-5" />
                   </div>
                   <div>
@@ -2257,7 +2257,7 @@ function SettingsPageContent() {
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px', flexWrap: 'wrap', gap: '16px'}}>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
                 <p className="text-sm leading-relaxed" style={{fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px'}}>
-                  <Smartphone className="w-5 h-5 text-[var(--accent-gold)]" />
+                  <Smartphone className="w-5 h-5 text-[var(--accent-gold-text)]" />
                   Automated WhatsApp & SMS Milestone Alerts
                 </p>
                 <p className="text-sm leading-relaxed" style={{fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '4px'}}>

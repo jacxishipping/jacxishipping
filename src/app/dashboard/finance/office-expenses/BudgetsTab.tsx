@@ -219,7 +219,7 @@ export default function BudgetsTab({ categoryLabels }: BudgetsTabProps) {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl border border-border bg-panel">
         <div>
           <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-            <Sliders className="w-4 h-4 text-[var(--accent-gold)]" />
+            <Sliders className="w-4 h-4 text-[var(--accent-gold-text)]" />
             Budget Limits & Spending Caps
           </h3>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -268,7 +268,7 @@ export default function BudgetsTab({ categoryLabels }: BudgetsTabProps) {
         <div className="p-4 rounded-xl border border-border bg-panel">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted-foreground uppercase">Total Budget Cap</span>
-            <DollarSign className="w-4 h-4 text-[var(--accent-gold)]" />
+            <DollarSign className="w-4 h-4 text-[var(--accent-gold-text)]" />
           </div>
           <div className="text-2xl font-bold text-foreground mt-2">
             {formatCurrency(summary.totalBudgetCap)}

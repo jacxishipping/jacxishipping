@@ -164,7 +164,7 @@ export default function Drawer({
                         tone="primary"
                         onClick={onClose}
                         style={{ fontFamily: "inherit" }}
-                        className="!h-11 !w-11 !min-h-11 !min-w-11 !rounded-md !border !border-[var(--border,#E5E7EB)] !bg-[var(--panel-bg,#FFFFFF)] !p-1.5 !text-[var(--text-secondary,#6B7280)] hover:!bg-[var(--background,#F3F4F6)] hover:!text-[var(--text-primary,#111827)] !shadow-none"
+                        className="!h-11 !w-11 !min-h-11 !min-w-11 !rounded-md !border !border-[var(--border,#E5E7EB)] !bg-[var(--panel,#FFFFFF)] !p-1.5 !text-[var(--text-secondary,#6B7280)] hover:!bg-[var(--background,#F3F4F6)] hover:!text-[var(--text-primary,#111827)] !shadow-none"
                         aria-label="Close drawer"
                       >
                         <X style={{ width: 18, height: 18 }} />

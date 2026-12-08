@@ -912,7 +912,7 @@ function ContainerDetailPageContent() {
 							<Button 
 								variant="outline" 
 								size="sm" 
-								icon={<Layers className="w-4 h-4 text-[var(--accent-gold)]" />}
+								icon={<Layers className="w-4 h-4 text-[var(--accent-gold-text)]" />}
 								onClick={() => setLoadPlannerOpen(true)}
 								className="no-print"
 							>
@@ -1609,7 +1609,7 @@ function ContainerDetailPageContent() {
 												</tr>
 											))}
 											{/* Totals Row */}
-											<tr style={{backgroundColor: 'var(--surface)'}} className="hover:bg-[rgba(var(--border-rgb),0.25)]">
+											<tr style={{backgroundColor: 'var(--panel)'}} className="hover:bg-[rgba(var(--border-rgb),0.25)]">
 												<th colSpan={3} style={{fontWeight: 700, borderTop: '2px solid var(--border)'}} className="border-b border-[var(--border)] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
 													Total Revenue from Shipments
 												</th>

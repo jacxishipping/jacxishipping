@@ -345,7 +345,7 @@ export default function PortalCustomersPage() {
             <DashboardPanel title="Customer Directory" description="Search, review, and refine the customer roster tied to this portal workspace.">
               <div style={{ display: 'grid', gap: 20 }}>
                 {accessResult ? (
-                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 14.4, display: 'grid', gap: 6.4, backgroundColor: 'rgba(var(--brand-primary-rgb),0.05)' }}>
+                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 14.4, display: 'grid', gap: 6.4, backgroundColor: 'rgba(var(--portal-accent-rgb),0.05)' }}>
                     <p style={{ fontWeight: 700 }}>Portal customer login issued</p>
                     <p style={{ color: 'var(--text-secondary)' }}>
                       Share the sign-in page and code with {accessResult.name}. The workspace route is where they land after sign-in.
@@ -358,12 +358,12 @@ export default function PortalCustomersPage() {
                 ) : null}
 
                 <DashboardGrid className="grid-cols-1 gap-3 md:grid-cols-3">
-                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 14.4, backgroundColor: 'rgba(var(--brand-primary-rgb),0.08)', display: 'grid', gap: 5.2 }}>
+                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 14.4, backgroundColor: 'rgba(var(--portal-accent-rgb),0.08)', display: 'grid', gap: 5.2 }}>
                     <p style={{ fontSize: '0.75rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Directory Size</p>
                     <p style={{ fontSize: '1.4rem', fontWeight: 800 }}>{customers.length}</p>
                     <GroupsOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
                   </div>
-                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 14.4, backgroundColor: 'rgba(var(--accent-rgb),0.08)', display: 'grid', gap: 5.2 }}>
+                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 14.4, backgroundColor: 'rgba(var(--accent-gold-rgb),0.08)', display: 'grid', gap: 5.2 }}>
                     <p style={{ fontSize: '0.75rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Shipment Load</p>
                     <p style={{ fontSize: '1.4rem', fontWeight: 800 }}>{totalAssignedShipments}</p>
                     <Inventory2OutlinedIcon style={{ color: 'var(--text-secondary)' }} />

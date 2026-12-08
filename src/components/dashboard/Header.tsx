@@ -332,7 +332,7 @@ export default function Header({ onMenuClick, mobileMenuOpen = false, pageTitle 
                     openUniversalShipmentExport();
                   }}
                 >
-                  <span className="mr-3 flex min-w-9 items-center text-[var(--accent-gold)]">
+                  <span className="mr-3 flex min-w-9 items-center text-[var(--accent-gold-text)]">
                     <FileSpreadsheet style={{ width: 20, height: 20 }} />
                   </span>
                   <span>

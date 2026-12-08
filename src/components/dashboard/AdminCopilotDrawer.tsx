@@ -119,7 +119,7 @@ function formatMarkdownMessage(content: string) {
     // Headers
     if (line.startsWith('### ')) {
       return (
-        <h4 key={idx} className="font-bold text-xs text-[var(--accent-gold)] mt-2 mb-1">
+        <h4 key={idx} className="font-bold text-xs text-[var(--accent-gold-text)] mt-2 mb-1">
           {line.replace('### ', '')}
         </h4>
       );
@@ -137,7 +137,7 @@ function formatMarkdownMessage(content: string) {
       const cleanLine = line.replace(/^[-•*]\s+/, '');
       return (
         <div key={idx} className="flex items-start gap-1.5 my-0.5 ml-1">
-          <span className="text-[var(--accent-gold)] select-none shrink-0">•</span>
+          <span className="text-[var(--accent-gold-text)] select-none shrink-0">•</span>
           <span>{renderInlineText(cleanLine)}</span>
         </div>
       );
@@ -406,7 +406,7 @@ export function AdminCopilotDrawer() {
         } ${isExpanded ? 'w-full md:w-[720px]' : 'w-full sm:w-[480px]'}`}
       >
         {/* Drawer Header */}
-        <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--card)] px-4 py-3.5">
+        <div className="flex items-center justify-between border-b border-[var(--border)] bg-[var(--panel)] px-4 py-3.5">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-sm shadow-amber-500/20">
               <Bot className="h-5 w-5 text-white" />
@@ -455,7 +455,7 @@ export function AdminCopilotDrawer() {
         </div>
 
         {/* Category Selector Tabs */}
-        <div className="flex items-center gap-1 overflow-x-auto border-b border-[var(--border)] bg-[var(--card)]/60 px-3 py-1.5 text-xs no-scrollbar">
+        <div className="flex items-center gap-1 overflow-x-auto border-b border-[var(--border)] bg-[var(--panel)]/60 px-3 py-1.5 text-xs no-scrollbar">
           {CATEGORIES.map((cat) => (
             <button
               key={cat.id}
@@ -479,7 +479,7 @@ export function AdminCopilotDrawer() {
               key={prompt}
               type="button"
               onClick={() => handleSendMessage(prompt.replace(/^[^\w\s]+\s*/, ''))}
-              className="shrink-0 rounded-full border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent-gold)]/60 hover:text-[var(--text-primary)] transition-all shadow-xs"
+              className="shrink-0 rounded-full border border-[var(--border)] bg-[var(--panel)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent-gold)]/60 hover:text-[var(--text-primary)] transition-all shadow-xs"
             >
               {prompt}
             </button>
@@ -529,7 +529,7 @@ export function AdminCopilotDrawer() {
                 className={`rounded-2xl px-4 py-3 text-xs leading-relaxed max-w-[94%] shadow-sm ${
                   m.role === 'user'
                     ? 'bg-gradient-to-br from-amber-500 to-amber-600 text-white font-medium'
-                    : 'bg-[var(--card)] text-[var(--text-primary)] border border-[var(--border)]'
+                    : 'bg-[var(--panel)] text-[var(--text-primary)] border border-[var(--border)]'
                 }`}
               >
                 <div>{m.role === 'user' ? m.content : formatMarkdownMessage(m.content)}</div>
@@ -583,7 +583,7 @@ export function AdminCopilotDrawer() {
                         {card.metrics && card.metrics.length > 0 && (
                           <div className="grid grid-cols-2 gap-1.5 pt-1 text-[10px]">
                             {card.metrics.map((met, mIdx) => (
-                              <div key={mIdx} className="rounded bg-[var(--card)] px-2 py-1 border border-[var(--border)]/40">
+                              <div key={mIdx} className="rounded bg-[var(--panel)] px-2 py-1 border border-[var(--border)]/40">
                                 <span className="text-[var(--text-secondary)] block text-[9px]">{met.label}</span>
                                 <span className="font-semibold text-[var(--text-primary)]">{met.value}</span>
                               </div>
@@ -606,7 +606,7 @@ export function AdminCopilotDrawer() {
                             <button
                               type="button"
                               onClick={() => handleCardAction(card, false)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--background)] transition-all"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--panel)] px-2.5 py-1 text-[10px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--background)] transition-all"
                             >
                               <span>{card.secondaryAction.label}</span>
                             </button>
@@ -625,7 +625,7 @@ export function AdminCopilotDrawer() {
               <div className="flex h-7 w-7 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-white">
                 <Loader2 className="h-4 w-4 animate-spin text-white" />
               </div>
-              <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] px-4 py-2.5 text-xs text-[var(--text-secondary)] flex items-center gap-2">
+              <div className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] px-4 py-2.5 text-xs text-[var(--text-secondary)] flex items-center gap-2">
                 <span>Executing operations task...</span>
               </div>
             </div>
@@ -635,7 +635,7 @@ export function AdminCopilotDrawer() {
         </div>
 
         {/* Input Bar */}
-        <div className="border-t border-[var(--border)] bg-[var(--card)] p-3.5">
+        <div className="border-t border-[var(--border)] bg-[var(--panel)] p-3.5">
           <form
             onSubmit={(e) => {
               e.preventDefault();

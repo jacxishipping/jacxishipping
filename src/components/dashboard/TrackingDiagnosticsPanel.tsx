@@ -552,7 +552,7 @@ export function TrackingDiagnosticsPanel() {
                         <p style={{minWidth: 100, fontSize: '0.75rem', fontWeight: 600, color: 'var(--text-secondary)'}}>
                           {STATUS_LABELS[status] || status}
                         </p>
-                        <div style={{flex: 1, position: 'relative', height: 22, borderRadius: '12px', backgroundColor: 'var(--surface-subtle)', overflow: 'hidden'}}>
+                        <div style={{flex: 1, position: 'relative', height: 22, borderRadius: '12px', backgroundColor: 'var(--background)', overflow: 'hidden'}}>
                           <div style={{height: '100%', width: `${pct}%`, borderRadius: '12px', backgroundColor: color, opacity: 0.7, transition: 'width 0.5s ease'}} />
                           <p style={{position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)', fontSize: '0.68rem', fontWeight: 700, color: pct > 15 ? 'white' : 'var(--text-secondary)'}}>
                             {count}
@@ -570,7 +570,7 @@ export function TrackingDiagnosticsPanel() {
             {/* Carrier & Destination Distribution */}
             <DashboardGrid className="mt-6 grid-cols-1 md:grid-cols-2">
               {stats.carrierDistribution.length > 0 && (
-                <div style={{padding: '16px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--surface-subtle)'}}>
+                <div style={{padding: '16px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--background)'}}>
                   <p style={{fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '12px'}}>
                     <Ship className="w-3.5 h-3.5 inline mr-1" /> Top Carriers
                   </p>
@@ -578,7 +578,7 @@ export function TrackingDiagnosticsPanel() {
                     {stats.carrierDistribution.slice(0, 8).map((c) => (
                       <div key={c.carrier} style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
                         <p style={{flex: 1, fontSize: '0.75rem', color: 'var(--text-primary)'}}>{c.carrier}</p>
-                        <div style={{width: 120, height: 6, borderRadius: '8px', backgroundColor: 'var(--surface)', overflow: 'hidden'}}>
+                        <div style={{width: 120, height: 6, borderRadius: '8px', backgroundColor: 'var(--panel)', overflow: 'hidden'}}>
                           <div style={{height: '100%', width: `${(c.count / Math.max(...stats.carrierDistribution.map(x => x.count))) * 100}%`, borderRadius: '8px', backgroundColor: 'var(--accent-gold)', opacity: 0.7}} />
                         </div>
                         <p style={{minWidth: 30, textAlign: 'right', fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-primary)'}}>{c.count}</p>
@@ -588,7 +588,7 @@ export function TrackingDiagnosticsPanel() {
                 </div>
               )}
               {stats.topDestinations.length > 0 && (
-                <div style={{padding: '16px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--surface-subtle)'}}>
+                <div style={{padding: '16px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--background)'}}>
                   <p style={{fontSize: '0.7rem', fontWeight: 600, textTransform: 'uppercase', color: 'var(--text-secondary)', marginBottom: '12px'}}>
                     <MapPin className="w-3.5 h-3.5 inline mr-1" /> Top Destinations
                   </p>
@@ -596,7 +596,7 @@ export function TrackingDiagnosticsPanel() {
                     {stats.topDestinations.map((d) => (
                       <div key={d.port} style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
                         <p style={{flex: 1, fontSize: '0.75rem', color: 'var(--text-primary)'}}>{d.port}</p>
-                        <div style={{width: 120, height: 6, borderRadius: '8px', backgroundColor: 'var(--surface)', overflow: 'hidden'}}>
+                        <div style={{width: 120, height: 6, borderRadius: '8px', backgroundColor: 'var(--panel)', overflow: 'hidden'}}>
                           <div style={{height: '100%', width: `${(d.count / Math.max(...stats.topDestinations.map(x => x.count))) * 100}%`, borderRadius: '8px', backgroundColor: '#06b6d4', opacity: 0.7}} />
                         </div>
                         <p style={{minWidth: 30, textAlign: 'right', fontSize: '0.72rem', fontWeight: 700, color: 'var(--text-primary)'}}>{d.count}</p>
@@ -666,20 +666,20 @@ export function TrackingDiagnosticsPanel() {
 
         {/* Credentials Summary */}
         <div style={{marginTop: '16px', display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'center'}}>
-          <div style={{display: 'flex', alignItems: 'center', gap: '12px', paddingLeft: '16px', paddingRight: '16px', paddingTop: '12px', paddingBottom: '12px', borderRadius: '16px', backgroundColor: 'var(--surface-subtle)', border: '1px solid var(--border)'}}>
+          <div style={{display: 'flex', alignItems: 'center', gap: '12px', paddingLeft: '16px', paddingRight: '16px', paddingTop: '12px', paddingBottom: '12px', borderRadius: '16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)'}}>
             <Key className="w-4 h-4 text-cyan-500" />
             <p style={{fontSize: '0.78rem', color: 'var(--text-secondary)'}}>
               Anon Key: <strong className="text-[var(--text-primary)]">{showSecrets ? s?.maskedAnonKey || '—' : '••••••••'}</strong>
             </p>
             <IconButton  onClick={() => setShowSecrets(!showSecrets)} style={{color: 'var(--text-secondary)'}} variant="ghost" size="sm" ariaLabel={showSecrets ? 'Hide secrets' : 'Show secrets'} icon={showSecrets ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}></IconButton>
           </div>
-          <div style={{display: 'flex', alignItems: 'center', gap: '12px', paddingLeft: '16px', paddingRight: '16px', paddingTop: '12px', paddingBottom: '12px', borderRadius: '16px', backgroundColor: 'var(--surface-subtle)', border: '1px solid var(--border)'}}>
+          <div style={{display: 'flex', alignItems: 'center', gap: '12px', paddingLeft: '16px', paddingRight: '16px', paddingTop: '12px', paddingBottom: '12px', borderRadius: '16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)'}}>
             <Globe className="w-4 h-4 text-cyan-500" />
             <p style={{fontSize: '0.78rem', color: 'var(--text-secondary)'}}>
               URL: <strong className="text-[var(--text-primary)]">{s?.supabaseUrl || '—'}</strong>
             </p>
           </div>
-          <div style={{display: 'flex', alignItems: 'center', gap: '12px', paddingLeft: '16px', paddingRight: '16px', paddingTop: '12px', paddingBottom: '12px', borderRadius: '16px', backgroundColor: 'var(--surface-subtle)', border: '1px solid var(--border)'}}>
+          <div style={{display: 'flex', alignItems: 'center', gap: '12px', paddingLeft: '16px', paddingRight: '16px', paddingTop: '12px', paddingBottom: '12px', borderRadius: '16px', backgroundColor: 'var(--background)', border: '1px solid var(--border)'}}>
             <Database className="w-4 h-4 text-cyan-500" />
             <p style={{fontSize: '0.78rem', color: 'var(--text-secondary)'}}>
               User ID: <strong className="text-[var(--text-primary)]">{s?.userId ? `${s.userId.slice(0, 12)}...` : '—'}</strong>
@@ -728,7 +728,7 @@ export function TrackingDiagnosticsPanel() {
       <DashboardPanel title="Provider Status" description="All upstream tracking providers">
         <DashboardGrid className="grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
           {/* Supabase */}
-          <div style={{padding: '20px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--surface-subtle)'}}>
+          <div style={{padding: '20px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--background)'}}>
             <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px'}}>
               <div style={{display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: '1 1 auto'}}>
                 <div style={{padding: '8px', borderRadius: '12px', backgroundColor: isTokenValid ? 'rgba(16,185,129,0.12)' : 'rgba(239,68,68,0.12)'}}>
@@ -753,7 +753,7 @@ export function TrackingDiagnosticsPanel() {
           </div>
 
           {/* Turkon */}
-          <div style={{padding: '20px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--surface-subtle)'}}>
+          <div style={{padding: '20px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--background)'}}>
             <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px'}}>
               <div style={{display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: '1 1 auto'}}>
                 <div style={{padding: '8px', borderRadius: '12px', backgroundColor: 'rgba(6,182,212,0.12)'}}>
@@ -780,7 +780,7 @@ export function TrackingDiagnosticsPanel() {
           </div>
 
           {/* PGL */}
-          <div style={{padding: '20px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--surface-subtle)'}}>
+          <div style={{padding: '20px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--background)'}}>
             <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px'}}>
               <div style={{display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: '1 1 auto'}}>
                 <div style={{padding: '8px', borderRadius: '12px', backgroundColor: 'rgba(139,92,246,0.12)'}}>
@@ -807,7 +807,7 @@ export function TrackingDiagnosticsPanel() {
           </div>
 
           {/* Public Gateway */}
-          <div style={{padding: '20px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--surface-subtle)'}}>
+          <div style={{padding: '20px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--background)'}}>
             <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px'}}>
               <div style={{display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: '1 1 auto'}}>
                 <div style={{padding: '8px', borderRadius: '12px', backgroundColor: 'rgba(251,191,36,0.12)'}}>
@@ -842,11 +842,11 @@ export function TrackingDiagnosticsPanel() {
             {latencyHistory.slice(0, 10).map((r, i) => {
               const meta = testTargetMeta[r.target as TestTarget];
               return (
-                <div key={i} style={{display: 'flex', alignItems: 'center', gap: '12px', paddingLeft: '16px', paddingRight: '16px', paddingTop: '8px', paddingBottom: '8px', borderRadius: '12px', backgroundColor: 'var(--surface-subtle)', border: '1px solid var(--border)'}}>
+                <div key={i} style={{display: 'flex', alignItems: 'center', gap: '12px', paddingLeft: '16px', paddingRight: '16px', paddingTop: '8px', paddingBottom: '8px', borderRadius: '12px', backgroundColor: 'var(--background)', border: '1px solid var(--border)'}}>
                   <div style={{width: 80, flexShrink: 0}}>
                     <p style={{fontSize: '0.68rem', fontWeight: 600, color: 'var(--text-secondary)'}}>{meta?.label || r.target}</p>
                   </div>
-                  <div style={{flex: 1, height: 6, borderRadius: '8px', backgroundColor: 'var(--surface)', overflow: 'hidden'}}>
+                  <div style={{flex: 1, height: 6, borderRadius: '8px', backgroundColor: 'var(--panel)', overflow: 'hidden'}}>
                     <div style={{height: '100%', borderRadius: '8px', backgroundColor: r.success ? '#10b981' : '#ef4444', width: `${Math.min(100, (r.latencyMs / 5000) * 100)}%`, transition: 'width 0.3s ease'}} />
                   </div>
                   <p style={{minWidth: 60, textAlign: 'right', fontSize: '0.72rem', fontWeight: 700, fontFamily: 'monospace', color: r.latencyMs < 500 ? '#10b981' : r.latencyMs < 2000 ? '#f59e0b' : '#ef4444'}}>
@@ -918,7 +918,7 @@ export function TrackingDiagnosticsPanel() {
             </p>
             <div style={{display: 'flex', flexWrap: 'wrap', gap: '6px'}}>
               {data.recentContainers.slice(0, 6).map((c) => (
-                <button type="button" key={c.id} onClick={() => handleQuickTest('supabase-container', c.containerNumber)} style={{fontSize: '0.72rem', fontWeight: 600, backgroundColor: 'var(--surface-subtle)', border: '1px solid var(--border)', color: 'var(--text-secondary)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{<Search className="w-3 h-3" />}{`${c.containerNumber} (${c.status})`}</button>
+                <button type="button" key={c.id} onClick={() => handleQuickTest('supabase-container', c.containerNumber)} style={{fontSize: '0.72rem', fontWeight: 600, backgroundColor: 'var(--background)', border: '1px solid var(--border)', color: 'var(--text-secondary)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{<Search className="w-3 h-3" />}{`${c.containerNumber} (${c.status})`}</button>
               ))}
             </div>
           </div>
@@ -984,7 +984,7 @@ export function TrackingDiagnosticsPanel() {
                 const Icon = statusIcon(h.success);
                 const meta = testTargetMeta[h.target as TestTarget];
                 return (
-                  <div key={i} onClick={() => { setTestResult(h); setJsonExpanded(true); }} style={{display: 'flex', alignItems: 'center', gap: '12px', paddingLeft: '16px', paddingRight: '16px', paddingTop: '8px', paddingBottom: '8px', borderRadius: '12px', backgroundColor: 'var(--surface-subtle)', border: '1px solid var(--border)', cursor: 'pointer', transition: 'all 0.15s ease'}}>
+                  <div key={i} onClick={() => { setTestResult(h); setJsonExpanded(true); }} style={{display: 'flex', alignItems: 'center', gap: '12px', paddingLeft: '16px', paddingRight: '16px', paddingTop: '8px', paddingBottom: '8px', borderRadius: '12px', backgroundColor: 'var(--background)', border: '1px solid var(--border)', cursor: 'pointer', transition: 'all 0.15s ease'}}>
                     <Icon className={`w-4 h-4 ${h.success ? 'text-emerald-500' : 'text-red-500'}`} />
                     <p style={{flex: 1, fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-primary)'}}>
                       {meta?.label || h.target}
@@ -1028,7 +1028,7 @@ export function TrackingDiagnosticsPanel() {
             </p>
             <div style={{display: 'flex', flexDirection: 'column', gap: '4px', maxHeight: 300, overflow: 'auto'}}>
               {bulkResults.map((r, i) => (
-                <div key={i} style={{display: 'flex', alignItems: 'center', gap: '12px', paddingLeft: '16px', paddingRight: '16px', paddingTop: '10px', paddingBottom: '10px', borderRadius: '12px', backgroundColor: 'var(--surface-subtle)', border: '1px solid var(--border)'}}>
+                <div key={i} style={{display: 'flex', alignItems: 'center', gap: '12px', paddingLeft: '16px', paddingRight: '16px', paddingTop: '10px', paddingBottom: '10px', borderRadius: '12px', backgroundColor: 'var(--background)', border: '1px solid var(--border)'}}>
                   {r.success ? <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" /> : <XCircle className="w-4 h-4 text-red-500 shrink-0" />}
                   <p style={{flex: 1, fontSize: '0.78rem', fontWeight: 600, fontFamily: 'monospace', color: 'var(--text-primary)'}}>{r.trackingNumber || r.target}</p>
                   <p style={{fontSize: '0.72rem', color: 'var(--text-secondary)'}}>{r.latencyMs}ms</p>
@@ -1053,7 +1053,7 @@ export function TrackingDiagnosticsPanel() {
         </div>
 
         {carrierResult && (
-          <div style={{marginTop: '16px', padding: '20px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--surface-subtle)'}}>
+          <div style={{marginTop: '16px', padding: '20px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--background)'}}>
             <div style={{display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap'}}>
               <div style={{padding: '16px', borderRadius: '16px', backgroundColor: `${carrierResult.color}20`, border: `1px solid ${carrierResult.color}40`}}>
                 <Ship className="w-6 h-6" style={{ color: carrierResult.color }} />

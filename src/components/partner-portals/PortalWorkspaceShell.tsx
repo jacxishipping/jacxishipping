@@ -298,7 +298,7 @@ export default function PortalWorkspaceShell({ children }: PortalWorkspaceShellP
                   </p>
                   <p style={{ fontSize: '1.1rem', fontWeight: 700 }}>{portal?._count?.shipmentAssignments || 0}</p>
                 </div>
-                <div style={{ padding: 10, borderRadius: 16, backgroundColor: 'rgba(var(--accent-rgb),0.10)' }}>
+                <div style={{ padding: 10, borderRadius: 16, backgroundColor: 'rgba(var(--accent-gold-rgb),0.10)' }}>
                   <p style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.12em', color: 'var(--text-secondary)' }}>
                     Customers
                   </p>

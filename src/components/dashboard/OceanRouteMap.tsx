@@ -108,7 +108,7 @@ export function OceanRouteMap({
         <div 
           className="inline-flex items-center border rounded-xl p-0.5 text-xs shadow-sm"
           style={{
-            backgroundColor: 'var(--surface-subtle)',
+            backgroundColor: 'var(--background)',
             borderColor: 'var(--border)',
           }}
         >
@@ -184,7 +184,7 @@ export function OceanRouteMap({
             <div className="flex items-center gap-3 flex-wrap">
               {containersList && containersList.length > 0 && onSelectContainer && (
                 <div className="flex items-center gap-2 bg-[var(--panel)] px-3 py-1.5 rounded-xl border border-[var(--border)] shadow-sm hover:border-[var(--accent-gold)] transition-colors">
-                  <Navigation className="w-3.5 h-3.5 text-[var(--accent-gold)] shrink-0" />
+                  <Navigation className="w-3.5 h-3.5 text-[var(--accent-gold-text)] shrink-0" />
                   <label htmlFor="ocean-container-select-legacy" className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
                     Container:
                   </label>
@@ -207,12 +207,12 @@ export function OceanRouteMap({
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] block">
                   Estimated Arrival
                 </span>
-                <span className="text-sm font-bold text-[var(--accent-gold)]">
+                <span className="text-sm font-bold text-[var(--accent-gold-text)]">
                   {etaDays} Days Remaining
                 </span>
               </div>
               <div className="px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--panel)] text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5 shadow-sm">
-                <Clock className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
+                <Clock className="w-3.5 h-3.5 text-[var(--accent-gold-text)]" />
                 <span>{currentProgressPct}% Completed</span>
               </div>
             </div>

@@ -456,7 +456,7 @@ export function BackupDatabaseTab() {
       <DashboardGrid className="grid-cols-2 md:grid-cols-4 gap-4">
         <div className="p-4 rounded-xl border border-[var(--border)] bg-[var(--panel)]">
           <div className="flex items-center gap-2 mb-1 text-[var(--text-secondary)]">
-            <Clock className="w-4 h-4 text-[var(--accent-gold)]" />
+            <Clock className="w-4 h-4 text-[var(--accent-gold-text)]" />
             <span className="text-[0.75rem]" style={{fontWeight: "600"}}>LAST BACKUP</span>
           </div>
           <h6 className="text-[var(--text-primary)] text-[0.95rem] font-semibold leading-tight" style={{fontWeight: "700"}}>
@@ -561,11 +561,11 @@ export function BackupDatabaseTab() {
                     <button
                       type="button"
                       onClick={handleSelectAllBackupCats}
-                      className="text-xs text-[var(--accent-gold)] hover:underline"
+                      className="text-xs text-[var(--accent-gold-text)] hover:underline"
                     >
                       Select All
                     </button>
-                    <span className="text-[var(--text-tertiary)]">|</span>
+                    <span className="text-[var(--text-secondary)]">|</span>
                     <button
                       type="button"
                       onClick={handleDeselectAllBackupCats}
@@ -586,7 +586,7 @@ export function BackupDatabaseTab() {
                         className={`p-2.5 rounded-lg border cursor-pointer transition-all flex items-start gap-2.5 ${
                           isChecked
                             ? 'border-[var(--accent-gold)] bg-[var(--accent-gold)]/5'
-                            : 'border-[var(--border)] hover:border-[var(--border-hover)] bg-[var(--background)]'
+                            : 'border-[var(--border)] hover:border-[var(--accent-gold)] bg-[var(--background)]'
                         }`}
                       >
                         <input type="checkbox" checked={isChecked} className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-50" />
@@ -620,7 +620,7 @@ export function BackupDatabaseTab() {
                 variant="outline"
                 href={`/api/settings/backup/export${backupMode === 'custom' && selectedBackupCats.length ? `?categories=${selectedBackupCats.join(',')}` : ''}`}
                 disabled={backupMode === 'custom' && selectedBackupCats.length === 0}
-                icon={<Download className="w-4 h-4 text-[var(--accent-gold)]" />}
+                icon={<Download className="w-4 h-4 text-[var(--accent-gold-text)]" />}
               >
                 Direct Download
               </Button>
@@ -648,7 +648,7 @@ export function BackupDatabaseTab() {
               className="border-2 border-dashed border-[var(--border)] hover:border-[var(--accent-gold)] rounded-xl p-6 text-center cursor-pointer transition-all bg-[var(--background)]/50 hover:bg-[var(--accent-gold)]/5 group"
             >
               <div className="w-12 h-12 rounded-full bg-[var(--panel)] border border-[var(--border)] flex items-center justify-center mx-auto mb-3 group-hover:scale-105 transition-transform">
-                <UploadCloud className="w-6 h-6 text-[var(--accent-gold)]" />
+                <UploadCloud className="w-6 h-6 text-[var(--accent-gold-text)]" />
               </div>
               <p className="text-[var(--text-primary)] mb-1 text-[0.875rem] font-medium" style={{fontWeight: "600"}}>
                 Click to browse or drop backup JSON
@@ -707,7 +707,7 @@ export function BackupDatabaseTab() {
                   <tr key={b.filename} className="hover:bg-[var(--background)]/40 transition-colors">
                     <td className="py-3 px-3 font-mono font-semibold text-[var(--text-primary)]">
                       <div className="flex items-center gap-2">
-                        <FileJson className="w-4 h-4 text-[var(--accent-gold)] shrink-0" />
+                        <FileJson className="w-4 h-4 text-[var(--accent-gold-text)] shrink-0" />
                         <span className="truncate max-w-xs">{b.filename}</span>
                       </div>
                     </td>
@@ -734,7 +734,7 @@ export function BackupDatabaseTab() {
                           variant="outline"
                           size="sm"
                           onClick={() => handleInspectStoredBackup(b)}
-                          icon={<RotateCcw className="w-3.5 h-3.5 text-[var(--accent-gold)]" />}
+                          icon={<RotateCcw className="w-3.5 h-3.5 text-[var(--accent-gold-text)]" />}
                         >
                           Restore
                         </Button>
@@ -760,7 +760,7 @@ export function BackupDatabaseTab() {
       {/* RESTORE PREVIEW & CONFIRMATION MODAL */}
       <Modal open={previewModalOpen} onClose={() => !restoringBackup && setPreviewModalOpen(false)} size="md" title={<div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <RotateCcw className="w-5 h-5 text-[var(--accent-gold)]" />
+              <RotateCcw className="w-5 h-5 text-[var(--accent-gold-text)]" />
               <h6 className="text-[0.95rem] font-semibold leading-tight" style={{fontWeight: "700"}}>Restore Database from Backup</h6>
             </div>
             {previewData?.version && (
@@ -798,7 +798,7 @@ export function BackupDatabaseTab() {
                 </div>
                 <div>
                   <span className="text-[var(--text-secondary)] block text-[0.75rem]">Total Records Found</span>
-                  <span className="font-bold text-[var(--accent-gold)]">{previewData.totalRecords}</span>
+                  <span className="font-bold text-[var(--accent-gold-text)]">{previewData.totalRecords}</span>
                 </div>
               </div>
 
@@ -827,7 +827,7 @@ export function BackupDatabaseTab() {
                             ? 'opacity-40 border-[var(--border)] bg-[var(--background)] cursor-not-allowed'
                             : isChecked
                             ? 'border-[var(--accent-gold)] bg-[var(--accent-gold)]/5 cursor-pointer'
-                            : 'border-[var(--border)] bg-[var(--background)] cursor-pointer hover:border-[var(--border-hover)]'
+                            : 'border-[var(--border)] bg-[var(--background)] cursor-pointer hover:border-[var(--accent-gold)]'
                         }`}
                       >
                         <input type="checkbox" checked={isChecked} disabled={!isAvailable} className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--accent-gold)] disabled:cursor-not-allowed disabled:opacity-50" />
@@ -837,7 +837,7 @@ export function BackupDatabaseTab() {
                               {getCategoryIcon(cat.id)}
                               <span>{cat.name}</span>
                             </div>
-                            <span className="text-[11px] font-mono text-[var(--accent-gold)]">
+                            <span className="text-[11px] font-mono text-[var(--accent-gold-text)]">
                               {countInCat} records
                             </span>
                           </div>
@@ -863,7 +863,7 @@ export function BackupDatabaseTab() {
               {restoringBackup && (
                 <div className="space-y-1.5 pt-2">
                   <div className="flex justify-between text-xs text-[var(--text-secondary)]">
-                    <span className="font-medium text-[var(--accent-gold)]">{restoreProgressText || 'Executing database restore...'}</span>
+                    <span className="font-medium text-[var(--accent-gold-text)]">{restoreProgressText || 'Executing database restore...'}</span>
                     <span>{restoreProgressPercent > 0 ? `${restoreProgressPercent}%` : 'Processing...'}</span>
                   </div>
                   <div style={{backgroundColor: 'var(--background)'}} className="relative h-1.5 w-full overflow-hidden rounded-full bg-[var(--border)]" role="progressbar" aria-valuenow={restoreProgressPercent} aria-valuemin={0} aria-valuemax={100}><motion.div className="absolute inset-y-0 w-1/2 rounded-full" style={{ backgroundColor: 'var(--accent-gold)' }} animate={{ x: ['-100%', '300%'] }} transition={{ repeat: Infinity, duration: 1.4, ease: 'easeInOut' }} /></div>

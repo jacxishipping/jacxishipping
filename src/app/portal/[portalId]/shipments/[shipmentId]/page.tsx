@@ -436,7 +436,7 @@ export default function PortalShipmentDetailPage() {
             <DashboardPanel title="Route Snapshot">
               <div style={{ display: 'grid', gap: 12 }}>
                 {shipment.dispatch ? (
-                  <div style={{ border: '1px solid var(--border)', borderRadius: 16, padding: 12, backgroundColor: 'rgba(var(--brand-primary-rgb),0.04)' }}>
+                  <div style={{ border: '1px solid var(--border)', borderRadius: 16, padding: 12, backgroundColor: 'rgba(var(--portal-accent-rgb),0.04)' }}>
                     <div style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                       <LocalShippingOutlinedIcon size={16} style={{ color: 'var(--text-secondary)' }} />
                       Dispatch: {shipment.dispatch.referenceNumber}
@@ -453,7 +453,7 @@ export default function PortalShipmentDetailPage() {
                   </div>
                 ) : null}
                 {shipment.container ? (
-                  <div style={{ border: '1px solid var(--border)', borderRadius: 16, padding: 12, backgroundColor: 'rgba(var(--accent-rgb),0.05)' }}>
+                  <div style={{ border: '1px solid var(--border)', borderRadius: 16, padding: 12, backgroundColor: 'rgba(var(--accent-gold-rgb),0.05)' }}>
                     <div style={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                       <Inventory2OutlinedIcon size={16} style={{ color: 'var(--text-secondary)' }} />
                       Container: {shipment.container.containerNumber}

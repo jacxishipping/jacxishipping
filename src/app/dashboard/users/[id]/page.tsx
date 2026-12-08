@@ -531,7 +531,7 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
             <DashboardPanel title="Profile Details" className="lg:col-span-1">
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '24px'}}>
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '16px', paddingBottom: '16px', borderBottom: '1px solid var(--border)'}}>
-                  <div className="w-14 h-14 rounded-full bg-gradient-to-br from-amber-500/20 to-amber-600/10 border border-[var(--accent-gold)]/30 flex items-center justify-center font-bold text-lg text-[var(--accent-gold)]">
+                  <div className="w-14 h-14 rounded-full bg-gradient-to-br from-amber-500/20 to-amber-600/10 border border-[var(--accent-gold)]/30 flex items-center justify-center font-bold text-lg text-[var(--accent-gold-text)]">
                     {(user.name || user.email).slice(0, 2).toUpperCase()}
                   </div>
                   <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, minWidth: '0px'}}>
@@ -603,7 +603,7 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
                   </div>
                   <div className="p-4 rounded-xl border border-[var(--border)] bg-[var(--background)]">
                     <span className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">Collections Status</span>
-                    <p className="text-sm font-bold text-[var(--accent-gold)] mt-1">
+                    <p className="text-sm font-bold text-[var(--accent-gold-text)] mt-1">
                       {statement?.collections?.status ? formatLabel(statement.collections.status) : 'Current'}
                     </p>
                     <span className="text-[10px] text-[var(--text-secondary)]">Receivables management</span>
@@ -784,7 +784,7 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
                     {statement.timeline.map((invoice) => (
                       <div key={invoice.id} className="grid grid-cols-12 items-center gap-2 px-3 py-2.5 text-sm hover:bg-[var(--background)] transition-colors">
                         <div className="col-span-4 min-w-0">
-                          <Link href={`/dashboard/invoices/${invoice.id}`} className="inline-flex items-center gap-1.5 font-bold font-mono text-[var(--accent-gold)] hover:underline">
+                          <Link href={`/dashboard/invoices/${invoice.id}`} className="inline-flex items-center gap-1.5 font-bold font-mono text-[var(--accent-gold-text)] hover:underline">
                             <FileText className="h-3.5 w-3.5" />
                             {invoice.invoiceNumber}
                           </Link>

@@ -561,7 +561,7 @@ export default function ContainersPage() {
             onClick={() => setPlannerContainer(row)}
             title="2D Visual Load Planner"
             aria-label="2D Visual Load Planner"
-            className="p-1.5 rounded-lg text-[var(--accent-gold)] hover:bg-[rgba(var(--accent-gold-rgb),0.12)] transition-colors min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center"
+            className="p-1.5 rounded-lg text-[var(--accent-gold-text)] hover:bg-[rgba(var(--accent-gold-rgb),0.12)] transition-colors min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 inline-flex items-center justify-center"
           >
             <Layers className="w-4 h-4" />
           </button>
@@ -659,7 +659,7 @@ export default function ContainersPage() {
                   const target = containers.find(c => c.id === activeOceanContainerId) || containers[0] || null;
                   if (target) setPlannerContainer(target);
                 }}
-                icon={<Layers className="w-4 h-4 text-[var(--accent-gold)]" />}
+                icon={<Layers className="w-4 h-4 text-[var(--accent-gold-text)]" />}
               >
                 2D Load Planner
               </Button>
@@ -679,7 +679,7 @@ export default function ContainersPage() {
                 className="shrink-0 whitespace-nowrap"
                 onClick={handleRefreshAllTracking}
                 disabled={refreshingTracking}
-                icon={<RefreshCw className={`w-4 h-4 ${refreshingTracking ? 'animate-spin text-[var(--accent-gold)]' : ''}`} />}
+                icon={<RefreshCw className={`w-4 h-4 ${refreshingTracking ? 'animate-spin text-[var(--accent-gold-text)]' : ''}`} />}
               >
                 {refreshingTracking ? 'Syncing Tracking...' : 'Refresh Tracking'}
               </Button>

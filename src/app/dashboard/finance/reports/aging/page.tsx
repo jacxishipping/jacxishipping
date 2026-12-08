@@ -118,7 +118,7 @@ export default function AgingReportPage() {
       render: (_, shipment) => (
         <Link
           href={`/dashboard/shipments/${shipment.id}`}
-          className="text-[var(--accent-gold)] hover:underline"
+          className="text-[var(--accent-gold-text)] hover:underline"
         >
           {shipment.trackingNumber || '—'}
         </Link>
@@ -338,7 +338,7 @@ export default function AgingReportPage() {
                 Across {report.summary.totalShipments} shipments
               </p>
             </div>
-            <TrendingUp className="w-10 h-10 text-[var(--accent-gold)] opacity-70" />
+            <TrendingUp className="w-10 h-10 text-[var(--accent-gold-text)] opacity-70" />
           </div>
         </DashboardPanel>
 

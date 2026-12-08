@@ -488,7 +488,7 @@ export default function LedgerPage() {
                 href={row.metadata.attachmentUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-1 inline-flex text-xs font-semibold text-[var(--accent-gold)] hover:underline"
+                className="mt-1 inline-flex text-xs font-semibold text-[var(--accent-gold-text)] hover:underline"
               >
                 Attachment: {typeof row.metadata.attachmentName === 'string' ? row.metadata.attachmentName : 'View file'}
               </a>

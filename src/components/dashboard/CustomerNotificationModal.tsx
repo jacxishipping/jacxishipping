@@ -488,7 +488,7 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
-                <span className="font-bold text-[var(--accent-gold)]">
+                <span className="font-bold text-[var(--accent-gold-text)]">
                   {recipientIndex + 1} / {recipients.length}
                 </span>
                 <button
@@ -551,7 +551,7 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
 
               <div className="sm:col-span-5">
                 <label className="block text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5 flex items-center gap-1">
-                  <Globe className="w-3 h-3 text-[var(--accent-gold)]" />
+                  <Globe className="w-3 h-3 text-[var(--accent-gold-text)]" />
                   Template Language
                 </label>
                 <div className="grid grid-cols-4 gap-1">
@@ -706,11 +706,11 @@ export function CustomerNotificationModal({ open, onClose, payload }: CustomerNo
             <div className="p-3 rounded-xl border border-[var(--border)] bg-[var(--background)]">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)] flex items-center gap-1.5">
-                  <FileText className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
+                  <FileText className="w-3.5 h-3.5 text-[var(--accent-gold-text)]" />
                   1-Click Official Document Links (Signed PDFs)
                 </span>
                 {loadingLinks && (
-                  <span className="text-[10px] text-[var(--accent-gold)] animate-pulse font-semibold">
+                  <span className="text-[10px] text-[var(--accent-gold-text)] animate-pulse font-semibold">
                     Generating signed links...
                   </span>
                 )}

@@ -74,7 +74,7 @@ export default function PartnerPortalsPage() {
       sortable: true,
       render: (_, row) => (
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '12px'}}>
-          <div className="w-8 h-8 rounded-lg bg-[rgba(var(--accent-gold-rgb),0.12)] border border-[rgba(var(--accent-gold-rgb),0.25)] flex items-center justify-center text-[var(--accent-gold)] shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-[rgba(var(--accent-gold-rgb),0.12)] border border-[rgba(var(--accent-gold-rgb),0.25)] flex items-center justify-center text-[var(--accent-gold-text)] shrink-0">
             <Building2 className="w-4 h-4" />
           </div>
           <div>
@@ -105,7 +105,7 @@ export default function PartnerPortalsPage() {
       key: 'shipments',
       header: 'Assigned Shipments',
       render: (_, row) => (
-        <span className="inline-flex items-center gap-1 font-bold text-xs text-[var(--accent-gold)] bg-[rgba(var(--accent-gold-rgb),0.1)] px-2.5 py-0.5 rounded-full">
+        <span className="inline-flex items-center gap-1 font-bold text-xs text-[var(--accent-gold-text)] bg-[rgba(var(--accent-gold-rgb),0.1)] px-2.5 py-0.5 rounded-full">
           <Package className="w-3 h-3" />
           {row._count?.shipmentAssignments || 0}
         </span>
@@ -148,7 +148,7 @@ export default function PartnerPortalsPage() {
       {/* Summary Stats */}
       <DashboardGrid className="grid-cols-1 sm:grid-cols-3">
         <StatsCard
-          icon={<Building2 className="w-5 h-5 text-[var(--accent-gold)]" />}
+          icon={<Building2 className="w-5 h-5 text-[var(--accent-gold-text)]" />}
           title="Active Portals"
           value={portals.length}
           variant="default"

@@ -146,7 +146,7 @@ export default function DashboardOperationsChart({
     <DashboardPanel
       title={
         <div className="flex items-center gap-2">
-          <Activity className="h-5 w-5 text-[var(--accent-gold)]" />
+          <Activity className="h-5 w-5 text-[var(--accent-gold-text)]" />
           <span className="font-semibold text-[var(--text-primary)]">Operations Velocity &amp; Analytics</span>
         </div>
       }
@@ -167,7 +167,7 @@ export default function DashboardOperationsChart({
                   : '!bg-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'
               }`}
             >
-              <Activity className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
+              <Activity className="h-3.5 w-3.5 text-[var(--accent-gold-text)]" />
               <span className="hidden sm:inline">Movement Trends</span>
               <span className="sm:hidden">Trends</span>
             </JacxiButton>
@@ -183,7 +183,7 @@ export default function DashboardOperationsChart({
                   : '!bg-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'
               }`}
             >
-              <PieIcon className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
+              <PieIcon className="h-3.5 w-3.5 text-[var(--accent-gold-text)]" />
               <span className="hidden sm:inline">Pipeline Status</span>
               <span className="sm:hidden">Pipeline</span>
             </JacxiButton>
@@ -199,7 +199,7 @@ export default function DashboardOperationsChart({
                   : '!bg-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'
               }`}
             >
-              <Layers className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
+              <Layers className="h-3.5 w-3.5 text-[var(--accent-gold-text)]" />
               <span className="hidden sm:inline">Container Capacity</span>
               <span className="sm:hidden">Capacity</span>
             </JacxiButton>

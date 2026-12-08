@@ -782,8 +782,8 @@ export default function InvoiceDetailPage() {
 							</JXBox>
 						)}
 						<JXBox padding="none" border={false} style={{display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.12)', border: '1px solid rgba(var(--accent-gold-rgb), 0.3)', borderRadius: '12px', paddingLeft: '14px', paddingRight: '14px', paddingTop: '4px', paddingBottom: '4px'}}>
-							<span className="text-[0.7rem] font-bold uppercase tracking-wider text-[var(--accent-gold)]">Grand Total:</span>
-							<span className="text-[0.95rem] font-bold text-[var(--accent-gold)]">{formatCurrency(liveGrandTotal)}</span>
+							<span className="text-[0.7rem] font-bold uppercase tracking-wider text-[var(--accent-gold-text)]">Grand Total:</span>
+							<span className="text-[0.95rem] font-bold text-[var(--accent-gold-text)]">{formatCurrency(liveGrandTotal)}</span>
 						</JXBox>
 					</JXBox>
 
@@ -809,7 +809,7 @@ export default function InvoiceDetailPage() {
 							{/* Section 1: Schedule & Payment */}
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-									<Calendar className="w-4 h-4 text-[var(--accent-gold)]" />
+									<Calendar className="w-4 h-4 text-[var(--accent-gold-text)]" />
 									<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
 										Schedule & Payment Terms
 									</p>
@@ -826,7 +826,7 @@ export default function InvoiceDetailPage() {
 							{/* Section 2: Adjustments */}
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-									<DollarSign className="w-4 h-4 text-[var(--accent-gold)]" />
+									<DollarSign className="w-4 h-4 text-[var(--accent-gold-text)]" />
 									<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
 										Discounts & Taxes
 									</p>
@@ -842,7 +842,7 @@ export default function InvoiceDetailPage() {
 							{/* Section 3: Notes & Disclosures */}
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px'}}>
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-									<FileText className="w-4 h-4 text-[var(--accent-gold)]" />
+									<FileText className="w-4 h-4 text-[var(--accent-gold-text)]" />
 									<p className="text-sm leading-relaxed" style={{fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-primary)'}}>
 										Notes & Disclosures
 									</p>
@@ -898,7 +898,7 @@ export default function InvoiceDetailPage() {
 												<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px'}}>
 													<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '12px'}}>
 														<JXBox padding="none" border={false} style={{padding: '6px', borderRadius: '12px', backgroundColor: 'var(--panel)', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
-															<Tag className="w-3.5 h-3.5 text-[var(--accent-gold)]" />
+															<Tag className="w-3.5 h-3.5 text-[var(--accent-gold-text)]" />
 														</JXBox>
 														<p className="text-sm leading-relaxed" style={{fontWeight: 600, fontSize: '0.875rem', color: 'var(--text-primary)'}}>
 															{item.description || 'Expense Line'}
@@ -1134,7 +1134,7 @@ export default function InvoiceDetailPage() {
 							<Button
 								variant="outline"
 								size="sm"
-								icon={<Eye className="w-4 h-4 text-[var(--accent-gold)]" />}
+								icon={<Eye className="w-4 h-4 text-[var(--accent-gold-text)]" />}
 								onClick={() => setIsPreviewOpen(true)}
 							>
 								Preview PDF
@@ -1761,19 +1761,19 @@ export default function InvoiceDetailPage() {
 							</p>
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '12px'}}>
 								<JXBox padding="none" border={false} onClick={() => setPaymentMethod('card')} style={{flex: 1, padding: '16px', borderRadius: '16px', border: paymentMethod === 'card' ? '2px solid var(--accent-gold)' : '1px solid var(--border)', backgroundColor: paymentMethod === 'card' ? 'rgba(var(--accent-gold-rgb), 0.05)' : 'var(--background)', cursor: 'pointer', textAlign: 'center', transition: 'all 0.2s'}}>
-									<CreditCard className={`h-6 w-6 mx-auto mb-1 ${paymentMethod === 'card' ? 'text-[var(--accent-gold)]' : 'text-[var(--text-secondary)]'}`} />
+									<CreditCard className={`h-6 w-6 mx-auto mb-1 ${paymentMethod === 'card' ? 'text-[var(--accent-gold-text)]' : 'text-[var(--text-secondary)]'}`} />
 									<p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 600, color: paymentMethod === 'card' ? 'var(--accent-gold)' : 'var(--text-primary)'}}>
 										Credit Card
 									</p>
 								</JXBox>
 								<JXBox padding="none" border={false} onClick={() => setPaymentMethod('bank')} style={{flex: 1, padding: '16px', borderRadius: '16px', border: paymentMethod === 'bank' ? '2px solid var(--accent-gold)' : '1px solid var(--border)', backgroundColor: paymentMethod === 'bank' ? 'rgba(var(--accent-gold-rgb), 0.05)' : 'var(--background)', cursor: 'pointer', textAlign: 'center', transition: 'all 0.2s'}}>
-									<Building2 className={`h-6 w-6 mx-auto mb-1 ${paymentMethod === 'bank' ? 'text-[var(--accent-gold)]' : 'text-[var(--text-secondary)]'}`} />
+									<Building2 className={`h-6 w-6 mx-auto mb-1 ${paymentMethod === 'bank' ? 'text-[var(--accent-gold-text)]' : 'text-[var(--text-secondary)]'}`} />
 									<p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 600, color: paymentMethod === 'bank' ? 'var(--accent-gold)' : 'var(--text-primary)'}}>
 										Bank Transfer
 									</p>
 								</JXBox>
 								<JXBox padding="none" border={false} onClick={() => setPaymentMethod('wallet')} style={{flex: 1, padding: '16px', borderRadius: '16px', border: paymentMethod === 'wallet' ? '2px solid var(--accent-gold)' : '1px solid var(--border)', backgroundColor: paymentMethod === 'wallet' ? 'rgba(var(--accent-gold-rgb), 0.05)' : 'var(--background)', cursor: 'pointer', textAlign: 'center', transition: 'all 0.2s'}}>
-									<Wallet className={`h-6 w-6 mx-auto mb-1 ${paymentMethod === 'wallet' ? 'text-[var(--accent-gold)]' : 'text-[var(--text-secondary)]'}`} />
+									<Wallet className={`h-6 w-6 mx-auto mb-1 ${paymentMethod === 'wallet' ? 'text-[var(--accent-gold-text)]' : 'text-[var(--text-secondary)]'}`} />
 									<p className="text-sm leading-relaxed" style={{fontSize: '0.75rem', fontWeight: 600, color: paymentMethod === 'wallet' ? 'var(--accent-gold)' : 'var(--text-primary)'}}>
 										Wallet Balance
 									</p>

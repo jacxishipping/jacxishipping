@@ -89,7 +89,7 @@ export default function TrackingRouteMap({
         <div 
           className="inline-flex items-center border rounded-xl p-0.5 text-xs shadow-sm"
           style={{
-            backgroundColor: 'var(--surface-subtle)',
+            backgroundColor: 'var(--background)',
             borderColor: 'var(--border)',
           }}
         >

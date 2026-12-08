@@ -804,7 +804,7 @@ const confirmAction = useConfirmAction();
 				)}
 
 				{/* Pagination Controls */}
-				<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '32px', paddingTop: '24px', borderTop: '1px solid var(--border-color)'}}>
+				<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '32px', paddingTop: '24px', borderTop: '1px solid var(--border)'}}>
 					<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: '24px'}}>
 						{/* Items per page selector */}
 						<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '16px'}}>
@@ -903,7 +903,7 @@ const confirmAction = useConfirmAction();
 					const menuItems = [
 						{
 							label: 'Preview',
-							icon: <Eye className="w-4 h-4 text-[var(--accent-gold)]" />,
+							icon: <Eye className="w-4 h-4 text-[var(--accent-gold-text)]" />,
 							onSelect: () => setPreviewInvoice({
 								id: menuRow.id,
 								invoiceNumber: menuRow.invoiceNumber,

@@ -144,7 +144,7 @@ export default function ShipmentDamagesTab({ damages, shipment, onInspectionUpda
               <button
                 type="button"
                 onClick={() => setIsAiModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--card)] text-[var(--text-primary)] border border-[var(--border)] hover:bg-[var(--background)] transition-all shadow-sm"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--panel)] text-[var(--text-primary)] border border-[var(--border)] hover:bg-[var(--background)] transition-all shadow-sm"
               >
                 <RefreshCw className="w-3.5 h-3.5 text-amber-400" />
                 <span>Re-Audit Photos</span>
@@ -326,7 +326,7 @@ export default function ShipmentDamagesTab({ damages, shipment, onInspectionUpda
                 <button
                   type="button"
                   onClick={() => setIsReceiptModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--card)] text-[var(--text-primary)] border border-[var(--border)] hover:bg-[var(--background)] transition-all shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--panel)] text-[var(--text-primary)] border border-[var(--border)] hover:bg-[var(--background)] transition-all shadow-sm"
                 >
                   <Printer className="w-3.5 h-3.5 text-blue-400" />
                   <span>Condition Receipt</span>

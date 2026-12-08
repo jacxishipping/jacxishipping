@@ -712,7 +712,7 @@ export default function NewShipmentPage() {
 												onClick={() => setScannerOpen(true)}
 												className="shrink-0 text-xs"
 											>
-												<Camera className="w-3.5 h-3.5 mr-1 text-[var(--accent-gold)]" />
+												<Camera className="w-3.5 h-3.5 mr-1 text-[var(--accent-gold-text)]" />
 												Scan
 											</Button>
 											<Button

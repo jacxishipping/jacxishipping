@@ -220,7 +220,7 @@ export default function ShipmentQuickPeek({
                   href={`/tracking?vin=${encodeURIComponent(shipment.vehicleVIN && shipment.vehicleVIN !== '-' ? shipment.vehicleVIN : shipment.id)}`}
                   variant="outline"
                   size="sm"
-                  icon={<Ship className="w-4 h-4 text-[var(--accent-gold)]" />}
+                  icon={<Ship className="w-4 h-4 text-[var(--accent-gold-text)]" />}
                 >
                   Live Tracking
                 </Button>
@@ -370,7 +370,7 @@ export default function ShipmentQuickPeek({
             </div>
 
             {/* Vehicle Metadata Box */}
-            <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--panel-bg, #FFFFFF)', border: '1px solid var(--border, #E5E7EB)', display: 'flex', flexDirection: 'column', gap: '12px'}}>
+            <div style={{padding: '16px', borderRadius: '16px', backgroundColor: 'var(--panel, #FFFFFF)', border: '1px solid var(--border, #E5E7EB)', display: 'flex', flexDirection: 'column', gap: '12px'}}>
               <p style={{fontSize: '0.8125rem', fontWeight: 700, color: 'var(--text-secondary, #6B7280)', textTransform: 'uppercase', letterSpacing: '0.05em'}}>
                 Vehicle Specifications
               </p>

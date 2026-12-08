@@ -230,7 +230,7 @@ export default function RecurringExpensesTab({
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl border border-border bg-panel">
         <div>
           <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-            <Repeat className="w-4 h-4 text-[var(--accent-gold)]" />
+            <Repeat className="w-4 h-4 text-[var(--accent-gold-text)]" />
             Recurring Operating Expenses & Bills
           </h3>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -259,7 +259,7 @@ export default function RecurringExpensesTab({
         <div className="p-4 rounded-xl border border-border bg-panel">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted-foreground uppercase">Active Schedules</span>
-            <Clock className="w-4 h-4 text-[var(--accent-gold)]" />
+            <Clock className="w-4 h-4 text-[var(--accent-gold-text)]" />
           </div>
           <div className="text-2xl font-bold text-foreground mt-2">{stats.activeCount}</div>
           <div className="text-xs text-muted-foreground mt-1">Automated active templates</div>
@@ -547,7 +547,7 @@ export default function RecurringExpensesTab({
               id="autoPaid"
               checked={formAutoPaid}
               onChange={(e) => setFormAutoPaid(e.target.checked)}
-              className="rounded border-border text-[var(--accent-gold)] focus:ring-[var(--accent-gold)]"
+              className="rounded border-border text-[var(--accent-gold-text)] focus:ring-[var(--accent-gold)]"
             />
             <label htmlFor="autoPaid" className="text-xs text-foreground font-medium cursor-pointer">
               Auto-mark generated expenses as <span className="text-emerald-400 font-bold">PAID</span> (otherwise creates as PENDING)

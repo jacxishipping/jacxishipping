@@ -48,7 +48,7 @@ export default function DashboardMore({
             className="group flex flex-col rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 hover:border-[var(--accent-gold)]/30 transition-all text-left"
           >
             <div className="flex items-start justify-between">
-              <div className="rounded-md p-2 bg-[rgba(var(--accent-gold-rgb),0.08)] text-[var(--accent-gold)]">
+              <div className="rounded-md p-2 bg-[rgba(var(--accent-gold-rgb),0.08)] text-[var(--accent-gold-text)]">
                 <Activity className="h-4 w-4" />
               </div>
               <ArrowRight className="h-4 w-4 text-[var(--text-secondary)] transition-colors group-hover:text-[var(--accent-gold-text)]" />

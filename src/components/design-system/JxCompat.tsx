@@ -53,7 +53,7 @@ export function JXAvatar({ name = 'User', src, shape = 'circle', size = 'md', cl
     // eslint-disable-next-line @next/next/no-img-element
     <img src={src} alt={name} className={`object-cover ${sizeClass} ${shapeClass} ${className}`} />
   ) : (
-    <span className={`inline-flex shrink-0 items-center justify-center bg-[var(--surface-subtle)] font-semibold text-[var(--text-primary)] ${sizeClass} ${shapeClass} ${className}`} aria-label={name}>
+    <span className={`inline-flex shrink-0 items-center justify-center bg-[var(--background)] font-semibold text-[var(--text-primary)] ${sizeClass} ${shapeClass} ${className}`} aria-label={name}>
       {initial}
     </span>
   );
@@ -116,7 +116,7 @@ export function JXChip({ label, tone = 'neutral', className = '' }: JXChipProps)
         ? 'border-[rgba(var(--error-rgb),0.28)] bg-[rgba(var(--error-rgb),0.08)] text-[var(--error-dark)]'
         : tone === 'info'
           ? 'border-[rgba(var(--info-rgb),0.28)] bg-[rgba(var(--info-rgb),0.08)] text-[var(--info-dark)]'
-          : 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-secondary)]';
+          : 'border-[var(--border)] bg-[var(--background)] text-[var(--text-secondary)]';
 
   return <span className={`inline-flex items-center rounded-md border px-2 py-1 text-xs font-medium ${toneClass} ${className}`}>{label}</span>;
 }
