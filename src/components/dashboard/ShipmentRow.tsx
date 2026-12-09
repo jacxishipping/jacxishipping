@@ -1,7 +1,7 @@
 "use client";
 
 import Link from 'next/link';
-import { Eye, MessageSquare, PanelRightOpen, Pencil, QrCode } from 'lucide-react';
+import { Eye, MessageSquare, PanelRightOpen, Pencil, QrCode, Trash2 } from 'lucide-react';
 import { Button, IconButton, StatusBadge } from '@/components/design-system';
 import { cn } from '@/lib/utils';
 import { formatShipmentVehicle, formatShipmentWorkflow, shipmentBalance } from '@/components/shipments/shipment-list-types';
@@ -66,6 +66,7 @@ interface ShipmentRowProps {
 	onQuickPeek?: (id: string) => void;
 	onOpenQR?: (shipment: ShipmentQrPayload) => void;
 	onNotify?: (id: string) => void;
+	onDelete?: (id: string) => void;
 	selectable?: boolean;
 	selected?: boolean;
 	onToggleSelect?: (id: string) => void;
@@ -104,6 +105,7 @@ export default function ShipmentRow({
 	onQuickPeek,
 	onOpenQR,
 	onNotify,
+	onDelete,
 	selectable = false,
 	selected = false,
 	onToggleSelect,
@@ -191,7 +193,7 @@ export default function ShipmentRow({
 				</Field>
 			</dl>
 
-			<div className="flex shrink-0 items-center justify-end gap-1 border-t border-[var(--border)] pt-3 lg:border-l lg:border-t-0 lg:pl-3 lg:pt-0">
+			<div className="flex shrink-0 flex-wrap items-center justify-end gap-1 border-t border-[var(--border)] pt-3 lg:border-l lg:border-t-0 lg:pl-3 lg:pt-0">
 				{onQuickPeek && (
 					<IconButton icon={<PanelRightOpen className="h-4 w-4" />} ariaLabel="Quick peek shipment" title="Quick peek shipment" variant="ghost" size="sm" onClick={() => onQuickPeek(id)} />
 				)}
@@ -222,6 +224,9 @@ export default function ShipmentRow({
 				<Link href={editHref} className={iconButtonClass} aria-label="Edit shipment" title="Edit shipment">
 					<Pencil className="h-4 w-4" />
 				</Link>
+				{onDelete && (
+					<IconButton icon={<Trash2 className="h-4 w-4" />} ariaLabel="Delete shipment" title="Delete shipment" variant="ghost" size="sm" color="error" onClick={() => onDelete(id)} />
+				)}
 			</div>
 		</article>
 	);

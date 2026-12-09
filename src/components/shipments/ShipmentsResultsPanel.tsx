@@ -376,6 +376,7 @@ export default function ShipmentsResultsPanel({
 										const target = shipments.find((s) => s.id === id);
 										if (target) handleOpenNotification(target);
 									}}
+									onDelete={onBulkDelete ? (id) => onBulkDelete([id]) : undefined}
 									selectable={canUseBulkMode}
 									selected={selectedIds.has(shipment.id)}
 									onToggleSelect={(id) => {
