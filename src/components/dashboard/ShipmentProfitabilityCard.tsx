@@ -194,7 +194,7 @@ export function ShipmentProfitabilityCard({
             )}
             {oceanShare > 0 && (
               <Tooltip title={`Ocean Freight Share: ${formatCurrency(oceanFreightCost)} (${oceanShare.toFixed(1)}%)`}>
-                <div style={{width: `${oceanShare}%`, backgroundColor: '#8b5cf6', transition: 'width 0.3s ease'}} />
+                <div style={{width: `${oceanShare}%`, backgroundColor: 'var(--info)', transition: 'width 0.3s ease'}} />
               </Tooltip>
             )}
             {otherShare > 0 && (
@@ -226,7 +226,7 @@ export function ShipmentProfitabilityCard({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-[#8b5cf6] shrink-0" />
+          <span className="w-2 h-2 rounded-full bg-[var(--info)] shrink-0" />
           <div className="min-w-0">
             <span className="block truncate text-[0.6875rem] text-[var(--text-secondary)]">
               Ocean Freight

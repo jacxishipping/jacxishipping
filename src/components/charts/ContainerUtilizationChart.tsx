@@ -66,7 +66,7 @@ export function ContainerUtilizationChart({ data, className }: ContainerUtilizat
               border: '1px solid var(--border)',
               borderRadius: '8px',
               color: 'var(--text-primary)',
-              boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+              boxShadow: '0 4px 6px -1px rgba(var(--shadow-rgb), 0.1)',
             }}
             labelStyle={{ color: 'var(--text-primary)', fontWeight: 'bold', marginBottom: '0.25rem' }}
             itemStyle={{ color: 'var(--text-primary)' }}

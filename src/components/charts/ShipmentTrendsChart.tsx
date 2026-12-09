@@ -62,7 +62,7 @@ export function ShipmentTrendsChart({ data, className }: ShipmentTrendsChartProp
               border: '1px solid var(--border)',
               borderRadius: '12px',
               color: 'var(--text-primary)',
-              boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
+              boxShadow: '0 8px 24px rgba(var(--shadow-rgb), 0.12)',
             }}
             labelStyle={{ color: 'var(--text-primary)', fontWeight: 'bold' }}
             itemStyle={{ color: 'var(--text-primary)' }}
