@@ -104,14 +104,59 @@ const badgeStyles: Record<StageState, string> = {
 
 const markerStyles: Record<StageState, string> = {
   pending: 'border-[var(--border)] bg-[var(--background)] text-[var(--text-secondary)]',
-  current: 'border-[var(--accent-gold)] bg-[var(--accent-gold)] text-white',
-  complete: 'border-[var(--success)] bg-[var(--success)] text-white',
+  current: 'border-[var(--accent-gold)] bg-[var(--accent-gold)] text-[var(--accent-gold-foreground)]',
+  complete: 'border-[var(--success)] bg-[var(--success)] text-[var(--accent-gold-foreground)]',
 };
+
+function getProgressPercent(props: ShipmentWorkflowStripProps) {
+  if (props.shipmentStatus === 'DELIVERED') return 100;
+  return [15, 50, 85][getCurrentStageIndex(props)] ?? 0;
+}
+
+const progressStageLabels = ['Dispatching', 'Shipping', 'Transit / Delivery'];
+
+/** Compact one-line workflow progress for dense surfaces (list cards, headers). */
+export function ShipmentProgressLine({
+  className,
+  ...props
+}: ShipmentWorkflowStripProps & { className?: string }) {
+  const current = getCurrentStageIndex(props);
+  const delivered = props.shipmentStatus === 'DELIVERED';
+  const percent = getProgressPercent(props);
+  const stageLabel = delivered ? 'Delivered' : progressStageLabels[current];
+
+  return (
+    <div className={cn('flex min-w-0 items-center gap-2', className)}>
+      <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-secondary)]">Progress</span>
+      <div className="relative h-1.5 min-w-0 flex-1 rounded-full bg-[rgba(var(--text-primary-rgb),0.08)]">
+        <div className="absolute inset-y-0 left-0 rounded-full bg-[var(--accent-gold)] transition-all duration-300" style={{ width: `${percent}%` }} />
+        <div className="absolute inset-0 flex items-center justify-between">
+          {[0, 1, 2].map((index) => (
+            <span
+              key={index}
+              aria-hidden="true"
+              className={cn(
+                'h-2 w-2 rounded-full border transition-colors',
+                index <= current || delivered
+                  ? 'border-[var(--accent-gold)] bg-[var(--accent-gold)]'
+                  : 'border-[var(--border)] bg-[var(--panel)]',
+              )}
+            />
+          ))}
+        </div>
+      </div>
+      <span className="shrink-0 text-[10px] font-semibold text-[var(--text-secondary)]">
+        <span className="text-[var(--text-primary)]">{stageLabel}</span>{' '}
+        <span className="tabular-nums">{percent}%</span>
+      </span>
+    </div>
+  );
+}
 
 export default function ShipmentWorkflowStrip(props: ShipmentWorkflowStripProps) {
   const currentStageIndex = getCurrentStageIndex(props);
   const delivered = props.shipmentStatus === 'DELIVERED';
-  const progressWidth = delivered ? 100 : currentStageIndex * 50;
+  const progressWidth = getProgressPercent(props);
   const summaries = getStageSummary(props, currentStageIndex);
 
   const stages: StageConfig[] = [

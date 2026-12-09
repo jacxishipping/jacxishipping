@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Eye, MessageSquare, PanelRightOpen, Pencil, QrCode, Trash2 } from 'lucide-react';
 import { Button, IconButton, StatusBadge } from '@/components/design-system';
 import { cn } from '@/lib/utils';
+import { ShipmentProgressLine } from '@/components/shipments/ShipmentWorkflowStrip';
 import { formatShipmentVehicle, formatShipmentWorkflow, shipmentBalance } from '@/components/shipments/shipment-list-types';
 
 /** Payload ShipmentRow hands to `onOpenQR` to render the yard QR sticker. */
@@ -122,10 +123,11 @@ export default function ShipmentRow({
 	return (
 		<article
 			className={cn(
-				'flex flex-col gap-4 rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4 lg:flex-row lg:items-center',
+				'flex flex-col gap-4 rounded-xl border border-[var(--border)] bg-[var(--panel)] p-4',
 				selected && 'border-[var(--accent-gold)] bg-[rgba(var(--accent-gold-rgb),0.05)]',
 			)}
 		>
+			<div className="flex flex-col gap-4 lg:flex-row lg:items-center">
 			<div className="flex min-w-0 flex-1 items-start gap-3">
 				{selectable && (
 					<label className="mt-1 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center">
@@ -228,6 +230,14 @@ export default function ShipmentRow({
 					<IconButton icon={<Trash2 className="h-4 w-4" />} ariaLabel="Delete shipment" title="Delete shipment" variant="ghost" size="sm" color="error" onClick={() => onDelete(id)} />
 				)}
 			</div>
+			</div>
+			<ShipmentProgressLine
+				shipmentStatus={status}
+				dispatchId={dispatch?.id}
+				containerId={container?.id}
+				transitId={transit?.id}
+				className="border-t border-[var(--border)] pt-3"
+			/>
 		</article>
 	);
 }
