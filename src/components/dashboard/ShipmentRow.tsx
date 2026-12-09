@@ -231,13 +231,15 @@ export default function ShipmentRow({
 				)}
 			</div>
 			</div>
-			<ShipmentProgressLine
-				shipmentStatus={status}
-				dispatchId={dispatch?.id}
-				containerId={container?.id}
-				transitId={transit?.id}
-				className="border-t border-[var(--border)] pt-3"
-			/>
+			{(dispatch?.id || container?.id || transit?.id || status === 'DELIVERED') && (
+				<ShipmentProgressLine
+					shipmentStatus={status}
+					dispatchId={dispatch?.id}
+					containerId={container?.id}
+					transitId={transit?.id}
+					className="border-t border-[var(--border)] pt-3"
+				/>
+			)}
 		</article>
 	);
 }
