@@ -79,7 +79,7 @@ export default function UserCard({
           <div className="flex items-center gap-4 mb-2">
             <div
               className="flex h-10 w-10 items-center justify-center rounded-full"
-              style={{ backgroundColor: "rgba(6,182,212,0.06)" }}
+              style={{ backgroundColor: "rgba(var(--info-rgb), 0.06)" }}
             >
               <User
                 style={{ width: 20, height: 20, color: "var(--accent-gold-text)" }}

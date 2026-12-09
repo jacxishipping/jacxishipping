@@ -42,7 +42,7 @@ export function BulkActionBar({
     <JXBox
       surface="elevated"
       padding="none"
-      className="fixed bottom-6 left-1/2 z-[1000] flex max-w-[92vw] -translate-x-1/2 items-center gap-4 !rounded-xl px-5 py-3 shadow-[0_16px_40px_rgba(0,0,0,0.16)]"
+      className="fixed bottom-6 left-1/2 z-[1000] flex max-w-[92vw] -translate-x-1/2 items-center gap-4 !rounded-xl px-5 py-3 shadow-[0_16px_40px_rgba(var(--shadow-rgb), 0.16)]"
       style={{
         backgroundColor: 'var(--panel)',
         border: '1px solid var(--border)',
@@ -94,7 +94,7 @@ export function BulkActionBar({
               <JXBox
                 surface="elevated"
                 padding="none"
-                className="absolute bottom-full left-0 z-[1001] mb-2 min-w-[180px] !rounded-lg py-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.12)]"
+                className="absolute bottom-full left-0 z-[1001] mb-2 min-w-[180px] !rounded-lg py-1.5 shadow-[0_10px_30px_rgba(var(--shadow-rgb), 0.12)]"
                 style={{
                   backgroundColor: 'var(--panel)',
                   border: '1px solid var(--border)',
@@ -162,7 +162,7 @@ export function BulkActionBar({
             size="sm"
             onClick={onBulkDelete}
             icon={<Trash2 size={14} />}
-            className="!text-[var(--error)] !border-[rgba(239,68,68,0.3)]"
+            className="!text-[var(--error)] !border-[rgba(var(--error-rgb), 0.3)]"
           >
             Delete
           </Button>

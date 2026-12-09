@@ -330,7 +330,7 @@ export default function ShipmentQuickPeek({
                       </span>
                     </Link>
                     {visibleShipment.transit.currentEvent ? (
-                      <p style={{whiteSpace: 'nowrap', color: 'rgb(99, 102, 241)', fontWeight: 600, marginTop: '2px'}} className="truncate text-xs">
+                      <p style={{whiteSpace: 'nowrap', color: 'var(--info)', fontWeight: 600, marginTop: '2px'}} className="truncate text-xs">
                         Event: {visibleShipment.transit.currentEvent.status}
                         {visibleShipment.transit.currentEvent.location ? ` (${visibleShipment.transit.currentEvent.location})` : ''}
                       </p>

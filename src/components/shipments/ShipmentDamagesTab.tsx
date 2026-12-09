@@ -455,13 +455,13 @@ export default function ShipmentDamagesTab({ damages, shipment, onInspectionUpda
                       style={{
                         background:
                           damage.damageType === 'WE_PAY'
-                            ? 'rgba(34,197,94,0.15)'
-                            : 'rgba(249,115,22,0.15)',
-                        color: damage.damageType === 'WE_PAY' ? 'rgb(34,197,94)' : 'rgb(249,115,22)',
+                            ? 'rgba(var(--success-rgb), 0.15)'
+                            : 'rgba(var(--warning-rgb), 0.15)',
+                        color: damage.damageType === 'WE_PAY' ? 'var(--success)' : 'var(--warning)',
                         border:
                           damage.damageType === 'WE_PAY'
-                            ? '1px solid rgba(34,197,94,0.35)'
-                            : '1px solid rgba(249,115,22,0.35)',
+                            ? '1px solid rgba(var(--success-rgb), 0.35)'
+                            : '1px solid rgba(var(--warning-rgb), 0.35)',
                       }}
                     >
                       {damage.damageType === 'WE_PAY' ? 'We Pay (Customer Credit)' : 'Company Pays'}

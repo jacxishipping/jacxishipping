@@ -45,7 +45,7 @@ export function ContainerCapacityGauge({
     <JXBox
       surface="elevated"
       padding="none"
-      className="p-5 !rounded-xl !border-[var(--border)] !bg-[var(--panel)] shadow-[0_8px_24px_rgba(0,0,0,0.04)]"
+      className="p-5 !rounded-xl !border-[var(--border)] !bg-[var(--panel)] shadow-[0_8px_24px_rgba(var(--shadow-rgb), 0.04)]"
       style={{ fontFamily: 'inherit' }}
     >
       {/* Header */}
@@ -60,17 +60,17 @@ export function ContainerCapacityGauge({
           className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[0.75rem] font-bold"
           style={{
             backgroundColor: isFull
-              ? 'rgba(34, 197, 94, 0.12)'
+              ? 'rgba(var(--success-rgb), 0.12)'
               : isOptimal
-              ? 'rgba(59, 130, 246, 0.12)'
-              : 'rgba(234, 179, 8, 0.12)',
+              ? 'rgba(var(--info-rgb), 0.12)'
+              : 'rgba(var(--warning-rgb), 0.12)',
             color: isFull ? '#16a34a' : isOptimal ? '#2563eb' : '#b45309',
             border: `1px solid ${
               isFull
-                ? 'rgba(34, 197, 94, 0.3)'
+                ? 'rgba(var(--success-rgb), 0.3)'
                 : isOptimal
-                ? 'rgba(59, 130, 246, 0.3)'
-                : 'rgba(234, 179, 8, 0.3)'
+                ? 'rgba(var(--info-rgb), 0.3)'
+                : 'rgba(var(--warning-rgb), 0.3)'
             }`,
           }}
         >

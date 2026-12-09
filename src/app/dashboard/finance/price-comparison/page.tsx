@@ -700,7 +700,7 @@ export default function CompanyPriceComparisonPage() {
     }
 
     return (
-      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', border: '1px solid var(--border)', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 1px 3px rgba(0,0,0,0.06)'}}>
+      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', border: '1px solid var(--border)', borderRadius: '16px', overflow: 'hidden', boxShadow: '0 1px 3px rgba(var(--shadow-rgb), 0.06)'}}>
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, maxHeight: '620px', overflow: 'auto'}}>
           <DataTable
             data={comparisonRows}
@@ -769,8 +769,8 @@ export default function CompanyPriceComparisonPage() {
                     style={{
                       fontWeight: row.coverageCount < visibleCompanies.length ? 700 : 500,
                       color: row.coverageCount < visibleCompanies.length ? 'rgb(180, 130, 0)' : 'var(--text-secondary)',
-                      backgroundColor: row.coverageCount < visibleCompanies.length ? 'rgba(234, 179, 8, 0.12)' : 'transparent',
-                      border: row.coverageCount < visibleCompanies.length ? '1px solid rgba(234, 179, 8, 0.25)' : '1px solid transparent',
+                      backgroundColor: row.coverageCount < visibleCompanies.length ? 'rgba(var(--warning-rgb), 0.12)' : 'transparent',
+                      border: row.coverageCount < visibleCompanies.length ? '1px solid rgba(var(--warning-rgb), 0.25)' : '1px solid transparent',
                     }}
                   >
                     {row.coverageCount}/{visibleCompanies.length}

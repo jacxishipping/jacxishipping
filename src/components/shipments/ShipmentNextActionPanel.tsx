@@ -170,8 +170,8 @@ function getNextActionState({
 
 const toneStyles: Record<ActionState['tone'], string> = {
   ready: 'border-[rgba(var(--accent-gold-rgb),0.35)] bg-[rgba(var(--accent-gold-rgb),0.08)]',
-  waiting: 'border-[rgba(59,130,246,0.28)] bg-[rgba(59,130,246,0.08)]',
-  done: 'border-[rgba(34,197,94,0.32)] bg-[rgba(34,197,94,0.08)]',
+  waiting: 'border-[rgba(var(--info-rgb), 0.28)] bg-[rgba(var(--info-rgb), 0.08)]',
+  done: 'border-[rgba(var(--success-rgb), 0.32)] bg-[rgba(var(--success-rgb), 0.08)]',
   attention: 'border-[rgba(var(--warning-rgb),0.32)] bg-[rgba(var(--warning-rgb),0.08)]',
 };
 

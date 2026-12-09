@@ -110,10 +110,10 @@ interface UserDetail {
 
 const invoiceStatusStyles: Record<string, string> = {
   DRAFT: 'border-[var(--border)] bg-[var(--panel)] text-[var(--text-secondary)]',
-  PENDING: 'border-[rgba(245,158,11,0.32)] bg-[rgba(245,158,11,0.12)] text-[rgb(180,83,9)]',
-  SENT: 'border-[rgba(59,130,246,0.32)] bg-[rgba(59,130,246,0.12)] text-[rgb(29,78,216)]',
-  PAID: 'border-[rgba(34,197,94,0.34)] bg-[rgba(34,197,94,0.12)] text-[rgb(21,128,61)]',
-  OVERDUE: 'border-[rgba(239,68,68,0.34)] bg-[rgba(239,68,68,0.12)] text-[rgb(185,28,28)]',
+  PENDING: 'border-[rgba(var(--warning-rgb), 0.32)] bg-[rgba(var(--warning-rgb), 0.12)] text-[var(--warning-dark)]',
+  SENT: 'border-[rgba(var(--info-rgb), 0.32)] bg-[rgba(var(--info-rgb), 0.12)] text-[var(--info-dark)]',
+  PAID: 'border-[rgba(var(--success-rgb), 0.34)] bg-[rgba(var(--success-rgb), 0.12)] text-[var(--success-dark)]',
+  OVERDUE: 'border-[rgba(var(--error-rgb), 0.34)] bg-[rgba(var(--error-rgb), 0.12)] text-[var(--error-dark)]',
 };
 
 function formatLabel(value: string) {
@@ -418,7 +418,7 @@ function UserViewPageContent({ params }: { params: Promise<{ id: string }> }) {
       />
 
       {/* Standardized Tab Navigation Bar */}
-      <JXBox padding="none" border={false} style={{border: '1px solid var(--border)', borderRadius: '14px', backgroundColor: 'var(--panel)', boxShadow: '0 4px 20px rgba(0,0,0,0.04)', overflow: 'hidden', marginBottom: '24px'}}>
+      <JXBox padding="none" border={false} style={{border: '1px solid var(--border)', borderRadius: '14px', backgroundColor: 'var(--panel)', boxShadow: '0 4px 20px rgba(var(--shadow-rgb), 0.04)', overflow: 'hidden', marginBottom: '24px'}}>
         <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-[var(--border)]">
           <Button
             key={0}

@@ -88,7 +88,7 @@ function AnchoredMenu({
     <div
       ref={panelRef}
       role="menu"
-      className="fixed z-[1050] min-w-[200px] rounded-2xl border border-[var(--border)] bg-[var(--panel)] py-1 shadow-[0_8px_24px_rgba(0,0,0,0.15)]"
+      className="fixed z-[1050] min-w-[200px] rounded-2xl border border-[var(--border)] bg-[var(--panel)] py-1 shadow-[0_8px_24px_rgba(var(--shadow-rgb), 0.15)]"
       style={{ top: pos.top, left: pos.left }}
     >
       {children}

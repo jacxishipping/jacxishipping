@@ -59,15 +59,15 @@ const services = [
 export default function ServicesCapabilitiesSection() {
   const containerRef = useRef<HTMLElement>(null);
 
-  const { scrollYProgress } = useScroll({
+  useScroll({
     target: containerRef,
     offset: ['start start', 'end end'],
   });
 
   return (
-    <section ref={containerRef} className="relative bg-[#F9FAFB] text-gray-900">
+    <section ref={containerRef} className="relative bg-[var(--background)] text-[var(--text-primary)]">
       {/* Sticky section header */}
-      <div className="sticky top-0 z-10 flex h-[35vh] flex-col justify-center bg-[#F9FAFB] px-4 pt-16 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div className="sticky top-0 z-10 flex h-[35vh] flex-col justify-center bg-[var(--background)] px-4 pt-16 sm:px-6 lg:px-8 max-w-7xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
@@ -76,7 +76,7 @@ export default function ServicesCapabilitiesSection() {
         >
           <div className="inline-flex items-center gap-3">
             <div className="h-px w-8 bg-[#D4AF37]" />
-            <span className="text-xs font-mono uppercase tracking-widest text-[#6B5C17]">capabilities</span>
+            <span className="text-xs font-mono uppercase tracking-widest text-[var(--accent-gold-text)]">capabilities</span>
           </div>
           <h2 className="mt-8 text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl">
             End-to-end logistics.
@@ -93,7 +93,6 @@ export default function ServicesCapabilitiesSection() {
             key={service.title}
             service={service}
             index={index}
-            progress={scrollYProgress}
           />
         ))}
       </div>
@@ -104,11 +103,9 @@ export default function ServicesCapabilitiesSection() {
 function ServiceCard({
   service,
   index,
-  progress,
 }: {
   service: (typeof services)[number];
   index: number;
-  progress: ReturnType<typeof useScroll>['scrollYProgress'];
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
 
@@ -131,12 +128,12 @@ function ServiceCard({
       {/* Text side */}
       <div className={`flex flex-col justify-center ${isOdd ? 'lg:order-2 lg:pl-16' : 'lg:pr-16'}`}>
         {/* Badge */}
-        <div className="mb-6 inline-flex self-start rounded-full bg-[#D4AF37]/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-[#6B5C17]">
+        <div className="mb-6 inline-flex self-start rounded-full bg-[#D4AF37]/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-[var(--accent-gold-text)]">
           {service.badge}
         </div>
 
         {/* Icon */}
-        <div className="mb-8 flex h-16 w-16 items-center justify-center rounded-[2rem] border border-black/5 bg-white text-[#6B5C17] shadow-[0_0_30px_rgba(212,175,55,0.1)]">
+        <div className="mb-8 flex h-16 w-16 items-center justify-center rounded-[2rem] border border-[var(--border)] bg-[var(--panel)] text-[var(--accent-gold-text)] shadow-[0_0_30px_rgba(212,175,55,0.1)]">
           {service.icon}
         </div>
 
@@ -148,10 +145,10 @@ function ServiceCard({
 
         <Link
           href="/#quote"
-          className="mt-10 group inline-flex items-center gap-3 text-sm font-bold uppercase tracking-widest text-black/70 hover:text-gray-900 transition-colors w-fit"
+          className="mt-10 group inline-flex items-center gap-3 text-sm font-bold uppercase tracking-widest text-black/70 hover:text-[var(--text-primary)] transition-colors w-fit"
         >
           Get a quote
-          <div className="flex h-8 w-8 items-center justify-center rounded-full border border-black/5 group-hover:bg-[#D4AF37] group-hover:border-[#D4AF37] group-hover:text-white transition-all">
+          <div className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] group-hover:bg-[#D4AF37] group-hover:border-[#D4AF37] group-hover:text-[var(--accent-gold-foreground)] transition-all">
             <ArrowRight className="h-3 w-3" />
           </div>
         </Link>
@@ -159,7 +156,7 @@ function ServiceCard({
 
       {/* Visual side */}
       <div
-        className={`relative aspect-[4/3] w-full overflow-hidden rounded-[2.5rem] bg-white pointer-events-none ${isOdd ? 'lg:order-1' : ''}`}
+        className={`relative aspect-[4/3] w-full overflow-hidden rounded-[2.5rem] bg-[var(--panel)] pointer-events-none ${isOdd ? 'lg:order-1' : ''}`}
       >
         <motion.div style={{ y: yImage, scale: scaleImage }} className="absolute inset-0 h-[120%]">
           {service.visual ? (
@@ -170,7 +167,7 @@ function ServiceCard({
           ) : (
             /* Fallback gradient visual for services without SVGs */
             <div className="absolute inset-0 bg-gradient-to-br from-[#F9FAFB] via-white to-[#D4AF37]/5 flex items-center justify-center">
-              <div className="flex h-24 w-24 items-center justify-center rounded-[2rem] border border-[#D4AF37]/20 bg-white text-[#6B5C17] shadow-xl">
+              <div className="flex h-24 w-24 items-center justify-center rounded-[2rem] border border-[#D4AF37]/20 bg-[var(--panel)] text-[var(--accent-gold-text)] shadow-xl">
                 {service.icon}
               </div>
             </div>

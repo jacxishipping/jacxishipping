@@ -1148,7 +1148,7 @@ export default function NewShipmentPage() {
 													icon={<X className="w-4 h-4" />}
 													size="sm"
 													onClick={() => removePhoto(index)}
-													className="remove-button absolute right-2 top-2 z-[1] !rounded-full !border-transparent !bg-[rgba(239,68,68,0.9)] !text-white opacity-0 transition-opacity hover:!bg-[rgba(239,68,68,1)]"
+													className="remove-button absolute right-2 top-2 z-[1] !rounded-full !border-transparent !bg-[rgba(var(--error-rgb), 0.9)] !text-white opacity-0 transition-opacity hover:!bg-[rgba(var(--error-rgb), 1)]"
 												/>
 											</JXBox>
 										))}
@@ -1302,7 +1302,7 @@ export default function NewShipmentPage() {
 											<p className="text-[0.6875rem] leading-relaxed uppercase" style={{color: 'var(--text-secondary)', marginBottom: '4px'}}>
 												Service Type
 											</p>
-											<JXBox padding="none" border={false} style={{display: 'inline-block', paddingLeft: '12px', paddingRight: '12px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '8px', backgroundColor: formValues.serviceType === 'PURCHASE_AND_SHIPPING' ? 'rgba(var(--accent-gold-rgb), 0.15)' : 'rgba(99, 102, 241, 0.15)', color: formValues.serviceType === 'PURCHASE_AND_SHIPPING' ? 'var(--accent-gold-text)' : 'rgb(99, 102, 241)', fontWeight: 600}} className="text-xs">
+											<JXBox padding="none" border={false} style={{display: 'inline-block', paddingLeft: '12px', paddingRight: '12px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '8px', backgroundColor: formValues.serviceType === 'PURCHASE_AND_SHIPPING' ? 'rgba(var(--accent-gold-rgb), 0.15)' : 'rgba(var(--info-rgb), 0.15)', color: formValues.serviceType === 'PURCHASE_AND_SHIPPING' ? 'var(--accent-gold-text)' : 'var(--info)', fontWeight: 600}} className="text-xs">
 												{formValues.serviceType === 'PURCHASE_AND_SHIPPING' ? '📦 Purchase + Shipping' : '🚚 Shipping Only'}
 											</JXBox>
 										</JXBox>
@@ -1334,7 +1334,7 @@ export default function NewShipmentPage() {
 											<p className="text-[0.6875rem] leading-relaxed uppercase" style={{color: 'var(--text-secondary)', marginBottom: '4px'}}>
 												Status
 											</p>
-											<JXBox padding="none" border={false} style={{display: 'inline-block', paddingLeft: '12px', paddingRight: '12px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '8px', backgroundColor: formValues.status === 'IN_TRANSIT' ? 'rgba(99, 102, 241, 0.15)' : 'rgba(156, 163, 175, 0.15)', color: formValues.status === 'IN_TRANSIT' ? 'rgb(99, 102, 241)' : 'rgb(156, 163, 175)', fontWeight: 600}} className="text-xs">
+											<JXBox padding="none" border={false} style={{display: 'inline-block', paddingLeft: '12px', paddingRight: '12px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '8px', backgroundColor: formValues.status === 'IN_TRANSIT' ? 'rgba(var(--info-rgb), 0.15)' : 'rgba(var(--text-secondary-rgb), 0.15)', color: formValues.status === 'IN_TRANSIT' ? 'var(--info-dark)' : 'var(--text-secondary)', fontWeight: 600}} className="text-xs">
 												{formValues.status === 'IN_TRANSIT' ? 'In Transit' : 'On Hand'}
 											</JXBox>
 										</JXBox>

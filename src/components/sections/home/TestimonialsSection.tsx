@@ -27,13 +27,13 @@ const testimonials = [
 
 export default function TestimonialsSection() {
   return (
-    <section className="border-t border-[#E5E7EB] bg-[#F9FAFB] py-20 sm:py-24">
+    <section className="border-t border-[var(--border)] bg-[var(--background)] py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B5C17]">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">
             Client feedback
           </p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[#1C1C1E] sm:text-4xl">
+          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-4xl">
             Trusted by families and fleet importers.
           </h2>
         </div>
@@ -42,15 +42,15 @@ export default function TestimonialsSection() {
           {testimonials.map((item) => (
             <article
               key={item.name}
-              className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-6 sm:p-7"
+              className="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--panel)] p-6 sm:p-7"
             >
-              <p className="text-sm leading-relaxed text-[#1C1C1E] sm:text-base">
+              <p className="text-sm leading-relaxed text-[var(--text-primary)] sm:text-base">
                 &ldquo;{item.quote}&rdquo;
               </p>
 
-              <div className="mt-6 flex items-center justify-between border-t border-[#E5E7EB] pt-4">
-                <p className="text-sm font-semibold text-[#1C1C1E]">{item.name}</p>
-                <p className="text-xs text-[#5F6368]">{item.role}</p>
+              <div className="mt-6 flex items-center justify-between border-t border-[var(--border)] pt-4">
+                <p className="text-sm font-semibold text-[var(--text-primary)]">{item.name}</p>
+                <p className="text-xs text-[var(--text-secondary)]">{item.role}</p>
               </div>
             </article>
           ))}

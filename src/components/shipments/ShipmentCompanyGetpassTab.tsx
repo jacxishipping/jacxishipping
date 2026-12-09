@@ -147,8 +147,8 @@ export default function ShipmentCompanyGetpassTab({
           </div>
         ) : startedAt ? (
           <div className="flex flex-col items-stretch gap-2 sm:items-end">
-            <div className="rounded-lg border border-[rgba(34,197,94,0.32)] bg-[rgba(34,197,94,0.10)] px-5 py-3 text-center">
-              <div className="flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-wide text-[rgb(21,128,61)]">
+            <div className="rounded-lg border border-[rgba(var(--success-rgb), 0.32)] bg-[rgba(var(--success-rgb), 0.10)] px-5 py-3 text-center">
+              <div className="flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-wide text-[var(--success-dark)]">
                 <Clock3 className="h-4 w-4" />
                 Elapsed Time
               </div>

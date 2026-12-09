@@ -503,18 +503,18 @@ export default function AddShipmentExpenseModal({
 
 								{/* Dynamic Margin Indicator */}
 								{customerAmountNum > 0 && companyAmountNum > 0 && (
-									<div style={{padding: '10px', borderRadius: '12px', border: '1px solid', borderColor: marginNum >= 0 ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)', backgroundColor: marginNum >= 0 ? 'rgba(34,197,94,0.08)' : 'rgba(239,68,68,0.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between'}} className="text-[0.8125rem]">
+									<div style={{padding: '10px', borderRadius: '12px', border: '1px solid', borderColor: marginNum >= 0 ? 'rgba(var(--success-rgb), 0.3)' : 'rgba(var(--error-rgb), 0.3)', backgroundColor: marginNum >= 0 ? 'rgba(var(--success-rgb), 0.08)' : 'rgba(var(--error-rgb), 0.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between'}} className="text-[0.8125rem]">
 										<div style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
 											{marginNum >= 0 ? (
 												<TrendingUp className="w-4 h-4 text-emerald-500" />
 											) : (
 												<TrendingDown className="w-4 h-4 text-red-500" />
 											)}
-											<span style={{ color: marginNum >= 0 ? 'rgb(21,128,61)' : 'rgb(185,28,28)', fontWeight: 600 }}>
+											<span style={{ color: marginNum >= 0 ? 'var(--success-dark)' : 'var(--error-dark)', fontWeight: 600 }}>
 												{marginNum >= 0 ? 'Projected Profit Margin' : 'Projected Negative Margin (Loss)'}
 											</span>
 										</div>
-										<div style={{fontWeight: 700, color: marginNum >= 0 ? 'rgb(21,128,61)' : 'rgb(185,28,28)'}}>
+										<div style={{fontWeight: 700, color: marginNum >= 0 ? 'var(--success-dark)' : 'var(--error-dark)'}}>
 											{marginNum >= 0 ? '+' : ''}${marginNum.toFixed(2)} ({marginPercentage.toFixed(1)}%)
 										</div>
 									</div>

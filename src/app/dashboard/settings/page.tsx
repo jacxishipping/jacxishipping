@@ -1803,7 +1803,7 @@ function SettingsPageContent() {
               </JXBox>
 
               {aiProviderSettings.apiKeyNeedsReset ? (
-                <JXBox padding="none" border={false} style={{border: '1px solid rgba(245, 158, 11, 0.4)', borderRadius: '16px', backgroundColor: 'rgba(245, 158, 11, 0.12)', paddingLeft: '12px', paddingRight: '12px', paddingTop: '8px', paddingBottom: '8px'}}>
+                <JXBox padding="none" border={false} style={{border: '1px solid rgba(var(--warning-rgb), 0.4)', borderRadius: '16px', backgroundColor: 'rgba(var(--warning-rgb), 0.12)', paddingLeft: '12px', paddingRight: '12px', paddingTop: '8px', paddingBottom: '8px'}}>
                   <p className="text-sm leading-relaxed" style={{fontWeight: 700, color: 'rgb(146, 64, 14)'}}>
                     AI key needs reset
                   </p>
@@ -1879,7 +1879,7 @@ function SettingsPageContent() {
               </JXBox>
 
               {aiConnectivity?.latestFailure?.reason && (
-                <JXBox padding="none" border={false} style={{padding: '16px', border: '1px solid rgba(245, 158, 11, 0.35)', borderRadius: '16px', backgroundColor: 'rgba(245, 158, 11, 0.08)'}} className="col-start-1 lg:col-span-full">
+                <JXBox padding="none" border={false} style={{padding: '16px', border: '1px solid rgba(var(--warning-rgb), 0.35)', borderRadius: '16px', backgroundColor: 'rgba(var(--warning-rgb), 0.08)'}} className="col-start-1 lg:col-span-full">
                   <p className="text-sm leading-relaxed" style={{fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', color: 'rgb(146, 64, 14)', marginBottom: '6px'}}>
                     Latest AI failure reason
                   </p>
@@ -1980,7 +1980,7 @@ function SettingsPageContent() {
             </DashboardGrid>
 
             {/* WhatsApp Business Hub Configuration Card */}
-            <JXBox padding="none" border={false} style={{padding: '20px', border: '1px solid rgba(16, 185, 129, 0.35)', borderRadius: '16px', backgroundColor: 'var(--background)'}}>
+            <JXBox padding="none" border={false} style={{padding: '20px', border: '1px solid rgba(var(--success-rgb), 0.35)', borderRadius: '16px', backgroundColor: 'var(--background)'}}>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', gap: '16px', marginBottom: '16px'}} className="items-start md:items-center flex-col md:flex-row">
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
                   <p className="text-sm leading-relaxed" style={{fontWeight: 700, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '8px'}}>

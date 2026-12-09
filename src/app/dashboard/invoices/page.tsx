@@ -825,7 +825,7 @@ const confirmAction = useConfirmAction();
 							<div
 								role="menu"
 								aria-label={`Actions for ${menuRow.invoiceNumber}`}
-								className="fixed z-[1051] w-[200px] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)] p-1 shadow-[0_16px_40px_rgba(0,0,0,0.16)]"
+								className="fixed z-[1051] w-[200px] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--panel)] p-1 shadow-[0_16px_40px_rgba(var(--shadow-rgb), 0.16)]"
 								style={{ top: actionMenu.top, left: actionMenu.left }}
 							>
 								{menuItems.map((item) => (

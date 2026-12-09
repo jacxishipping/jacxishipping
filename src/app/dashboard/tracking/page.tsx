@@ -334,7 +334,7 @@ export default function DashboardTrackingPage() {
 						{batchResults.length > 0 && (
 							<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '16px', display: 'flex', flexDirection: 'column', gap: '16px'}}>
 								{batchResults.map((result, idx) => (
-									<JXBox padding="none" border={false} key={idx} style={{padding: '16px', borderRadius: '16px', border: `1px solid ${result.error ? 'rgba(239, 68, 68, 0.3)' : result.details ? 'rgba(34, 211, 238, 0.3)' : 'var(--border)'}`, backgroundColor: result.error ? 'rgba(239, 68, 68, 0.05)' : result.details ? 'rgba(34, 211, 238, 0.05)' : 'var(--background)'}}>
+									<JXBox padding="none" border={false} key={idx} style={{padding: '16px', borderRadius: '16px', border: `1px solid ${result.error ? 'rgba(var(--error-rgb), 0.3)' : result.details ? 'rgba(34, 211, 238, 0.3)' : 'var(--border)'}`, backgroundColor: result.error ? 'rgba(var(--error-rgb), 0.05)' : result.details ? 'rgba(34, 211, 238, 0.05)' : 'var(--background)'}}>
 										<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px'}}>
 											<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '12px', minWidth: '0px'}}>
 												{result.error ? (
@@ -467,9 +467,9 @@ export default function DashboardTrackingPage() {
 				</JXBox>
 
 				{errorMessage && (
-					<JXBox padding="none" border={false} style={{marginTop: '16px', padding: '16px', borderRadius: '16px', border: '1px solid rgba(239, 68, 68, 0.3)', backgroundColor: 'rgba(239, 68, 68, 0.1)', display: 'flex', alignItems: 'start', gap: '12px'}}>
-						<AlertCircle style={{ fontSize: 18, color: 'rgb(239, 68, 68)', flexShrink: 0 }} />
-						<p className="text-sm leading-relaxed" style={{color: 'rgb(239, 68, 68)'}}>
+					<JXBox padding="none" border={false} style={{marginTop: '16px', padding: '16px', borderRadius: '16px', border: '1px solid rgba(var(--error-rgb), 0.3)', backgroundColor: 'rgba(var(--error-rgb), 0.1)', display: 'flex', alignItems: 'start', gap: '12px'}}>
+						<AlertCircle style={{ fontSize: 18, color: 'var(--error)', flexShrink: 0 }} />
+						<p className="text-sm leading-relaxed" style={{color: 'var(--error)'}}>
 							{errorMessage}
 						</p>
 					</JXBox>

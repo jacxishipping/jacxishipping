@@ -1574,7 +1574,7 @@ export default function InvoiceDetailPage() {
 
 					{/* Right Column: Sticky Live PDF Document Preview */}
 					{isSplitView && (
-						<JXBox padding="none" border={false} style={{flexDirection: 'column', position: 'sticky', top: '80px', height: 'calc(100vh - 105px)', minHeight: '680px', backgroundColor: 'var(--panel)', border: '1px solid var(--border)', borderRadius: '24px', overflow: 'hidden', boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)', zIndex: 10}} className="hidden lg:flex">
+						<JXBox padding="none" border={false} style={{flexDirection: 'column', position: 'sticky', top: '80px', height: 'calc(100vh - 105px)', minHeight: '680px', backgroundColor: 'var(--panel)', border: '1px solid var(--border)', borderRadius: '24px', overflow: 'hidden', boxShadow: '0 25px 50px -12px rgba(var(--shadow-rgb), 0.25)', zIndex: 10}} className="hidden lg:flex">
 							{/* Top Bar */}
 							<JXBox padding="none" border={false} style={{borderRadius: 0, paddingLeft: '16px', paddingRight: '16px', paddingTop: '12px', paddingBottom: '12px', borderBottom: '1px solid var(--border)', backgroundColor: 'rgba(var(--text-primary-rgb), 0.02)', display: 'flex', alignItems: 'center', justifyContent: 'space-between'}}>
 								<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '10px'}}>

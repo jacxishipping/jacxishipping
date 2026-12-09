@@ -748,7 +748,7 @@ export function TrackingDiagnosticsPanel() {
           <div style={{padding: '20px', borderRadius: '16px', border: '1px solid var(--border)', backgroundColor: 'var(--background)'}}>
             <div style={{display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px'}}>
               <div style={{display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: '1 1 auto'}}>
-                <div style={{padding: '8px', borderRadius: '12px', backgroundColor: 'rgba(6,182,212,0.12)'}}>
+                <div style={{padding: '8px', borderRadius: '12px', backgroundColor: 'rgba(var(--info-rgb), 0.12)'}}>
                   <Ship className="w-4 h-4 text-cyan-500" />
                 </div>
                 <div style={{minWidth: 0}}>

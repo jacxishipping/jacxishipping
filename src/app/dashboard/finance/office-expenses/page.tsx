@@ -99,20 +99,20 @@ interface ExpenseStats {
 }
 
 const CATEGORY_METADATA: Record<OfficeExpenseCategory, { label: string; color: string; bg: string; icon: string }> = {
-  RENT: { label: 'Office Rent', color: '#4338ca', bg: 'rgba(99, 102, 241, 0.15)', icon: '🏢' },
-  UTILITIES: { label: 'Utilities (Power/Water)', color: '#92400e', bg: 'rgba(245, 158, 11, 0.15)', icon: '⚡' },
-  SALARIES_PAYROLL: { label: 'Salaries & Payroll', color: '#047857', bg: 'rgba(16, 185, 129, 0.15)', icon: '👥' },
+  RENT: { label: 'Office Rent', color: '#4338ca', bg: 'rgba(var(--info-rgb), 0.15)', icon: '🏢' },
+  UTILITIES: { label: 'Utilities (Power/Water)', color: '#92400e', bg: 'rgba(var(--warning-rgb), 0.15)', icon: '⚡' },
+  SALARIES_PAYROLL: { label: 'Salaries & Payroll', color: '#047857', bg: 'rgba(var(--success-rgb), 0.15)', icon: '👥' },
   OFFICE_SUPPLIES: { label: 'Office Supplies', color: '#be185d', bg: 'rgba(236, 72, 153, 0.15)', icon: '📎' },
   EQUIPMENT_HARDWARE: { label: 'Equipment & Computers', color: '#6d28d9', bg: 'rgba(139, 92, 246, 0.15)', icon: '💻' },
-  SOFTWARE_SUBSCRIPTIONS: { label: 'Software & Cloud', color: '#1d4ed8', bg: 'rgba(59, 130, 246, 0.15)', icon: '☁️' },
+  SOFTWARE_SUBSCRIPTIONS: { label: 'Software & Cloud', color: '#1d4ed8', bg: 'rgba(var(--info-rgb), 0.15)', icon: '☁️' },
   MAINTENANCE_REPAIRS: { label: 'Maintenance & Repairs', color: '#92400e', bg: 'rgba(217, 119, 6, 0.15)', icon: '🔧' },
-  TRAVEL_TRANSPORT: { label: 'Travel & Transport', color: '#0e7490', bg: 'rgba(6, 182, 212, 0.15)', icon: '✈️' },
+  TRAVEL_TRANSPORT: { label: 'Travel & Transport', color: '#0e7490', bg: 'rgba(var(--info-rgb), 0.15)', icon: '✈️' },
   MARKETING_ADVERTISING: { label: 'Marketing & Ads', color: '#be123c', bg: 'rgba(244, 63, 94, 0.15)', icon: '📢' },
   LEGAL_PROFESSIONAL: { label: 'Legal & Accounting', color: '#0f766e', bg: 'rgba(20, 184, 166, 0.15)', icon: '⚖️' },
   COMMUNICATION_INTERNET: { label: 'Internet & Telecom', color: '#0369a1', bg: 'rgba(2, 132, 199, 0.15)', icon: '📶' },
   TAXES_GOVERNMENT_FEES: { label: 'Taxes & Gov Fees', color: '#be123c', bg: 'rgba(225, 29, 72, 0.15)', icon: '🏛️' },
   BANK_FEES: { label: 'Bank & Wire Fees', color: '#334155', bg: 'rgba(100, 116, 139, 0.15)', icon: '💳' },
-  MEALS_ENTERTAINMENT: { label: 'Meals & Hospitality', color: '#9a3412', bg: 'rgba(249, 115, 22, 0.15)', icon: '☕' },
+  MEALS_ENTERTAINMENT: { label: 'Meals & Hospitality', color: '#9a3412', bg: 'rgba(var(--warning-rgb), 0.15)', icon: '☕' },
   OTHER: { label: 'Other Operating Expenses', color: '#475569', bg: 'rgba(148, 163, 184, 0.15)', icon: '📦' },
 };
 

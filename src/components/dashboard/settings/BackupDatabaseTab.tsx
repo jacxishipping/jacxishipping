@@ -717,7 +717,7 @@ export function BackupDatabaseTab() {
                   render: (_, b) => (
                     <span
                       className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--background)] px-2 py-0.5 text-[10px] font-medium"
-                      style={{ height: 20, backgroundColor: b.scope === 'full' ? 'rgba(16, 185, 129, 0.1)' : 'rgba(245, 158, 11, 0.1)', color: b.scope === 'full' ? '#10B981' : '#F59E0B', fontWeight: 600 }}
+                      style={{ height: 20, backgroundColor: b.scope === 'full' ? 'rgba(var(--success-rgb), 0.1)' : 'rgba(var(--warning-rgb), 0.1)', color: b.scope === 'full' ? '#10B981' : '#F59E0B', fontWeight: 600 }}
                     >
                       {b.scope === 'full' ? 'Full Backup' : 'Custom'}
                     </span>

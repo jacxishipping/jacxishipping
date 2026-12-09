@@ -143,19 +143,19 @@ function RelativeMenuItem( {
 const statusColors: Record<string, StatusColors> = {
   'ON_HAND': { bg: 'rgba(var(--accent-gold-rgb), 0.15)', text: 'var(--accent-gold)', border: 'rgba(var(--accent-gold-rgb), 0.4)' },
   'IN_TRANSIT': { bg: 'rgba(var(--accent-gold-rgb), 0.15)', text: 'var(--accent-gold)', border: 'rgba(var(--accent-gold-rgb), 0.4)' },
-  'DELIVERED': { bg: 'rgba(34, 197, 94, 0.15)', text: 'rgb(34, 197, 94)', border: 'rgba(34, 197, 94, 0.4)' },
+  'DELIVERED': { bg: 'rgba(var(--success-rgb), 0.15)', text: 'var(--success-dark)', border: 'rgba(var(--success-rgb), 0.4)' },
   'CANCELLED': { bg: 'rgba(var(--error-rgb), 0.15)', text: 'var(--error)', border: 'rgba(var(--error-rgb), 0.4)' },
 };
 
 const containerStatusColors: Record<string, StatusColors> = {
-  'CREATED': { bg: 'rgba(107, 114, 128, 0.15)', text: 'rgb(107, 114, 128)', border: 'rgba(107, 114, 128, 0.4)' },
-  'WAITING_FOR_LOADING': { bg: 'rgba(251, 191, 36, 0.15)', text: 'rgb(251, 191, 36)', border: 'rgba(251, 191, 36, 0.4)' },
-  'LOADED': { bg: 'rgba(59, 130, 246, 0.15)', text: 'rgb(59, 130, 246)', border: 'rgba(59, 130, 246, 0.4)' },
-  'IN_TRANSIT': { bg: 'rgba(99, 102, 241, 0.15)', text: 'rgb(99, 102, 241)', border: 'rgba(99, 102, 241, 0.4)' },
-  'ARRIVED_PORT': { bg: 'rgba(34, 197, 94, 0.15)', text: 'rgb(34, 197, 94)', border: 'rgba(34, 197, 94, 0.4)' },
-  'CUSTOMS_CLEARANCE': { bg: 'rgba(249, 115, 22, 0.15)', text: 'rgb(249, 115, 22)', border: 'rgba(249, 115, 22, 0.4)' },
-  'RELEASED': { bg: 'rgba(20, 184, 166, 0.15)', text: 'rgb(20, 184, 166)', border: 'rgba(20, 184, 166, 0.4)' },
-  'CLOSED': { bg: 'rgba(75, 85, 99, 0.15)', text: 'rgb(75, 85, 99)', border: 'rgba(75, 85, 99, 0.4)' },
+  'CREATED': { bg: 'rgba(var(--text-secondary-rgb), 0.12)', text: 'var(--text-secondary)', border: 'rgba(var(--text-secondary-rgb), 0.35)' },
+  'WAITING_FOR_LOADING': { bg: 'rgba(var(--warning-rgb), 0.15)', text: 'var(--warning-dark)', border: 'rgba(var(--warning-rgb), 0.4)' },
+  'LOADED': { bg: 'rgba(var(--info-rgb), 0.15)', text: 'var(--info-dark)', border: 'rgba(var(--info-rgb), 0.4)' },
+  'IN_TRANSIT': { bg: 'rgba(var(--info-rgb), 0.15)', text: 'var(--info-dark)', border: 'rgba(var(--info-rgb), 0.4)' },
+  'ARRIVED_PORT': { bg: 'rgba(var(--success-rgb), 0.15)', text: 'var(--success-dark)', border: 'rgba(var(--success-rgb), 0.4)' },
+  'CUSTOMS_CLEARANCE': { bg: 'rgba(var(--warning-rgb), 0.15)', text: 'var(--warning-dark)', border: 'rgba(var(--warning-rgb), 0.4)' },
+  'RELEASED': { bg: 'rgba(var(--success-rgb), 0.15)', text: 'var(--success-dark)', border: 'rgba(var(--success-rgb), 0.4)' },
+  'CLOSED': { bg: 'rgba(var(--text-secondary-rgb), 0.12)', text: 'var(--text-secondary)', border: 'rgba(var(--text-secondary-rgb), 0.35)' },
 };
 
 const shipmentTabSlugs = [
@@ -195,9 +195,9 @@ const expenseSourceDescriptions: Record<ClassifiedExpenseSource, string> = {
 };
 
 const expenseSourceStyles: Record<ClassifiedExpenseSource, StatusColors> = {
-  SHIPMENT: { bg: 'rgba(59, 130, 246, 0.12)', text: 'rgb(29, 78, 216)', border: 'rgba(59, 130, 246, 0.28)' },
-  DISPATCH: { bg: 'rgba(234, 179, 8, 0.14)', text: 'rgb(161, 98, 7)', border: 'rgba(234, 179, 8, 0.32)' },
-  TRANSIT: { bg: 'rgba(99, 102, 241, 0.14)', text: 'rgb(67, 56, 202)', border: 'rgba(99, 102, 241, 0.3)' },
+  SHIPMENT: { bg: 'rgba(var(--info-rgb), 0.12)', text: 'var(--info-dark)', border: 'rgba(var(--info-rgb), 0.28)' },
+  DISPATCH: { bg: 'rgba(var(--warning-rgb), 0.14)', text: 'var(--warning-dark)', border: 'rgba(var(--warning-rgb), 0.32)' },
+  TRANSIT: { bg: 'rgba(var(--accent-gold-rgb), 0.14)', text: 'var(--accent-gold-text)', border: 'rgba(var(--accent-gold-rgb), 0.3)' },
 };
 
 function classifyExpenseSource(metadata: Record<string, unknown>): ClassifiedExpenseSource {
@@ -262,6 +262,11 @@ function ShipmentDetailPageContent() {
   const tabFromUrl = searchParams.get('tab');
   const urlTabIndex = tabFromUrl ? shipmentTabSlugs.indexOf(tabFromUrl) : -1;
   const activeTab = urlTabIndex >= 0 ? urlTabIndex : tabState;
+
+  // Keep the selected tab visible inside the horizontally scrollable tab strip.
+  useEffect(() => {
+    document.getElementById(`shipment-tab-${activeTab}`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }, [activeTab]);
 
   const fetchShipment = useCallback(async () => {
     try {
@@ -1592,14 +1597,20 @@ function ShipmentDetailPageContent() {
           <div
             role="tablist"
             aria-label="Shipment sections"
-            className="flex flex-wrap border-b border-[var(--border)] px-2"
+            className="flex flex-nowrap items-stretch overflow-x-auto border-b border-[var(--border)] px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             onKeyDown={(event) => {
-              if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+              const isArrow = event.key === 'ArrowRight' || event.key === 'ArrowLeft';
+              const isEdge = event.key === 'Home' || event.key === 'End';
+              if (!isArrow && !isEdge) return;
               const current = shipmentTabs.findIndex((tab) => tab.index === activeTab);
               if (current < 0) return;
               event.preventDefault();
-              const offset = event.key === 'ArrowRight' ? 1 : -1;
-              const next = shipmentTabs[(current + offset + shipmentTabs.length) % shipmentTabs.length];
+              const nextIndex = event.key === 'Home'
+                ? 0
+                : event.key === 'End'
+                  ? shipmentTabs.length - 1
+                  : (current + (event.key === 'ArrowRight' ? 1 : -1) + shipmentTabs.length) % shipmentTabs.length;
+              const next = shipmentTabs[nextIndex];
               openShipmentTab(next.index);
               document.getElementById(`shipment-tab-${next.index}`)?.focus();
             }}
@@ -1617,11 +1628,11 @@ function ShipmentDetailPageContent() {
                   aria-controls={`shipment-tabpanel-${tab.index}`}
                   tabIndex={selected ? 0 : -1}
                   onClick={() => openShipmentTab(tab.index)}
-                  className={`!h-auto min-h-11 !rounded-none !border-b-2 !px-3 !text-sm !font-medium ${selected ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
+                  className={`!-mb-px !h-auto min-h-12 !shrink-0 !whitespace-nowrap !rounded-none !border-b-2 !px-3 !text-sm !font-medium sm:!px-3.5 ${selected ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!bg-[rgba(var(--accent-gold-rgb),0.08)] hover:!text-[var(--text-primary)]'}`}
                 >
                   {tab.label}
                   {tab.count ? (
-                    <span className={`tabular-nums text-xs ${tab.attention ? 'text-[var(--error)]' : 'text-[var(--text-secondary)]'}`}>{tab.count}</span>
+                    <span className={`ml-1.5 tabular-nums text-xs ${tab.attention ? 'text-[var(--error)]' : 'text-[var(--text-secondary)]'}`}>{tab.count}<span className="sr-only"> items</span></span>
                   ) : null}
                 </Button>
               );

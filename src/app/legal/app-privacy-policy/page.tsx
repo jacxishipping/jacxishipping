@@ -15,7 +15,7 @@ const lastUpdated = "July 12, 2026";
 export default function AppPrivacyPolicyPage() {
   return (
     <main className="min-h-screen bg-[var(--background)] px-4 py-24 text-[var(--text-primary)] sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-4xl rounded-2xl border border-black/10 bg-white p-6 shadow-sm sm:p-10">
+      <div className="mx-auto w-full max-w-4xl rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 shadow-sm sm:p-10">
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
           Jacxi Shipping Mobile App Privacy Policy
         </h1>
@@ -23,7 +23,7 @@ export default function AppPrivacyPolicyPage() {
 
         <section className="mt-8 space-y-4 text-sm leading-7 text-black/80 sm:text-base">
           <p>
-            Jacxi Shipping ("we", "our", or "us") values your privacy. This Privacy
+            Jacxi Shipping (“we”, “our”, or “us”) values your privacy. This Privacy
             Policy explains how we collect, use, store, and protect information when
             you use the Jacxi Shipping mobile application.
           </p>

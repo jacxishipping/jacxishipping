@@ -22,12 +22,12 @@ const filterLabels: Record<TimelineFilter, string> = {
 };
 
 const sourceStyles: Record<UnifiedShipmentTimelineItem['source'], { bg: string; color: string; border: string; dotColor: string }> = {
-  SHIPMENT: { bg: 'rgba(59, 130, 246, 0.12)', color: 'rgb(29, 78, 216)', border: 'rgba(59, 130, 246, 0.24)', dotColor: '#3b82f6' },
-  DISPATCH: { bg: 'rgba(234, 179, 8, 0.14)', color: 'rgb(161, 98, 7)', border: 'rgba(234, 179, 8, 0.28)', dotColor: '#eab308' },
-  CONTAINER: { bg: 'rgba(99, 102, 241, 0.14)', color: 'rgb(67, 56, 202)', border: 'rgba(99, 102, 241, 0.26)', dotColor: '#6366f1' },
+  SHIPMENT: { bg: 'rgba(var(--info-rgb), 0.12)', color: 'var(--info-dark)', border: 'rgba(var(--info-rgb), 0.24)', dotColor: '#3b82f6' },
+  DISPATCH: { bg: 'rgba(var(--warning-rgb), 0.14)', color: 'rgb(161, 98, 7)', border: 'rgba(var(--warning-rgb), 0.28)', dotColor: '#eab308' },
+  CONTAINER: { bg: 'rgba(var(--info-rgb), 0.14)', color: 'rgb(67, 56, 202)', border: 'rgba(var(--info-rgb), 0.26)', dotColor: '#6366f1' },
   TRANSIT: { bg: 'rgba(20, 184, 166, 0.14)', color: 'rgb(13, 148, 136)', border: 'rgba(20, 184, 166, 0.28)', dotColor: '#14b8a6' },
-  CUSTOMER_LEDGER: { bg: 'rgba(239, 68, 68, 0.12)', color: 'rgb(185, 28, 28)', border: 'rgba(239, 68, 68, 0.24)', dotColor: '#ef4444' },
-  COMPANY_LEDGER: { bg: 'rgba(34, 197, 94, 0.12)', color: 'rgb(21, 128, 61)', border: 'rgba(34, 197, 94, 0.24)', dotColor: '#22c55e' },
+  CUSTOMER_LEDGER: { bg: 'rgba(var(--error-rgb), 0.12)', color: 'var(--error-dark)', border: 'rgba(var(--error-rgb), 0.24)', dotColor: '#ef4444' },
+  COMPANY_LEDGER: { bg: 'rgba(var(--success-rgb), 0.12)', color: 'var(--success-dark)', border: 'rgba(var(--success-rgb), 0.24)', dotColor: '#22c55e' },
 };
 
 const categoryDotColors: Record<string, string> = {

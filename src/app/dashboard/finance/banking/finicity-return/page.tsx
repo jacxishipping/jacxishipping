@@ -82,10 +82,10 @@ export default function FinicityReturnPage() {
           }
         >
           <JXBox padding="none" border={false} style={{padding: '16px', borderRadius: '16px', border: '1px solid var(--border)', background: state === 'error'
-                  ? 'rgba(239, 68, 68, 0.08)'
+                  ? 'rgba(var(--error-rgb), 0.08)'
                   : state === 'success'
-                    ? 'rgba(16, 185, 129, 0.06)'
-                    : 'rgba(59, 130, 246, 0.06)', color: 'var(--text-primary)'}}>
+                    ? 'rgba(var(--success-rgb), 0.06)'
+                    : 'rgba(var(--info-rgb), 0.06)', color: 'var(--text-primary)'}}>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700, marginBottom: '8px'}}>
               {state === 'syncing' ? 'Syncing bank accounts...' : state === 'success' ? 'Connection complete' : 'Connection needs attention'}
             </JXBox>

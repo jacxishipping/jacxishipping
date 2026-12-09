@@ -362,8 +362,8 @@ export default function AiLogsPage() {
               </JXBox>
             </JXBox>
             {getLogFailureReason(selectedLog) && (
-              <JXBox padding="none" border={false} style={{padding: '12px', borderRadius: '16px', border: '1px solid rgba(245, 158, 11, 0.35)', backgroundColor: 'rgba(245, 158, 11, 0.08)', display: 'flex', gap: '8px', alignItems: 'flex-start'}}>
-                <AlertTriangle className="w-4 h-4" style={{ color: 'rgb(180, 83, 9)', marginTop: 2 }} />
+              <JXBox padding="none" border={false} style={{padding: '12px', borderRadius: '16px', border: '1px solid rgba(var(--warning-rgb), 0.35)', backgroundColor: 'rgba(var(--warning-rgb), 0.08)', display: 'flex', gap: '8px', alignItems: 'flex-start'}}>
+                <AlertTriangle className="w-4 h-4" style={{ color: 'var(--warning-dark)', marginTop: 2 }} />
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
                   <p className="text-xs leading-relaxed font-bold" style={{textTransform: 'uppercase', color: 'rgb(146, 64, 14)', marginBottom: '4px'}}>
                     Review reason

@@ -420,17 +420,17 @@ export default function LedgerPage() {
                 {normalizeShipmentReference(row)}
               </p>
               {isBankImport && (
-                <JXBox padding="none" border={false} component="span" className="text-[0.625rem]" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(59, 130, 246, 0.12)', color: '#2563eb', border: '1px solid rgba(59, 130, 246, 0.22)', textTransform: 'uppercase'}}>
+                <JXBox padding="none" border={false} component="span" className="text-[0.625rem]" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(var(--info-rgb), 0.12)', color: '#2563eb', border: '1px solid rgba(var(--info-rgb), 0.22)', textTransform: 'uppercase'}}>
                   Bank Import
                 </JXBox>
               )}
               {isPending && (
-                <JXBox padding="none" border={false} component="span" className="text-[0.625rem]" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(234, 179, 8, 0.15)', color: '#ca8a04', border: '1px solid rgba(234, 179, 8, 0.3)', textTransform: 'uppercase'}}>
+                <JXBox padding="none" border={false} component="span" className="text-[0.625rem]" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(var(--warning-rgb), 0.15)', color: '#ca8a04', border: '1px solid rgba(var(--warning-rgb), 0.3)', textTransform: 'uppercase'}}>
                   Pending Invoice
                 </JXBox>
               )}
               {isInvoicePaid && (
-                <JXBox padding="none" border={false} component="span" className="text-[0.625rem]" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(34, 197, 94, 0.15)', color: '#16a34a', border: '1px solid rgba(34, 197, 94, 0.3)', textTransform: 'uppercase'}}>
+                <JXBox padding="none" border={false} component="span" className="text-[0.625rem]" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(var(--success-rgb), 0.15)', color: '#16a34a', border: '1px solid rgba(var(--success-rgb), 0.3)', textTransform: 'uppercase'}}>
                   Invoice Paid
                 </JXBox>
               )}
@@ -471,7 +471,7 @@ export default function LedgerPage() {
       align: 'center' as const,
       width: '15%',
       render: (_, row) => (
-        <JXBox padding="none" border={false} className="text-xs" style={{display: 'inline-flex', alignItems: 'center', gap: '4px', paddingLeft: '12px', paddingRight: '12px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '8px', fontWeight: 600, backgroundColor: row.type === 'DEBIT' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(34, 197, 94, 0.1)', color: row.type === 'DEBIT' ? '#ef4444' : '#22c55e'}}>
+        <JXBox padding="none" border={false} className="text-xs" style={{display: 'inline-flex', alignItems: 'center', gap: '4px', paddingLeft: '12px', paddingRight: '12px', paddingTop: '4px', paddingBottom: '4px', borderRadius: '8px', fontWeight: 600, backgroundColor: row.type === 'DEBIT' ? 'rgba(var(--error-rgb), 0.1)' : 'rgba(var(--success-rgb), 0.1)', color: row.type === 'DEBIT' ? '#ef4444' : '#22c55e'}}>
           {row.type === 'DEBIT' ? <TrendingDown size={14} /> : <TrendingUp size={14} />}
           {row.type}
         </JXBox>

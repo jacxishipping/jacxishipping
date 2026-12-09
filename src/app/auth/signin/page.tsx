@@ -117,17 +117,17 @@ function SignInPageContent() {
 	return (
 		<main className="min-h-dvh bg-[var(--background)] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-6 sm:px-6 lg:grid lg:place-items-center lg:px-8 lg:py-8">
 			<div className="mx-auto flex w-full max-w-[420px] flex-col lg:grid lg:max-w-[980px] lg:min-h-[620px] lg:grid-cols-[0.86fr_1.14fr] lg:overflow-hidden lg:rounded-xl lg:border lg:border-[var(--border)] lg:bg-[var(--panel)] lg:shadow-[0_16px_48px_rgba(var(--text-primary-rgb),0.08)]">
-				<aside className="hidden min-h-[620px] flex-col justify-between bg-[var(--text-primary)] p-10 text-white lg:flex">
+				<aside className="hidden min-h-[620px] flex-col justify-between bg-[var(--text-primary)] p-10 text-[var(--panel)] lg:flex">
 					<SiteLogo variant="dashboard" theme="dark" className="w-[132px]" priority />
 					<div className="max-w-[340px]">
-						<h2 className="text-[2.15rem] font-semibold leading-[1.12] tracking-normal text-white">
+						<h2 className="text-[2.15rem] font-semibold leading-[1.12] tracking-normal text-[var(--panel)]">
 							USA and Canada to Afghanistan.
 						</h2>
-						<p className="mt-4 text-sm leading-6 text-white/70">
+						<p className="mt-4 text-sm leading-6 text-[var(--panel)]/70">
 							Sign in to follow a vehicle, open its documents, or check what is still owed.
 						</p>
 					</div>
-					<ul className="space-y-3 text-sm text-white/80">
+					<ul className="space-y-3 text-sm text-[var(--panel)]/80">
 						<li>Find a shipment by VIN</li>
 						<li>See container and dispatch status</li>
 						<li>Open invoices and documents</li>

@@ -410,7 +410,7 @@ export default function PhotoLightbox({
                         i === index ? 'opacity-100' : 'opacity-60 hover:opacity-100'
                       )}
                       style={i === index
-                        ? { borderColor: 'var(--accent-gold)', boxShadow: '0 0 0 2px rgba(212,175,55,0.25)' }
+                        ? { borderColor: 'var(--accent-gold)', boxShadow: '0 0 0 2px rgba(var(--accent-gold-rgb), 0.25)' }
                         : { borderColor: 'var(--border)' }
                       }
                       aria-label={`Go to photo ${i + 1}`}

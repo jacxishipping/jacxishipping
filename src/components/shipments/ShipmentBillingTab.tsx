@@ -676,7 +676,7 @@ export default function ShipmentBillingTab({
   if (error) {
     return (
       <DashboardPanel title="Shipment Billing" description="Charge lifecycle for this shipment.">
-        <div className="flex items-center gap-3 rounded-lg border border-[rgba(239,68,68,0.22)] bg-[rgba(239,68,68,0.08)] p-4 text-sm text-[rgb(185,28,28)]">
+        <div className="flex items-center gap-3 rounded-lg border border-[rgba(var(--error-rgb), 0.22)] bg-[rgba(var(--error-rgb), 0.08)] p-4 text-sm text-[var(--error-dark)]">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -791,11 +791,11 @@ export default function ShipmentBillingTab({
             {formatLabel(inv.status)}
           </span>
           {inv.shipmentId === shipmentId ? (
-            <span className="rounded bg-[rgba(29,78,216,0.12)] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[rgb(29,78,216)]">
+            <span className="rounded bg-[var(--info-dark)] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[var(--info-dark)]">
               Shipment
             </span>
           ) : inv.containerId ? (
-            <span className="rounded bg-[rgba(217,119,6,0.12)] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[rgb(180,83,9)]">
+            <span className="rounded bg-[rgba(217,119,6,0.12)] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-[var(--warning-dark)]">
               Container
             </span>
           ) : null}
@@ -990,9 +990,9 @@ export default function ShipmentBillingTab({
           {/* Summary KPI Cards */}
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[
-              { label: 'Open To Invoice', amount: summary.open, tone: 'text-[rgb(29,78,216)]' },
+              { label: 'Open To Invoice', amount: summary.open, tone: 'text-[var(--info-dark)]' },
               { label: 'Invoiced', amount: summary.invoiced, tone: 'text-[var(--accent-gold-text)]' },
-              { label: 'Paid', amount: summary.paid, tone: 'text-[rgb(21,128,61)]' },
+              { label: 'Paid', amount: summary.paid, tone: 'text-[var(--success-dark)]' },
               { label: 'Active Total', amount: summary.total, tone: 'text-[var(--text-primary)]' },
             ].map((card) => (
               <div key={card.label} className="rounded-lg border border-[var(--border)] bg-[var(--background)] p-3 sm:p-4">
@@ -1022,7 +1022,7 @@ export default function ShipmentBillingTab({
                 ))}
               </div>
               {(summary.disputed ?? 0) > 0 && (
-                <span className="text-xs font-medium text-[rgb(185,28,28)]">
+                <span className="text-xs font-medium text-[var(--error-dark)]">
                   Disputed (held from active total): {formatMoney(summary.disputed || 0, primaryCurrency)}
                 </span>
               )}
@@ -1111,25 +1111,25 @@ export default function ShipmentBillingTab({
 
           {/* Post-Issue Delta Banner */}
           {postIssueDelta.active && (
-            <div className="rounded-lg border border-[rgba(245,158,11,0.28)] bg-[rgba(245,158,11,0.10)] p-4">
+            <div className="rounded-lg border border-[rgba(var(--warning-rgb), 0.28)] bg-[rgba(var(--warning-rgb), 0.10)] p-4">
               <div className="flex gap-3">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[rgb(180,83,9)]" />
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--warning-dark)]" />
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[rgb(180,83,9)]">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[var(--warning-dark)]">
                     Post-Issue Delta Detected
                   </p>
-                  <p className="mt-1 text-sm text-[rgb(120,53,15)]">
+                  <p className="mt-1 text-sm text-[var(--warning-dark)]">
                     {postIssueDelta.description}
                     {postIssueDelta.latestIssuedInvoiceNumber
                       ? ` Latest issued invoice: ${postIssueDelta.latestIssuedInvoiceNumber}.`
                       : ''}
                   </p>
-                  <p className="mt-2 text-sm text-[rgb(120,53,15)]">
+                  <p className="mt-2 text-sm text-[var(--warning-dark)]">
                     The issued invoice stays unchanged. Any newly approved charges will generate a
                     {postIssueDelta.kind === 'CREDIT_NOTE' ? ' credit note' : ' supplemental invoice'} instead of modifying
                     the original document.
                   </p>
-                  <p className="mt-2 text-xs text-[rgb(120,53,15)]">
+                  <p className="mt-2 text-xs text-[var(--warning-dark)]">
                     Current approved delta: {formatMoney(postIssueDelta.deltaAmount, primaryCurrency)} across{' '}
                     {postIssueDelta.approvedUninvoicedCount} charge
                     {postIssueDelta.approvedUninvoicedCount === 1 ? '' : 's'}.
@@ -1163,11 +1163,11 @@ export default function ShipmentBillingTab({
               <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center">
                 <div className="rounded-md border border-[var(--border)] bg-[var(--panel)] px-3 py-2">
                   <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Ready</p>
-                  <p className="mt-1 text-base font-semibold text-[rgb(29,78,216)]">{readiness.approvedUninvoicedCount}</p>
+                  <p className="mt-1 text-base font-semibold text-[var(--info-dark)]">{readiness.approvedUninvoicedCount}</p>
                 </div>
                 <div className="rounded-md border border-[var(--border)] bg-[var(--panel)] px-3 py-2">
                   <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Review</p>
-                  <p className="mt-1 text-base font-semibold text-[rgb(180,83,9)]">{readiness.blockedCount}</p>
+                  <p className="mt-1 text-base font-semibold text-[var(--warning-dark)]">{readiness.blockedCount}</p>
                 </div>
                 <div className="rounded-md border border-[var(--border)] bg-[var(--panel)] px-3 py-2">
                   <p className="text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Settled</p>
@@ -1337,7 +1337,7 @@ export default function ShipmentBillingTab({
                         <td className="px-3 py-3 text-xs">{renderInvoiceCell(charge)}</td>
                         <td
                           className={`px-3 py-3 text-right font-semibold whitespace-nowrap ${
-                            charge.totalAmount < 0 ? 'text-[rgb(185,28,28)]' : 'text-[var(--text-primary)]'
+                            charge.totalAmount < 0 ? 'text-[var(--error-dark)]' : 'text-[var(--text-primary)]'
                           }`}
                         >
                           {formatMoney(charge.totalAmount, charge.currency)}
@@ -1379,7 +1379,7 @@ export default function ShipmentBillingTab({
                       </div>
                       <p
                         className={`shrink-0 font-semibold whitespace-nowrap ${
-                          charge.totalAmount < 0 ? 'text-[rgb(185,28,28)]' : 'text-[var(--text-primary)]'
+                          charge.totalAmount < 0 ? 'text-[var(--error-dark)]' : 'text-[var(--text-primary)]'
                         }`}
                       >
                         {formatMoney(charge.totalAmount, charge.currency)}

@@ -203,7 +203,7 @@ function TrackingPageInner() {
 	const customerMilestones = trackingDetails?.customerTracking?.milestones || [];
 
 	return (
-		<div className="min-h-screen bg-[#F9FAFB] text-gray-900">
+		<div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)]">
 			<LandingScrollAnimator />
 			<Header isAuthenticated={false} />
 
@@ -252,14 +252,14 @@ function TrackingPageInner() {
 							</span>
 						</motion.h1>
 
-						<motion.p variants={itemVariants} className="text-lg text-black/60 font-medium mb-12 max-w-xl mx-auto">
+						<motion.p variants={itemVariants} className="text-lg text-[var(--text-secondary)] font-medium mb-12 max-w-xl mx-auto">
 							Enter your container or tracking number for real-time updates on your vehicle shipment.
 						</motion.p>
 
 						{/* Search Card */}
 						<motion.div
 							variants={itemVariants}
-							className="relative rounded-[2rem] border border-black/[0.06] bg-white shadow-[0_20px_60px_-10px_rgba(0,0,0,0.08)] p-6 sm:p-8"
+							className="relative rounded-[2rem] border border-[var(--border)] bg-[var(--panel)] shadow-[0_20px_60px_-10px_rgba(0,0,0,0.08)] p-6 sm:p-8"
 						>
 							{/* subtle inner glow */}
 							<div className="pointer-events-none absolute inset-0 rounded-[2rem] bg-gradient-to-br from-[#D4AF37]/5 to-transparent" />
@@ -278,16 +278,16 @@ function TrackingPageInner() {
 										type="text"
 										value={trackingNumber}
 										onChange={(e) => setTrackingNumber(e.target.value)}
-										placeholder="Enter container number, VIN, or scan QR code"
+										placeholder="Container number or VIN"
 										autoComplete="off"
 										aria-required="true"
 										aria-describedby={errorMessage ? 'tracking-error' : undefined}
-										className="w-full pl-12 pr-14 py-4 text-base rounded-xl bg-[#F9FAFB] border border-black/[0.06] text-gray-900 placeholder:text-black/60 focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/30 focus:border-[#D4AF37]/60 transition-all touch-manipulation"
+										className="w-full pl-12 pr-14 py-4 text-base rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:ring-2 focus:ring-[#D4AF37]/30 focus:border-[#D4AF37]/60 transition-all touch-manipulation"
 									/>
 									<button
 										type="button"
 										onClick={() => setScannerOpen(true)}
-										className="absolute right-2 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-lg text-black/50 hover:text-[var(--accent-gold-text)] hover:bg-black/5 transition-colors"
+										className="absolute right-2 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:text-[var(--accent-gold-text)] hover:bg-[var(--border)] transition-colors"
 										title="Scan Barcode or QR Code"
 										aria-label="Scan barcode or QR code"
 									>
@@ -299,17 +299,17 @@ function TrackingPageInner() {
 									disabled={isLoading}
 									whileHover={{ scale: 1.02 }}
 									whileTap={{ scale: 0.97 }}
-									className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl bg-gray-900 px-8 py-4 text-sm font-bold text-white sm:w-auto w-full transition-all duration-300 disabled:opacity-60"
+									className="group relative inline-flex items-center justify-center gap-2 overflow-hidden rounded-xl bg-[var(--text-primary)] px-8 py-4 text-sm font-bold text-[var(--panel)] sm:w-auto w-full transition-all duration-300 disabled:opacity-60"
 									aria-label={isLoading ? 'Tracking shipment' : 'Track shipment'}
 								>
 									<div className="absolute inset-0 translate-y-full bg-[#D4AF37] transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:translate-y-0" />
 									{isLoading ? (
 										<span className="relative z-10 flex items-center gap-2">
-											<span className="h-4 w-4 rounded-full border-2 border-white/30 border-t-white animate-spin" />
+											<span className="h-4 w-4 rounded-full border-2 border-[var(--panel)]/30 border-t-[var(--panel)] animate-spin" />
 											Tracking…
 										</span>
 									) : (
-										<span className="relative z-10 flex items-center gap-2 group-hover:text-gray-900 transition-colors duration-300">
+										<span className="relative z-10 flex items-center gap-2 group-hover:text-[#15243B] transition-colors duration-300">
 											<Search className="w-4 h-4" aria-hidden="true" />
 											Track Now
 											<ArrowRight className="w-4 h-4 -rotate-45 group-hover:rotate-0 transition-transform duration-300" />
@@ -335,7 +335,7 @@ function TrackingPageInner() {
 			</section>
 
 			{/* ── Marquee strip ── */}
-			<div className="relative overflow-hidden border-y border-black/[0.04] py-5 bg-[#F9FAFB] [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
+			<div className="relative overflow-hidden border-y border-[var(--border)] py-5 bg-[var(--background)] [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]">
 				<motion.div
 					className="flex items-center gap-16 whitespace-nowrap px-8"
 					animate={{ x: ['0%', '-33.333%'] }}
@@ -361,13 +361,13 @@ function TrackingPageInner() {
 						initial={{ opacity: 0, y: 24 }}
 						animate={{ opacity: 1, y: 0 }}
 						transition={{ duration: 0.6, delay: 0.2 }}
-						className="relative rounded-[2rem] border border-black/[0.05] bg-white p-12 text-center overflow-hidden"
+						className="relative rounded-[2rem] border border-[var(--border)] bg-[var(--panel)] p-12 text-center overflow-hidden"
 					>
 						<div className="pointer-events-none absolute inset-0 bg-[url('/grid.svg')] bg-[length:40px_40px] opacity-[0.03]" />
 						<div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_60%_at_50%_0%,rgba(212,175,55,0.05),transparent)]" />
 						<div className="relative z-10">
-							<div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-[1.5rem] border border-black/5 bg-[#F9FAFB]">
-								<Ship className="w-9 h-9 text-[#6B5C17]" />
+							<div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-[1.5rem] border border-[var(--border)] bg-[var(--background)]">
+								<Ship className="w-9 h-9 text-[var(--accent-gold-text)]" />
 							</div>
 							<div className="inline-flex items-center gap-3 justify-center mb-4">
 								<span className="h-px w-6 bg-[#D4AF37]" />
@@ -375,10 +375,10 @@ function TrackingPageInner() {
 								<span className="h-px w-6 bg-[#D4AF37]" />
 							</div>
 							<h2 className="text-2xl font-extrabold tracking-tight mb-3">Need your tracking number?</h2>
-							<p className="text-black/60 font-medium mb-6 max-w-md mx-auto">
+							<p className="text-[var(--text-secondary)] font-medium mb-6 max-w-md mx-auto">
 								Your container number is found in your booking confirmation email or shipping documents.
 							</p>
-							<p className="text-sm text-black/60">
+							<p className="text-sm text-[var(--text-secondary)]">
 								Need help?{' '}
 								<Link href="/#contact" className="inline-block py-1 text-[var(--accent-gold-text)] hover:underline font-semibold">Contact our team</Link>
 							</p>
@@ -395,7 +395,7 @@ function TrackingPageInner() {
 							initial={{ opacity: 0, y: 28 }}
 							animate={{ opacity: 1, y: 0 }}
 							transition={{ duration: 0.5 }}
-							className="relative rounded-[2rem] border border-black/[0.05] bg-white p-8 sm:p-10 overflow-hidden"
+							className="relative rounded-[2rem] border border-[var(--border)] bg-[var(--panel)] p-8 sm:p-10 overflow-hidden"
 						>
 							<div className="pointer-events-none absolute inset-0 bg-[url('/grid.svg')] bg-[length:40px_40px] opacity-[0.025]" />
 							<div className="pointer-events-none absolute top-0 right-0 h-64 w-64 rounded-full bg-[#D4AF37]/5 blur-[80px]" />
@@ -403,46 +403,46 @@ function TrackingPageInner() {
 							<div className="relative z-10">
 								<div className="inline-flex items-center gap-3 mb-8">
 									<span className="h-px w-6 bg-[#D4AF37]" />
-									<span className="text-xs font-mono uppercase tracking-[0.2em] text-[#6B5C17]">Container details</span>
+									<span className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--accent-gold-text)]">Container details</span>
 								</div>
 
 								<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
 									<div>
-										<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/40 font-mono mb-2">Container</p>
+										<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--text-secondary)] font-mono mb-2">Container</p>
 										<p className="text-lg font-extrabold tracking-tight break-all">{trackingDetails.containerNumber}</p>
 										{trackingDetails.company?.name && (
-											<p className="text-xs text-black/40 mt-1">Carrier: {trackingDetails.company.name}</p>
+											<p className="text-xs text-[var(--text-secondary)] mt-1">Carrier: {trackingDetails.company.name}</p>
 										)}
 									</div>
 									<div>
-										<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/40 font-mono mb-2">Status</p>
-										<span className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/10 px-4 py-1.5 text-sm font-bold text-[#6B5C17]">
+										<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--text-secondary)] font-mono mb-2">Status</p>
+										<span className="inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/10 px-4 py-1.5 text-sm font-bold text-[var(--accent-gold-text)]">
 											<span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37]" />
 											{trackingDetails.customerTracking?.currentStageLabel || trackingDetails.shipmentStatus || 'In Transit'}
 										</span>
 										{trackingDetails.customerTracking?.summary && (
-											<p className="mt-2 text-sm text-black/60 font-medium">{trackingDetails.customerTracking.summary}</p>
+											<p className="mt-2 text-sm text-[var(--text-secondary)] font-medium">{trackingDetails.customerTracking.summary}</p>
 										)}
 									</div>
 									<div>
-										<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/40 font-mono mb-2">Current location</p>
-										<p className="text-sm font-bold text-gray-900">{trackingDetails.currentLocation || '—'}</p>
+										<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--text-secondary)] font-mono mb-2">Current location</p>
+										<p className="text-sm font-bold text-[var(--text-primary)]">{trackingDetails.currentLocation || '—'}</p>
 									</div>
 									<div>
-										<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/40 font-mono mb-2">Est. arrival</p>
-										<p className="text-sm font-bold text-gray-900">{formatDisplayDate(trackingDetails.estimatedArrival) || '—'}</p>
+										<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--text-secondary)] font-mono mb-2">Est. arrival</p>
+										<p className="text-sm font-bold text-[var(--text-primary)]">{formatDisplayDate(trackingDetails.estimatedArrival) || '—'}</p>
 									</div>
 								</div>
 
-								<div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-black/[0.04]">
+								<div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-[var(--border)]">
 									{[
 										{ label: 'Origin', value: trackingDetails.origin },
 										{ label: 'Destination', value: trackingDetails.destination },
 										{ label: 'Container type', value: trackingDetails.containerType },
 									].map(({ label, value }) => (
 										<div key={label}>
-											<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-black/40 font-mono mb-1">{label}</p>
-											<p className="text-sm font-bold text-gray-900">{value || '—'}</p>
+											<p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--text-secondary)] font-mono mb-1">{label}</p>
+											<p className="text-sm font-bold text-[var(--text-primary)]">{value || '—'}</p>
 										</div>
 									))}
 								</div>
@@ -455,7 +455,7 @@ function TrackingPageInner() {
 								<button
 									type="button"
 									onClick={() => setShowRouteMap((prev) => !prev)}
-									className="inline-flex items-center gap-2 rounded-2xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-5 py-2.5 text-sm font-bold text-[#6B5C17] hover:bg-[#D4AF37]/20 transition-all shadow-sm"
+									className="inline-flex items-center gap-2 rounded-2xl border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-5 py-2.5 text-sm font-bold text-[var(--accent-gold-text)] hover:bg-[#D4AF37]/20 transition-all shadow-sm"
 								>
 									<Ship className="w-4 h-4" />
 									<span>{showRouteMap ? 'Hide Route Map' : 'View Interactive Route Map'}</span>
@@ -469,7 +469,7 @@ function TrackingPageInner() {
 								initial={{ opacity: 0, scale: 0.97 }}
 								animate={{ opacity: 1, scale: 1 }}
 								transition={{ duration: 0.4 }}
-								className="relative rounded-[2rem] border border-black/[0.05] bg-white p-2 overflow-hidden shadow-lg"
+								className="relative rounded-[2rem] border border-[var(--border)] bg-[var(--panel)] p-2 overflow-hidden shadow-lg"
 							>
 								<TrackingRouteMap
 									progressPercent={trackingDetails.customerTracking.progressPercent || progressValue || 0}
@@ -489,17 +489,17 @@ function TrackingPageInner() {
 						>
 							<div className="inline-flex items-center gap-3 mb-8">
 								<span className="h-px w-6 bg-[#D4AF37]" />
-								<span className="text-xs font-mono uppercase tracking-[0.2em] text-[#6B5C17]">Milestone updates</span>
+								<span className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--accent-gold-text)]">Milestone updates</span>
 							</div>
 
 							<h2 className="text-3xl font-extrabold tracking-tight mb-6">
 								Live Status &{' '}
-								<span className="text-black/40 italic font-serif font-light">Journey</span>
+								<span className="text-[var(--text-secondary)] italic font-serif font-light">Journey</span>
 							</h2>
 
 							<div className="space-y-4">
 								{customerMilestones.length === 0 && (
-									<div className="rounded-[1.5rem] border border-black/[0.05] bg-white px-8 py-6 text-sm text-black/50 font-medium">
+									<div className="rounded-[1.5rem] border border-[var(--border)] bg-[var(--panel)] px-8 py-6 text-sm text-[var(--text-secondary)] font-medium">
 										No shipment milestones available yet.
 									</div>
 								)}
@@ -519,8 +519,8 @@ function TrackingPageInner() {
 											transition={{ duration: 0.4, delay: 0.05 * idx }}
 											className={`group relative rounded-[1.5rem] border p-6 sm:p-8 transition-all duration-300 overflow-hidden ${
 												isCurrent
-													? 'border-[#D4AF37]/30 bg-white shadow-[0_8px_30px_rgba(212,175,55,0.08)]'
-													: 'border-black/[0.05] bg-white hover:shadow-[0_4px_20px_rgba(0,0,0,0.05)]'
+													? 'border-[#D4AF37]/30 bg-[var(--panel)] shadow-[0_8px_30px_rgba(212,175,55,0.08)]'
+													: 'border-[var(--border)] bg-[var(--panel)] hover:shadow-[0_4px_20px_rgba(0,0,0,0.05)]'
 											}`}
 										>
 											{isCurrent && (
@@ -531,11 +531,11 @@ function TrackingPageInner() {
 													<div className={`flex h-10 w-10 items-center justify-center rounded-xl flex-shrink-0 ${
 														isComplete ? 'bg-green-50 border border-green-500/20'
 														: isCurrent ? 'bg-[#D4AF37]/10 border border-[#D4AF37]/30'
-														: 'bg-[#F9FAFB] border border-black/[0.06]'
+														: 'bg-[var(--background)] border border-[var(--border)]'
 													}`}>
 														<Icon className={`w-5 h-5 ${
 															isComplete ? 'text-green-500'
-															: isCurrent ? 'text-[#6B5C17]'
+															: isCurrent ? 'text-[var(--accent-gold-text)]'
 															: 'text-black/30'
 														}`} />
 													</div>
@@ -544,19 +544,19 @@ function TrackingPageInner() {
 														{isCurrent && (
 															<span className="inline-flex items-center gap-1.5 mt-0.5">
 																<span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37] animate-pulse" />
-																<span className="text-xs font-mono uppercase tracking-widest text-[#6B5C17]">Active</span>
+																<span className="text-xs font-mono uppercase tracking-widest text-[var(--accent-gold-text)]">Active</span>
 															</span>
 														)}
 													</div>
 													<div className="flex-shrink-0 text-right">
-														<p className="text-xs text-black/40 font-mono">
+														<p className="text-xs text-[var(--text-secondary)] font-mono">
 															{formatDisplayDate(milestone.timestamp) || (milestone.state === 'pending' ? 'Pending' : 'Updated')}
 														</p>
 													</div>
 												</div>
-												<p className="text-sm text-black/60 font-medium pl-14">{milestone.description}</p>
+												<p className="text-sm text-[var(--text-secondary)] font-medium pl-14">{milestone.description}</p>
 												{isCurrent && trackingDetails.currentLocation && (
-													<p className="text-sm text-[#6B5C17] font-bold pl-14 inline-flex items-center gap-1.5">
+													<p className="text-sm text-[var(--accent-gold-text)] font-bold pl-14 inline-flex items-center gap-1.5">
 														<MapPin className="w-4 h-4" />
 														{trackingDetails.currentLocation}
 													</p>
@@ -573,7 +573,7 @@ function TrackingPageInner() {
 							initial={{ opacity: 0, y: 20 }}
 							animate={{ opacity: 1, y: 0 }}
 							transition={{ duration: 0.5, delay: 0.3 }}
-							className="relative rounded-[2rem] border border-black/[0.05] bg-gray-900 p-8 sm:p-10 overflow-hidden text-white"
+							className="relative rounded-[2rem] border border-[var(--border)] bg-gray-900 p-8 sm:p-10 overflow-hidden text-white"
 						>
 							<div className="pointer-events-none absolute inset-0 bg-[url('/grid.svg')] bg-[length:40px_40px] opacity-[0.04]" />
 							<div className="pointer-events-none absolute top-0 right-0 h-64 w-64 rounded-full bg-[#D4AF37]/10 blur-[80px]" />
@@ -588,10 +588,10 @@ function TrackingPageInner() {
 								</div>
 								<Link
 									href="/#contact"
-									className="group relative inline-flex h-12 items-center justify-center gap-3 overflow-hidden rounded-full bg-white px-7 font-bold text-gray-900 transition-all duration-500 hover:shadow-[0_8px_30px_rgba(255,255,255,0.2)] flex-shrink-0"
+									className="group relative inline-flex h-12 items-center justify-center gap-3 overflow-hidden rounded-full bg-white px-7 font-bold text-[#1C1C1E] transition-all duration-500 hover:shadow-[0_8px_30px_rgba(255,255,255,0.2)] flex-shrink-0"
 								>
 									<div className="absolute inset-0 translate-y-full bg-[#D4AF37] transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:translate-y-0" />
-									<span className="relative z-10 transition-colors duration-500 group-hover:text-gray-900">Contact us</span>
+									<span className="relative z-10 transition-colors duration-500 group-hover:text-[#1C1C1E]">Contact us</span>
 									<ArrowRight className="relative z-10 w-4 h-4 -rotate-45 group-hover:rotate-0 transition-transform duration-300" />
 								</Link>
 							</div>

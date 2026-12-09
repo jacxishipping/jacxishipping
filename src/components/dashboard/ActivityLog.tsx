@@ -78,50 +78,50 @@ export function ActivityLog({ logs }: ActivityLogProps) {
       case 'CONTAINER_ASSIGNED':
         return {
           label: 'Container Assigned',
-          color: 'rgba(34, 197, 94, 0.12)',
-          textColor: 'rgb(34, 197, 94)',
+          color: 'rgba(var(--success-rgb), 0.12)',
+          textColor: 'var(--success)',
         };
       case 'CONTAINER_REMOVED':
         return {
           label: 'Container Removed',
-          color: 'rgba(239, 68, 68, 0.12)',
-          textColor: 'rgb(239, 68, 68)',
+          color: 'rgba(var(--error-rgb), 0.12)',
+          textColor: 'var(--error)',
         };
       case 'PAYMENT_STATUS_UPDATED':
         return {
           label: 'Payment Status',
-          color: 'rgba(59, 130, 246, 0.12)',
-          textColor: 'rgb(59, 130, 246)',
+          color: 'rgba(var(--info-rgb), 0.12)',
+          textColor: 'var(--info)',
         };
       case 'INVOICE_REFRESHED':
         return {
           label: 'Invoice Refreshed',
-          color: 'rgba(14, 165, 233, 0.12)',
-          textColor: 'rgb(14, 165, 233)',
+          color: 'rgba(var(--info-rgb), 0.12)',
+          textColor: 'var(--info)',
         };
       case 'INVOICE_CREATED':
         return {
           label: 'Invoice Created',
-          color: 'rgba(34, 197, 94, 0.12)',
-          textColor: 'rgb(34, 197, 94)',
+          color: 'rgba(var(--success-rgb), 0.12)',
+          textColor: 'var(--success)',
         };
       case 'SUPPLEMENTAL_INVOICE_CREATED':
         return {
           label: 'Supplemental Invoice',
-          color: 'rgba(59, 130, 246, 0.12)',
-          textColor: 'rgb(29, 78, 216)',
+          color: 'rgba(var(--info-rgb), 0.12)',
+          textColor: 'var(--info-dark)',
         };
       case 'CREDIT_NOTE_CREATED':
         return {
           label: 'Credit Note',
-          color: 'rgba(245, 158, 11, 0.12)',
-          textColor: 'rgb(180, 83, 9)',
+          color: 'rgba(var(--warning-rgb), 0.12)',
+          textColor: 'var(--warning-dark)',
         };
       case 'INVOICE_UPDATED':
         return {
           label: 'Invoice Updated',
-          color: 'rgba(59, 130, 246, 0.12)',
-          textColor: 'rgb(59, 130, 246)',
+          color: 'rgba(var(--info-rgb), 0.12)',
+          textColor: 'var(--info)',
         };
       case 'STATUS_CHANGE':
         return {
@@ -132,32 +132,32 @@ export function ActivityLog({ logs }: ActivityLogProps) {
       case 'USER_REASSIGNED':
         return {
           label: 'Owner Reassigned',
-          color: 'rgba(16, 185, 129, 0.12)',
-          textColor: 'rgb(16, 185, 129)',
+          color: 'rgba(var(--success-rgb), 0.12)',
+          textColor: 'var(--success)',
         };
       case 'SHIPMENT_ADDED':
         return {
           label: 'Shipment Added',
-          color: 'rgba(34, 197, 94, 0.12)',
-          textColor: 'rgb(34, 197, 94)',
+          color: 'rgba(var(--success-rgb), 0.12)',
+          textColor: 'var(--success)',
         };
       case 'SHIPMENT_REMOVED':
         return {
           label: 'Shipment Removed',
-          color: 'rgba(239, 68, 68, 0.12)',
-          textColor: 'rgb(239, 68, 68)',
+          color: 'rgba(var(--error-rgb), 0.12)',
+          textColor: 'var(--error)',
         };
       case 'ETA_UPDATED':
         return {
           label: 'ETA Updated',
-          color: 'rgba(14, 165, 233, 0.12)',
-          textColor: 'rgb(14, 165, 233)',
+          color: 'rgba(var(--info-rgb), 0.12)',
+          textColor: 'var(--info)',
         };
       case 'EXPENSE_ADDED':
         return {
           label: 'Expense Added',
-          color: 'rgba(59, 130, 246, 0.12)',
-          textColor: 'rgb(59, 130, 246)',
+          color: 'rgba(var(--info-rgb), 0.12)',
+          textColor: 'var(--info)',
         };
       default:
         return {
@@ -404,7 +404,7 @@ export function ActivityLog({ logs }: ActivityLogProps) {
     }
 
     return (
-      <span style={{height: 24, fontWeight: 600, backgroundColor: variant === 'old' ? 'rgba(239, 68, 68, 0.08)' : 'rgba(34, 197, 94, 0.08)', color: variant === 'old' ? 'rgb(248, 113, 113)' : 'rgb(74, 222, 128)', border: variant === 'old' ? '1px solid rgba(248, 113, 113, 0.18)' : '1px solid rgba(74, 222, 128, 0.18)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{value}</span>
+      <span style={{height: 24, fontWeight: 600, backgroundColor: variant === 'old' ? 'rgba(var(--error-rgb), 0.08)' : 'rgba(var(--success-rgb), 0.08)', color: variant === 'old' ? 'rgb(248, 113, 113)' : 'rgb(74, 222, 128)', border: variant === 'old' ? '1px solid rgba(248, 113, 113, 0.18)' : '1px solid rgba(74, 222, 128, 0.18)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.6875rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{value}</span>
     );
   };
 
@@ -442,7 +442,7 @@ export function ActivityLog({ logs }: ActivityLogProps) {
             size="sm"
             aria-pressed={selectedDateRange === range}
             onClick={() => setSelectedDateRange(range)}
-            style={{fontWeight: 600, backgroundColor: selectedDateRange === range ? 'rgba(59, 130, 246, 0.14)' : 'transparent', color: selectedDateRange === range ? 'rgb(96, 165, 250)' : 'var(--text-secondary)', borderColor: selectedDateRange === range ? 'rgba(96, 165, 250, 0.28)' : 'var(--border)'}}
+            style={{fontWeight: 600, backgroundColor: selectedDateRange === range ? 'rgba(var(--info-rgb), 0.14)' : 'transparent', color: selectedDateRange === range ? 'rgb(96, 165, 250)' : 'var(--text-secondary)', borderColor: selectedDateRange === range ? 'rgba(96, 165, 250, 0.28)' : 'var(--border)'}}
             className="!h-auto !min-w-0 !rounded-full !border !bg-[var(--background)] !text-[var(--text-primary)] gap-1 px-2.5 py-1 text-xs font-medium"
           >{getDateRangeLabel(range)}</Button>
         ))}

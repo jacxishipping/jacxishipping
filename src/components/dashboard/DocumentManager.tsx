@@ -558,8 +558,8 @@ export function DocumentManager({
             </div>
 
             {review.failureReason && (
-              <div style={{padding: '12px', display: 'flex', gap: '8px', alignItems: 'flex-start', backgroundColor: 'rgba(245, 158, 11, 0.08)', borderColor: 'rgba(245, 158, 11, 0.35)'}} className="rounded-xl border border-[var(--border)] bg-[var(--panel)]">
-                <AlertTriangle className="w-4 h-4" style={{ color: 'rgb(180, 83, 9)', marginTop: 2 }} />
+              <div style={{padding: '12px', display: 'flex', gap: '8px', alignItems: 'flex-start', backgroundColor: 'rgba(var(--warning-rgb), 0.08)', borderColor: 'rgba(var(--warning-rgb), 0.35)'}} className="rounded-xl border border-[var(--border)] bg-[var(--panel)]">
+                <AlertTriangle className="w-4 h-4" style={{ color: 'var(--warning-dark)', marginTop: 2 }} />
                 <p style={{color: 'rgb(146, 64, 14)'}} className="text-[0.875rem]">
                   {review.failureReason}
                 </p>

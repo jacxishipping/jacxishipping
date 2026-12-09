@@ -400,11 +400,11 @@ export function LiveSeaRouteMap({
   // Status-based color configuration
   const statusColor = useMemo(() => {
     const s = (status || '').toLowerCase();
-    if (s.includes('arrived') || s.includes('released') || s.includes('customs') || s.includes('closed')) return { ring: '#10b981', bg: '#065f46', border: '#10b981', glow: 'rgba(16,185,129,0.8)', text: '#10b981' };
-    if (s.includes('transit') || s.includes('loaded') || s.includes('depart')) return { ring: '#06b6d4', bg: '#164e63', border: '#06b6d4', glow: 'rgba(6,182,212,0.8)', text: '#06b6d4' };
-    if (s.includes('delay') || s.includes('hold') || s.includes('issue')) return { ring: '#ef4444', bg: '#7f1d1d', border: '#ef4444', glow: 'rgba(239,68,68,0.8)', text: '#ef4444' };
-    if (s.includes('wait') || s.includes('created') || s.includes('pick')) return { ring: '#f59e0b', bg: '#78350f', border: '#f59e0b', glow: 'rgba(245,158,11,0.8)', text: '#f59e0b' };
-    return { ring: '#06b6d4', bg: '#164e63', border: '#06b6d4', glow: 'rgba(6,182,212,0.8)', text: '#06b6d4' };
+    if (s.includes('arrived') || s.includes('released') || s.includes('customs') || s.includes('closed')) return { ring: '#10b981', bg: '#065f46', border: '#10b981', glow: 'rgba(var(--success-rgb), 0.8)', text: '#10b981' };
+    if (s.includes('transit') || s.includes('loaded') || s.includes('depart')) return { ring: '#06b6d4', bg: '#164e63', border: '#06b6d4', glow: 'rgba(var(--info-rgb), 0.8)', text: '#06b6d4' };
+    if (s.includes('delay') || s.includes('hold') || s.includes('issue')) return { ring: '#ef4444', bg: '#7f1d1d', border: '#ef4444', glow: 'rgba(var(--error-rgb), 0.8)', text: '#ef4444' };
+    if (s.includes('wait') || s.includes('created') || s.includes('pick')) return { ring: '#f59e0b', bg: '#78350f', border: '#f59e0b', glow: 'rgba(var(--warning-rgb), 0.8)', text: '#f59e0b' };
+    return { ring: '#06b6d4', bg: '#164e63', border: '#06b6d4', glow: 'rgba(var(--info-rgb), 0.8)', text: '#06b6d4' };
   }, [status]);
 
   // Custom Leaflet Icons
@@ -950,7 +950,7 @@ export function LiveSeaRouteMap({
                       position={[historicalPositions[historicalPlaybackIndex].lat, historicalPositions[historicalPlaybackIndex].lng]}
                       icon={(() => {
                         const divIcon = L.divIcon({
-                          html: `<div style="width:16px;height:16px;border-radius:50%;background:#f59e0b;border:3px solid rgba(255,255,255,0.9);box-shadow:0 0 12px rgba(245,158,11,0.6);"></div>`,
+                          html: `<div style="width:16px;height:16px;border-radius:50%;background:#f59e0b;border:3px solid rgba(255,255,255,0.9);box-shadow:0 0 12px rgba(var(--warning-rgb), 0.6);"></div>`,
                           className: '',
                           iconSize: [16, 16],
                           iconAnchor: [8, 8],
@@ -993,7 +993,7 @@ export function LiveSeaRouteMap({
                       position={coords[idx]}
                       icon={(() => {
                         const divIcon = L.divIcon({
-                          html: `<div style="background:#1e293b;border:1px solid #475569;border-radius:999px;padding:2px 6px;font-size:9px;font-weight:bold;color:#94a3b8;font-family:monospace;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,0.3);">${distFromStart} NM</div>`,
+                          html: `<div style="background:#1e293b;border:1px solid #475569;border-radius:999px;padding:2px 6px;font-size:9px;font-weight:bold;color:#94a3b8;font-family:monospace;white-space:nowrap;box-shadow:0 1px 3px rgba(var(--shadow-rgb), 0.3);">${distFromStart} NM</div>`,
                           className: '',
                           iconSize: [0, 0],
                           iconAnchor: [0, 0],

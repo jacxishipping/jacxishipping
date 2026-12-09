@@ -166,7 +166,7 @@ export default function Vehicle360Viewer({
       )}
       style={{
         background:
-          'linear-gradient(140deg, rgba(212,175,55,0.12) 0%, rgba(var(--text-primary-rgb),0.03) 35%, rgba(15,23,42,0.08) 100%)',
+          'linear-gradient(140deg, rgba(var(--accent-gold-rgb), 0.12) 0%, rgba(var(--text-primary-rgb),0.03) 35%, rgba(var(--shadow-strong-rgb), 0.08) 100%)',
       }}
     >
       <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.85fr)]">
@@ -178,7 +178,7 @@ export default function Vehicle360Viewer({
             )}
             style={{
               background:
-                'radial-gradient(circle at top, rgba(255,255,255,0.18), transparent 50%), linear-gradient(180deg, rgba(15,23,42,0.08), rgba(15,23,42,0.22))',
+                'radial-gradient(circle at top, rgba(255,255,255,0.18), transparent 50%), linear-gradient(180deg, rgba(var(--shadow-strong-rgb), 0.08), rgba(var(--shadow-strong-rgb), 0.22))',
               boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.18)',
               touchAction: canSpin ? 'pan-y pinch-zoom' : 'auto',
             }}
@@ -191,7 +191,7 @@ export default function Vehicle360Viewer({
               className="absolute inset-0"
               style={{
                 background:
-                  'linear-gradient(135deg, rgba(212,175,55,0.18), transparent 42%, rgba(15,23,42,0.14))',
+                  'linear-gradient(135deg, rgba(var(--accent-gold-rgb), 0.18), transparent 42%, rgba(var(--shadow-strong-rgb), 0.14))',
               }}
             />
             <Image

@@ -156,7 +156,7 @@ export default function ShipmentRow({
 					<div className="mt-2 flex flex-wrap items-center gap-1.5">
 						<StatusBadge status={status} size="sm" />
 						{yardReceived && (
-							<span className="inline-flex rounded-full border border-[rgba(34,197,94,0.28)] bg-[rgba(34,197,94,0.12)] px-2 py-0.5 text-[0.625rem] font-semibold text-[rgb(21,128,61)]">
+							<span className="inline-flex rounded-full border border-[rgba(var(--success-rgb),0.28)] bg-[rgba(var(--success-rgb),0.12)] px-2 py-0.5 text-[0.625rem] font-semibold text-[var(--success-dark)]">
 								Yard received
 							</span>
 						)}

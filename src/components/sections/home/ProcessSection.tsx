@@ -33,13 +33,13 @@ const steps = [
 
 export default function ProcessSection() {
   return (
-    <section id="process" className="border-t border-[#E5E7EB] bg-[#F9FAFB] py-20 sm:py-24 scroll-mt-16">
+    <section id="process" className="border-t border-[var(--border)] bg-[var(--background)] py-20 sm:py-24 scroll-mt-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B5C17]">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">
             How it works
           </p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[#1C1C1E] sm:text-4xl">
+          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-4xl">
             Five steps from pickup to handover.
           </h2>
         </div>
@@ -48,18 +48,18 @@ export default function ProcessSection() {
           {steps.map((step) => (
             <li
               key={step.number}
-              className="flex flex-col rounded-xl border border-[#E5E7EB] bg-white p-5"
+              className="flex flex-col rounded-xl border border-[var(--border)] bg-[var(--panel)] p-5"
             >
-              <span className="text-xs font-semibold tracking-wider text-[#6B5C17] tabular-nums">
+              <span className="text-xs font-semibold tracking-wider text-[var(--accent-gold-text)] tabular-nums">
                 {step.number}
               </span>
-              <h3 className="mt-3 text-base font-semibold text-[#1C1C1E]">
+              <h3 className="mt-3 text-base font-semibold text-[var(--text-primary)]">
                 {step.title}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#5F6368]">
+              <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
                 {step.description}
               </p>
-              <p className="mt-auto border-t border-[#E5E7EB] pt-3 text-xs font-medium text-[#1C1C1E]">
+              <p className="mt-auto border-t border-[var(--border)] pt-3 text-xs font-medium text-[var(--text-primary)]">
                 {step.checkpoint}
               </p>
             </li>

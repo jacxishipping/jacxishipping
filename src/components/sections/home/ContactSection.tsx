@@ -32,16 +32,16 @@ export default function ContactSection({ isAuthenticated: isAuthenticatedProp }:
   }, [isAuthenticatedProp]);
 
   return (
-    <section id="contact" className="relative border-t border-[#E5E7EB] bg-[#F9FAFB] py-16 sm:py-20 scroll-mt-16">
+    <section id="contact" className="relative border-t border-[var(--border)] bg-[var(--background)] py-16 sm:py-20 scroll-mt-16">
       <div id="contact-us" className="absolute -top-16" aria-hidden="true" />
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B5C17]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">
               Direct contact
             </p>
-            <h2 className="mt-3 text-2xl font-semibold tracking-[-0.025em] text-[#1C1C1E] sm:text-3xl">
+            <h2 className="mt-3 text-2xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-3xl">
               Speak with a shipping coordinator.
             </h2>
           </div>
@@ -51,15 +51,15 @@ export default function ContactSection({ isAuthenticated: isAuthenticatedProp }:
               href="https://wa.me/93704117413"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-11 items-center gap-2 rounded-lg border border-[#E5E7EB] bg-white px-4 text-sm font-medium text-[#1C1C1E] transition-colors hover:border-[#1C1C1E]/30"
+              className="inline-flex h-11 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--panel)] px-4 text-sm font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--text-primary)]/30"
             >
-              <MessageCircle className="h-4 w-4 text-[#047857]" aria-hidden="true" />
+              <MessageCircle className="h-4 w-4 text-[var(--success-dark)]" aria-hidden="true" />
               <span>Chat on WhatsApp</span>
             </a>
 
             <Link
               href={isAuthenticated ? '/dashboard' : '/auth/signin'}
-              className="inline-flex h-11 items-center rounded-lg bg-[#1C1C1E] px-5 text-sm font-medium text-white transition-colors hover:bg-[#333336]"
+              className="inline-flex h-11 items-center rounded-lg bg-[var(--text-primary)] px-5 text-sm font-medium text-[var(--panel)] transition-colors hover:bg-[var(--text-primary)]"
             >
               {isAuthenticated ? 'Open dashboard' : 'Customer portal'}
             </Link>
@@ -67,9 +67,9 @@ export default function ContactSection({ isAuthenticated: isAuthenticatedProp }:
         </div>
 
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-5">
-            <div className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-wider text-[#5F6368]">
-              <Phone className="h-4 w-4 text-[#6B5C17]" aria-hidden="true" />
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)] p-5">
+            <div className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              <Phone className="h-4 w-4 text-[var(--accent-gold-text)]" aria-hidden="true" />
               <span>Phone</span>
             </div>
             <div className="mt-3 space-y-1">
@@ -77,7 +77,7 @@ export default function ContactSection({ isAuthenticated: isAuthenticatedProp }:
                 <a
                   key={number.href}
                   href={number.href}
-                  className="block py-1 text-sm font-medium text-[#1C1C1E] transition-colors hover:text-[#6B5C17]"
+                  className="block py-1 text-sm font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--accent-gold-text)]"
                 >
                   {number.label}
                 </a>
@@ -85,29 +85,29 @@ export default function ContactSection({ isAuthenticated: isAuthenticatedProp }:
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-5">
-            <div className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-wider text-[#5F6368]">
-              <Mail className="h-4 w-4 text-[#6B5C17]" aria-hidden="true" />
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)] p-5">
+            <div className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              <Mail className="h-4 w-4 text-[var(--accent-gold-text)]" aria-hidden="true" />
               <span>Email</span>
             </div>
             <a
               href="mailto:info@jacxi.com"
-              className="mt-2 block py-1 text-sm font-medium text-[#1C1C1E] transition-colors hover:text-[#6B5C17]"
+              className="mt-2 block py-1 text-sm font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--accent-gold-text)]"
             >
               info@jacxi.com
             </a>
-            <p className="mt-1 text-xs text-[#5F6368]">Responses within one business day</p>
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">Responses within one business day</p>
           </div>
 
-          <div className="rounded-xl border border-[#E5E7EB] bg-white p-5">
-            <div className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-wider text-[#5F6368]">
-              <MapPin className="h-4 w-4 text-[#6B5C17]" aria-hidden="true" />
+          <div className="rounded-xl border border-[var(--border)] bg-[var(--panel)] p-5">
+            <div className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              <MapPin className="h-4 w-4 text-[var(--accent-gold-text)]" aria-hidden="true" />
               <span>Herat office</span>
             </div>
-            <p className="mt-3 text-sm font-medium text-[#1C1C1E]">
+            <p className="mt-3 text-sm font-medium text-[var(--text-primary)]">
               Herat Customs Department
             </p>
-            <p className="mt-1 text-xs text-[#5F6368]">Herat, Afghanistan</p>
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">Herat, Afghanistan</p>
           </div>
         </div>
       </div>

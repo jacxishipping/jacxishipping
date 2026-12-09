@@ -26,21 +26,21 @@ const services = [
 
 export default function ServicesPreviewSection() {
   return (
-    <section className="border-t border-[#E5E7EB] bg-white py-20 sm:py-24">
+    <section className="border-t border-[var(--border)] bg-[var(--panel)] py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B5C17]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">
               Capabilities
             </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[#1C1C1E] sm:text-4xl">
+            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-4xl">
               End-to-end vehicle logistics.
             </h2>
           </div>
 
           <Link
             href="/services"
-            className="inline-flex min-h-6 items-center gap-1.5 text-sm font-medium text-[#1C1C1E] transition-colors hover:text-[#6B5C17] w-fit"
+            className="inline-flex min-h-6 items-center gap-1.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--accent-gold-text)] w-fit"
           >
             <span>View all services</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -53,15 +53,15 @@ export default function ServicesPreviewSection() {
             return (
               <div
                 key={service.title}
-                className="flex flex-col rounded-xl border border-[#E5E7EB] bg-[#F9FAFB]/60 p-6 transition-colors hover:border-[#D4AF37]/60 hover:bg-white"
+                className="flex flex-col rounded-xl border border-[var(--border)] bg-[var(--background)]/60 p-6 transition-colors hover:border-[#D4AF37]/60 hover:bg-[var(--panel)]"
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#1C1C1E]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)]">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </div>
-                <h3 className="mt-5 text-base font-semibold text-[#1C1C1E]">
+                <h3 className="mt-5 text-base font-semibold text-[var(--text-primary)]">
                   {service.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[#5F6368]">
+                <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
                   {service.description}
                 </p>
               </div>

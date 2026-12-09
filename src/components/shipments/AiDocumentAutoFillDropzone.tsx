@@ -127,11 +127,11 @@ export function AiDocumentAutoFillDropzone({ onExtracted, disabled = false }: Ai
     <div style={{marginBottom: '20px', padding: '16px', borderRadius: '20px', border: '1px dashed', borderColor: isDragging
           ? 'var(--accent-gold)'
           : extractedData
-          ? 'rgba(34, 197, 94, 0.4)'
+          ? 'rgba(var(--success-rgb), 0.4)'
           : 'rgba(var(--border-rgb), 0.8)', backgroundColor: isDragging
           ? 'rgba(var(--accent-gold-rgb), 0.04)'
           : extractedData
-          ? 'rgba(34, 197, 94, 0.03)'
+          ? 'rgba(var(--success-rgb), 0.03)'
           : 'var(--panel)', transition: 'all 0.2s ease'}} onDragOver={(e) => {
         e.preventDefault();
         if (!disabled && !isProcessing) setIsDragging(true);
@@ -219,13 +219,13 @@ export function AiDocumentAutoFillDropzone({ onExtracted, disabled = false }: Ai
               <span style={{fontSize: '0.75rem', fontWeight: 600, backgroundColor: 'var(--background)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{`Lot #${extractedData.lotNumber}${extractedData.auctionName ? ` (${extractedData.auctionName})` : ''}`}</span>
             )}
             {extractedData.hasKeys !== undefined && (
-              <span style={{fontSize: '0.75rem', fontWeight: 600, backgroundColor: extractedData.hasKeys ? 'rgba(34, 197, 94, 0.1)' : 'rgba(239, 68, 68, 0.1)', color: extractedData.hasKeys ? '#16a34a' : '#ef4444'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{`Keys: ${extractedData.hasKeys ? 'Yes' : 'No'}`}</span>
+              <span style={{fontSize: '0.75rem', fontWeight: 600, backgroundColor: extractedData.hasKeys ? 'rgba(var(--success-rgb), 0.1)' : 'rgba(var(--error-rgb), 0.1)', color: extractedData.hasKeys ? '#16a34a' : '#ef4444'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{`Keys: ${extractedData.hasKeys ? 'Yes' : 'No'}`}</span>
             )}
             {extractedData.titleStatus && (
               <span style={{fontSize: '0.75rem', fontWeight: 600, backgroundColor: 'var(--background)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{`Title: ${extractedData.titleStatus}`}</span>
             )}
             {typeof extractedData.purchasePrice === 'number' && extractedData.purchasePrice > 0 && (
-              <span style={{fontSize: '0.75rem', fontWeight: 600, backgroundColor: 'rgba(59, 130, 246, 0.1)', color: '#2563eb'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{`Price: $${extractedData.purchasePrice.toLocaleString()}`}</span>
+              <span style={{fontSize: '0.75rem', fontWeight: 600, backgroundColor: 'rgba(var(--info-rgb), 0.1)', color: '#2563eb'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{`Price: $${extractedData.purchasePrice.toLocaleString()}`}</span>
             )}
           </div>
         </div>

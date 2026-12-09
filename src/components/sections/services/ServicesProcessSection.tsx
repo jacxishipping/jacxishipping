@@ -61,8 +61,8 @@ export default function ServicesProcessSection() {
   const bgOpacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0.5, 1, 1, 0.5]);
 
   return (
-    <section ref={targetRef} className="relative h-[300vh] bg-[#F9FAFB]">
-      <div className="sticky top-0 flex h-screen items-center overflow-hidden bg-[#F9FAFB]">
+    <section ref={targetRef} className="relative h-[300vh] bg-[var(--background)]">
+      <div className="sticky top-0 flex h-screen items-center overflow-hidden bg-[var(--background)]">
         {/* Background effects */}
         <motion.div style={{ opacity: bgOpacity }} className="absolute inset-0 z-0">
           <div className="absolute top-0 right-1/4 h-[50vh] w-[50vh] rounded-full bg-[#D4AF37]/10 blur-[120px]" />
@@ -75,9 +75,9 @@ export default function ServicesProcessSection() {
           <div className="mb-10 lg:mb-16">
             <div className="inline-flex items-center gap-3">
               <span className="h-px w-6 bg-[#D4AF37]" />
-              <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#6B5C17]">The process</span>
+              <span className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--accent-gold-text)]">The process</span>
             </div>
-            <h2 className="mt-6 text-4xl font-extrabold text-gray-900 sm:text-5xl lg:text-7xl max-w-4xl tracking-tight leading-[1.05]">
+            <h2 className="mt-6 text-4xl font-extrabold text-[var(--text-primary)] sm:text-5xl lg:text-7xl max-w-4xl tracking-tight leading-[1.05]">
               Five milestones.
               <br />
               <span className="text-black/60 italic font-serif font-light">Zero friction.</span>
@@ -98,26 +98,26 @@ export default function ServicesProcessSection() {
               return (
                 <div
                   key={step.number}
-                  className="group relative flex w-[350px] sm:w-[420px] shrink-0 flex-col rounded-[2rem] border border-black/[0.03] bg-white p-8 transition-all hover:border-black/5"
+                  className="group relative flex w-[350px] sm:w-[420px] shrink-0 flex-col rounded-[2rem] border border-[var(--border)] bg-[var(--panel)] p-8 transition-all hover:border-[var(--border)]"
                 >
-                  <div className="absolute top-10 right-10 text-[6rem] font-bold text-gray-900/50 leading-none transition-colors group-hover:text-gray-900/60">
+                  <div className="absolute top-10 right-10 text-[6rem] font-bold text-[var(--text-primary)]/50 leading-none transition-colors group-hover:text-[var(--text-primary)]/60">
                     {step.number}
                   </div>
 
-                  <div className="flex h-16 w-16 items-center justify-center rounded-[1.5rem] border border-black/5 group-hover:border-[#D4AF37]/50 transition-colors shadow-sm">
-                    <Icon className="h-7 w-7 text-gray-900 group-hover:text-[#6B5C17] transition-colors" />
+                  <div className="flex h-16 w-16 items-center justify-center rounded-[1.5rem] border border-[var(--border)] group-hover:border-[#D4AF37]/50 transition-colors shadow-sm">
+                    <Icon className="h-7 w-7 text-[var(--text-primary)] group-hover:text-[var(--accent-gold-text)] transition-colors" />
                   </div>
 
                   <div className="mt-8">
-                    <span className="inline-block rounded-full bg-[#D4AF37]/10 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-[#6B5C17] mb-4">
+                    <span className="inline-block rounded-full bg-[#D4AF37]/10 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-[var(--accent-gold-text)] mb-4">
                       {step.location}
                     </span>
-                    <h3 className="text-2xl font-extrabold text-gray-900 mb-4">{step.title}</h3>
+                    <h3 className="text-2xl font-extrabold text-[var(--text-primary)] mb-4">{step.title}</h3>
                     <p className="text-base text-black/60 leading-relaxed font-medium mb-10 min-h-[80px]">
                       {step.description}
                     </p>
 
-                    <div className="mt-auto border-t border-black/5 pt-6">
+                    <div className="mt-auto border-t border-[var(--border)] pt-6">
                       <p className="text-xs uppercase tracking-widest text-black/60 font-mono mb-2">Key checkpoint</p>
                       <p className="text-sm font-bold text-black/80">{step.checkpoint}</p>
                     </div>
@@ -127,7 +127,7 @@ export default function ServicesProcessSection() {
             })}
 
             {/* End cap */}
-            <div className="flex w-[120px] shrink-0 items-center justify-center text-black/20 px-6 border-l border-dashed border-black/5">
+            <div className="flex w-[120px] shrink-0 items-center justify-center text-black/20 px-6 border-l border-dashed border-[var(--border)]">
               <span className="text-sm font-mono tracking-widest uppercase rotate-[-90deg] whitespace-nowrap">
                 End of process
               </span>

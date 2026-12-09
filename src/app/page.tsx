@@ -1,4 +1,3 @@
-import type { CSSProperties } from 'react';
 import Header from '@/components/sections/Header';
 import Footer from '@/components/sections/Footer';
 import AboutMiniSection from '@/components/sections/AboutMiniSection';
@@ -11,20 +10,6 @@ import PublicRateCalculatorSection from '@/components/sections/PublicRateCalcula
 import RoutesAnimatedSection from '@/components/sections/RoutesAnimatedSection';
 import ServicesPreviewSection from '@/components/sections/home/ServicesPreviewSection';
 import TestimonialsSection from '@/components/sections/home/TestimonialsSection';
-
-// Lock the public marketing landing page to JACXI's Enterprise Light tokens
-// so users who toggle dark mode in the dashboard never see half-dark/half-light bands.
-const landingLightTokens: CSSProperties = {
-  ['--background' as string]: '#F9FAFB',
-  ['--panel' as string]: '#FFFFFF',
-  ['--border' as string]: '#E5E7EB',
-  ['--text-primary' as string]: '#15243B',
-  ['--text-primary-rgb' as string]: '21, 36, 59',
-  ['--jx-text-primary' as string]: '#15243B',
-  ['--accent-gold-foreground' as string]: '#15243B',
-  ['--text-secondary' as string]: '#5F6368',
-  ['--accent-gold-text' as string]: '#6B5C17',
-};
 
 const structuredData = {
   '@context': 'https://schema.org',
@@ -69,10 +54,7 @@ const structuredData = {
 
 export default function Home() {
   return (
-    <div
-      style={landingLightTokens}
-      className="min-h-screen bg-white text-[#15243B] font-sans selection:bg-[#D4AF37] selection:text-[#15243B]"
-    >
+    <div className="min-h-screen bg-[var(--background)] text-[var(--text-primary)] font-sans selection:bg-[#D4AF37] selection:text-[#15243B]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}

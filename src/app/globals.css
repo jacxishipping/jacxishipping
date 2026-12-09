@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* The app toggles dark mode with a .dark class on <html> (useTheme),
+   not the OS media query. Without this custom variant Tailwind v4's
+   built-in `dark:` variant keeps following prefers-color-scheme, so
+   dark-mode utilities fired in the wrong theme (e.g. a light app on a
+   dark-OS machine). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Smooth Scroll Behavior */
 html {
 	scroll-behavior: smooth;
@@ -201,6 +208,15 @@ html {
 	--jx-radius-card: 12px;
 	--jx-radius-pill: 9999px;
 	
+	/* Native controls, scrollbars and form widgets follow the theme. */
+	color-scheme: light;
+
+	/* Shadow colour: shadows are navy-tinted on light surfaces and true
+	   black on dark surfaces (a text-primary-tinted shadow turns white
+	   in dark mode and reads as a glow). */
+	--shadow-rgb: 21, 36, 59;
+	--shadow-strong-rgb: 15, 23, 42;
+
 	/* Backgrounds & Surfaces */
 	--background: #F9FAFB;
 	--background-rgb: 249, 250, 251;
@@ -250,8 +266,8 @@ html {
 	--control-h-md: 40px;
 	--control-h-lg: 44px;
 	--shadow-rest: none;
-	--shadow-hover: 0 4px 12px rgba(var(--text-primary-rgb), 0.08);
-	--shadow-overlay: 0 16px 48px rgba(var(--text-primary-rgb), 0.16);
+	--shadow-hover: 0 4px 12px rgba(var(--shadow-rgb), 0.08);
+	--shadow-overlay: 0 16px 48px rgba(var(--shadow-rgb), 0.16);
 
 	/* Fonts: --font-inter / --font-urbanist are owned by next/font on <html> */
 
@@ -288,11 +304,18 @@ html {
 
 [data-theme="dark"],
 .dark {
+	color-scheme: dark;
+
+	/* Dark surfaces cast black shadows, not white ones. */
+	--shadow-rgb: 0, 0, 0;
+	--shadow-strong-rgb: 0, 0, 0;
+
 	/* Primary Accent */
 	--accent-gold: #D4AF37;
 	--accent-gold-rgb: 212, 175, 55;
 	/* Dark-mode gold text is light enough to read on dark surfaces. */
 	--accent-gold-text: #E2C265;
+	--accent-gold-text-on-tint: #E2C265;
 
 	/* JXUI surface/text mappings (dark). See :root note. */
 	--jx-surface-canvas: #09090B;
@@ -814,12 +837,12 @@ body {
   --radius-full: 9999px;             /* Fully rounded */
 
   /* Shadow Scale */
-  --shadow-xs: 0 1px 2px 0 rgb(var(--text-primary-rgb) / 0.05);
-  --shadow-sm: 0 1px 3px 0 rgb(var(--text-primary-rgb) / 0.1), 0 1px 2px -1px rgb(var(--text-primary-rgb) / 0.1);
-  --shadow-md: 0 4px 6px -1px rgb(var(--text-primary-rgb) / 0.1), 0 2px 4px -2px rgb(var(--text-primary-rgb) / 0.1);
-  --shadow-lg: 0 10px 15px -3px rgb(var(--text-primary-rgb) / 0.1), 0 4px 6px -4px rgb(var(--text-primary-rgb) / 0.1);
-  --shadow-xl: 0 20px 25px -5px rgb(var(--text-primary-rgb) / 0.1), 0 8px 10px -6px rgb(var(--text-primary-rgb) / 0.1);
-  --shadow-2xl: 0 25px 50px -12px rgb(var(--text-primary-rgb) / 0.25);
+  --shadow-xs: 0 1px 2px 0 rgb(var(--shadow-rgb) / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(var(--shadow-rgb) / 0.1), 0 1px 2px -1px rgb(var(--shadow-rgb) / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(var(--shadow-rgb) / 0.1), 0 2px 4px -2px rgb(var(--shadow-rgb) / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(var(--shadow-rgb) / 0.1), 0 4px 6px -4px rgb(var(--shadow-rgb) / 0.1);
+  --shadow-xl: 0 20px 25px -5px rgb(var(--shadow-rgb) / 0.1), 0 8px 10px -6px rgb(var(--shadow-rgb) / 0.1);
+  --shadow-2xl: 0 25px 50px -12px rgb(var(--shadow-rgb) / 0.25);
 
   /* Brand Shadows */
   --shadow-brand-cyan: 0 4px 14px 0 rgb(var(--accent-gold-rgb) / 0.25);
@@ -1045,20 +1068,12 @@ input[type='number'] {
 }
 
 /* Advanced Animation Utilities */
-.animate-fade-in {
-  animation: fadeIn 0.5s ease-in-out;
-}
-
 .animate-slide-up {
   animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .animate-slide-down {
   animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.animate-scale-in {
-  animation: scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .animate-glow-pulse {
@@ -1081,17 +1096,6 @@ input[type='number'] {
 }
 
 /* Keyframe Animations */
-@keyframes fadeIn {
-  from { 
-    opacity: 0; 
-    transform: translateY(10px);
-  }
-  to { 
-    opacity: 1; 
-    transform: translateY(0);
-  }
-}
-
 @keyframes slideUp {
   from { 
     transform: translateY(20px); 
@@ -1221,9 +1225,12 @@ a:hover {
   transition: all 0.2s ease-in-out;
 }
 
-button:hover:not(:disabled) {
+/* Hover lift is reserved for real action buttons; applying it to every
+   <button> made tabs, switch toggles and table row actions jump. */
+button.ds-button:hover:not(:disabled),
+button.btn-gold:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(var(--text-primary-rgb), 0.15);
+  box-shadow: 0 4px 12px rgba(var(--shadow-rgb), 0.15);
 }
 
 /* Links - no underline by default */
@@ -1232,7 +1239,7 @@ a {
   position: relative;
 }
 
-a:hover {
+a:hover:not([class*="hover:"]):not([class*="bg-"]) {
   opacity: 0.8;
 }
 
@@ -1398,10 +1405,8 @@ html {
 .space-section-lg { margin-bottom: var(--spacing-section-lg); }
 .space-section-xl { margin-bottom: var(--spacing-section-xl); }
 
-/* Border Radius Utilities */
-.rounded-xs { border-radius: var(--radius-xs); }
-.rounded-2xl { border-radius: var(--radius-2xl); }
-.rounded-3xl { border-radius: var(--radius-3xl); }
+/* Border Radius Utilities (rounded-xs/2xl/3xl are generated by Tailwind
+   from the @theme scale below; the old hand-written duplicates are gone). */
 
 /* Shadow Utilities */
 .shadow-brand-cyan { box-shadow: var(--shadow-brand-cyan); }
@@ -1644,18 +1649,8 @@ html {
    ============================================================================ */
 
 /* Image loading animations */
-@keyframes shimmer-loading {
-	0% {
-		background-position: -200% 0;
-	}
-	100% {
-		background-position: 200% 0;
-	}
-}
-
-.animate-shimmer {
-	animation: shimmer-loading 2s infinite;
-}
+/* (.animate-shimmer is defined once above; the duplicate override that
+   lived here was removed.) */
 
 /* Skeleton pulse animation */
 @keyframes skeleton-pulse {

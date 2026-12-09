@@ -120,10 +120,10 @@ const STATUS_OPTIONS = ['PENDING', 'DISPATCHED', 'IN_TRANSIT', 'ARRIVED', 'CANCE
 const statusColors: Record<string, { bg: string; text: string; border: string }> = {
   PENDING: { bg: 'rgba(156, 163, 175, 0.15)', text: 'rgb(156, 163, 175)', border: 'rgba(156, 163, 175, 0.3)' },
   DISPATCHED: { bg: 'rgba(251, 191, 36, 0.15)', text: 'rgb(251, 191, 36)', border: 'rgba(251, 191, 36, 0.3)' },
-  IN_TRANSIT: { bg: 'rgba(99, 102, 241, 0.15)', text: 'rgb(99, 102, 241)', border: 'rgba(99, 102, 241, 0.3)' },
-  ARRIVED: { bg: 'rgba(34, 197, 94, 0.15)', text: 'rgb(34, 197, 94)', border: 'rgba(34, 197, 94, 0.3)' },
+  IN_TRANSIT: { bg: 'rgba(var(--info-rgb), 0.15)', text: 'var(--info)', border: 'rgba(var(--info-rgb), 0.3)' },
+  ARRIVED: { bg: 'rgba(var(--success-rgb), 0.15)', text: 'var(--success)', border: 'rgba(var(--success-rgb), 0.3)' },
   DELIVERED: { bg: 'rgba(20, 184, 166, 0.15)', text: 'rgb(20, 184, 166)', border: 'rgba(20, 184, 166, 0.3)' },
-  CANCELLED: { bg: 'rgba(239, 68, 68, 0.15)', text: 'rgb(239, 68, 68)', border: 'rgba(239, 68, 68, 0.3)' },
+  CANCELLED: { bg: 'rgba(var(--error-rgb), 0.15)', text: 'var(--error)', border: 'rgba(var(--error-rgb), 0.3)' },
 };
 const statusLabels: Record<string, string> = { PENDING: 'Pending', DISPATCHED: 'Dispatched', IN_TRANSIT: 'In Transit', ARRIVED: 'Arrived', DELIVERED: 'Delivered', CANCELLED: 'Cancelled' };
 
@@ -622,7 +622,7 @@ export default function TransitDetailPage() {
       header: 'Status',
       render: (_, row) => {
         const color = row.status === 'IN_TRANSIT_TO_DESTINATION'
-          ? { bg: 'rgba(99, 102, 241, 0.15)', text: 'rgb(99, 102, 241)', border: 'rgba(99, 102, 241, 0.3)' }
+          ? { bg: 'rgba(var(--info-rgb), 0.15)', text: 'var(--info)', border: 'rgba(var(--info-rgb), 0.3)' }
           : { bg: 'rgba(20, 184, 166, 0.15)', text: 'rgb(20, 184, 166)', border: 'rgba(20, 184, 166, 0.3)' };
         return (
           <span className="text-xs" style={{ display: 'inline-flex', padding: '2px 10px', borderRadius: 9999, fontWeight: 600, background: color.bg, color: color.text, border: `1px solid ${color.border}` }}>
@@ -856,7 +856,7 @@ export default function TransitDetailPage() {
 
         {/* Milestone Progression Stepper */}
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingLeft: '16px', paddingRight: '16px', marginBottom: '24px'}}>
-          <JXBox padding="none" border={false} style={{padding: '20px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)', boxShadow: '0 4px 20px rgba(0,0,0,0.04)'}}>
+          <JXBox padding="none" border={false} style={{padding: '20px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)', boxShadow: '0 4px 20px rgba(var(--shadow-rgb), 0.04)'}}>
             <MilestoneStepper
               steps={transitMilestones}
               currentStepId={transit.status}

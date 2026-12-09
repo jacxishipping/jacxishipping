@@ -708,7 +708,7 @@ export default function DispatchDetailPage() {
 
         {/* Milestone Progression Stepper */}
         <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingLeft: '16px', paddingRight: '16px', marginBottom: '24px'}}>
-          <JXBox padding="none" border={false} style={{padding: '20px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)', boxShadow: '0 4px 20px rgba(0,0,0,0.04)'}}>
+          <JXBox padding="none" border={false} style={{padding: '20px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)', boxShadow: '0 4px 20px rgba(var(--shadow-rgb), 0.04)'}}>
             <MilestoneStepper
               steps={dispatchMilestones}
               currentStepId={dispatch.status}

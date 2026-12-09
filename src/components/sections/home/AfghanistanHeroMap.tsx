@@ -71,9 +71,9 @@ const domesticRoutes = [
 
 export default function AfghanistanHeroMap() {
   return (
-    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F9FAFB]">
+    <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--background)]">
       {/* Subtle top-left badge */}
-      <div className="pointer-events-none absolute left-4 top-4 z-10 inline-flex items-center gap-2 rounded-full border border-[#E5E7EB] bg-white/90 px-3 py-1 text-[11px] font-medium text-[#5F6368] backdrop-blur-sm">
+      <div className="pointer-events-none absolute left-4 top-4 z-10 inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--panel)]/90 px-3 py-1 text-[11px] font-medium text-[var(--text-secondary)] backdrop-blur-sm">
         <span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37]" aria-hidden="true" />
         <span>Afghanistan delivery network</span>
       </div>

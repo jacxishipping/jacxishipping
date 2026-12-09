@@ -10,7 +10,7 @@ export default function ProvinceCoverageSection() {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <section className="bg-[#F9FAFB] py-16 sm:py-20 lg:py-24 overflow-hidden border-t border-black/5">
+    <section className="bg-[var(--background)] py-16 sm:py-20 lg:py-24 overflow-hidden border-t border-[var(--border)]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center mb-10">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
@@ -18,7 +18,7 @@ export default function ProvinceCoverageSection() {
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.5 }}
         >
-          <h2 className="text-3xl font-bold text-[#1C1C1E] tracking-tight sm:text-5xl">
+          <h2 className="text-3xl font-bold text-[var(--text-primary)] tracking-tight sm:text-5xl">
             Serving all major hubs
           </h2>
         </motion.div>
@@ -27,7 +27,7 @@ export default function ProvinceCoverageSection() {
       {prefersReducedMotion ? (
         <div className="mx-auto max-w-5xl px-4 flex flex-wrap items-center justify-center gap-x-8 gap-y-4 py-6">
           {provinces.map((prov) => (
-            <span key={prov} className="text-2xl sm:text-3xl font-bold text-[#1C1C1E]/60 tracking-tight">
+            <span key={prov} className="text-2xl sm:text-3xl font-bold text-[var(--text-primary)]/60 tracking-tight">
               {prov}
             </span>
           ))}
@@ -41,8 +41,8 @@ export default function ProvinceCoverageSection() {
           >
             {[...provinces, ...provinces, ...provinces].map((prov, i) => (
               <div key={i} className="flex items-center gap-14">
-                <span className="text-4xl md:text-5xl font-bold text-[#1C1C1E]/50 tracking-tight">{prov}</span>
-                <span className="text-2xl text-[#D4AF37] font-serif" aria-hidden="true">+</span>
+                <span className="text-4xl md:text-5xl font-bold text-[var(--text-primary)]/50 tracking-tight">{prov}</span>
+                <span className="text-2xl text-[var(--accent-gold-text)] font-serif" aria-hidden="true">+</span>
               </div>
             ))}
           </motion.div>

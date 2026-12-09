@@ -43,19 +43,19 @@ const paths = [
 
 export default function RoutesAnimatedSection() {
   return (
-    <section id="route" className="relative border-t border-[#E5E7EB] bg-[#F9FAFB] py-20 sm:py-24 scroll-mt-16">
+    <section id="route" className="relative border-t border-[var(--border)] bg-[var(--background)] py-20 sm:py-24 scroll-mt-16">
       <div id="routes" className="absolute -top-16" aria-hidden="true" />
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.15fr] lg:items-center">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B5C17]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">
               Shipping corridors
             </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[#1C1C1E] sm:text-4xl">
+            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-4xl">
               Two direct routes into Afghanistan.
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-[#5F6368]">
+            <p className="mt-4 text-base leading-relaxed text-[var(--text-secondary)]">
               We coordinate pickups from across the USA and Canada and route each shipment through
               Mersin or UAE based on schedule, lane cost, and destination province.
             </p>
@@ -66,21 +66,21 @@ export default function RoutesAnimatedSection() {
                 return (
                   <div
                     key={corridor.name}
-                    className="rounded-xl border border-[#E5E7EB] bg-white p-5"
+                    className="rounded-xl border border-[var(--border)] bg-[var(--panel)] p-5"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F9FAFB] border border-[#E5E7EB] text-[#1C1C1E]">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--background)] border border-[var(--border)] text-[var(--text-primary)]">
                           <Icon className="h-4 w-4" aria-hidden="true" />
                         </div>
-                        <h3 className="text-base font-semibold text-[#1C1C1E]">{corridor.name}</h3>
+                        <h3 className="text-base font-semibold text-[var(--text-primary)]">{corridor.name}</h3>
                       </div>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#F9FAFB] border border-[#E5E7EB] px-2.5 py-1 text-xs font-medium text-[#5F6368] tabular-nums shrink-0">
-                        <Clock className="h-3 w-3 text-[#6B5C17]" aria-hidden="true" />
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[var(--background)] border border-[var(--border)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] tabular-nums shrink-0">
+                        <Clock className="h-3 w-3 text-[var(--accent-gold-text)]" aria-hidden="true" />
                         {corridor.duration}
                       </span>
                     </div>
-                    <p className="mt-3 text-sm leading-relaxed text-[#5F6368]">
+                    <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
                       {corridor.summary}
                     </p>
                   </div>
@@ -89,8 +89,8 @@ export default function RoutesAnimatedSection() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-3">
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#F9FAFB]">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-3">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-[var(--background)]">
               <div className="absolute inset-0 bg-[url('/world-map.svg')] bg-cover bg-center bg-no-repeat opacity-20" />
 
               <svg
@@ -134,14 +134,14 @@ export default function RoutesAnimatedSection() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[#E5E7EB] pt-6 text-sm text-[#5F6368]">
-          <span className="text-xs font-semibold uppercase tracking-wider text-[#1C1C1E]">
+        <div className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[var(--border)] pt-6 text-sm text-[var(--text-secondary)]">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
             Delivery hubs
           </span>
           {hubs.map((hub) => (
             <span key={hub}>{hub}</span>
           ))}
-          <span className="font-medium text-[#6B5C17]">+ all 34 provinces</span>
+          <span className="font-medium text-[var(--accent-gold-text)]">+ all 34 provinces</span>
         </div>
       </div>
     </section>

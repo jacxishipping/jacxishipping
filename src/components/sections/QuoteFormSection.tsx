@@ -28,9 +28,9 @@ export interface QuotePrefillDetail {
 }
 
 const inputBaseClass =
-  'w-full rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2.5 text-base text-[#1C1C1E] outline-none transition-colors placeholder:text-[#5F6368]/65 focus:border-[#1C1C1E] focus:bg-white focus:ring-2 focus:ring-[#D4AF37]/25';
+  'w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 py-2.5 text-base text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)]/65 focus:border-[var(--text-primary)] focus:bg-[var(--panel)] focus:ring-2 focus:ring-[#D4AF37]/25';
 
-const labelBaseClass = 'mb-1.5 block text-xs font-medium text-[#374151]';
+const labelBaseClass = 'mb-1.5 block text-xs font-medium text-[var(--text-primary)]';
 
 export default function QuoteFormSection() {
   const [submitted, setSubmitted] = useState(false);
@@ -102,22 +102,22 @@ export default function QuoteFormSection() {
   };
 
   return (
-    <section id="quote" className="border-t border-[#E5E7EB] bg-white py-20 sm:py-24 scroll-mt-16">
+    <section id="quote" className="border-t border-[var(--border)] bg-[var(--panel)] py-20 sm:py-24 scroll-mt-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B5C17]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">
               Request a quote
             </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[#1C1C1E] sm:text-4xl">
+            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-4xl">
               Get a firm lane quote.
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-[#5F6368]">
+            <p className="mt-4 text-base leading-relaxed text-[var(--text-secondary)]">
               Share your vehicle and origin details. Our dispatch team reviews current sailing
               schedules and replies with an itemized quote—no obligation or account charge.
             </p>
 
-            <ul className="mt-8 space-y-3 border-t border-[#E5E7EB] pt-6 text-sm text-[#5F6368]">
+            <ul className="mt-8 space-y-3 border-t border-[var(--border)] pt-6 text-sm text-[var(--text-secondary)]">
               <li className="flex items-center gap-2.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37]" aria-hidden="true" />
                 <span>Mersin &amp; UAE corridor options priced side-by-side</span>
@@ -133,20 +133,20 @@ export default function QuoteFormSection() {
             </ul>
           </div>
 
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 sm:p-8">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 sm:p-8">
             {submitted ? (
               <div className="py-10 text-center" role="status" aria-live="polite">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#F9FAFB] border border-[#E5E7EB] text-[#047857]">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--background)] border border-[var(--border)] text-[var(--success-dark)]">
                   <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
                 </div>
-                <h3 className="mt-4 text-xl font-semibold text-[#1C1C1E]">Quote request received.</h3>
-                <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#5F6368]">
+                <h3 className="mt-4 text-xl font-semibold text-[var(--text-primary)]">Quote request received.</h3>
+                <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[var(--text-secondary)]">
                   Our dispatch team is reviewing your corridor and will reach out shortly with accurate pricing and route options.
                 </p>
                 <button
                   type="button"
                   onClick={() => setSubmitted(false)}
-                  className="mt-6 inline-flex h-11 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white px-5 text-sm font-medium text-[#1C1C1E] transition-colors hover:bg-[#F9FAFB]"
+                  className="mt-6 inline-flex h-11 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--panel)] px-5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--background)]"
                 >
                   Request another quote
                 </button>
@@ -178,7 +178,7 @@ export default function QuoteFormSection() {
                       className={`${inputBaseClass} ${errors.fullName ? 'border-[#DC2626]' : ''}`}
                     />
                     {errors.fullName && (
-                      <p id="quote-fullName-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
+                      <p id="quote-fullName-error" role="alert" className="mt-1 text-xs font-medium text-[var(--error)]">
                         {errors.fullName.message}
                       </p>
                     )}
@@ -199,7 +199,7 @@ export default function QuoteFormSection() {
                       className={`${inputBaseClass} ${errors.email ? 'border-[#DC2626]' : ''}`}
                     />
                     {errors.email && (
-                      <p id="quote-email-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
+                      <p id="quote-email-error" role="alert" className="mt-1 text-xs font-medium text-[var(--error)]">
                         {errors.email.message}
                       </p>
                     )}
@@ -221,7 +221,7 @@ export default function QuoteFormSection() {
                     className={`${inputBaseClass} ${errors.phone ? 'border-[#DC2626]' : ''}`}
                   />
                   {errors.phone && (
-                    <p id="quote-phone-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
+                    <p id="quote-phone-error" role="alert" className="mt-1 text-xs font-medium text-[var(--error)]">
                       {errors.phone.message}
                     </p>
                   )}
@@ -243,7 +243,7 @@ export default function QuoteFormSection() {
                       className={`${inputBaseClass} ${errors.vehicleYear ? 'border-[#DC2626]' : ''}`}
                     />
                     {errors.vehicleYear && (
-                      <p id="quote-vehicleYear-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
+                      <p id="quote-vehicleYear-error" role="alert" className="mt-1 text-xs font-medium text-[var(--error)]">
                         {errors.vehicleYear.message}
                       </p>
                     )}
@@ -262,7 +262,7 @@ export default function QuoteFormSection() {
                       className={`${inputBaseClass} ${errors.vehicleMake ? 'border-[#DC2626]' : ''}`}
                     />
                     {errors.vehicleMake && (
-                      <p id="quote-vehicleMake-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
+                      <p id="quote-vehicleMake-error" role="alert" className="mt-1 text-xs font-medium text-[var(--error)]">
                         {errors.vehicleMake.message}
                       </p>
                     )}
@@ -281,7 +281,7 @@ export default function QuoteFormSection() {
                       className={`${inputBaseClass} ${errors.vehicleModel ? 'border-[#DC2626]' : ''}`}
                     />
                     {errors.vehicleModel && (
-                      <p id="quote-vehicleModel-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
+                      <p id="quote-vehicleModel-error" role="alert" className="mt-1 text-xs font-medium text-[var(--error)]">
                         {errors.vehicleModel.message}
                       </p>
                     )}
@@ -302,7 +302,7 @@ export default function QuoteFormSection() {
                       className={`${inputBaseClass} ${errors.pickupLocation ? 'border-[#DC2626]' : ''}`}
                     />
                     {errors.pickupLocation && (
-                      <p id="quote-pickupLocation-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
+                      <p id="quote-pickupLocation-error" role="alert" className="mt-1 text-xs font-medium text-[var(--error)]">
                         {errors.pickupLocation.message}
                       </p>
                     )}
@@ -321,7 +321,7 @@ export default function QuoteFormSection() {
                       className={`${inputBaseClass} ${errors.destinationProvince ? 'border-[#DC2626]' : ''}`}
                     />
                     {errors.destinationProvince && (
-                      <p id="quote-destinationProvince-error" role="alert" className="mt-1 text-xs font-medium text-[#DC2626]">
+                      <p id="quote-destinationProvince-error" role="alert" className="mt-1 text-xs font-medium text-[var(--error)]">
                         {errors.destinationProvince.message}
                       </p>
                     )}
@@ -342,7 +342,7 @@ export default function QuoteFormSection() {
                 </div>
 
                 {submitError && (
-                  <p className="text-sm font-medium text-[#DC2626]" role="alert">
+                  <p className="text-sm font-medium text-[var(--error)]" role="alert">
                     {submitError}
                   </p>
                 )}
@@ -350,7 +350,7 @@ export default function QuoteFormSection() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#1C1C1E] px-6 text-sm font-medium text-white transition-colors hover:bg-[#333336] disabled:opacity-50"
+                  className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[var(--text-primary)] px-6 text-sm font-medium text-[var(--panel)] transition-colors hover:bg-[var(--text-primary)] disabled:opacity-50"
                 >
                   <span>{isSubmitting ? 'Sending request…' : 'Request firm quote'}</span>
                   {!isSubmitting && <ArrowRight className="h-4 w-4" aria-hidden="true" />}

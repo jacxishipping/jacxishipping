@@ -174,7 +174,7 @@ export function TrackingMap({ origin, destination, currentLocation, currentCoord
         background: 'white', 
         borderRadius: '50%', 
         padding: '4px', 
-        boxShadow: '0 2px 5px rgba(0,0,0,0.3)',
+        boxShadow: '0 2px 5px rgba(var(--shadow-rgb), 0.3)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',

@@ -81,14 +81,14 @@ type ShipmentFinancialsTabProps = {
 };
 
 const EXPENSE_CATEGORIES: Record<string, { label: string; bg: string; text: string; border: string }> = {
-  SHIPPING_FEE: { label: 'Shipping Fee', bg: 'rgba(99,102,241,0.12)', text: 'rgb(129,140,248)', border: 'rgba(99,102,241,0.25)' },
+  SHIPPING_FEE: { label: 'Shipping Fee', bg: 'rgba(var(--info-rgb), 0.12)', text: 'rgb(129,140,248)', border: 'rgba(var(--info-rgb), 0.25)' },
   FUEL: { label: 'Fuel', bg: 'rgba(168,85,247,0.12)', text: 'rgb(192,132,252)', border: 'rgba(168,85,247,0.25)' },
-  PORT_CHARGES: { label: 'Port Charges', bg: 'rgba(6,182,212,0.12)', text: 'rgb(34,211,238)', border: 'rgba(6,182,212,0.25)' },
-  TOWING: { label: 'Towing', bg: 'rgba(245,158,11,0.12)', text: 'rgb(251,191,36)', border: 'rgba(245,158,11,0.25)' },
+  PORT_CHARGES: { label: 'Port Charges', bg: 'rgba(var(--info-rgb), 0.12)', text: 'rgb(34,211,238)', border: 'rgba(var(--info-rgb), 0.25)' },
+  TOWING: { label: 'Towing', bg: 'rgba(var(--warning-rgb), 0.12)', text: 'rgb(251,191,36)', border: 'rgba(var(--warning-rgb), 0.25)' },
   CUSTOMS: { label: 'Customs', bg: 'rgba(14,165,233,0.12)', text: 'rgb(56,189,248)', border: 'rgba(14,165,233,0.25)' },
-  STORAGE_FEE: { label: 'Storage Fee', bg: 'rgba(234,179,8,0.12)', text: 'rgb(250,204,21)', border: 'rgba(234,179,8,0.25)' },
+  STORAGE_FEE: { label: 'Storage Fee', bg: 'rgba(var(--warning-rgb), 0.12)', text: 'rgb(250,204,21)', border: 'rgba(var(--warning-rgb), 0.25)' },
   HANDLING_FEE: { label: 'Handling Fee', bg: 'rgba(148,163,184,0.12)', text: 'rgb(203,213,225)', border: 'rgba(148,163,184,0.25)' },
-  INSURANCE: { label: 'Insurance', bg: 'rgba(16,185,129,0.12)', text: 'rgb(52,211,153)', border: 'rgba(16,185,129,0.25)' },
+  INSURANCE: { label: 'Insurance', bg: 'rgba(var(--success-rgb), 0.12)', text: 'rgb(52,211,153)', border: 'rgba(var(--success-rgb), 0.25)' },
   OTHER: { label: 'Other', bg: 'rgba(113,113,122,0.12)', text: 'rgb(161,161,170)', border: 'rgba(113,113,122,0.25)' },
 };
 
@@ -528,8 +528,8 @@ export default function ShipmentFinancialsTab({
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide',
                     priceListDispatchPosted && priceListShippingPosted
-                      ? 'border-[rgba(34,197,94,0.34)] bg-[rgba(34,197,94,0.12)] text-[rgb(21,128,61)]'
-                      : 'border-[rgba(245,158,11,0.32)] bg-[rgba(245,158,11,0.12)] text-[rgb(180,83,9)]'
+                      ? 'border-[rgba(var(--success-rgb), 0.34)] bg-[rgba(var(--success-rgb), 0.12)] text-[var(--success-dark)]'
+                      : 'border-[rgba(var(--warning-rgb), 0.32)] bg-[rgba(var(--warning-rgb), 0.12)] text-[var(--warning-dark)]'
                   )}
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />
@@ -574,7 +574,7 @@ export default function ShipmentFinancialsTab({
                   <div key={item.label} className="rounded-md border border-[var(--border)] bg-[var(--background)] p-3">
                     <div className="flex items-center gap-2">
                       {item.done ? (
-                        <CheckCircle2 className="h-4 w-4 text-[rgb(21,128,61)]" />
+                        <CheckCircle2 className="h-4 w-4 text-[var(--success-dark)]" />
                       ) : (
                         <CircleDashed className="h-4 w-4 text-[var(--text-secondary)]" />
                       )}

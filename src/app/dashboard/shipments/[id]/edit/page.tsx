@@ -963,7 +963,7 @@ export default function EditShipmentPage() {
                 />
 
                 {isDispatchManaged && dispatchWorkflowContext && (
-                  <JXBox padding="none" border={false} style={{borderRadius: '16px', border: '1px solid rgba(234, 179, 8, 0.3)', backgroundColor: 'rgba(234, 179, 8, 0.08)', padding: '16px'}}>
+                  <JXBox padding="none" border={false} style={{borderRadius: '16px', border: '1px solid rgba(var(--warning-rgb), 0.3)', backgroundColor: 'rgba(var(--warning-rgb), 0.08)', padding: '16px'}}>
                     <p className="text-sm leading-relaxed" style={{fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px'}}>
                       Workflow Controlled By Dispatch
                     </p>
@@ -1000,7 +1000,7 @@ export default function EditShipmentPage() {
                 )}
 
                 {isTransitManaged && transitWorkflowContext && (
-                  <JXBox padding="none" border={false} style={{borderRadius: '16px', border: '1px solid rgba(99, 102, 241, 0.28)', backgroundColor: 'rgba(99, 102, 241, 0.08)', padding: '16px'}}>
+                  <JXBox padding="none" border={false} style={{borderRadius: '16px', border: '1px solid rgba(var(--info-rgb), 0.28)', backgroundColor: 'rgba(var(--info-rgb), 0.08)', padding: '16px'}}>
                     <p className="text-sm leading-relaxed" style={{fontWeight: 700, color: 'var(--text-primary)', marginBottom: '6px'}}>
                       Workflow Controlled By Transit
                     </p>

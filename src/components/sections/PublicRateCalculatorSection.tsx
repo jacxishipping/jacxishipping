@@ -100,16 +100,16 @@ export default function PublicRateCalculatorSection() {
   };
 
   return (
-    <section id="calculator" className="border-t border-[#E5E7EB] bg-white py-20 sm:py-24 scroll-mt-16">
+    <section id="calculator" className="border-t border-[var(--border)] bg-[var(--panel)] py-20 sm:py-24 scroll-mt-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B5C17]">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">
             Rate estimator
           </p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[#1C1C1E] sm:text-4xl">
+          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-4xl">
             Instant lane pricing.
           </h2>
-          <p className="mt-3 text-base leading-relaxed text-[#5F6368]">
+          <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
             Estimates use active origin rate tables where available. Request a firm quote to lock exact pickup and vehicle details.
           </p>
         </div>
@@ -117,7 +117,7 @@ export default function PublicRateCalculatorSection() {
         <div className="mt-10 grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-start">
           <div className="space-y-7">
             <div>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#5F6368]">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                 1. Origin zone
               </p>
               <div className="grid gap-2.5 sm:grid-cols-2">
@@ -131,8 +131,8 @@ export default function PublicRateCalculatorSection() {
                       aria-pressed={selected}
                       className={`flex min-h-[46px] items-center rounded-lg border px-4 py-2.5 text-left text-sm font-medium transition-colors ${
                         selected
-                          ? 'border-[#1C1C1E] bg-[#1C1C1E] text-white'
-                          : 'border-[#E5E7EB] bg-white text-[#1C1C1E] hover:border-[#1C1C1E]/30 hover:bg-[#F9FAFB]'
+                          ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--panel)]'
+                          : 'border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] hover:border-[var(--text-primary)]/30 hover:bg-[var(--background)]'
                       }`}
                     >
                       {o.name}
@@ -143,7 +143,7 @@ export default function PublicRateCalculatorSection() {
             </div>
 
             <div>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#5F6368]">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                 2. Destination route
               </p>
               <div className="grid gap-2.5 sm:grid-cols-2">
@@ -157,14 +157,14 @@ export default function PublicRateCalculatorSection() {
                       aria-pressed={selected}
                       className={`flex min-h-[46px] items-center justify-between gap-2 rounded-lg border px-4 py-2.5 text-left text-sm font-medium transition-colors ${
                         selected
-                          ? 'border-[#1C1C1E] bg-[#1C1C1E] text-white'
-                          : 'border-[#E5E7EB] bg-white text-[#1C1C1E] hover:border-[#1C1C1E]/30 hover:bg-[#F9FAFB]'
+                          ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--panel)]'
+                          : 'border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] hover:border-[var(--text-primary)]/30 hover:bg-[var(--background)]'
                       }`}
                     >
                       <span>{d.name}</span>
                       <span
                         className={`text-xs tabular-nums ${
-                          selected ? 'text-white/75' : 'text-[#5F6368]'
+                          selected ? 'text-white/75' : 'text-[var(--text-secondary)]'
                         }`}
                       >
                         {d.time}
@@ -176,7 +176,7 @@ export default function PublicRateCalculatorSection() {
             </div>
 
             <div>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#5F6368]">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                 3. Vehicle class
               </p>
               <div className="grid grid-cols-3 gap-2.5">
@@ -190,8 +190,8 @@ export default function PublicRateCalculatorSection() {
                       aria-pressed={selected}
                       className={`flex min-h-[44px] items-center justify-center rounded-lg border px-3 py-2 text-center text-sm font-medium transition-colors ${
                         selected
-                          ? 'border-[#1C1C1E] bg-[#1C1C1E] text-white'
-                          : 'border-[#E5E7EB] bg-white text-[#1C1C1E] hover:border-[#1C1C1E]/30 hover:bg-[#F9FAFB]'
+                          ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--panel)]'
+                          : 'border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] hover:border-[var(--text-primary)]/30 hover:bg-[var(--background)]'
                       }`}
                     >
                       {v.name}
@@ -202,15 +202,15 @@ export default function PublicRateCalculatorSection() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] p-6 sm:p-7">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#5F6368]">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--background)] p-6 sm:p-7">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               Estimated subtotal
             </p>
 
-            <div className="mt-3 flex items-baseline text-[#1C1C1E]" role="status">
+            <div className="mt-3 flex items-baseline text-[var(--text-primary)]" role="status">
               {rateStatus === 'loading' ? (
                 <span
-                  className="inline-block h-11 w-40 animate-pulse rounded-lg bg-[#E5E7EB]"
+                  className="inline-block h-11 w-40 animate-pulse rounded-lg bg-[var(--border)]"
                   role="progressbar"
                   aria-label="Checking current origin pricing"
                 />
@@ -223,26 +223,26 @@ export default function PublicRateCalculatorSection() {
               )}
             </div>
 
-            <dl className="mt-6 space-y-3 border-t border-[#E5E7EB] pt-5 text-sm">
+            <dl className="mt-6 space-y-3 border-t border-[var(--border)] pt-5 text-sm">
               <div className="flex items-center justify-between gap-4">
-                <dt className="text-[#5F6368]">Origin transport</dt>
-                <dd className="font-medium text-[#1C1C1E] tabular-nums">
+                <dt className="text-[var(--text-secondary)]">Origin transport</dt>
+                <dd className="font-medium text-[var(--text-primary)] tabular-nums">
                   {currentOriginRate === null ? 'Custom quote' : `$${(currentOriginRate * vType.multiplier).toLocaleString()}`}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <dt className="text-[#5F6368]">Ocean & export transit</dt>
-                <dd className="font-medium text-[#1C1C1E] tabular-nums">
+                <dt className="text-[var(--text-secondary)]">Ocean & export transit</dt>
+                <dd className="font-medium text-[var(--text-primary)] tabular-nums">
                   {currentOriginRate === null ? 'Included in firm quote' : `$${(dest.price * vType.multiplier).toLocaleString()}`}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <dt className="text-[#5F6368]">Est. transit</dt>
-                <dd className="font-medium text-[#1C1C1E] tabular-nums">{dest.time}</dd>
+                <dt className="text-[var(--text-secondary)]">Est. transit</dt>
+                <dd className="font-medium text-[var(--text-primary)] tabular-nums">{dest.time}</dd>
               </div>
             </dl>
 
-            <p className="mt-5 text-xs leading-relaxed text-[#5F6368]" role="status">
+            <p className="mt-5 text-xs leading-relaxed text-[var(--text-secondary)]" role="status">
               {rateStatus === 'loading' && 'Checking current origin pricing…'}
               {rateStatus === 'available' && 'Based on active origin pricing; destination transit is an estimate.'}
               {rateStatus === 'unavailable' && 'This corridor is priced directly by dispatch. Click below to pre-fill your quote.'}
@@ -251,7 +251,7 @@ export default function PublicRateCalculatorSection() {
             <button
               type="button"
               onClick={handleRequestQuote}
-              className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#1C1C1E] px-5 text-sm font-medium text-white transition-colors hover:bg-[#333336]"
+              className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[var(--text-primary)] px-5 text-sm font-medium text-[var(--panel)] transition-colors hover:bg-[var(--text-primary)]"
             >
               <span>Request exact quote</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

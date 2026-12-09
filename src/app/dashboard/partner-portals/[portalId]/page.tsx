@@ -884,7 +884,7 @@ export default function PartnerPortalDetailPage() {
             {activeTab === 'danger' ? (
               <DashboardPanel title="Danger Zone" description="Irreversible actions for this partner portal">
                 <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '16px'}}>
-                  <JXBox padding="none" border={false} style={{border: '1px solid rgba(var(--error-rgb, 239, 68, 68), 0.35)', borderRadius: '20px', padding: '16px', display: 'grid', gap: '10px', backgroundColor: 'rgba(239, 68, 68, 0.05)'}}>
+                  <JXBox padding="none" border={false} style={{border: '1px solid rgba(var(--error-rgb, 239, 68, 68), 0.35)', borderRadius: '20px', padding: '16px', display: 'grid', gap: '10px', backgroundColor: 'rgba(var(--error-rgb), 0.05)'}}>
                     <p className="text-sm leading-relaxed" style={{fontWeight: 700, color: 'var(--error, #ef4444)'}}>
                       Delete this portal permanently
                     </p>

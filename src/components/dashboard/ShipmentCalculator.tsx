@@ -393,8 +393,8 @@ export default function ShipmentCalculator() {
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: 10 }}
                         >
-                            <div style={{marginTop: '16px', padding: '20px', borderRadius: '20px', backgroundColor: visibleCalculationTrace?.isExactLocation ? 'rgba(34, 197, 94, 0.08)' : 'rgba(var(--accent-gold-rgb), 0.1)', border: visibleCalculationTrace?.isExactLocation ? '1px solid rgba(34, 197, 94, 0.4)' : '1px solid rgba(var(--accent-gold-rgb), 0.5)', textAlign: 'center'}}>
-                                <div style={{display: 'inline-flex', alignItems: 'center', gap: '6px', paddingLeft: '10px', paddingRight: '10px', paddingTop: '2.8px', paddingBottom: '2.8px', borderRadius: '12px', backgroundColor: visibleCalculationTrace?.destinationScope === 'door_islam_qala' ? 'rgba(16, 185, 129, 0.18)' : 'rgba(59, 130, 246, 0.18)', color: visibleCalculationTrace?.destinationScope === 'door_islam_qala' ? '#047857' : '#1d4ed8', fontWeight: 800, marginBottom: '8px', letterSpacing: '0.05em'}} className="text-xs">
+                            <div style={{marginTop: '16px', padding: '20px', borderRadius: '20px', backgroundColor: visibleCalculationTrace?.isExactLocation ? 'rgba(var(--success-rgb), 0.08)' : 'rgba(var(--accent-gold-rgb), 0.1)', border: visibleCalculationTrace?.isExactLocation ? '1px solid rgba(var(--success-rgb), 0.4)' : '1px solid rgba(var(--accent-gold-rgb), 0.5)', textAlign: 'center'}}>
+                                <div style={{display: 'inline-flex', alignItems: 'center', gap: '6px', paddingLeft: '10px', paddingRight: '10px', paddingTop: '2.8px', paddingBottom: '2.8px', borderRadius: '12px', backgroundColor: visibleCalculationTrace?.destinationScope === 'door_islam_qala' ? 'rgba(var(--success-rgb), 0.18)' : 'rgba(var(--info-rgb), 0.18)', color: visibleCalculationTrace?.destinationScope === 'door_islam_qala' ? '#047857' : '#1d4ed8', fontWeight: 800, marginBottom: '8px', letterSpacing: '0.05em'}} className="text-xs">
                                     {visibleCalculationTrace?.destinationScope === 'door_islam_qala' ? <Truck size={14} /> : <Ship size={14} />}
                                     {visibleCalculationTrace?.destinationScope === 'door_islam_qala' ? 'DOOR-TO-ISLAM QALA, HERAT (2-LEG QUOTE)' : 'PORT OCEAN FREIGHT'}
                                 </div>
@@ -430,7 +430,7 @@ export default function ShipmentCalculator() {
                                         </div>
 
                                         {/* Leg 2 Breakdown */}
-                                        <div style={{padding: '12px', borderRadius: '16px', border: '1px solid rgba(16, 185, 129, 0.4)', backgroundColor: 'rgba(16, 185, 129, 0.06)'}}>
+                                        <div style={{padding: '12px', borderRadius: '16px', border: '1px solid rgba(var(--success-rgb), 0.4)', backgroundColor: 'rgba(var(--success-rgb), 0.06)'}}>
                                             <div className="text-xs" style={{display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 800, color: '#047857', textTransform: 'uppercase'}}>
                                                 <Truck size={14} className="text-emerald-600" />
                                                 Leg 2: Overland Transit

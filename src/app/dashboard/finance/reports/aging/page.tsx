@@ -116,7 +116,7 @@ export default function AgingReportPage() {
         return 'text-[var(--warning)] bg-[rgba(var(--warning-rgb),0.08)] border-[rgba(var(--warning-rgb),0.3)]';
       case 'aging60':
         // Orange between warning and error per status mapping (61-90 days)
-        return 'text-[#B45309] bg-[rgba(245,158,11,0.08)] border-[rgba(245,158,11,0.3)]';
+        return 'text-[#B45309] bg-[rgba(var(--warning-rgb), 0.08)] border-[rgba(var(--warning-rgb), 0.3)]';
       case 'aging90':
         return 'text-[var(--error)] bg-[rgba(var(--error-rgb),0.08)] border-[rgba(var(--error-rgb),0.3)]';
       default:

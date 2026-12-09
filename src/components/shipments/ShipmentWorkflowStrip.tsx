@@ -93,19 +93,19 @@ function getStageSummary(props: ShipmentWorkflowStripProps, currentStageIndex: n
 const cardStyles: Record<StageState, string> = {
   pending: 'border-[var(--border)] bg-[var(--panel)] text-[var(--text-secondary)]',
   current: 'border-[rgba(var(--accent-gold-rgb),0.45)] bg-[rgba(var(--accent-gold-rgb),0.1)] text-[var(--text-primary)]',
-  complete: 'border-[rgba(34,197,94,0.35)] bg-[rgba(34,197,94,0.08)] text-[var(--text-primary)]',
+  complete: 'border-[rgba(var(--success-rgb), 0.35)] bg-[rgba(var(--success-rgb), 0.08)] text-[var(--text-primary)]',
 };
 
 const badgeStyles: Record<StageState, string> = {
   pending: 'border-[var(--border)] bg-[var(--background)] text-[var(--text-secondary)]',
   current: 'border-[rgba(var(--accent-gold-rgb),0.45)] bg-[rgba(var(--accent-gold-rgb),0.16)] text-[var(--accent-gold-text)]',
-  complete: 'border-[rgba(34,197,94,0.35)] bg-[rgba(34,197,94,0.14)] text-[rgb(34,197,94)]',
+  complete: 'border-[rgba(var(--success-rgb), 0.35)] bg-[rgba(var(--success-rgb), 0.14)] text-[var(--success)]',
 };
 
 const markerStyles: Record<StageState, string> = {
   pending: 'border-[var(--border)] bg-[var(--background)] text-[var(--text-secondary)]',
   current: 'border-[var(--accent-gold)] bg-[var(--accent-gold)] text-white',
-  complete: 'border-[rgb(34,197,94)] bg-[rgb(34,197,94)] text-white',
+  complete: 'border-[var(--success)] bg-[var(--success)] text-white',
 };
 
 export default function ShipmentWorkflowStrip(props: ShipmentWorkflowStripProps) {

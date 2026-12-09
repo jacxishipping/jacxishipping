@@ -45,7 +45,7 @@ export default function ServicesSupportSection() {
             <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#D4AF37]">Additional support</span>
             <span className="h-px w-6 bg-[#D4AF37]" />
           </div>
-          <h2 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+          <h2 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
             Built around the route,{' '}
             <br />
             <span className="italic font-serif font-light text-white/40">not generic shipping.</span>

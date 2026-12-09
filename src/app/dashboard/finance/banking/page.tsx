@@ -340,7 +340,7 @@ export default function BankingFinancePage() {
           <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
             <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap'}}>
               <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 600}}>{row.description}</JXBox>
-              <JXBox padding="none" border={false} component="span" className="text-[0.625rem]" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(59, 130, 246, 0.12)', color: 'var(--info-dark)', border: '1px solid rgba(59, 130, 246, 0.22)', textTransform: 'uppercase'}}>
+              <JXBox padding="none" border={false} component="span" className="text-[0.625rem]" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '6px', paddingRight: '6px', paddingTop: '2px', paddingBottom: '2px', borderRadius: '8px', fontWeight: 700, letterSpacing: '0.05em', backgroundColor: 'rgba(var(--info-rgb), 0.12)', color: 'var(--info-dark)', border: '1px solid rgba(var(--info-rgb), 0.22)', textTransform: 'uppercase'}}>
                 Bank Import
               </JXBox>
             </JXBox>
@@ -567,7 +567,7 @@ export default function BankingFinancePage() {
                 </JXBox>
 
                 {importPreview.statementEndingBalance !== null && (
-                  <JXBox padding="none" border={false} style={{padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: importPreview.reconciliationStatus === 'MATCH' ? 'rgba(34, 197, 94, 0.08)' : 'rgba(239, 68, 68, 0.08)'}}>
+                  <JXBox padding="none" border={false} style={{padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: importPreview.reconciliationStatus === 'MATCH' ? 'rgba(var(--success-rgb), 0.08)' : 'rgba(var(--error-rgb), 0.08)'}}>
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, fontWeight: 700, color: 'var(--text-primary)'}}>
                       Statement ending balance: {formatCurrency(importPreview.statementEndingBalance)}
                     </JXBox>

@@ -987,7 +987,7 @@ function ContainerDetailPageContent() {
 
 				{/* Container Milestone Progression Stepper */}
 				<JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingLeft: '16px', paddingRight: '16px', marginBottom: '24px'}}>
-					<JXBox padding="none" border={false} style={{padding: '20px', borderRadius: '16px', backgroundColor: 'var(--panel)', border: '1px solid var(--border)', boxShadow: '0 4px 16px rgba(0, 0, 0, 0.04)'}}>
+					<JXBox padding="none" border={false} style={{padding: '20px', borderRadius: '16px', backgroundColor: 'var(--panel)', border: '1px solid var(--border)', boxShadow: '0 4px 16px rgba(var(--shadow-rgb), 0.04)'}}>
 						<span className="text-xs text-[var(--text-secondary)]" style={{fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '12px', display: 'block', textTransform: 'uppercase', letterSpacing: '0.05em'}}>
 							Container Lifecycle Progression
 						</span>
@@ -1475,8 +1475,8 @@ function ContainerDetailPageContent() {
 									description="Change the container's current status"
 								>
 									{isContainerWorkflowLocked && (
-										<JXBox padding="none" border={false} style={{marginBottom: '12px', padding: '10px', borderRadius: '12px', border: '1px solid rgba(234, 179, 8, 0.35)', background: 'rgba(234, 179, 8, 0.08)', display: 'flex', gap: '8px', alignItems: 'flex-start'}}>
-											<AlertTriangle className="w-4 h-4" style={{ color: 'rgb(180, 83, 9)', marginTop: 2 }} />
+										<JXBox padding="none" border={false} style={{marginBottom: '12px', padding: '10px', borderRadius: '12px', border: '1px solid rgba(var(--warning-rgb), 0.35)', background: 'rgba(var(--warning-rgb), 0.08)', display: 'flex', gap: '8px', alignItems: 'flex-start'}}>
+											<AlertTriangle className="w-4 h-4" style={{ color: 'var(--warning-dark)', marginTop: 2 }} />
 											<p className="text-sm leading-relaxed" style={{color: 'rgb(146, 64, 14)'}}>
 												This container is closed. Status changes require workflow override permission.
 											</p>
@@ -1484,7 +1484,7 @@ function ContainerDetailPageContent() {
 									)}
 									{statusUpdateError && (
 										<JXBox padding="none" border={false} style={{marginBottom: '12px', padding: '10px', borderRadius: '12px', border: '1px solid rgba(220, 38, 38, 0.25)', background: 'rgba(220, 38, 38, 0.06)', display: 'flex', gap: '8px', alignItems: 'flex-start'}}>
-											<AlertTriangle className="w-4 h-4" style={{ color: 'rgb(185, 28, 28)', marginTop: 2 }} />
+											<AlertTriangle className="w-4 h-4" style={{ color: 'var(--error-dark)', marginTop: 2 }} />
 											<p className="text-sm leading-relaxed" style={{color: 'rgb(153, 27, 27)'}}>
 												{statusUpdateError}
 											</p>
@@ -2361,7 +2361,7 @@ function ContainerDetailPageContent() {
 								Create a copy of container <strong>{container.containerNumber}</strong> with all settings.
 							</JXBox>
 							
-							<JXBox padding="none" border={false} style={{padding: '16px', borderRadius: '8px', backgroundColor: 'rgba(99, 102, 241, 0.1)', border: '1px solid rgba(99, 102, 241, 0.3)'}}>
+							<JXBox padding="none" border={false} style={{padding: '16px', borderRadius: '8px', backgroundColor: 'rgba(var(--info-rgb), 0.1)', border: '1px solid rgba(var(--info-rgb), 0.3)'}}>
 								<JXBox padding="none" border={false} className="text-[0.875rem]" style={{backgroundColor: 'transparent', borderRadius: 0, color: 'var(--text-secondary)'}}>
 									<strong style={{ color: 'var(--text-primary)' }}>What will be copied:</strong>
 								</JXBox>

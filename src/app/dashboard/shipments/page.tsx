@@ -6,7 +6,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { SearchFilters } from '@/components/dashboard/SmartSearch';
 import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
-import { toast, StatusBadge, ConfirmDialog, StatusFilterPills, PageHeader, Button, IconButton } from '@/components/design-system';
+import { toast, StatusBadge, StatusFilterPills, PageHeader, Button, IconButton } from '@/components/design-system';
 import ShipmentsResultsPanel from '@/components/shipments/ShipmentsResultsPanel';
 import ShipmentsSearchPanel from '@/components/shipments/ShipmentsSearchPanel';
 import { formatShipmentVehicle, formatShipmentWorkflow, shipmentBalance, type Shipment, type ShipmentTableRow } from '@/components/shipments/shipment-list-types';
@@ -244,13 +244,13 @@ export default function ShipmentsListPage() {
 					<div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', alignItems: 'center' }}>
 						<StatusBadge status={String(value)} size="sm" />
 						{row.yardReceived && (
-							<JXBox padding="none" border={false} className="text-xs" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '8px', paddingRight: '8px', paddingTop: '2.8px', paddingBottom: '2.8px', borderRadius: '7992px', fontWeight: 700, backgroundColor: 'rgba(34, 197, 94, 0.12)', color: 'rgb(21, 128, 61)', border: '1px solid rgba(34, 197, 94, 0.28)'}}>
+							<JXBox padding="none" border={false} className="text-xs" style={{display: 'inline-flex', alignItems: 'center', paddingLeft: '8px', paddingRight: '8px', paddingTop: '2.8px', paddingBottom: '2.8px', borderRadius: '7992px', fontWeight: 700, backgroundColor: 'rgba(var(--success-rgb), 0.12)', color: 'var(--success-dark)', border: '1px solid rgba(var(--success-rgb), 0.28)'}}>
 								Yard Received
 							</JXBox>
 						)}
 					</div>
 					{row.transitEvent && (
-						<div className="text-xs" style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'rgb(99, 102, 241)', fontWeight: 600 }}>
+						<div className="text-xs" style={{ display: 'flex', alignItems: 'center', gap: '4px', color: 'var(--info)', fontWeight: 600 }}>
 							<span style={{ opacity: 0.7 }}>↳ Event:</span>
 							<span>{row.transitEvent.status}</span>
 							{row.transitEvent.location && (
@@ -452,7 +452,7 @@ export default function ShipmentsListPage() {
 								{ value: 'ON_HAND', label: 'On Hand', color: 'var(--accent-gold-text)' },
 								{ value: 'DISPATCHING', label: 'Dispatching', color: 'var(--warning)' },
 								{ value: 'IN_TRANSIT', label: 'In Transit', color: 'var(--info)' },
-								{ value: 'ARRIVED_AT_PORT', label: 'Port Arrival', color: '#8B5CF6' },
+								{ value: 'ARRIVED_AT_PORT', label: 'Port Arrival', color: 'var(--info)' },
 								{ value: 'DELIVERED', label: 'Delivered', color: 'var(--success)' },
 							]}
 							selectedValue={searchFilters.status || ''}
