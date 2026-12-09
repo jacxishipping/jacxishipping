@@ -47,7 +47,7 @@ function CompanyHeader({
   highlight?: boolean;
 }) {
   return (
-    <div style={{padding: '12px', borderRadius: '16px', border: highlight ? '1px solid rgba(34, 197, 94, 0.35)' : '1px solid var(--border)', background: highlight ? 'rgba(34, 197, 94, 0.08)' : 'var(--panel)', textAlign: align}}>
+    <div style={{padding: '12px', borderRadius: '16px', border: highlight ? '1px solid rgba(var(--success-rgb), 0.35)' : '1px solid var(--border)', background: highlight ? 'rgba(var(--success-rgb), 0.08)' : 'var(--panel)', textAlign: align}}>
       <Link href={`/dashboard/finance/companies/${company.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
         <div style={{fontWeight: 700, fontSize: '1rem'}}>{company.name}</div>
         <div style={{fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '2px'}}>{company.destinationLabel}</div>
@@ -79,7 +79,7 @@ function SideBySideCard({
 
   return (
     <div style={{display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 120px minmax(0, 1fr)', gap: '8px', padding: '10px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--background)', alignItems: 'center'}}>
-      <div style={{padding: '10px', borderRadius: '12px', border: leftWins ? '1px solid rgba(34, 197, 94, 0.35)' : '1px solid transparent', background: leftWins ? 'rgba(34, 197, 94, 0.06)' : 'transparent'}}>
+      <div style={{padding: '10px', borderRadius: '12px', border: leftWins ? '1px solid rgba(var(--success-rgb), 0.35)' : '1px solid transparent', background: leftWins ? 'rgba(var(--success-rgb), 0.06)' : 'transparent'}}>
         <div style={{fontSize: '0.72rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>
           {leftCompany.name}
         </div>
@@ -106,7 +106,7 @@ function SideBySideCard({
         ) : null}
       </div>
 
-      <div style={{padding: '10px', borderRadius: '12px', border: rightWins ? '1px solid rgba(34, 197, 94, 0.35)' : '1px solid transparent', background: rightWins ? 'rgba(34, 197, 94, 0.06)' : 'transparent', textAlign: 'right'}}>
+      <div style={{padding: '10px', borderRadius: '12px', border: rightWins ? '1px solid rgba(var(--success-rgb), 0.35)' : '1px solid transparent', background: rightWins ? 'rgba(var(--success-rgb), 0.06)' : 'transparent', textAlign: 'right'}}>
         <div style={{fontSize: '0.72rem', color: 'var(--text-secondary)', textTransform: 'uppercase', fontWeight: 700}}>
           {rightCompany.name}
         </div>
@@ -201,7 +201,7 @@ export default function CompanyPriceComparisonSideBySide({
             color: summary.averageDelta && summary.averageDelta < 0 ? 'rgb(22, 163, 74)' : summary.averageDelta && summary.averageDelta > 0 ? 'rgb(220, 38, 38)' : 'var(--text-primary)',
           },
         ].map((stat) => (
-          <div key={stat.label} style={{padding: '10px', borderRadius: '16px', border: stat.highlight ? '1px solid rgba(34, 197, 94, 0.35)' : '1px solid var(--border)', background: stat.highlight ? 'rgba(34, 197, 94, 0.06)' : 'var(--panel)', transition: 'transform 0.15s ease'}}>
+          <div key={stat.label} style={{padding: '10px', borderRadius: '16px', border: stat.highlight ? '1px solid rgba(var(--success-rgb), 0.35)' : '1px solid var(--border)', background: stat.highlight ? 'rgba(var(--success-rgb), 0.06)' : 'var(--panel)', transition: 'transform 0.15s ease'}}>
             <div style={{fontSize: '0.68rem', color: 'var(--text-secondary)', textTransform: 'uppercase'}}>{stat.label}</div>
             <div style={{fontWeight: 700, fontSize: '1.1rem', color: stat.color}}>{stat.value}</div>
           </div>

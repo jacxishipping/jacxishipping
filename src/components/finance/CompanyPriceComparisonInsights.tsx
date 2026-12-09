@@ -21,7 +21,7 @@ export default function CompanyPriceComparisonInsights({
 
   return (
     <div style={{display: 'grid', gap: '12px', marginBottom: '16px', gridTemplateColumns: '1fr'}}>
-      <div style={{padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)', boxShadow: '0 1px 3px rgba(0,0,0,0.06)'}}>
+      <div style={{padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)', boxShadow: '0 1px 3px rgba(var(--shadow-rgb), 0.06)'}}>
         <div style={{display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px'}}>
           <Trophy className="w-4 h-4" style={{ color: 'var(--accent-gold)' }} />
           <div style={{fontWeight: 700}}>Company Scorecard</div>
@@ -35,10 +35,10 @@ export default function CompanyPriceComparisonInsights({
             const winPercent = Math.round((scorecard.wins / maxWins) * 100);
 
             return (
-              <div key={scorecard.companyId} style={{display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto auto auto', gap: '12px', alignItems: 'center', padding: '10px', borderRadius: '12px', border: isLeader ? '1px solid rgba(34, 197, 94, 0.35)' : '1px solid var(--border)', background: isLeader ? 'rgba(34, 197, 94, 0.06)' : 'var(--background)', transition: 'transform 0.15s ease'}}>
+              <div key={scorecard.companyId} style={{display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) auto auto auto', gap: '12px', alignItems: 'center', padding: '10px', borderRadius: '12px', border: isLeader ? '1px solid rgba(var(--success-rgb), 0.35)' : '1px solid var(--border)', background: isLeader ? 'rgba(var(--success-rgb), 0.06)' : 'var(--background)', transition: 'transform 0.15s ease'}}>
                 <div style={{minWidth: 0}}>
                   <div style={{display: 'flex', alignItems: 'center', gap: '6px'}}>
-                    <div style={{width: 22, height: 22, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.68rem', fontWeight: 700, backgroundColor: isLeader ? 'rgba(34, 197, 94, 0.15)' : 'rgba(var(--text-secondary-rgb), 0.1)', color: isLeader ? 'rgb(22, 163, 74)' : 'var(--text-secondary)'}}>
+                    <div style={{width: 22, height: 22, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.68rem', fontWeight: 700, backgroundColor: isLeader ? 'rgba(var(--success-rgb), 0.15)' : 'rgba(var(--text-secondary-rgb), 0.1)', color: isLeader ? 'rgb(22, 163, 74)' : 'var(--text-secondary)'}}>
                       {index + 1}
                     </div>
                     <div style={{minWidth: 0}}>
@@ -55,7 +55,7 @@ export default function CompanyPriceComparisonInsights({
                   </div>
                   <div style={{marginTop: '6px', height: 4, borderRadius: '7992px', backgroundColor: 'rgba(var(--border-rgb), 0.35)', overflow: 'hidden'}}>
                     <div style={{width: `${winPercent}%`, height: '100%', borderRadius: '7992px', background: isLeader
-                          ? 'linear-gradient(90deg, rgb(22, 163, 74), rgb(34, 197, 94))'
+                          ? 'linear-gradient(90deg, rgb(22, 163, 74), var(--success))'
                           : 'linear-gradient(90deg, rgba(var(--accent-gold-rgb), 0.5), var(--accent-gold))'}} />
                   </div>
                 </div>
@@ -77,7 +77,7 @@ export default function CompanyPriceComparisonInsights({
         </div>
       </div>
 
-      <div style={{padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)', boxShadow: '0 1px 3px rgba(0,0,0,0.06)'}}>
+      <div style={{padding: '12px', borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)', boxShadow: '0 1px 3px rgba(var(--shadow-rgb), 0.06)'}}>
         <div style={{display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px'}}>
           <TrendingUp className="w-4 h-4" style={{ color: 'rgb(220, 38, 38)' }} />
           <div style={{fontWeight: 700}}>Biggest Price Gaps</div>

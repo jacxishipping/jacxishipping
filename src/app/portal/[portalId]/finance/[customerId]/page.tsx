@@ -664,7 +664,7 @@ export default function PortalCustomerFinanceDetailPage() {
                     </div>
                   </div>
 
-                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 14, display: 'grid', gap: 10, backgroundColor: 'rgba(34,197,94,0.06)' }}>
+                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 14, display: 'grid', gap: 10, backgroundColor: 'rgba(var(--success-rgb), 0.06)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <PaymentsOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
                       <p className="text-[0.95rem]" style={{ fontWeight: 700 }}>Record Portal Payment</p>
@@ -730,11 +730,11 @@ export default function PortalCustomerFinanceDetailPage() {
                     <p className="text-[0.76rem]" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Current Portal-Only Balance</p>
                     <p className="text-[1.35rem]" style={{ fontWeight: 800 }}>{formatCurrency(data.portalLedgerSummary.balance)}</p>
                   </div>
-                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12.8, backgroundColor: 'rgba(245,158,11,0.08)', display: 'grid', gap: 5.2 }}>
+                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12.8, backgroundColor: 'rgba(var(--warning-rgb), 0.08)', display: 'grid', gap: 5.2 }}>
                     <p className="text-[0.76rem]" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Activity Debits</p>
                     <p className="text-[1.35rem]" style={{ fontWeight: 800 }}>{formatCurrency(data.activitySummary.debitAmount)}</p>
                   </div>
-                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12.8, backgroundColor: 'rgba(34,197,94,0.08)', display: 'grid', gap: 5.2 }}>
+                  <div style={{ border: '1px solid var(--border)', borderRadius: 20, padding: 12.8, backgroundColor: 'rgba(var(--success-rgb), 0.08)', display: 'grid', gap: 5.2 }}>
                     <p className="text-[0.76rem]" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Activity Credits</p>
                     <p className="text-[1.35rem]" style={{ fontWeight: 800 }}>{formatCurrency(data.activitySummary.creditAmount)}</p>
                   </div>
@@ -784,7 +784,7 @@ export default function PortalCustomerFinanceDetailPage() {
               <p className="text-[1.55rem]" style={{ fontWeight: 800 }}>{data.summary.invoiceCount}</p>
               <HistoryOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
-            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(245,158,11,0.08)', display: 'grid', gap: 6 }}>
+            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--warning-rgb), 0.08)', display: 'grid', gap: 6 }}>
               <p className="text-[0.76rem]" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Overdue Exposure</p>
               <p className="text-[1.55rem]" style={{ fontWeight: 800 }}>{formatCurrency(data.summary.overdueAmount)}</p>
               <WarningAmberOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
@@ -794,7 +794,7 @@ export default function PortalCustomerFinanceDetailPage() {
               <p className="text-[1.55rem]" style={{ fontWeight: 800 }}>{data.portalLedgerSummary.ledgerEntryCount}</p>
               <NoteAddOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
-            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(34,197,94,0.08)', display: 'grid', gap: 6 }}>
+            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--success-rgb), 0.08)', display: 'grid', gap: 6 }}>
               <p className="text-[0.76rem]" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Portal-Only Payments</p>
               <p className="text-[1.55rem]" style={{ fontWeight: 800 }}>{data.portalLedgerSummary.paymentRecordCount}</p>
               <PaymentsOutlinedIcon style={{ color: 'var(--text-secondary)' }} />

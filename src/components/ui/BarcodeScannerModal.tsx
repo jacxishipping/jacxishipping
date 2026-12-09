@@ -288,7 +288,7 @@ export function BarcodeScannerModal({
               ariaLabel="Toggle flashlight"
               icon={<Flashlight className="w-4 h-4" />}
               className="!border !border-[var(--border)]"
-              style={torchOn ? { color: '#eab308', backgroundColor: 'rgba(234, 179, 8, 0.15)' } : { color: 'var(--text-secondary)' }}
+              style={torchOn ? { color: '#eab308', backgroundColor: 'rgba(var(--warning-rgb), 0.15)' } : { color: 'var(--text-secondary)' }}
             />
           )}
 

@@ -96,7 +96,7 @@ export function FloatingActionButton() {
           type="button"
           onClick={() => setOpen(!open)}
           aria-label={open ? 'Close quick actions' : 'Open quick actions'}
-          className="flex h-14 w-14 items-center justify-center rounded-full text-white shadow-[0_4px_12px_rgba(0,0,0,0.2)] transition-all duration-200 hover:scale-105"
+          className="flex h-14 w-14 items-center justify-center rounded-full text-white shadow-[0_4px_12px_rgba(var(--shadow-rgb), 0.2)] transition-all duration-200 hover:scale-105"
           style={{ backgroundColor: open ? 'var(--error)' : 'var(--accent-gold)' }}
         >
           {open ? (

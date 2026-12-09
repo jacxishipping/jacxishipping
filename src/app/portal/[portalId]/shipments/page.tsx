@@ -289,7 +289,7 @@ export default function PortalShipmentsPage() {
             className="text-xs"
             role="status"
             aria-label={readiness.label}
-            style={{ paddingLeft: 9.6, paddingRight: 9.6, paddingTop: 3.6, paddingBottom: 3.6, borderRadius: 7992, display: 'inline-flex', alignItems: 'center', backgroundColor: readiness.tone === 'ready' ? 'rgba(34,197,94,0.12)' : 'rgba(245,158,11,0.14)', color: readiness.tone === 'ready' ? 'var(--success)' : 'var(--warning)', fontWeight: 700 }}
+            style={{ paddingLeft: 9.6, paddingRight: 9.6, paddingTop: 3.6, paddingBottom: 3.6, borderRadius: 7992, display: 'inline-flex', alignItems: 'center', backgroundColor: readiness.tone === 'ready' ? 'rgba(var(--success-rgb), 0.12)' : 'rgba(var(--warning-rgb), 0.14)', color: readiness.tone === 'ready' ? 'var(--success)' : 'var(--warning)', fontWeight: 700 }}
           >
             {readiness.label}
           </span>
@@ -302,7 +302,7 @@ export default function PortalShipmentsPage() {
       render: (_, row) => {
         const noteSource = getAssignmentNoteSource(row);
         return (
-          <div className="text-xs" style={{ paddingLeft: 9.6, paddingRight: 9.6, paddingTop: 3.6, paddingBottom: 3.6, borderRadius: 7992, display: 'inline-flex', alignItems: 'center', backgroundColor: noteSource.tone === 'manual' ? 'rgba(var(--portal-accent-rgb),0.12)' : noteSource.tone === 'default' ? 'rgba(59,130,246,0.12)' : 'rgba(var(--text-primary-rgb),0.08)', color: noteSource.tone === 'manual' ? 'var(--portal-accent)' : noteSource.tone === 'default' ? 'var(--info)' : 'var(--text-secondary)', fontWeight: 700 }}>
+          <div className="text-xs" style={{ paddingLeft: 9.6, paddingRight: 9.6, paddingTop: 3.6, paddingBottom: 3.6, borderRadius: 7992, display: 'inline-flex', alignItems: 'center', backgroundColor: noteSource.tone === 'manual' ? 'rgba(var(--portal-accent-rgb),0.12)' : noteSource.tone === 'default' ? 'rgba(var(--info-rgb), 0.12)' : 'rgba(var(--text-primary-rgb),0.08)', color: noteSource.tone === 'manual' ? 'var(--portal-accent)' : noteSource.tone === 'default' ? 'var(--info)' : 'var(--text-secondary)', fontWeight: 700 }}>
             {noteSource.label}
           </div>
         );
@@ -423,12 +423,12 @@ export default function PortalShipmentsPage() {
               <p className="text-[1.55rem]" style={{ fontWeight: 800 }}>{unlinkedCount}</p>
               <PersonOutlineOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
-            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(245,158,11,0.08)', display: 'grid', gap: 6 }}>
+            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--warning-rgb), 0.08)', display: 'grid', gap: 6 }}>
               <p className="text-[0.76rem]" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Active Statuses</p>
               <p className="text-[1.55rem]" style={{ fontWeight: 800 }}>{uniqueStatuses}</p>
               <Inventory2OutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
-            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(34,197,94,0.08)', display: 'grid', gap: 6 }}>
+            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--success-rgb), 0.08)', display: 'grid', gap: 6 }}>
               <p className="text-[0.76rem]" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Ready Now</p>
               <p className="text-[1.55rem]" style={{ fontWeight: 800 }}>{readyCount}</p>
               <CheckCircleOutlineOutlinedIcon style={{ color: 'var(--text-secondary)' }} />

@@ -1865,7 +1865,7 @@ function ShipmentDetailPageContent() {
         {/* Mobile Floating Sticky Action Bar */}
         <div
           className="block sm:hidden fixed bottom-[calc(68px+env(safe-area-inset-bottom,0px))] left-3 right-3 z-40 p-2 rounded-2xl border border-[rgba(var(--accent-gold-rgb),0.3)] bg-[rgba(var(--panel-rgb),0.92)] backdrop-blur-xl shadow-lg"
-          style={{ boxShadow: '0 8px 32px rgba(0,0,0,0.2)' }}
+          style={{ boxShadow: '0 8px 32px rgba(var(--shadow-rgb), 0.2)' }}
         >
           <div className="flex items-center justify-between gap-2">
             <Button

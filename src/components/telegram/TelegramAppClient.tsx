@@ -185,14 +185,14 @@ export function TelegramAppClient() {
       >
         <div className="mx-auto w-full max-w-[444px]">
           <div
-            className="rounded-[32px] border border-[rgba(212,175,55,0.2)] bg-[rgba(18,24,38,0.95)] p-6 text-center shadow-[0_20px_40px_rgba(0,0,0,0.6)] sm:p-8"
+            className="rounded-[32px] border border-[rgba(var(--accent-gold-rgb), 0.2)] bg-[rgba(18,24,38,0.95)] p-6 text-center shadow-[0_20px_40px_rgba(var(--shadow-rgb), 0.6)] sm:p-8"
             style={{ backdropFilter: 'blur(20px)' }}
           >
             {/* Logo — the mark's dark-navy wordmark is illegible directly on the
                 dark card, so it sits on a light chip (same treatment as the
                 sign-in / code-login cards). */}
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 24 }}>
-              <div style={{ backgroundColor: '#ffffff', borderRadius: 20, padding: 10, lineHeight: 0, boxShadow: '0 10px 24px rgba(0,0,0,0.35)' }}>
+              <div style={{ backgroundColor: '#ffffff', borderRadius: 20, padding: 10, lineHeight: 0, boxShadow: '0 10px 24px rgba(var(--shadow-rgb), 0.35)' }}>
                 <SiteMark size={76} priority />
               </div>
             </div>
@@ -226,7 +226,7 @@ export function TelegramAppClient() {
                 {errorMessage && (
                   <div
                     role="alert"
-                    className="mb-5 flex items-start gap-2 rounded-lg border border-[rgba(239,68,68,0.3)] bg-[rgba(239,68,68,0.15)] p-3 text-left text-[0.85rem] text-[#fca5a5]"
+                    className="mb-5 flex items-start gap-2 rounded-lg border border-[rgba(var(--error-rgb), 0.3)] bg-[rgba(var(--error-rgb), 0.15)] p-3 text-left text-[0.85rem] text-[#fca5a5]"
                   >
                     <CircleAlert size={20} className="mt-0.5 shrink-0" />
                     <span>{errorMessage}</span>
@@ -236,7 +236,7 @@ export function TelegramAppClient() {
                 {successMessage && (
                   <div
                     role="alert"
-                    className="mb-5 flex items-start gap-2 rounded-lg border border-[rgba(34,197,94,0.3)] bg-[rgba(34,197,94,0.15)] p-3 text-left text-[0.85rem] text-[#86efac]"
+                    className="mb-5 flex items-start gap-2 rounded-lg border border-[rgba(var(--success-rgb), 0.3)] bg-[rgba(var(--success-rgb), 0.15)] p-3 text-left text-[0.85rem] text-[#86efac]"
                   >
                     <CheckCircle size={20} className="mt-0.5 shrink-0" />
                     <span>{successMessage}</span>
@@ -255,7 +255,7 @@ export function TelegramAppClient() {
                       disabled={isSubmittingCode || !!successMessage}
                       autoComplete="off"
                       autoFocus
-                      className="w-full rounded-[24px] border border-[rgba(212,175,55,0.3)] bg-[rgba(15,23,42,0.8)] py-3 pl-10 pr-4 text-center text-[1.1rem] font-bold uppercase text-white outline-none transition-colors placeholder:text-[var(--text-secondary)] hover:border-[rgba(212,175,55,0.6)] focus:border-2 focus:border-[#D4AF37] focus:ring-2 focus:ring-[rgba(212,175,55,0.2)] disabled:opacity-60"
+                      className="w-full rounded-[24px] border border-[rgba(var(--accent-gold-rgb), 0.3)] bg-[rgba(15,23,42,0.8)] py-3 pl-10 pr-4 text-center text-[1.1rem] font-bold uppercase text-white outline-none transition-colors placeholder:text-[var(--text-secondary)] hover:border-[rgba(var(--accent-gold-rgb), 0.6)] focus:border-2 focus:border-[#D4AF37] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb), 0.2)] disabled:opacity-60"
                       style={{ letterSpacing: '3px' }}
                     />
                   </div>
@@ -264,7 +264,7 @@ export function TelegramAppClient() {
                 <button
                   type="submit"
                   disabled={isSubmittingCode || accessCode.trim().length !== 8 || !!successMessage}
-                  className="flex w-full items-center justify-center gap-2 rounded-[24px] py-3 text-[0.95rem] font-bold text-[#0a0d14] shadow-[0_4px_14px_rgba(212,175,55,0.25)] transition-all hover:brightness-110 disabled:bg-[rgba(212,175,55,0.2)] disabled:text-[rgba(255,255,255,0.3)] disabled:shadow-none"
+                  className="flex w-full items-center justify-center gap-2 rounded-[24px] py-3 text-[0.95rem] font-bold text-[#0a0d14] shadow-[0_4px_14px_rgba(var(--accent-gold-rgb), 0.25)] transition-all hover:brightness-110 disabled:bg-[rgba(var(--accent-gold-rgb), 0.2)] disabled:text-[rgba(255,255,255,0.3)] disabled:shadow-none"
                   style={{ background: 'linear-gradient(135deg, #D4AF37 0%, #B8960C 100%)' }}
                 >
                   {isSubmittingCode ? (
@@ -334,7 +334,7 @@ export function TelegramAppClient() {
                   <button
                     type="button"
                     onClick={() => router.push('/auth/signin')}
-                    className="flex w-full items-center justify-center gap-2 rounded-[24px] border border-[rgba(212,175,55,0.4)] py-3 font-semibold text-[#D4AF37] transition-colors hover:border-[#D4AF37] hover:bg-[rgba(212,175,55,0.08)]"
+                    className="flex w-full items-center justify-center gap-2 rounded-[24px] border border-[rgba(var(--accent-gold-rgb), 0.4)] py-3 font-semibold text-[#D4AF37] transition-colors hover:border-[#D4AF37] hover:bg-[rgba(var(--accent-gold-rgb), 0.08)]"
                   >
                     Standard Portal Login
                   </button>

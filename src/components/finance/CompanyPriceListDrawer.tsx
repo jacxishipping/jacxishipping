@@ -330,9 +330,9 @@ export default function CompanyPriceListDrawer({
       description={`View shipping rates, auction lanes, and rate schedules for ${companyName}`}
       badge={
         hasPriceList ? (
-          <span style={{fontWeight: 700, fontSize: '0.75rem', backgroundColor: 'rgba(34, 197, 94, 0.1)', color: '#15803d', border: '1px solid rgba(34, 197, 94, 0.3)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{<CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}{currentVersion?.isActive ? 'Active Version' : currentVersion?.name || 'Rate Sheet'}</span>
+          <span style={{fontWeight: 700, fontSize: '0.75rem', backgroundColor: 'rgba(var(--success-rgb), 0.1)', color: '#15803d', border: '1px solid rgba(var(--success-rgb), 0.3)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{<CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />}{currentVersion?.isActive ? 'Active Version' : currentVersion?.name || 'Rate Sheet'}</span>
         ) : (
-          <span style={{fontWeight: 700, fontSize: '0.75rem', backgroundColor: 'rgba(234, 179, 8, 0.1)', color: 'var(--warning)', border: '1px solid rgba(234, 179, 8, 0.3)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{<AlertTriangle className="w-3.5 h-3.5 text-amber-500" />}"No Active Price List"</span>
+          <span style={{fontWeight: 700, fontSize: '0.75rem', backgroundColor: 'rgba(var(--warning-rgb), 0.1)', color: 'var(--warning)', border: '1px solid rgba(var(--warning-rgb), 0.3)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{<AlertTriangle className="w-3.5 h-3.5 text-amber-500" />}&quot;No Active Price List&quot;</span>
         )
       }
       actions={
@@ -480,9 +480,9 @@ export default function CompanyPriceListDrawer({
             {/* Dual-Leg Corridors Status Bar */}
             <div style={{display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px'}}>
               {/* Leg 1: Ocean Freight */}
-              <div style={{padding: '12px', borderRadius: '16px', border: activeOceanList ? '1px solid rgba(59, 130, 246, 0.4)' : '1px dashed var(--border)', background: activeOceanList ? 'rgba(59, 130, 246, 0.06)' : 'var(--panel)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px'}}>
+              <div style={{padding: '12px', borderRadius: '16px', border: activeOceanList ? '1px solid rgba(var(--info-rgb), 0.4)' : '1px dashed var(--border)', background: activeOceanList ? 'rgba(var(--info-rgb), 0.06)' : 'var(--panel)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px'}}>
                 <div style={{display: 'flex', alignItems: 'center', gap: '10px'}}>
-                  <div style={{width: 32, height: 32, borderRadius: '12px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: activeOceanList ? 'rgba(59, 130, 246, 0.18)' : 'var(--background)', color: activeOceanList ? '#2563eb' : 'var(--text-secondary)'}}>
+                  <div style={{width: 32, height: 32, borderRadius: '12px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: activeOceanList ? 'rgba(var(--info-rgb), 0.18)' : 'var(--background)', color: activeOceanList ? '#2563eb' : 'var(--text-secondary)'}}>
                     <Ship className="w-4 h-4" />
                   </div>
                   <div>
@@ -498,14 +498,14 @@ export default function CompanyPriceListDrawer({
                   </div>
                 </div>
                 {activeOceanList && (
-                  <span style={{fontWeight: 800, height: 20, fontSize: '0.7rem', backgroundColor: 'rgba(59, 130, 246, 0.15)', color: '#1d4ed8'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">"Active"</span>
+                  <span style={{fontWeight: 800, height: 20, fontSize: '0.7rem', backgroundColor: 'rgba(var(--info-rgb), 0.15)', color: '#1d4ed8'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">&quot;Active&quot;</span>
                 )}
               </div>
 
               {/* Leg 2: Overland Transit */}
-              <div style={{padding: '12px', borderRadius: '16px', border: (activeTransitList || transitData) ? '1px solid rgba(16, 185, 129, 0.4)' : '1px dashed var(--border)', background: (activeTransitList || transitData) ? 'rgba(16, 185, 129, 0.06)' : 'var(--panel)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px'}}>
+              <div style={{padding: '12px', borderRadius: '16px', border: (activeTransitList || transitData) ? '1px solid rgba(var(--success-rgb), 0.4)' : '1px dashed var(--border)', background: (activeTransitList || transitData) ? 'rgba(var(--success-rgb), 0.06)' : 'var(--panel)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px'}}>
                 <div style={{display: 'flex', alignItems: 'center', gap: '10px'}}>
-                  <div style={{width: 32, height: 32, borderRadius: '12px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: (activeTransitList || transitData) ? 'rgba(16, 185, 129, 0.18)' : 'var(--background)', color: (activeTransitList || transitData) ? '#059669' : 'var(--text-secondary)'}}>
+                  <div style={{width: 32, height: 32, borderRadius: '12px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: (activeTransitList || transitData) ? 'rgba(var(--success-rgb), 0.18)' : 'var(--background)', color: (activeTransitList || transitData) ? '#059669' : 'var(--text-secondary)'}}>
                     <Truck className="w-4 h-4" />
                   </div>
                   <div>
@@ -521,7 +521,7 @@ export default function CompanyPriceListDrawer({
                   </div>
                 </div>
                 {(activeTransitList || transitData) && (
-                  <span style={{fontWeight: 800, height: 20, fontSize: '0.7rem', backgroundColor: 'rgba(16, 185, 129, 0.15)', color: '#047857'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">"Active"</span>
+                  <span style={{fontWeight: 800, height: 20, fontSize: '0.7rem', backgroundColor: 'rgba(var(--success-rgb), 0.15)', color: '#047857'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">&quot;Active&quot;</span>
                 )}
               </div>
             </div>
@@ -683,9 +683,9 @@ export default function CompanyPriceListDrawer({
             {resolvedActiveTab === 'transit' && transitData && (
               <div style={{display: 'grid', gap: '16px'}}>
                 {/* Route Header */}
-                <div style={{padding: '16px', borderRadius: '16px', border: '1px solid rgba(16, 185, 129, 0.3)', background: 'linear-gradient(145deg, rgba(16, 185, 129, 0.08), rgba(16, 185, 129, 0.02))', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap'}}>
+                <div style={{padding: '16px', borderRadius: '16px', border: '1px solid rgba(var(--success-rgb), 0.3)', background: 'linear-gradient(145deg, rgba(var(--success-rgb), 0.08), rgba(var(--success-rgb), 0.02))', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap'}}>
                   <div style={{display: 'flex', alignItems: 'center', gap: '12px'}}>
-                    <div style={{width: 40, height: 40, borderRadius: '16px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(16, 185, 129, 0.18)', color: '#059669'}}>
+                    <div style={{width: 40, height: 40, borderRadius: '16px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(var(--success-rgb), 0.18)', color: '#059669'}}>
                       <Navigation className="w-5 h-5" />
                     </div>
                     <div>
@@ -701,7 +701,7 @@ export default function CompanyPriceListDrawer({
                     </div>
                   </div>
                   <div style={{display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap'}}>
-                    <span style={{fontWeight: 800, fontSize: '0.75rem', backgroundColor: 'rgba(16, 185, 129, 0.15)', color: '#047857', border: '1px solid rgba(16, 185, 129, 0.3)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-xs px-2.5 py-1 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{<ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />}"Customs Clearance Included"</span>
+                    <span style={{fontWeight: 800, fontSize: '0.75rem', backgroundColor: 'rgba(var(--success-rgb), 0.15)', color: '#047857', border: '1px solid rgba(var(--success-rgb), 0.3)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-xs px-2.5 py-1 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{<ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />}&quot;Customs Clearance Included&quot;</span>
                     <Button
                       variant="outline"
                       size="sm"
@@ -726,7 +726,7 @@ export default function CompanyPriceListDrawer({
                           SEDAN / SALOON
                         </div>
                       </div>
-                      <span style={{fontWeight: 700, height: 22, fontSize: '0.7rem'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">"Standard"</span>
+                      <span style={{fontWeight: 700, height: 22, fontSize: '0.7rem'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">&quot;Standard&quot;</span>
                     </div>
                     <div style={{marginTop: '4px', marginBottom: '4px'}}>
                       <div style={{fontSize: '2rem', fontWeight: 850, color: 'var(--text-primary)', lineHeight: 1}}>
@@ -753,7 +753,7 @@ export default function CompanyPriceListDrawer({
                           SUV / 4X4 / TRUCK
                         </div>
                       </div>
-                      <span style={{fontWeight: 700, height: 22, fontSize: '0.7rem', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.15)', color: 'var(--accent-gold)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">"Heavy / Large"</span>
+                      <span style={{fontWeight: 700, height: 22, fontSize: '0.7rem', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.15)', color: 'var(--accent-gold)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">&quot;Heavy / Large&quot;</span>
                     </div>
                     <div style={{marginTop: '4px', marginBottom: '4px'}}>
                       <div style={{fontSize: '2rem', fontWeight: 850, color: 'var(--accent-gold)', lineHeight: 1}}>
@@ -845,7 +845,7 @@ export default function CompanyPriceListDrawer({
                                 <div style={{display: 'flex', alignItems: 'center', gap: '8px'}}>
                                   <span>{row.branch || '-'}</span>
                                   {isHighlighted && (
-                                    <span style={{height: 18, fontSize: '0.65rem', fontWeight: 800, backgroundColor: 'rgba(34, 197, 94, 0.15)', color: '#15803d', border: '1px solid rgba(34, 197, 94, 0.3)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">"Exact Match"</span>
+                                    <span style={{height: 18, fontSize: '0.65rem', fontWeight: 800, backgroundColor: 'rgba(var(--success-rgb), 0.15)', color: '#15803d', border: '1px solid rgba(var(--success-rgb), 0.3)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">&quot;Exact Match&quot;</span>
                                   )}
                                 </div>
                               </td>

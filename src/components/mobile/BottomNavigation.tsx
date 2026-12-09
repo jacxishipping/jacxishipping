@@ -81,7 +81,7 @@ export function BottomNavigation({
         WebkitBackdropFilter: 'blur(20px)',
         background: 'rgba(var(--panel-rgb), 0.94)',
         borderTop: '1px solid rgba(var(--accent-gold-rgb), 0.25)',
-        boxShadow: '0 -4px 20px rgba(0, 0, 0, 0.08)',
+        boxShadow: '0 -4px 20px rgba(var(--shadow-rgb), 0.08)',
       }}
       aria-label="Mobile navigation"
     >

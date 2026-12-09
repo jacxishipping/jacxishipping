@@ -274,7 +274,7 @@ export default function AddInvoiceModal({
 										<span className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{`Extraction: ${invoiceSource.extractionMethod}`}</span>
 									)}
 									{invoiceSource.ocrAttempted && (
-										<span className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[rgba(var(--warning-rgb),0.4)] bg-[rgba(var(--warning-rgb),0.12)] text-[var(--warning-dark)]">"OCR attempted"</span>
+										<span className="inline-flex items-center gap-1 rounded-full font-medium text-[0.7rem] px-2 py-0.5 border border-[rgba(var(--warning-rgb),0.4)] bg-[rgba(var(--warning-rgb),0.12)] text-[var(--warning-dark)]">&quot;OCR attempted&quot;</span>
 									)}
 								</div>
 								<p style={{fontSize: '0.8125rem', color: 'var(--text-secondary)'}}>
@@ -284,8 +284,8 @@ export default function AddInvoiceModal({
 									{invoiceSource.extractedTextPreview}
 								</p>
 								{invoiceSource.failureReason && (
-									<div style={{display: 'flex', alignItems: 'flex-start', gap: '8px', padding: '8px', borderRadius: '8px', backgroundColor: 'rgba(245, 158, 11, 0.08)', border: '1px solid rgba(245, 158, 11, 0.35)'}}>
-										<AlertTriangle className="w-4 h-4" style={{ color: 'rgb(180, 83, 9)', marginTop: 2 }} />
+									<div style={{display: 'flex', alignItems: 'flex-start', gap: '8px', padding: '8px', borderRadius: '8px', backgroundColor: 'rgba(var(--warning-rgb), 0.08)', border: '1px solid rgba(var(--warning-rgb), 0.35)'}}>
+										<AlertTriangle className="w-4 h-4" style={{ color: 'var(--warning-dark)', marginTop: 2 }} />
 										<p style={{fontSize: '0.78rem', color: 'rgb(146, 64, 14)'}}>
 											{invoiceSource.failureReason}
 										</p>

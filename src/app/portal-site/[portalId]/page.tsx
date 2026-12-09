@@ -124,7 +124,7 @@ export default async function PortalPublicLandingPage(
                 <div style={{ paddingLeft: 11.2, paddingRight: 11.2, paddingTop: 5.6, paddingBottom: 5.6, borderRadius: 7992, backgroundColor: `rgba(${brand.accentRgb},0.12)`, color: brand.accentColor, fontSize: '0.76rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
                   Branded Customer Portal
                 </div>
-                <div style={{ paddingLeft: 11.2, paddingRight: 11.2, paddingTop: 5.6, paddingBottom: 5.6, borderRadius: 7992, backgroundColor: portal.isActive ? 'rgba(34,197,94,0.14)' : 'rgba(245,158,11,0.16)', color: portal.isActive ? '#166534' : '#92400e', fontSize: '0.76rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                <div style={{ paddingLeft: 11.2, paddingRight: 11.2, paddingTop: 5.6, paddingBottom: 5.6, borderRadius: 7992, backgroundColor: portal.isActive ? 'rgba(var(--success-rgb), 0.14)' : 'rgba(var(--warning-rgb), 0.16)', color: portal.isActive ? '#166534' : '#92400e', fontSize: '0.76rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
                   {portal.isActive ? 'Portal Active' : 'Portal Preview'}
                 </div>
               </div>

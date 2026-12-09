@@ -73,7 +73,7 @@ function PortalSwitch({ checked, disabled, onChange, label }: {
           style={{
             position: 'absolute', top: 3, left: checked ? 19 : 3, width: 18, height: 18,
             borderRadius: '50%', backgroundColor: '#fff',
-            boxShadow: '0 1px 3px rgba(0,0,0,0.3)', transition: 'left 0.2s ease',
+            boxShadow: '0 1px 3px rgba(var(--shadow-rgb), 0.3)', transition: 'left 0.2s ease',
           }}
         />
       </span>
@@ -262,7 +262,7 @@ export default function PortalSettingsPageContent() {
                   </div>
                 </div>
 
-                <div style={{ padding: 14, borderRadius: 20, backgroundColor: 'rgba(34,197,94,0.08)', display: 'grid', gap: 8 }}>
+                <div style={{ padding: 14, borderRadius: 20, backgroundColor: 'rgba(var(--success-rgb), 0.08)', display: 'grid', gap: 8 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <CheckCircleOutlineOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
                     <p className="text-[0.92rem]" style={{ fontWeight: 700 }}>Ready-State Rule</p>

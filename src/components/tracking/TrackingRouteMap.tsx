@@ -274,7 +274,7 @@ export default function TrackingRouteMap({
             })}
           </svg>
           {/* Subtle Vignette edge blending */}
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_60%,rgba(0,0,0,0.06)_100%)] pointer-events-none" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_60%,rgba(var(--shadow-rgb), 0.06)_100%)] pointer-events-none" />
         </div>
       )}
     </div>

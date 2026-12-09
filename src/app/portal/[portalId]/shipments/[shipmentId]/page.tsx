@@ -418,7 +418,7 @@ export default function PortalShipmentDetailPage() {
                   <div style={{ display: 'grid', gap: 6, paddingTop: 6 }}>
                     <p className="text-[0.76rem] uppercase tracking-[0.12em]" style={{ color: 'var(--text-secondary)' }}>Recent Portal Payments</p>
                     {data.portalFinance.recentPayments.slice(0, 3).map((payment) => (
-                      <div key={payment.id} style={{ border: '1px solid var(--border)', borderRadius: 16, padding: 10, backgroundColor: 'rgba(34,197,94,0.05)' }}>
+                      <div key={payment.id} style={{ border: '1px solid var(--border)', borderRadius: 16, padding: 10, backgroundColor: 'rgba(var(--success-rgb), 0.05)' }}>
                         <p style={{ fontWeight: 700 }}>{formatCurrency(payment.amount)}</p>
                         <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>{new Date(payment.paymentDate).toLocaleDateString()} • {payment.paymentMethod}</p>
                         {payment.reference ? <p className="text-[0.82rem]" style={{ color: 'var(--text-secondary)' }}>Ref: {payment.reference}</p> : null}

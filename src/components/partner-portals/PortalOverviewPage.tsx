@@ -103,7 +103,7 @@ function MetricCard({
     brand: 'linear-gradient(135deg, rgba(var(--portal-accent-rgb),0.16), rgba(var(--portal-accent-rgb),0.06))',
     accent: 'linear-gradient(135deg, rgba(var(--accent-gold-rgb),0.16), rgba(var(--accent-gold-rgb),0.06))',
     neutral: 'linear-gradient(135deg, rgba(15,23,42,0.08), rgba(15,23,42,0.03))',
-    warm: 'linear-gradient(135deg, rgba(245,158,11,0.18), rgba(245,158,11,0.06))',
+    warm: 'linear-gradient(135deg, rgba(var(--warning-rgb), 0.18), rgba(var(--warning-rgb), 0.06))',
   } as const;
 
   return (
@@ -339,7 +339,7 @@ export default function PortalOverviewPage() {
               ].map((item) => (
                 <div
                   key={item.step}
-                  style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 10, borderRadius: 16, border: '1px solid var(--border)', backgroundColor: item.done ? 'rgba(34,197,94,0.06)' : 'transparent' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 10, borderRadius: 16, border: '1px solid var(--border)', backgroundColor: item.done ? 'rgba(var(--success-rgb), 0.06)' : 'transparent' }}
                 >
                   <div
                     aria-hidden

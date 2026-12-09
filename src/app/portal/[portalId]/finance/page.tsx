@@ -356,7 +356,7 @@ export default function PortalFinancePage() {
               <p className="text-2xl" style={{ fontWeight: 800 }}>{data.summary.invoiceCount}</p>
               <ReceiptLongOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
-            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(245,158,11,0.08)', display: 'grid', gap: 6 }}>
+            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--warning-rgb), 0.08)', display: 'grid', gap: 6 }}>
               <p className="text-xs" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Overdue Exposure</p>
               <p className="text-2xl" style={{ fontWeight: 800 }}>{formatCurrency(data.summary.overdueAmount)}</p>
               <WarningAmberOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
@@ -366,17 +366,17 @@ export default function PortalFinancePage() {
               <p className="text-2xl" style={{ fontWeight: 800 }}>{formatCurrency(data.summary.portalBalance)}</p>
               <AccountBalanceWalletOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
-            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(245,158,11,0.12)', display: 'grid', gap: 6 }}>
+            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--warning-rgb), 0.12)', display: 'grid', gap: 6 }}>
               <p className="text-xs" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Portal-Only Debits</p>
               <p className="text-2xl" style={{ fontWeight: 800 }}>{formatCurrency(data.summary.portalDebitAmount)}</p>
               <ReceiptLongOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
-            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(34,197,94,0.12)', display: 'grid', gap: 6 }}>
+            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--success-rgb), 0.12)', display: 'grid', gap: 6 }}>
               <p className="text-xs" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Portal-Only Credits</p>
               <p className="text-2xl" style={{ fontWeight: 800 }}>{formatCurrency(data.summary.portalCreditAmount)}</p>
               <PaidOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
             </div>
-            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(34,197,94,0.08)', display: 'grid', gap: 6 }}>
+            <div style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: 'rgba(var(--success-rgb), 0.08)', display: 'grid', gap: 6 }}>
               <p className="text-xs" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Portal-Only Payments</p>
               <p className="text-2xl" style={{ fontWeight: 800 }}>{data.summary.portalPaymentRecordCount}</p>
               <PaidOutlinedIcon style={{ color: 'var(--text-secondary)' }} />
@@ -388,9 +388,9 @@ export default function PortalFinancePage() {
               {[
                 { label: 'Current', bucket: data.aging.current, tone: 'rgba(var(--portal-accent-rgb),0.08)' },
                 { label: '1-30 Days', bucket: data.aging.days1to30, tone: 'rgba(var(--accent-gold-rgb),0.08)' },
-                { label: '31-60 Days', bucket: data.aging.days31to60, tone: 'rgba(245,158,11,0.08)' },
-                { label: '61-90 Days', bucket: data.aging.days61to90, tone: 'rgba(249,115,22,0.08)' },
-                { label: '90+ Days', bucket: data.aging.days90plus, tone: 'rgba(239,68,68,0.08)' },
+                { label: '31-60 Days', bucket: data.aging.days31to60, tone: 'rgba(var(--warning-rgb), 0.08)' },
+                { label: '61-90 Days', bucket: data.aging.days61to90, tone: 'rgba(var(--warning-rgb), 0.08)' },
+                { label: '90+ Days', bucket: data.aging.days90plus, tone: 'rgba(var(--error-rgb), 0.08)' },
               ].map(({ label, bucket, tone }) => (
                 <div key={label} style={{ border: '1px solid var(--border)', borderRadius: 24, padding: 16, backgroundColor: tone, display: 'grid', gap: 5.2 }}>
                   <p className="text-xs" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-secondary)' }}>{label}</p>

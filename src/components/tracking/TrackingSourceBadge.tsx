@@ -38,9 +38,9 @@ export function parseTrackingSource(source?: string | null): {
       label: 'Supabase API',
       fullLabel: 'Supabase ContainerTracking API',
       icon: <Zap className="w-3 h-3 text-emerald-500 shrink-0" />,
-      bg: 'rgba(16, 185, 129, 0.1)',
+      bg: 'rgba(var(--success-rgb), 0.1)',
       color: '#10B981',
-      border: 'rgba(16, 185, 129, 0.25)',
+      border: 'rgba(var(--success-rgb), 0.25)',
       description: 'Tracked live by Supabase ContainerTracking Engine',
     };
   }
@@ -51,9 +51,9 @@ export function parseTrackingSource(source?: string | null): {
       label: 'Turkon API',
       fullLabel: 'Turkon Line Online API',
       icon: <Ship className="w-3 h-3 text-sky-500 shrink-0" />,
-      bg: 'rgba(14, 165, 233, 0.1)',
+      bg: 'rgba(var(--info-rgb), 0.1)',
       color: '#0EA5E9',
-      border: 'rgba(14, 165, 233, 0.25)',
+      border: 'rgba(var(--info-rgb), 0.25)',
       description: 'Tracked live by Turkon Online Direct REST Service',
     };
   }
@@ -91,9 +91,9 @@ export function parseTrackingSource(source?: string | null): {
       label: `Carrier API (${carrierName})`,
       fullLabel: `Direct Shipping Line API: ${carrierName}`,
       icon: <Anchor className="w-3 h-3 text-amber-500 shrink-0" />,
-      bg: 'rgba(245, 158, 11, 0.1)',
+      bg: 'rgba(var(--warning-rgb), 0.1)',
       color: '#F59E0B',
-      border: 'rgba(245, 158, 11, 0.25)',
+      border: 'rgba(var(--warning-rgb), 0.25)',
       description: `Tracked by Direct Ocean Shipping Line (${carrierName})`,
     };
   }
@@ -104,9 +104,9 @@ export function parseTrackingSource(source?: string | null): {
       label: 'Webhook',
       fullLabel: 'Real-time Carrier Webhook',
       icon: <Plug className="w-3 h-3 text-indigo-500 shrink-0" />,
-      bg: 'rgba(99, 102, 241, 0.1)',
+      bg: 'rgba(var(--info-rgb), 0.1)',
       color: '#6366F1',
-      border: 'rgba(99, 102, 241, 0.25)',
+      border: 'rgba(var(--info-rgb), 0.25)',
       description: 'Pushed via Automated Carrier Webhook',
     };
   }
@@ -130,9 +130,9 @@ export function parseTrackingSource(source?: string | null): {
       label: 'Tracking API',
       fullLabel: 'Carrier Tracking API',
       icon: <Radio className="w-3 h-3 text-cyan-500 shrink-0" />,
-      bg: 'rgba(6, 182, 212, 0.1)',
+      bg: 'rgba(var(--info-rgb), 0.1)',
       color: '#06B6D4',
-      border: 'rgba(6, 182, 212, 0.25)',
+      border: 'rgba(var(--info-rgb), 0.25)',
       description: 'Tracked by Integrated Tracking API',
     };
   }

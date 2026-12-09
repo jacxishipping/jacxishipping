@@ -181,8 +181,8 @@ export function NotificationCenter() {
     if (notification.origin === "system") {
       return {
         color: "#1D4ED8",
-        backgroundColor: "rgba(29, 78, 216, 0.10)",
-        borderColor: "rgba(29, 78, 216, 0.18)",
+        backgroundColor: "rgba(var(--info-dark), 0.10)",
+        borderColor: "rgba(var(--info-dark), 0.18)",
       };
     }
 
