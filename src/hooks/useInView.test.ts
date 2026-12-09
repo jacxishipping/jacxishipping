@@ -53,8 +53,15 @@ describe('useInView Hook', () => {
       effectCleanup = cb() ?? undefined;
     });
 
-    const ref = { current: { tagName: 'DIV' } }; // Mock element
-    const useRef = mock.fn(() => ref);
+    const ref = { current: { tagName: 'DIV' } as { tagName: string } | null }; // Mock element
+    let refIndex = 0;
+    // Each useRef call must get its own ref object: the hook keeps a second ref
+    // for the `once` option, and sharing one object would clobber ref.current.
+    const useRef = mock.fn((initial?: unknown) => {
+      const next = refIndex === 0 ? ref : { current: initial ?? null };
+      refIndex += 1;
+      return next;
+    });
 
     const hooks = { useState, useEffect, useRef } as unknown as HookHarnessHooks;
 
@@ -91,8 +98,8 @@ describe('useInView Hook', () => {
   it('should start observing on mount', () => {
     const { useEffect, ref } = useHookHarness();
 
-    // useEffect should be called
-    assert.strictEqual(useEffect.mock.calls.length, 1);
+    // useEffect is called twice: once to sync the `once` ref, once for the observer.
+    assert.strictEqual(useEffect.mock.calls.length, 2);
 
     // Observer should be instantiated (implied by setup) and observe called
     assert.ok(mockObserverInstance);
