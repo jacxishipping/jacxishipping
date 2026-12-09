@@ -83,7 +83,7 @@ function Field({ label, children, className }: { label: string; children: React.
 }
 
 const iconButtonClass =
-	'inline-flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[rgba(var(--text-primary-rgb),0.06)] hover:text-[var(--text-primary)]';
+	'inline-flex h-8 w-8 min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[var(--text-secondary)] hover:bg-[rgba(var(--text-primary-rgb),0.06)] hover:text-[var(--text-primary)] sm:min-h-0 sm:min-w-0';
 
 export default function ShipmentRow({
 	id,

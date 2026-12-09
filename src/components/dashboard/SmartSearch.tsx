@@ -187,20 +187,20 @@ export default function SmartSearch({
                       <span role="status" aria-label="Loading" style={{width: 20, height: 20, borderTopColor: 'var(--accent-gold)', color: 'var(--accent-gold-text)'}} className="inline-block h-5 w-5 animate-spin rounded-full border-2 border-[var(--border)]" />
                     ) : (
                       <Search className="h-5 w-5" style={{ color: 'rgba(var(--text-secondary-rgb), 0.5)' }}/>
-                    )}</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={placeholder} aria-label={placeholder} className={`ds-form-field-control w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] px-3 py-2 text-base sm:text-[0.875rem] pl-9 border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)] ${hasActiveFilters ? 'sm:pr-[290px]' : 'sm:pr-[210px]'}`} /></div>
+                    )}</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={placeholder} aria-label={placeholder} className={`ds-form-field-control w-full rounded-lg border bg-[var(--background)] text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)] px-3 h-11 sm:h-10 text-base sm:text-[0.875rem] pl-9 border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)] ${hasActiveFilters ? 'sm:pr-[290px]' : 'sm:pr-[210px]'}`} /></div>
           <div className="flex items-center gap-2 sm:absolute sm:right-2 sm:top-1/2 sm:-translate-y-1/2">
             {showScanner && (
-              <Button onClick={() => setScannerOpen(true)} title="Scan QR Code or VIN Barcode" aria-label="Scan QR Code or VIN Barcode" className="!min-h-11 !min-w-11 !text-[0.8125rem]" style={{paddingLeft: '10px', paddingRight: '10px', fontWeight: 600, borderColor: 'rgba(var(--accent-gold-rgb), 0.35)', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.08)', color: 'var(--accent-gold-text)', display: 'flex', alignItems: 'center', gap: '4px'}} variant="outline" size="sm">
+              <Button onClick={() => setScannerOpen(true)} title="Scan QR Code or VIN Barcode" aria-label="Scan QR Code or VIN Barcode" className="!h-10 !text-[0.8125rem]" style={{paddingLeft: '10px', paddingRight: '10px', fontWeight: 600, borderColor: 'rgba(var(--accent-gold-rgb), 0.35)', backgroundColor: 'rgba(var(--accent-gold-rgb), 0.08)', color: 'var(--accent-gold-text)', display: 'flex', alignItems: 'center', gap: '4px'}} variant="outline" size="sm">
                 <Camera className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Scan</span>
               </Button>
             )}
             {hasActiveFilters && (
-              <Button onClick={clearFilters} style={{color: 'var(--text-secondary)'}} variant="primary" size="sm" icon={<X className="h-4 w-4"/>} iconPosition="start">
+              <Button onClick={clearFilters} className="!h-10" style={{color: 'var(--text-secondary)'}} variant="primary" size="sm" icon={<X className="h-4 w-4"/>} iconPosition="start">
                 Clear
               </Button>
             )}
-            <Button onClick={() => setShowFilters(!showFilters)} style={{borderColor: showFilters ? 'rgba(var(--accent-gold-rgb), 0.4)' : 'var(--border)', backgroundColor: showFilters ? 'rgba(var(--accent-gold-rgb), 0.15)' : 'transparent', color: 'var(--text-primary)'}} variant={showFilters ? 'primary' : 'outline'} size="sm" icon={<Funnel className="h-4 w-4"/>} iconPosition="start">
+            <Button onClick={() => setShowFilters(!showFilters)} className="!h-10" style={{borderColor: showFilters ? 'rgba(var(--accent-gold-rgb), 0.4)' : 'var(--border)', backgroundColor: showFilters ? 'rgba(var(--accent-gold-rgb), 0.15)' : 'transparent', color: 'var(--text-primary)'}} variant={showFilters ? 'primary' : 'outline'} size="sm" icon={<Funnel className="h-4 w-4"/>} iconPosition="start">
               Filters
               {activeFiltersCount > 0 && (
                 <span style={{marginLeft: '8px', height: 20, backgroundColor: 'var(--accent-gold)', color: 'var(--background)'}} className="inline-flex items-center gap-1 rounded-full font-medium text-xs px-2 py-0.5 border border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]">{activeFiltersCount}</span>

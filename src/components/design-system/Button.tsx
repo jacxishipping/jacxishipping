@@ -26,6 +26,8 @@ export interface ButtonProps
   > {
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
   size?: 'sm' | 'md' | 'lg';
+  /** Icon-only square sizing: fixed width/height with no padding (used by IconButton). */
+  square?: boolean;
   loading?: boolean;
   icon?: ReactNode;
   iconPosition?: 'start' | 'end';
@@ -65,6 +67,7 @@ const toneClasses: Record<NonNullable<ButtonProps['variant']>, string> = {
 export default function Button({
   variant = 'primary',
   size = 'md',
+  square = false,
   loading = false,
   icon,
   iconPosition = 'start',
@@ -85,17 +88,21 @@ export default function Button({
   const { density } = useTheme();
   const isCompact = density === 'compact';
 
-  const sizeClasses = isCompact
-    ? {
-        sm: '!h-[26px] !px-2.5 !text-[0.7rem]',
-        md: '!h-[30px] !px-3 !text-[0.75rem]',
-        lg: '!h-[36px] !px-4 !text-[0.85rem]',
-      }[size]
-    : {
-        sm: '!h-[32px] !px-4 !text-[0.75rem]',
-        md: '!h-[40px] !px-5 !text-[0.875rem]',
-        lg: '!h-[48px] !px-6 !text-[1rem]',
-      }[size];
+  const sizeClasses = square
+    ? (isCompact
+        ? { sm: '!h-6 !w-6 !p-0', md: '!h-7 !w-7 !p-0', lg: '!h-[34px] !w-[34px] !p-0' }[size]
+        : { sm: '!h-8 !w-8 !p-0', md: '!h-10 !w-10 !p-0', lg: '!h-12 !w-12 !p-0' }[size])
+    : (isCompact
+        ? {
+            sm: '!h-[26px] !px-2.5 !text-[0.7rem]',
+            md: '!h-[30px] !px-3 !text-[0.75rem]',
+            lg: '!h-[36px] !px-4 !text-[0.85rem]',
+          }[size]
+        : {
+            sm: '!h-[32px] !px-4 !text-[0.75rem]',
+            md: '!h-[40px] !px-5 !text-[0.875rem]',
+            lg: '!h-[48px] !px-6 !text-[1rem]',
+          }[size]);
 
   const jxVariant =
     variant === 'primary' || variant === 'danger'
@@ -220,17 +227,11 @@ export function IconButton({
   size = 'md',
   ...props
 }: IconButtonProps) {
-  const { density } = useTheme();
-  const isCompact = density === 'compact';
-
-  const sizeClass = isCompact
-    ? { sm: '!h-6 !w-6', md: '!h-7 !w-7', lg: '!h-[34px] !w-[34px]' }[size]
-    : { sm: '!h-8 !w-8', md: '!h-10 !w-10', lg: '!h-12 !w-12' }[size];
-
   return (
     <Button
       {...props}
-      className={['ds-icon-button !min-w-0 !p-0', sizeClass, props.className]
+      square
+      className={['ds-icon-button !min-w-0', props.className]
         .filter(Boolean)
         .join(' ')}
       size={size}
