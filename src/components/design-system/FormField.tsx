@@ -85,7 +85,7 @@ const FormField = forwardRef<HTMLInputElement | HTMLTextAreaElement, BaseProps>(
       // 16px on phones so iOS Safari does not zoom the page on focus.
       fieldSize === 'small' ? 'h-[32px] px-2.5 text-base sm:!text-[0.8125rem]' : 'h-[40px] px-3 text-base sm:!text-[0.875rem]',
       leftIcon ? 'pl-9' : '',
-      rightIcon || rightElement ? 'pr-9' : '',
+      rightIcon ? 'pr-9' : rightElement ? 'pr-12' : '',
       error
         ? 'border-[var(--error)] focus:border-[var(--error)] focus:ring-2 focus:ring-[rgba(var(--error-rgb),0.2)]'
         : 'border-[rgba(var(--border-rgb),0.9)] hover:border-[var(--border)] focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[rgba(var(--accent-gold-rgb),0.2)]',
@@ -152,7 +152,7 @@ const FormField = forwardRef<HTMLInputElement | HTMLTextAreaElement, BaseProps>(
             </span>
           )}
           {rightElement && (
-            <span className="absolute right-3 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">
+            <span className="absolute right-2 top-1/2 flex -translate-y-1/2 text-[var(--text-secondary)]">
               {rightElement}
             </span>
           )}

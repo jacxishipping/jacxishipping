@@ -110,6 +110,14 @@ html {
 		min-width: 44px;
 	}
 
+	/* Buttons that adorn a text input (password toggles, clear buttons) must
+	   match the input height - forcing 44px made them overflow a 40px field. */
+	.ds-form-field button,
+	button.absolute {
+		min-height: var(--control-h-md) !important;
+		min-width: var(--control-h-md) !important;
+	}
+
 	/* Prevent text size adjustment on mobile */
 	html {
 		-webkit-text-size-adjust: 100%;
