@@ -21,15 +21,12 @@ import {
   Clock,
   Landmark,
   BookOpen,
-  QrCode,
   Calendar,
   Layers,
-  Sparkles,
   Sun,
   Moon,
   Maximize2,
   Minimize2,
-  Download,
   FileSpreadsheet,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -59,6 +56,17 @@ interface CommandPaletteProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
+
+// Group styles are scoped to the heading element itself: applying the text
+// color/size to the group container makes every item inherit the muted
+// heading style.
+const GROUP_CLASS =
+  'py-1 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-bold [&_[cmdk-group-heading]]:uppercase [&_[cmdk-group-heading]]:tracking-wider [&_[cmdk-group-heading]]:text-[var(--text-secondary)]';
+
+const ITEM_CLASS =
+  'flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer text-[var(--text-primary)] hover:bg-[var(--background)] data-[selected=true]:bg-[rgba(var(--accent-gold-rgb),0.14)]';
+
+const ITEM_CLASS_JUSTIFY = `${ITEM_CLASS} justify-between`;
 
 export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const router = useRouter();
@@ -92,40 +100,44 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
       const clear = setTimeout(() => {
         setShipmentHits([]);
         setContainerHits([]);
+        setSearching(false);
       }, 0);
       return () => clearTimeout(clear);
     }
 
-    let cancelled = false;
+    const controller = new AbortController();
     const timer = setTimeout(async () => {
       setSearching(true);
-      try {
-        const [shipmentRes, containerRes] = await Promise.all([
-          fetch(`/api/shipments?search=${encodeURIComponent(term)}&limit=5&page=1`).catch(() => null),
-          fetch(`/api/containers?search=${encodeURIComponent(term)}&limit=5&page=1`).catch(() => null),
-        ]);
+      // Drop results from the previous term immediately; each lookup then
+      // renders as soon as it settles instead of waiting for the slower one.
+      setShipmentHits([]);
+      setContainerHits([]);
 
-        if (shipmentRes && shipmentRes.ok) {
-          const data = await shipmentRes.json();
-          if (!cancelled) setShipmentHits((data.shipments || []).slice(0, 5));
+      const load = async (url: string, apply: (data: Record<string, unknown>) => void) => {
+        try {
+          const res = await fetch(url, { signal: controller.signal });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (!controller.signal.aborted) apply(data);
+        } catch {
+          // Aborted by a newer keystroke, or a network error: keep whatever
+          // the other lookup returns.
         }
+      };
 
-        if (containerRes && containerRes.ok) {
-          const data = await containerRes.json();
-          if (!cancelled) setContainerHits((data.containers || []).slice(0, 5));
-        }
-      } catch {
-        if (!cancelled) {
-          setShipmentHits([]);
-          setContainerHits([]);
-        }
-      } finally {
-        if (!cancelled) setSearching(false);
-      }
+      await Promise.all([
+        load(`/api/shipments?search=${encodeURIComponent(term)}&limit=5&page=1`, (data) =>
+          setShipmentHits((((data.shipments as ShipmentSearchHit[]) || [])).slice(0, 5))
+        ),
+        load(`/api/containers?search=${encodeURIComponent(term)}&limit=5&page=1`, (data) =>
+          setContainerHits((((data.containers as ContainerSearchHit[]) || [])).slice(0, 5))
+        ),
+      ]);
+      if (!controller.signal.aborted) setSearching(false);
     }, 200);
 
     return () => {
-      cancelled = true;
+      controller.abort();
       clearTimeout(timer);
     };
   }, [search, open]);
@@ -137,6 +149,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
         setSearch('');
         setShipmentHits([]);
         setContainerHits([]);
+        setSearching(false);
       }
       onOpenChange(next);
     },
@@ -173,26 +186,28 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   );
 
   const isActionFilter = search.startsWith('>');
+  const searchTerm = search.trim().replace(/^>\s*/, '');
 
   return (
-    <>
-      {open && (
-        <div
-          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm transition-opacity"
-          onClick={() => handleOpenChange(false)}
-        />
+    <Command.Dialog
+      open={open}
+      onOpenChange={handleOpenChange}
+      label="Global Command Menu"
+      overlayClassName="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm"
+      filter={(value, term, keywords) => {
+        // `>` switches to action mode: it is a mode marker, not part of the
+        // filter text (otherwise no item can ever match).
+        const query = term.trim().replace(/^>\s*/, '').toLowerCase();
+        if (!query) return 1;
+        const haystack = [value, ...(keywords ?? [])].join(' ').toLowerCase();
+        return haystack.includes(query) ? 1 : 0;
+      }}
+      className={cn(
+        'fixed top-[10%] sm:top-[15%] left-1/2 z-50 w-full max-w-2xl -translate-x-1/2',
+        'bg-[var(--panel)] border border-[var(--border)] rounded-xl shadow-2xl',
+        'overflow-hidden text-[var(--text-primary)]'
       )}
-
-      <Command.Dialog
-        open={open}
-        onOpenChange={handleOpenChange}
-        label="Global Command Menu"
-        className={cn(
-          'fixed top-[15%] left-1/2 z-50 w-full max-w-2xl -translate-x-1/2',
-          'bg-[var(--panel)] border border-[var(--border)] rounded-xl shadow-2xl',
-          'overflow-hidden text-[var(--text-primary)]'
-        )}
-      >
+    >
         <DialogTitle className="sr-only">Global command menu</DialogTitle>
         <DialogDescription className="sr-only">
           Search shipments and containers, or run navigation and theme actions.
@@ -203,6 +218,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
             value={search}
             onValueChange={setSearch}
             placeholder="Search VIN, container #, or type '>' for actions..."
+            aria-label="Search shipments, containers and commands"
             className="w-full bg-transparent py-3.5 text-sm sm:text-base text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] outline-none"
           />
           <kbd className="hidden sm:inline-block px-2 py-0.5 text-xs text-[var(--text-secondary)] bg-[var(--panel)] border border-[var(--border)] rounded shadow-xs">
@@ -210,7 +226,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
           </kbd>
         </div>
 
-        <Command.List className="max-h-[420px] overflow-y-auto p-2">
+        <Command.List className="max-h-[min(420px,60vh)] overflow-y-auto p-2">
           <Command.Empty className="py-8 text-center text-sm text-[var(--text-secondary)]">
             {searching ? (
               <span className="flex items-center justify-center gap-2">
@@ -223,21 +239,21 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
           </Command.Empty>
 
           {/* Quick Actions (Always visible or when > typed) */}
-          <Command.Group heading="Quick Actions" className="px-2 py-1.5 text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">
+          <Command.Group heading="Quick Actions" className={GROUP_CLASS}>
             <Command.Item
               onSelect={() => runCommand(() => openUniversalShipmentExport())}
-              className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
+              className={ITEM_CLASS}
             >
-              <FileSpreadsheet className="w-4 h-4 text-emerald-500" />
+              <FileSpreadsheet className="w-4 h-4 text-[var(--accent-gold-text)]" />
               <div className="flex items-center justify-between w-full">
                 <span className="font-medium text-sm">Export Shipments (Excel / CSV)</span>
-                <span className="text-[10px] uppercase font-bold text-emerald-500">Universal Export</span>
+                <span className="text-[10px] uppercase font-bold text-[var(--accent-gold-text)]">Universal Export</span>
               </div>
             </Command.Item>
 
             <Command.Item
               onSelect={() => runCommand(() => router.push('/dashboard/shipments/new'))}
-              className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
+              className={ITEM_CLASS}
             >
               <PlusCircle className="w-4 h-4 text-[var(--accent-gold,#D4AF37)]" />
               <span className="font-medium text-sm">Create New Shipment</span>
@@ -245,41 +261,41 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
             <Command.Item
               onSelect={() => runCommand(() => router.push('/dashboard/containers/new'))}
-              className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
+              className={ITEM_CLASS}
             >
-              <Package className="w-4 h-4 text-amber-600" />
+              <Package className="w-4 h-4 text-[var(--accent-gold-text)]" />
               <span className="font-medium text-sm">New Container Booking</span>
             </Command.Item>
 
             <Command.Item
               onSelect={() => runCommand(() => router.push('/dashboard/invoices/new'))}
-              className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
+              className={ITEM_CLASS}
             >
-              <FileText className="w-4 h-4 text-blue-600" />
+              <FileText className="w-4 h-4 text-[var(--accent-gold-text)]" />
               <span className="font-medium text-sm">Create Customer Invoice</span>
             </Command.Item>
 
             <Command.Item
               onSelect={() => runCommand(() => router.push('/dashboard/finance/record-payment'))}
-              className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
+              className={ITEM_CLASS}
             >
-              <CreditCard className="w-4 h-4 text-emerald-600" />
+              <CreditCard className="w-4 h-4 text-[var(--accent-gold-text)]" />
               <span className="font-medium text-sm">Record Payment / Transaction</span>
             </Command.Item>
 
             <Command.Item
               onSelect={() => runCommand(() => router.push('/dashboard/finance/banking'))}
-              className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
+              className={ITEM_CLASS}
             >
-              <Landmark className="w-4 h-4 text-indigo-600" />
+              <Landmark className="w-4 h-4 text-[var(--accent-gold-text)]" />
               <span className="font-medium text-sm">Import Bank CSV Statement</span>
             </Command.Item>
 
             <Command.Item
               onSelect={() => runCommand(() => router.push('/dashboard/operations'))}
-              className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
+              className={ITEM_CLASS}
             >
-              <Layers className="w-4 h-4 text-amber-500" />
+              <Layers className="w-4 h-4 text-[var(--accent-gold-text)]" />
               <div className="flex items-center justify-between w-full">
                 <span className="font-medium text-sm">Drag & Drop Operations Board</span>
                 <span className="text-[10px] uppercase font-bold text-[var(--accent-gold-text)]">Dispatch</span>
@@ -288,18 +304,18 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
             <Command.Item
               onSelect={() => runCommand(() => router.push('/dashboard/finance/ledger'))}
-              className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
+              className={ITEM_CLASS}
             >
-              <BookOpen className="w-4 h-4 text-violet-600" />
+              <BookOpen className="w-4 h-4 text-[var(--accent-gold-text)]" />
               <span className="font-medium text-sm">Open General Ledger</span>
             </Command.Item>
 
             {/* Layout Density Commands */}
             <Command.Item
               onSelect={() => runCommand(() => setGlobalDensity('compact'))}
-              className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
+              className={ITEM_CLASS}
             >
-              <Minimize2 className="w-4 h-4 text-amber-500" />
+              <Minimize2 className="w-4 h-4 text-[var(--accent-gold-text)]" />
               <div className="flex items-center justify-between w-full">
                 <span className="font-medium text-sm">Switch to Compact Theme (High Density)</span>
                 <span className="text-[10px] uppercase font-bold text-[var(--text-secondary)]">Layout</span>
@@ -308,9 +324,9 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
             <Command.Item
               onSelect={() => runCommand(() => setGlobalDensity('comfortable'))}
-              className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
+              className={ITEM_CLASS}
             >
-              <Maximize2 className="w-4 h-4 text-emerald-500" />
+              <Maximize2 className="w-4 h-4 text-[var(--accent-gold-text)]" />
               <div className="flex items-center justify-between w-full">
                 <span className="font-medium text-sm">Switch to Comfort Theme (Relaxed)</span>
                 <span className="text-[10px] uppercase font-bold text-[var(--text-secondary)]">Layout</span>
@@ -320,9 +336,9 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
             {/* Theme Mode Commands */}
             <Command.Item
               onSelect={() => runCommand(() => setGlobalTheme('dark'))}
-              className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
+              className={ITEM_CLASS}
             >
-              <Moon className="w-4 h-4 text-purple-500" />
+              <Moon className="w-4 h-4 text-[var(--accent-gold-text)]" />
               <div className="flex items-center justify-between w-full">
                 <span className="font-medium text-sm">Switch to Dark Theme</span>
                 <span className="text-[10px] uppercase font-bold text-[var(--text-secondary)]">Theme</span>
@@ -331,9 +347,9 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
             <Command.Item
               onSelect={() => runCommand(() => setGlobalTheme('light'))}
-              className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
+              className={ITEM_CLASS}
             >
-              <Sun className="w-4 h-4 text-amber-500" />
+              <Sun className="w-4 h-4 text-[var(--accent-gold-text)]" />
               <div className="flex items-center justify-between w-full">
                 <span className="font-medium text-sm">Switch to Light Theme</span>
                 <span className="text-[10px] uppercase font-bold text-[var(--text-secondary)]">Theme</span>
@@ -346,15 +362,17 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
           {/* Container Search Hits */}
           {containerHits.length > 0 && !isActionFilter && (
             <>
-              <Command.Group heading="Containers" className="px-2 py-1.5 text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">
+              <Command.Group heading="Containers" className={GROUP_CLASS}>
                 {containerHits.map((container) => (
                   <Command.Item
                     key={container.id}
+                    value={`${container.containerNumber} ${container.vesselName ?? ''} ${container.destinationPort ?? ''}`}
+                    keywords={[searchTerm]}
                     onSelect={() => runCommand(() => router.push(`/dashboard/containers/${container.id}`))}
-                    className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
+                    className={ITEM_CLASS_JUSTIFY}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <Package className="w-4 h-4 text-amber-600 shrink-0" />
+                      <Package className="w-4 h-4 text-[var(--text-secondary)] shrink-0" />
                       <div className="min-w-0">
                         <span className="font-mono font-bold text-sm block truncate">
                           {container.containerNumber}
@@ -375,15 +393,17 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
           {/* Shipment Search Hits */}
           {shipmentHits.length > 0 && !isActionFilter && (
             <>
-              <Command.Group heading="Shipments & Cargo" className="px-2 py-1.5 text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">
+              <Command.Group heading="Shipments & Cargo" className={GROUP_CLASS}>
                 {shipmentHits.map((hit) => (
                   <Command.Item
                     key={hit.id}
+                    value={`${vehicleLabel(hit)} ${hit.vehicleVIN ?? ''} ${hit.user.name ?? ''} ${hit.user.email}`}
+                    keywords={[searchTerm]}
                     onSelect={() => runCommand(() => router.push(`/dashboard/shipments/${hit.id}`))}
-                    className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
+                    className={ITEM_CLASS_JUSTIFY}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <Car className="w-4 h-4 text-blue-600 shrink-0" />
+                      <Car className="w-4 h-4 text-[var(--text-secondary)] shrink-0" />
                       <div className="min-w-0">
                         <span className="font-semibold text-sm block truncate">{vehicleLabel(hit)}</span>
                         <span className="text-xs text-[var(--text-secondary)] block truncate">
@@ -402,10 +422,10 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
           {/* Core Navigation */}
           {!isActionFilter && (
-            <Command.Group heading="Navigation" className="px-2 py-1.5 text-xs font-bold text-[var(--text-secondary)] uppercase tracking-wider">
+            <Command.Group heading="Navigation" className={GROUP_CLASS}>
               <Command.Item
                 onSelect={() => runCommand(() => router.push('/dashboard'))}
-                className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
+                className={ITEM_CLASS}
               >
                 <Home className="w-4 h-4" />
                 <span className="font-medium text-sm">Dashboard Overview</span>
@@ -413,7 +433,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
               <Command.Item
                 onSelect={() => runCommand(() => router.push('/dashboard/shipments'))}
-                className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
+                className={ITEM_CLASS}
               >
                 <Ship className="w-4 h-4" />
                 <span className="font-medium text-sm">Shipments</span>
@@ -421,7 +441,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
               <Command.Item
                 onSelect={() => runCommand(() => router.push('/dashboard/containers'))}
-                className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
+                className={ITEM_CLASS}
               >
                 <Package className="w-4 h-4" />
                 <span className="font-medium text-sm">Containers</span>
@@ -429,7 +449,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
               <Command.Item
                 onSelect={() => runCommand(() => router.push('/dashboard/customers'))}
-                className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
+                className={ITEM_CLASS}
               >
                 <Users className="w-4 h-4" />
                 <span className="font-medium text-sm">Customers & Accounts</span>
@@ -437,7 +457,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
               <Command.Item
                 onSelect={() => runCommand(() => router.push('/dashboard/transits'))}
-                className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
+                className={ITEM_CLASS}
               >
                 <Compass className="w-4 h-4" />
                 <span className="font-medium text-sm">Transits & Locations</span>
@@ -445,7 +465,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
               <Command.Item
                 onSelect={() => runCommand(() => router.push('/dashboard/dispatches'))}
-                className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
+                className={ITEM_CLASS}
               >
                 <Truck className="w-4 h-4" />
                 <span className="font-medium text-sm">Dispatches</span>
@@ -453,15 +473,15 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
               <Command.Item
                 onSelect={() => runCommand(() => router.push('/dashboard/operations'))}
-                className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
+                className={ITEM_CLASS}
               >
-                <Layers className="w-4 h-4 text-amber-500" />
+                <Layers className="w-4 h-4" />
                 <span className="font-medium text-sm">Operations Command Board</span>
               </Command.Item>
 
               <Command.Item
                 onSelect={() => runCommand(() => router.push('/dashboard/invoices'))}
-                className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
+                className={ITEM_CLASS}
               >
                 <FileText className="w-4 h-4" />
                 <span className="font-medium text-sm">Invoices & Billing</span>
@@ -469,7 +489,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
               <Command.Item
                 onSelect={() => runCommand(() => router.push('/dashboard/finance/reports/aging'))}
-                className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
+                className={ITEM_CLASS}
               >
                 <Calendar className="w-4 h-4" />
                 <span className="font-medium text-sm">Aging Schedule Report</span>
@@ -477,7 +497,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
               <Command.Item
                 onSelect={() => runCommand(() => router.push('/dashboard/analytics'))}
-                className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
+                className={ITEM_CLASS}
               >
                 <TrendingUp className="w-4 h-4" />
                 <span className="font-medium text-sm">Analytics</span>
@@ -485,7 +505,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
               <Command.Item
                 onSelect={() => runCommand(() => router.push('/dashboard/settings'))}
-                className="flex items-center gap-3 px-3 py-2 rounded-lg cursor-pointer hover:bg-[var(--background)] data-[selected=true]:bg-[var(--background)]"
+                className={ITEM_CLASS}
               >
                 <Settings className="w-4 h-4" />
                 <span className="font-medium text-sm">Settings</span>
@@ -498,7 +518,6 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
           <span>Type <kbd className="px-1.5 py-0.5 bg-[var(--panel)] text-[var(--text-primary)] border border-[var(--border)] rounded shadow-2xs font-mono">&gt;</kbd> for actions</span>
           <span>↑↓ Navigate · ↵ Select · ESC Close</span>
         </div>
-      </Command.Dialog>
-    </>
+    </Command.Dialog>
   );
 }

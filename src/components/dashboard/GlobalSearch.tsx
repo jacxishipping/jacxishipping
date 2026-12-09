@@ -7,6 +7,8 @@ import { useCommandPalette } from '@/components/providers/CommandPaletteProvider
 
 export default function GlobalSearch() {
   const { openCommandPalette } = useCommandPalette();
+  const isMac =
+    typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
 
   const handleOpen = () => {
     if (openCommandPalette) {
@@ -32,8 +34,11 @@ export default function GlobalSearch() {
     >
       <Search className="h-4 w-4" />
       <span className="text-sm hidden lg:inline">Search...</span>
-      <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 bg-[var(--panel)] border border-[var(--border)] rounded text-[10px] font-semibold text-[var(--text-secondary)]">
-        ⌘K
+      <kbd
+        suppressHydrationWarning
+        className="hidden lg:inline-flex items-center px-1.5 py-0.5 bg-[var(--panel)] border border-[var(--border)] rounded text-[10px] font-semibold text-[var(--text-secondary)]"
+      >
+        {isMac ? '⌘K' : 'Ctrl K'}
       </kbd>
     </Button>
   );
