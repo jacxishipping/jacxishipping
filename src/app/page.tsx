@@ -6,6 +6,7 @@ import LiveLaneSection from '@/components/landing/LiveLaneSection';
 import ShowcaseTabs from '@/components/landing/ShowcaseTabs';
 import PartnerMarquee from '@/components/landing/PartnerMarquee';
 import CtaBand from '@/components/landing/CtaBand';
+import Reveal from '@/components/landing/Reveal';
 import AboutMiniSection from '@/components/sections/AboutMiniSection';
 import QuoteFormSection from '@/components/sections/QuoteFormSection';
 import ContactSection from '@/components/sections/home/ContactSection';
@@ -71,16 +72,36 @@ export default function Home() {
         <LiveLaneSection />
         <ShowcaseTabs />
         <PartnerMarquee />
-        <RoutesAnimatedSection />
-        <ServicesPreviewSection />
-        <ProcessSection />
-        <PublicRateCalculatorSection />
-        <TestimonialsSection />
-        <AboutMiniSection />
-        <FAQSection />
-        <QuoteFormSection />
-        <ContactSection />
-        <CtaBand />
+        <Reveal variant="fade">
+          <RoutesAnimatedSection />
+        </Reveal>
+        <Reveal variant="fade">
+          <ServicesPreviewSection />
+        </Reveal>
+        <Reveal variant="fade">
+          <ProcessSection />
+        </Reveal>
+        <Reveal variant="fade">
+          <PublicRateCalculatorSection />
+        </Reveal>
+        <Reveal variant="fade">
+          <TestimonialsSection />
+        </Reveal>
+        <Reveal variant="fade">
+          <AboutMiniSection />
+        </Reveal>
+        <Reveal variant="fade">
+          <FAQSection />
+        </Reveal>
+        <Reveal variant="fade">
+          <QuoteFormSection />
+        </Reveal>
+        <Reveal variant="fade">
+          <ContactSection />
+        </Reveal>
+        <Reveal variant="fade">
+          <CtaBand />
+        </Reveal>
       </main>
       <Footer />
     </div>

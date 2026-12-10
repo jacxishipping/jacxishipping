@@ -1856,6 +1856,20 @@ a[style*="background-color: #D4AF37"] svg,
 }
 .motion-fade-up { animation: landing-fade-up 2.5s cubic-bezier(0.4, 0, 0.2, 1) 800ms both; }
 .motion-pulse { animation: landing-pulse-dot 2.4s ease-in-out infinite; }
+.motion-ticker:hover { animation-play-state: paused; }
+
+/* Scroll reveal: hidden until an IntersectionObserver adds .reveal-visible.
+   Delay is set per element with --reveal-delay. */
+.reveal {
+	opacity: 0;
+	transform: translateY(18px);
+	transition:
+		opacity 600ms ease-out var(--reveal-delay, 0ms),
+		transform 600ms ease-out var(--reveal-delay, 0ms);
+}
+
+.reveal-fade { transform: none; }
+.reveal-visible { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
 	.motion-rise,
@@ -1874,5 +1888,11 @@ a[style*="background-color: #D4AF37"] svg,
 	.motion-scale-x { transform: none !important; }
 	.motion-ticker { transform: none !important; }
 	.motion-comet { stroke-dashoffset: 0 !important; }
+
+	.reveal {
+		opacity: 1;
+		transform: none;
+		transition: none;
+	}
 }
 

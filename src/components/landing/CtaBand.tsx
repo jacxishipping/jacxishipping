@@ -21,14 +21,14 @@ export default function CtaBand() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <Link
             href="/#quote"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#D4AF37] px-6 text-sm font-semibold text-[#15243B] transition-colors duration-300 hover:bg-[#E2C265] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2C265] focus-visible:ring-offset-2 focus-visible:ring-offset-[#15243B]"
+            className="group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#D4AF37] px-6 text-sm font-semibold text-[#15243B] transition-colors duration-300 hover:bg-[#E2C265] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2C265] focus-visible:ring-offset-2 focus-visible:ring-offset-[#15243B]"
           >
             Get a free quote
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
           </Link>
           <Link
             href="/tracking"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-white/25 px-6 text-sm font-semibold text-white transition-colors duration-300 hover:border-white/60 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2C265]"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-white/25 px-6 text-sm font-semibold text-white transition-colors duration-300 hover:border-white/60 hover:bg-white/5 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2C265]"
           >
             <Search className="h-4 w-4" aria-hidden="true" />
             Track a shipment

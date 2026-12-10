@@ -1,11 +1,12 @@
 import HeroTrackingForm from '@/components/sections/home/HeroTrackingForm';
 import HeroLaneCard from '@/components/landing/HeroLaneCard';
+import Reveal from '@/components/landing/Reveal';
 
 export default function LiveLaneSection() {
   return (
     <section className="border-b border-[var(--border)] bg-[var(--background)] py-16 sm:py-20">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:gap-16 lg:px-8">
-        <div>
+        <Reveal>
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">
             Live operations
           </p>
@@ -23,9 +24,11 @@ export default function LiveLaneSection() {
             </p>
             <HeroTrackingForm />
           </div>
-        </div>
+        </Reveal>
 
-        <HeroLaneCard />
+        <Reveal delay={120}>
+          <HeroLaneCard />
+        </Reveal>
       </div>
     </section>
   );

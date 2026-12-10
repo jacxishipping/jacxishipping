@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Reveal from '@/components/landing/Reveal';
 
 const stats = [
   { value: '12K+', label: 'Vehicles shipped', href: '/#route' },
@@ -18,23 +19,25 @@ export default function StatStrip() {
               index > 1 ? 'border-t lg:border-t-0' : ''
             } ${index > 0 ? 'lg:border-l' : ''}`}
           >
-            <Link
-              href={stat.href}
-              className="group flex h-full flex-col justify-between gap-3 px-5 py-7 transition-transform duration-300 ease-out hover:-translate-y-0.5 sm:px-7 sm:py-8"
-            >
-              <span className="text-3xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] tabular-nums sm:text-4xl">
-                {stat.value}
-              </span>
-              <span className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--text-secondary)]">
-                {stat.label}
-                <span
-                  className="text-[var(--accent-gold-text)] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                  aria-hidden="true"
-                >
-                  →
+            <Reveal delay={index * 70} className="h-full">
+              <Link
+                href={stat.href}
+                className="group flex h-full flex-col justify-between gap-3 px-5 py-7 transition-transform duration-300 ease-out hover:-translate-y-0.5 sm:px-7 sm:py-8"
+              >
+                <span className="text-3xl font-semibold tracking-[-0.03em] text-[var(--text-primary)] tabular-nums transition-colors duration-300 group-hover:text-[var(--accent-gold-text)] sm:text-4xl">
+                  {stat.value}
                 </span>
-              </span>
-            </Link>
+                <span className="flex items-center justify-between gap-2 text-xs font-medium text-[var(--text-secondary)]">
+                  {stat.label}
+                  <span
+                    className="text-[var(--accent-gold-text)] opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                    aria-hidden="true"
+                  >
+                    →
+                  </span>
+                </span>
+              </Link>
+            </Reveal>
           </li>
         ))}
       </ul>

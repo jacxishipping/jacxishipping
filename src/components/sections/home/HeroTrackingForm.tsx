@@ -37,7 +37,7 @@ export default function HeroTrackingForm() {
         />
         <button
           type="submit"
-          className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--text-primary)] px-4 text-sm font-medium text-[var(--panel)] transition-colors hover:bg-[var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+          className="inline-flex h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[var(--text-primary)] px-4 text-sm font-medium text-[var(--panel)] transition-colors hover:bg-[var(--text-primary)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
         >
           <span>Track</span>
           <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />

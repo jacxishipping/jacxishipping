@@ -12,7 +12,7 @@ export default function LandingHero() {
     <section className="border-b border-[var(--border)] bg-[var(--panel)] pb-12 pt-28 sm:pb-14 sm:pt-32">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
-          <div className="flex items-center gap-2">
+          <div className="motion-rise flex items-center gap-2">
             <p className="font-mono text-sm font-light text-[var(--text-primary)]">JACXI is for</p>
             <div
               className="h-7 overflow-hidden"
@@ -33,11 +33,17 @@ export default function LandingHero() {
             <span className="sr-only">{audiences.join(', ')}</span>
           </div>
 
-          <h1 className="mt-6 text-balance text-[2.5rem] font-medium leading-[1.12] tracking-[-0.035em] text-[var(--text-primary)] sm:text-[2.75rem]">
+          <h1
+            className="motion-rise mt-6 text-balance text-[2.5rem] font-medium leading-[1.12] tracking-[-0.035em] text-[var(--text-primary)] sm:text-[2.75rem]"
+            style={{ animationDelay: '80ms' } as CSSProperties}
+          >
             Vehicle shipping, minus the guesswork.
           </h1>
 
-          <p className="mt-4 max-w-[46rem] text-balance text-lg font-light leading-[1.4] text-[var(--text-secondary)] sm:text-2xl">
+          <p
+            className="motion-rise mt-4 max-w-[46rem] text-balance text-lg font-light leading-[1.4] text-[var(--text-secondary)] sm:text-2xl"
+            style={{ animationDelay: '160ms' } as CSSProperties}
+          >
             Auction pickup, ocean freight, customs clearance, and delivery across all 34 Afghan
             provinces.
           </p>

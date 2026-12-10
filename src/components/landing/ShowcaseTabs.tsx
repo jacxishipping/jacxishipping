@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import SectionHeading from '@/components/landing/SectionHeading';
+import Reveal from '@/components/landing/Reveal';
 import { cn } from '@/lib/utils';
 
 interface ShowcaseCard {
@@ -68,26 +69,29 @@ export default function ShowcaseTabs() {
   return (
     <section className="border-b border-[var(--border)] bg-[var(--background)] py-20 sm:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <SectionHeading
-          eyebrow="Network"
-          title="Follow the lanes that move the most cars."
-          description="Live corridor volume, new lanes, and the ports that keep shipments moving from North America into Afghanistan."
-          action={
-            <Link
-              href="/#route"
-              className="group inline-flex w-fit items-center gap-1.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--accent-gold-text)]"
-            >
-              View all routes
-              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
-            </Link>
-          }
-        />
+        <Reveal>
+          <SectionHeading
+            eyebrow="Network"
+            title="Follow the lanes that move the most cars."
+            description="Live corridor volume, new lanes, and the ports that keep shipments moving from North America into Afghanistan."
+            action={
+              <Link
+                href="/#route"
+                className="group inline-flex w-fit items-center gap-1.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--accent-gold-text)]"
+              >
+                View all routes
+                <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
+              </Link>
+            }
+          />
+        </Reveal>
 
-        <div
-          role="tablist"
-          aria-label="Network highlights"
-          className="mt-8 flex flex-wrap items-center gap-2"
-        >
+        <Reveal delay={80}>
+          <div
+            role="tablist"
+            aria-label="Network highlights"
+            className="mt-8 flex flex-wrap items-center gap-2"
+          >
           {TABS.map((item) => (
             <button
               key={item.id}
@@ -98,7 +102,7 @@ export default function ShowcaseTabs() {
               aria-controls={`panel-${item.id}`}
               onClick={() => setActive(item.id)}
               className={cn(
-                'rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)]',
+                'rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] active:scale-[0.97]',
                 active === item.id
                   ? 'bg-[var(--text-primary)] text-[var(--panel)] hover:bg-[var(--jx-accent-500)] hover:text-[var(--accent-gold-foreground)]'
                   : 'text-[var(--text-secondary)] hover:bg-[var(--panel)] hover:text-[var(--text-primary)]'
@@ -107,7 +111,8 @@ export default function ShowcaseTabs() {
               {item.label}
             </button>
           ))}
-        </div>
+          </div>
+        </Reveal>
 
         <div
           key={active}
