@@ -8,13 +8,12 @@ import Link from 'next/link';
 import { Package, Ship, MapPin, Calendar, FileText, DollarSign, Receipt, MoreVertical, Eye, Copy, Trash2, Download, PanelRightOpen, QrCode, Layers, Compass, Clock, AlertTriangle, ShieldCheck, RefreshCw, Search } from 'lucide-react';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { DashboardSurface, DashboardGrid } from '@/components/dashboard/DashboardSurface';
-import { Button, CompactSkeleton, CopyButton, DashboardPageSkeleton, EmptyState, FormField, IconButton, PageHeader, Select, SkeletonCard, StatusBadge, StatusFilterPills, Tooltip, toast } from '@/components/design-system';
+import { Button, CompactSkeleton, CopyButton, DashboardPageSkeleton, EmptyState, FormField, IconButton, PageHeader, StatusBadge, StatusFilterPills, Tooltip, toast } from '@/components/design-system';
 import ContainerQuickPeek from '@/components/dashboard/ContainerQuickPeek';
 import { QRCodeModal, type QRCodeData } from '@/components/dashboard/QRCodeModal';
 import { SavedFilterPresets } from '@/components/dashboard/SavedFilterPresets';
 import { OceanRouteMap } from '@/components/dashboard/OceanRouteMap';
 import { ContainerLoadPlanner } from '@/components/dashboard/ContainerLoadPlanner';
-import { addWorkspaceItem } from '@/components/dashboard/WorkspaceTray';
 import { DataTable, Column } from '@/components/ui/DataTable';
 import { exportToCSVWithHeaders } from '@/lib/export';
 import { useConfirmAction } from '@/components/ui/ConfirmActionProvider';
@@ -176,6 +175,9 @@ export default function ContainersPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const hydrated = useSyncExternalStore(subscribeToHydration, () => true, () => false);
   const [showBulkTablePreference, setShowBulkTablePreference] = useState(readBulkViewPreference);
+  // Cards are rendered in batches: 367 containers meant ~2,200 buttons in
+  // the DOM at once, which made the page sluggish.
+  const [visibleCount, setVisibleCount] = useState(48);
   // Match the server's card layout until hydration can apply the saved preference.
   const showBulkTable = hydrated && showBulkTablePreference;
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -211,6 +213,7 @@ export default function ContainersPage() {
   const handleClearFilters = () => {
     setStatusFilter('all');
     setSearchQuery('');
+    setVisibleCount(48);
   };
 
   const handleOpenQR = (container: Container, e?: React.MouseEvent) => {
@@ -242,22 +245,36 @@ export default function ContainersPage() {
       }
 
       const response = await fetch(`/api/containers?${params}`, { cache: 'no-store' });
-      const data = await response.json();
+      const data = await response.json().catch(() => null);
 
       if (response.ok) {
-        setContainers(data.containers);
+        setContainers(Array.isArray(data?.containers) ? data.containers : []);
+      } else if (response.status === 401 || response.status === 403) {
+        setContainers([]);
+      } else {
+        toast.error('Failed to load containers');
       }
     } catch (error) {
       console.error('Error fetching containers:', error);
+      toast.error('Failed to load containers');
     } finally {
       if (!options.silent) setLoading(false);
     }
   };
 
   useEffect(() => {
-    (async () => {
+    let cancelled = false;
+    // Debounce text search so typing does not fire one request per keystroke.
+    const timer = setTimeout(async () => {
       await fetchContainers({ silent: true });
-    })();
+      // The first fetch must end the skeleton: `silent` only suppresses the
+      // flash on later filter changes, not the initial load.
+      if (!cancelled) setLoading(false);
+    }, searchQuery ? 300 : 0);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusFilter, searchQuery]);
 
@@ -474,16 +491,12 @@ export default function ContainersPage() {
   const displayedContainers = statusFilter === 'demurrage_risk'
     ? containers.filter((c) => ['critical', 'warning'].includes(getContainerDemurrageInfo(c).level))
     : containers;
+  const visibleContainers = displayedContainers.slice(0, visibleCount);
 
   const containerStatusOptions = Object.entries(statusLabels).map(([value, label]) => ({
     value,
     label,
   }));
-  const statusFilterOptions = [
-    { value: 'all', label: 'All Status' },
-    ...containerStatusOptions,
-  ];
-
   const containerColumns: Column<Container>[] = [
     {
       key: 'containerNumber',
@@ -770,7 +783,10 @@ export default function ContainersPage() {
                     placeholder="Container #, tracking #, vessel…"
                     aria-label="Container #, tracking #, vessel…"
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onChange={(e) => {
+                      setSearchQuery(e.target.value);
+                      setVisibleCount(48);
+                    }}
                     leftIcon={<Package className="text-[20px]" style={{ color: 'var(--text-secondary)' }} />}
                   />
                 </div>
@@ -800,6 +816,7 @@ export default function ContainersPage() {
                 selectedValue={statusFilter}
                 onSelect={(val) => {
                   setStatusFilter(val);
+                  setVisibleCount(48);
                 }}
               />
               <div className="hidden sm:block">
@@ -810,6 +827,7 @@ export default function ContainersPage() {
                   onApplyPreset={(filters) => {
                     if (filters.status) setStatusFilter(filters.status);
                     if (typeof filters.search === 'string') setSearchQuery(filters.search);
+                    setVisibleCount(48);
                   }}
                 />
               </div>
@@ -860,7 +878,7 @@ export default function ContainersPage() {
           ) : (
             <>
               <DashboardGrid className="grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-                {displayedContainers.map((container) => (
+                {visibleContainers.map((container) => (
                   <JXBox padding="none" border={false} key={container.id} onClick={() => router.push(`/dashboard/containers/${container.id}`)} className="hover:-translate-y-1 hover:!shadow-[0_20px_40px_rgba(var(--text-primary-rgb),0.12)]" style={{borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)', boxShadow: '0 12px 30px rgba(var(--text-primary-rgb), 0.08)', padding: '16px', cursor: 'pointer', transition: 'all 0.2s ease'}}>
                     {/* Header */}
                     <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '12px', marginBottom: '16px'}} className="flex-col sm:flex-row items-stretch sm:items-start">
@@ -1011,6 +1029,19 @@ export default function ContainersPage() {
                   </JXBox>
                 ))}
               </DashboardGrid>
+              {displayedContainers.length > visibleCount && (
+                <div className="mt-5 flex flex-col items-center gap-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => setVisibleCount((count) => count + 48)}
+                  >
+                    Show more containers
+                  </Button>
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    Showing {visibleContainers.length} of {displayedContainers.length}
+                  </p>
+                </div>
+              )}
             </>
           )}
           </div>
