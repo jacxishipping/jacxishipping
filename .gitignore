@@ -51,3 +51,6 @@ next-env.d.ts
 
 # database backup dumps (contain customer PII — never commit)
 /backups/
+
+# Local OpenClaw runtime cache
+.openclaw/
