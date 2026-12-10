@@ -45,7 +45,7 @@ export default function PageHeader({ title, description, actions, showBreadcrumb
 				className={`flex flex-col flex-wrap md:flex-row justify-between items-start md:items-center !bg-[var(--panel)] !border-[var(--border)] ${
 					isCompact
 						? 'gap-2.5 !rounded-[10px] px-3 py-2 md:px-3.5 md:py-2.5'
-						: 'gap-3 !rounded-[12px] px-4 py-3 md:px-5 md:py-3.5'
+						: 'gap-2 md:gap-2.5 !rounded-[12px] px-4 py-2.5 md:px-5 md:py-3'
 				}`}
 				style={{
 					boxShadow: 'none',
@@ -68,55 +68,57 @@ export default function PageHeader({ title, description, actions, showBreadcrumb
 						</p>
 					)}
 				</div>
-				<div className="flex w-full min-w-0 flex-wrap items-center justify-start gap-3 md:w-auto md:justify-end">
-					{meta && meta.length > 0 && (
-						<div className="flex flex-wrap gap-2">
-							{meta.map((item) => {
-								const content = (
-									<>
-										<p className="text-[0.65rem] uppercase tracking-[0.15em] text-[var(--text-secondary)]">
-											{item.label}
+				{meta && meta.length > 0 && (
+					<div className="flex min-w-0 flex-wrap gap-1.5 md:justify-end">
+						{meta.map((item) => {
+							const content = (
+								<>
+									<p className="text-[0.58rem] uppercase tracking-[0.13em] text-[var(--text-secondary)]">
+										{item.label}
+									</p>
+									<p
+										className={`font-semibold leading-tight text-[var(--text-primary)] tabular-nums ${
+											isCompact ? 'text-[0.8rem]' : 'text-[0.875rem]'
+										}`}
+									>
+										{item.value}
+									</p>
+									{item.helper && (
+										<p className="text-[0.65rem] text-[var(--text-secondary)]">
+											{item.helper}
 										</p>
-										<p
-											className={`font-semibold text-[var(--text-primary)] tabular-nums ${
-												isCompact ? 'text-[0.875rem]' : 'text-[1rem]'
-											}`}
-										>
-											{item.value}
-										</p>
-										{item.helper && (
-											<p className="text-[0.7rem] text-[var(--text-secondary)]">
-												{item.helper}
-											</p>
-										)}
-									</>
-								);
-								const className = `!bg-[var(--background)] !border-[var(--border)] !rounded-[10px] shadow-none text-left ${
-									isCompact ? 'min-w-[90px] px-2 py-1' : 'min-w-[110px] px-3 py-2'
-								} ${item.pressed ? '!border-[var(--accent-gold)]' : ''}`;
-								if (item.onClick) {
-									return (
-										<Button
-											key={item.label}
-											variant="ghost"
-											onClick={item.onClick}
-											aria-pressed={item.pressed}
-											className={`!h-auto !justify-start !font-normal ${className}`}
-										>
-											{content}
-										</Button>
-									);
-								}
+									)}
+								</>
+							);
+							const className = `!bg-[var(--background)] !border-[var(--border)] !rounded-[8px] shadow-none text-left ${
+								isCompact ? 'min-w-0 px-2 py-0.5' : 'min-w-0 px-2.5 py-1'
+							} ${item.pressed ? '!border-[var(--accent-gold)]' : ''}`;
+							if (item.onClick) {
 								return (
-									<JXBox key={item.label} surface="subtle" padding="none" className={className}>
+									<Button
+										key={item.label}
+										variant="ghost"
+										onClick={item.onClick}
+										aria-pressed={item.pressed}
+										className={`!h-auto !justify-start !font-normal ${className}`}
+									>
 										{content}
-									</JXBox>
+									</Button>
 								);
-							})}
-						</div>
-					)}
-					{actions && <div className="flex min-w-0 flex-wrap gap-2">{actions}</div>}
-				</div>
+							}
+							return (
+								<JXBox key={item.label} surface="subtle" padding="none" className={className}>
+									{content}
+								</JXBox>
+							);
+						})}
+					</div>
+				)}
+				{actions && (
+					<div className="flex w-full min-w-0 flex-wrap items-center gap-2 md:ml-auto md:w-auto md:justify-end">
+						{actions}
+					</div>
+				)}
 			</JXBox>
 		</div>
 	);

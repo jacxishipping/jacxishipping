@@ -4,12 +4,12 @@ import { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import { JXBox } from '@/components/design-system/JxCompat';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import Link from 'next/link';
-import { Package, Ship, MapPin, Calendar, FileText, DollarSign, Receipt, MoreVertical, Eye, Copy, Trash2, Download, PanelRightOpen, QrCode, Layers, Compass, Clock, AlertTriangle, ShieldCheck, RefreshCw, Search } from 'lucide-react';
+import { Package, Eye, Copy, Trash2, Download, PanelRightOpen, QrCode, Layers, Compass, Clock, AlertTriangle, ShieldCheck, RefreshCw, Search } from 'lucide-react';
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import { DashboardSurface, DashboardGrid } from '@/components/dashboard/DashboardSurface';
 import { Button, CompactSkeleton, CopyButton, DashboardPageSkeleton, EmptyState, FormField, IconButton, PageHeader, StatusBadge, StatusFilterPills, Tooltip, toast } from '@/components/design-system';
 import ContainerQuickPeek from '@/components/dashboard/ContainerQuickPeek';
+import ContainerCard from '@/components/dashboard/ContainerCard';
 import { QRCodeModal, type QRCodeData } from '@/components/dashboard/QRCodeModal';
 import { SavedFilterPresets } from '@/components/dashboard/SavedFilterPresets';
 import { OceanRouteMap } from '@/components/dashboard/OceanRouteMap';
@@ -879,154 +879,19 @@ export default function ContainersPage() {
             <>
               <DashboardGrid className="grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
                 {visibleContainers.map((container) => (
-                  <JXBox padding="none" border={false} key={container.id} onClick={() => router.push(`/dashboard/containers/${container.id}`)} className="hover:-translate-y-1 hover:!shadow-[0_20px_40px_rgba(var(--text-primary-rgb),0.12)]" style={{borderRadius: '16px', border: '1px solid var(--border)', background: 'var(--panel)', boxShadow: '0 12px 30px rgba(var(--text-primary-rgb), 0.08)', padding: '16px', cursor: 'pointer', transition: 'all 0.2s ease'}}>
-                    {/* Header */}
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '12px', marginBottom: '16px'}} className="flex-col sm:flex-row items-stretch sm:items-start">
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flex: 1}}>
-                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}}>
-                          <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-                            <p className="text-sm leading-relaxed" style={{fontWeight: 700, color: 'var(--text-primary)', fontFamily: 'monospace', whiteSpace: 'nowrap', minWidth: 0}}>
-                              {container.containerNumber}
-                            </p>
-                            <span onClick={(e) => e.stopPropagation()} style={{flexShrink: 0}}>
-                              <CopyButton value={container.containerNumber} label="Container #" />
-                            </span>
-                          </JXBox>
-                          {container.trackingNumber && (
-                            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px', marginTop: '4px'}}>
-                              <p className="text-xs leading-relaxed" style={{color: 'var(--text-secondary)', fontFamily: 'monospace'}}>
-                                {container.trackingNumber}
-                              </p>
-                              <span onClick={(e) => e.stopPropagation()}>
-                                <CopyButton value={container.trackingNumber} label="Tracking #" />
-                              </span>
-                            </JXBox>
-                          )}
-                          {container.trackingEvents?.[0]?.source && (
-                            <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginTop: '6px'}} onClick={(e) => e.stopPropagation()}>
-                              <TrackingSourceBadge source={container.trackingEvents[0].source} size="xs" />
-                            </JXBox>
-                          )}
-                        </JXBox>
-                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}} className="block sm:hidden">
-                          <StatusBadge status={container.status} size="sm" />
-                        </JXBox>
-                      </JXBox>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '4px'}} className="justify-end sm:justify-start">
-                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0}} className="hidden sm:block">
-                          <StatusBadge status={container.status} size="sm" />
-                        </JXBox>
-                        <IconButton icon={<Compass style={{ width: 16, height: 16 }} />} ariaLabel="Track route on Ocean Map" variant="ghost" size="sm" onClick={(e) => {
-                            e.stopPropagation();
-                            setActiveOceanContainerId(container.id);
-                            setShowOceanTracker(true);
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                            toast.info(`Tracking route for container ${container.containerNumber}`);
-                          }} title="Track route on Ocean Map" style={{color: 'var(--text-secondary)'}} />
-                        <IconButton icon={<Layers style={{ width: 16, height: 16 }} />} ariaLabel="2D Visual Load Planner" variant="ghost" size="sm" onClick={(e) => {
-                            e.stopPropagation();
-                            setPlannerContainer(container);
-                          }} title="2D Visual Load Planner" style={{color: 'var(--text-secondary)'}} />
-                        <IconButton icon={<PanelRightOpen style={{ width: 16, height: 16 }} />} ariaLabel="Quick peek container manifest" variant="ghost" size="sm" onClick={(e) => {
-                            e.stopPropagation();
-                            setQuickPeekContainerId(container.id);
-                          }} title="Quick peek container manifest" style={{color: 'var(--text-secondary)'}} />
-                        <IconButton icon={<MoreVertical className="text-[18px]" />} ariaLabel="Container actions" variant="ghost" size="sm" onClick={(e) => handleMenuOpen(e, container)} style={{color: 'var(--text-secondary)'}} />
-                      </JXBox>
-                    </JXBox>
-
-                    {/* Progress */}
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginBottom: '16px'}}>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', justifyContent: 'space-between', marginBottom: '4px'}}>
-                        <p className="text-xs leading-relaxed" style={{color: 'var(--text-secondary)'}}>
-                          Progress
-                        </p>
-                        <p className="text-xs leading-relaxed" style={{fontWeight: 600, color: 'var(--text-primary)'}}>
-                          {container.progress}%
-                        </p>
-                      </JXBox>
-                      <JXBox padding="none" border={false} style={{width: '100%', height: '6px', borderRadius: '8px', backgroundColor: 'var(--background)', overflow: 'hidden'}}>
-                        <JXBox padding="none" border={false} style={{borderRadius: 0, width: `${container.progress}%`, height: '100%', backgroundColor: 'var(--accent-gold)', transition: 'width 0.3s ease'}} />
-                      </JXBox>
-                    </JXBox>
-
-                    {/* Demurrage & Free-Time Risk Indicator */}
-                    {(() => {
-                      const demurrage = getContainerDemurrageInfo(container);
-                      if (!demurrage.badgeLabel) return null;
-
-                      return (
-                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, marginBottom: '12px'}}>
-                          <Tooltip title={demurrage.tooltipText}>
-                            <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs border font-medium ${demurrage.colorClass}`}>
-                              {demurrage.level === 'critical' ? (
-                                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                              ) : demurrage.level === 'warning' ? (
-                                <Clock className="w-3.5 h-3.5 shrink-0" />
-                              ) : demurrage.level === 'approaching' ? (
-                                <Compass className="w-3.5 h-3.5 shrink-0" />
-                              ) : (
-                                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                              )}
-                              <span>{demurrage.badgeLabel}</span>
-                            </div>
-                          </Tooltip>
-                        </JXBox>
-                      );
-                    })()}
-
-                    {/* Details */}
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px'}}>
-                      {container.vesselName && (
-                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-                          <Ship className="text-[14px]" style={{color: 'var(--text-secondary)'}} />
-                          <p className="text-xs leading-relaxed" style={{color: 'var(--text-secondary)'}}>
-                            {container.vesselName}
-                          </p>
-                        </JXBox>
-                      )}
-                      {container.destinationPort && (
-                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-                          <MapPin className="text-[14px]" style={{color: 'var(--text-secondary)'}} />
-                          <p className="text-xs leading-relaxed" style={{color: 'var(--text-secondary)'}}>
-                            {container.destinationPort}
-                          </p>
-                        </JXBox>
-                      )}
-                      {container.estimatedArrival && (
-                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '8px'}}>
-                          <Calendar className="text-[14px]" style={{color: 'var(--text-secondary)'}} />
-                          <p className="text-xs leading-relaxed" style={{color: 'var(--text-secondary)'}}>
-                            ETA: {new Date(container.estimatedArrival).toLocaleDateString()}
-                          </p>
-                        </JXBox>
-                      )}
-                    </JXBox>
-
-                    {/* Stats */}
-                    <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, paddingTop: '16px', borderTop: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
-                      <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '4px'}}>
-                        <Package className="text-[14px]" style={{color: 'var(--accent-gold-text)'}} />
-                        <p className="text-[0.8125rem] leading-relaxed" style={{fontWeight: 700, color: 'var(--text-primary)'}}>
-                          {container._count.shipments}/{container.maxCapacity}
-                        </p>
-                      </JXBox>
-                      <JXBox padding="none" border={false} className="text-xs" style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', gap: '16px', color: 'var(--text-secondary)'}}>
-                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '4px'}}>
-                          <FileText className="text-[12px]" />
-                          <span>{container._count.documents}</span>
-                        </JXBox>
-                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '4px'}}>
-                          <DollarSign className="text-[12px]" />
-                          <span>{container._count.expenses}</span>
-                        </JXBox>
-                        <JXBox padding="none" border={false} style={{backgroundColor: 'transparent', borderRadius: 0, display: 'flex', alignItems: 'center', gap: '4px'}}>
-                          <Receipt className="text-[12px]" />
-                          <span>{container._count.invoices}</span>
-                        </JXBox>
-                      </JXBox>
-                    </JXBox>
-                  </JXBox>
+                  <ContainerCard
+                    key={container.id}
+                    container={container}
+                    onTrackRoute={() => {
+                      setActiveOceanContainerId(container.id);
+                      setShowOceanTracker(true);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                      toast.info(`Tracking route for container ${container.containerNumber}`);
+                    }}
+                    onOpenPlanner={() => setPlannerContainer(container)}
+                    onQuickPeek={() => setQuickPeekContainerId(container.id)}
+                    onMenu={(event) => handleMenuOpen(event, container)}
+                  />
                 ))}
               </DashboardGrid>
               {displayedContainers.length > visibleCount && (
