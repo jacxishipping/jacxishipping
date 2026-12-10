@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import HeroRidge from '@/components/landing/HeroRidge';
 
 const audiences = [
   'Vehicle importers',
@@ -9,8 +10,8 @@ const audiences = [
 
 export default function LandingHero() {
   return (
-    <section className="border-b border-[var(--border)] bg-[var(--panel)] pb-12 pt-28 sm:pb-14 sm:pt-32">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <section className="relative overflow-hidden border-b border-[var(--border)] bg-[var(--panel)] pt-28 sm:pt-32">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 pb-10 sm:px-6 sm:pb-12 lg:px-8">
         <div className="mx-auto flex max-w-4xl flex-col items-center text-center">
           <div className="motion-rise flex items-center gap-2">
             <p className="font-mono text-sm font-light text-[var(--text-primary)]">JACXI is for</p>
@@ -49,6 +50,7 @@ export default function LandingHero() {
           </p>
         </div>
       </div>
+      <HeroRidge className="motion-fade-up block h-[150px] w-full sm:h-[260px]" />
     </section>
   );
 }
