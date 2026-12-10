@@ -42,7 +42,7 @@ export default function PageHeader({ title, description, actions, showBreadcrumb
 			<JXBox
 				surface="elevated"
 				padding="none"
-				className={`flex flex-col md:flex-row justify-between items-start md:items-center !bg-[var(--panel)] !border-[var(--border)] ${
+				className={`flex flex-col flex-wrap md:flex-row justify-between items-start md:items-center !bg-[var(--panel)] !border-[var(--border)] ${
 					isCompact
 						? 'gap-2.5 !rounded-[10px] px-3 py-2 md:px-3.5 md:py-2.5'
 						: 'gap-3 !rounded-[12px] px-4 py-3 md:px-5 md:py-3.5'
@@ -52,7 +52,10 @@ export default function PageHeader({ title, description, actions, showBreadcrumb
 					fontFamily: 'inherit',
 				}}
 			>
-				<div className="flex min-w-0 flex-1 flex-col gap-1">
+				{/* 240px flex basis: the meta/action cluster wraps onto its own
+				    line instead of squeezing the title to zero width (which made
+				    "Containers" render one letter per line). */}
+				<div className="flex min-w-0 flex-[1_1_240px] flex-col gap-1">
 					<h1
 						className="text-[1.15rem] sm:text-[1.25rem] md:text-[1.4rem] font-semibold leading-[1.2] text-[var(--text-primary)]"
 						style={{ overflowWrap: 'break-word' }}
