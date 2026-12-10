@@ -1,10 +1,15 @@
 import Header from '@/components/sections/Header';
 import Footer from '@/components/sections/Footer';
+import LandingHero from '@/components/landing/LandingHero';
+import StatStrip from '@/components/landing/StatStrip';
+import LiveLaneSection from '@/components/landing/LiveLaneSection';
+import ShowcaseTabs from '@/components/landing/ShowcaseTabs';
+import PartnerMarquee from '@/components/landing/PartnerMarquee';
+import CtaBand from '@/components/landing/CtaBand';
 import AboutMiniSection from '@/components/sections/AboutMiniSection';
 import QuoteFormSection from '@/components/sections/QuoteFormSection';
 import ContactSection from '@/components/sections/home/ContactSection';
 import FAQSection from '@/components/sections/home/FAQSection';
-import HeroSection from '@/components/sections/home/HeroSection';
 import ProcessSection from '@/components/sections/home/ProcessSection';
 import PublicRateCalculatorSection from '@/components/sections/PublicRateCalculatorSection';
 import RoutesAnimatedSection from '@/components/sections/RoutesAnimatedSection';
@@ -61,7 +66,11 @@ export default function Home() {
       />
       <Header />
       <main id="main-content">
-        <HeroSection />
+        <LandingHero />
+        <StatStrip />
+        <LiveLaneSection />
+        <ShowcaseTabs />
+        <PartnerMarquee />
         <RoutesAnimatedSection />
         <ServicesPreviewSection />
         <ProcessSection />
@@ -71,6 +80,7 @@ export default function Home() {
         <FAQSection />
         <QuoteFormSection />
         <ContactSection />
+        <CtaBand />
       </main>
       <Footer />
     </div>

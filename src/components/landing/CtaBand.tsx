@@ -1,0 +1,40 @@
+import Link from 'next/link';
+import { ArrowRight, Search } from 'lucide-react';
+
+export default function CtaBand() {
+  return (
+    <section className="border-t border-[#24344F] bg-[#15243B]">
+      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-16 sm:px-6 sm:py-20 lg:flex-row lg:items-end lg:justify-between lg:px-8">
+        <div className="max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#E2C265]">
+            Ready when you are
+          </p>
+          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.035em] text-white sm:text-4xl lg:text-[2.75rem] lg:leading-[1.05]">
+            Ship your next vehicle with a team that answers.
+          </h2>
+          <p className="mt-4 max-w-xl text-base leading-relaxed text-white/70">
+            Firm lane pricing, export paperwork, customs clearance, and delivery across all 34
+            provinces of Afghanistan.
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <Link
+            href="/#quote"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#D4AF37] px-6 text-sm font-semibold text-[#15243B] transition-colors duration-300 hover:bg-[#E2C265] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2C265] focus-visible:ring-offset-2 focus-visible:ring-offset-[#15243B]"
+          >
+            Get a free quote
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+          <Link
+            href="/tracking"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-white/25 px-6 text-sm font-semibold text-white transition-colors duration-300 hover:border-white/60 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2C265]"
+          >
+            <Search className="h-4 w-4" aria-hidden="true" />
+            Track a shipment
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}

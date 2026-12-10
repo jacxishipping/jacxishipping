@@ -255,7 +255,7 @@ export default function PhotoGallery({
                       type="button"
                       onClick={(e) => void handleDownloadSingleClick(e, photo.url, i)}
                       disabled={downloadingIndex !== null}
-                      className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent-gold)]/90 text-white shadow transition-colors hover:bg-[var(--accent-gold)] disabled:opacity-50"
+                      className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--accent-gold)]/90 text-[var(--accent-gold-foreground)] shadow transition-colors hover:bg-[var(--accent-gold)] disabled:opacity-50"
                       aria-label={`Download photo ${i + 1}`}
                     >
                       {downloadingIndex === i ? (
