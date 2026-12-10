@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import SectionHeading from '@/components/landing/SectionHeading';
 import Reveal from '@/components/landing/Reveal';
+import SectionDecor from '@/components/landing/SectionDecor';
 import { cn } from '@/lib/utils';
 
 interface ShowcaseCard {
@@ -67,8 +68,10 @@ export default function ShowcaseTabs() {
   const tab = TABS.find((item) => item.id === active) ?? TABS[0];
 
   return (
-    <section className="border-b border-[var(--border)] bg-[var(--background)] py-20 sm:py-24">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <section className="relative overflow-hidden border-b border-[var(--border)] bg-[var(--background)] py-20 sm:py-24">
+      <SectionDecor variant="contour" className="-right-14 top-8 h-72 w-72 opacity-40" />
+      <SectionDecor variant="plus" className="bottom-8 left-0 h-28 w-64 opacity-30" />
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
             eyebrow="Network"

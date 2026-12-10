@@ -1,11 +1,13 @@
 import HeroTrackingForm from '@/components/sections/home/HeroTrackingForm';
 import HeroLaneCard from '@/components/landing/HeroLaneCard';
 import Reveal from '@/components/landing/Reveal';
+import SectionDecor from '@/components/landing/SectionDecor';
 
 export default function LiveLaneSection() {
   return (
-    <section className="border-b border-[var(--border)] bg-[var(--background)] py-16 sm:py-20">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:gap-16 lg:px-8">
+    <section className="relative overflow-hidden border-b border-[var(--border)] bg-[var(--background)] py-16 sm:py-20">
+      <SectionDecor variant="arc" className="-left-16 bottom-0 h-80 w-80 opacity-40" />
+      <div className="relative z-10 mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[0.85fr_1.15fr] lg:items-center lg:gap-16 lg:px-8">
         <Reveal>
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">
             Live operations

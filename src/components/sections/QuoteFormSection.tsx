@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import SectionDecor from '@/components/landing/SectionDecor';
 
 const quoteSchema = z.object({
   fullName: z.string().trim().min(2, 'Please enter your full name (at least 2 characters)'),
@@ -102,8 +103,9 @@ export default function QuoteFormSection() {
   };
 
   return (
-    <section id="quote" className="border-t border-[var(--border)] bg-[var(--panel)] py-20 sm:py-24 scroll-mt-16">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <section id="quote" className="relative overflow-hidden border-t border-[var(--border)] bg-[var(--panel)] py-20 sm:py-24 scroll-mt-16">
+      <SectionDecor variant="grid" className="right-0 top-0 h-64 w-64 opacity-30" />
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">

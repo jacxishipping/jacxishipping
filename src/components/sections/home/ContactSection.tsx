@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import SectionDecor from '@/components/landing/SectionDecor';
 
 interface ContactSectionProps {
   isAuthenticated?: boolean;
@@ -32,10 +33,11 @@ export default function ContactSection({ isAuthenticated: isAuthenticatedProp }:
   }, [isAuthenticatedProp]);
 
   return (
-    <section id="contact" className="relative border-t border-[var(--border)] bg-[var(--background)] py-16 sm:py-20 scroll-mt-16">
+    <section id="contact" className="relative overflow-hidden border-t border-[var(--border)] bg-[var(--background)] py-16 sm:py-20 scroll-mt-16">
       <div id="contact-us" className="absolute -top-16" aria-hidden="true" />
+      <SectionDecor variant="arc" className="-right-14 bottom-0 h-72 w-72 opacity-30" />
 
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">

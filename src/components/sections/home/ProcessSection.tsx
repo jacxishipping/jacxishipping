@@ -1,3 +1,5 @@
+import SectionDecor from '@/components/landing/SectionDecor';
+
 const steps = [
   {
     number: '01',
@@ -33,8 +35,10 @@ const steps = [
 
 export default function ProcessSection() {
   return (
-    <section id="process" className="border-t border-[var(--border)] bg-[var(--background)] py-20 sm:py-24 scroll-mt-16">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <section id="process" className="relative overflow-hidden border-t border-[var(--border)] bg-[var(--background)] py-20 sm:py-24 scroll-mt-16">
+      <SectionDecor variant="contour" className="-right-10 top-6 h-64 w-64 opacity-35" />
+      <SectionDecor variant="arc" className="bottom-0 left-0 h-56 w-56 opacity-30" />
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">
             How it works

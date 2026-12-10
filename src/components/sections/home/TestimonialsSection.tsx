@@ -1,3 +1,5 @@
+import SectionDecor from '@/components/landing/SectionDecor';
+
 const testimonials = [
   {
     quote:
@@ -27,8 +29,9 @@ const testimonials = [
 
 export default function TestimonialsSection() {
   return (
-    <section className="border-t border-[var(--border)] bg-[var(--background)] py-20 sm:py-24">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <section className="relative overflow-hidden border-t border-[var(--border)] bg-[var(--background)] py-20 sm:py-24">
+      <SectionDecor variant="rings" className="-right-8 top-4 h-64 w-64 opacity-35" />
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">
             Client feedback

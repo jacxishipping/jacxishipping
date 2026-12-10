@@ -1,4 +1,5 @@
 import { ChevronDown } from 'lucide-react';
+import SectionDecor from '@/components/landing/SectionDecor';
 
 const faqs = [
   {
@@ -30,8 +31,9 @@ const faqs = [
 
 export default function FAQSection() {
   return (
-    <section id="faq" className="border-t border-[var(--border)] bg-[var(--background)] py-20 sm:py-24 scroll-mt-16">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <section id="faq" className="relative overflow-hidden border-t border-[var(--border)] bg-[var(--background)] py-20 sm:py-24 scroll-mt-16">
+      <SectionDecor variant="contour" className="-left-12 bottom-0 h-72 w-72 opacity-35" />
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[0.42fr_0.58fr] lg:items-start">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">FAQ</p>

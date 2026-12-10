@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Reveal from '@/components/landing/Reveal';
+import SectionDecor from '@/components/landing/SectionDecor';
 
 const stats = [
   { value: '12K+', label: 'Vehicles shipped', href: '/#route' },
@@ -10,8 +11,12 @@ const stats = [
 
 export default function StatStrip() {
   return (
-    <section aria-label="JACXI at a glance" className="border-b border-[var(--border)] bg-[var(--panel)]">
-      <ul className="mx-auto grid max-w-6xl grid-cols-2 px-4 sm:px-6 lg:grid-cols-4 lg:px-8">
+    <section
+      aria-label="JACXI at a glance"
+      className="relative overflow-hidden border-b border-[var(--border)] bg-[var(--panel)]"
+    >
+      <SectionDecor variant="grid" className="right-0 top-0 h-44 w-44 opacity-30" />
+      <ul className="relative z-10 mx-auto grid max-w-6xl grid-cols-2 px-4 sm:px-6 lg:grid-cols-4 lg:px-8">
         {stats.map((stat, index) => (
           <li
             key={stat.label}

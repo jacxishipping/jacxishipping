@@ -1,10 +1,13 @@
 import Link from 'next/link';
 import { ArrowRight, Search } from 'lucide-react';
+import SectionDecor from '@/components/landing/SectionDecor';
 
 export default function CtaBand() {
   return (
-    <section className="border-t border-[#24344F] bg-[#15243B]">
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-16 sm:px-6 sm:py-20 lg:flex-row lg:items-end lg:justify-between lg:px-8">
+    <section className="relative overflow-hidden border-t border-[#24344F] bg-[#15243B]">
+      <SectionDecor variant="rings" className="-right-10 -top-20 h-80 w-80 text-[#D4AF37] opacity-25" />
+      <SectionDecor variant="grid" className="-bottom-16 left-0 h-64 w-64 text-[#D4AF37] opacity-20" />
+      <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-8 px-4 py-16 sm:px-6 sm:py-20 lg:flex-row lg:items-end lg:justify-between lg:px-8">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#E2C265]">
             Ready when you are

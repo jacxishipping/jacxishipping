@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
+import SectionDecor from '@/components/landing/SectionDecor';
 
 const origins = [
   { id: 'ca-east', name: 'East Coast (NY / NJ / PA)', stateCode: 'NJ' },
@@ -100,8 +101,9 @@ export default function PublicRateCalculatorSection() {
   };
 
   return (
-    <section id="calculator" className="border-t border-[var(--border)] bg-[var(--panel)] py-20 sm:py-24 scroll-mt-16">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <section id="calculator" className="relative overflow-hidden border-t border-[var(--border)] bg-[var(--panel)] py-20 sm:py-24 scroll-mt-16">
+      <SectionDecor variant="plus" className="right-0 top-0 h-28 w-64 opacity-30" />
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">
             Rate estimator

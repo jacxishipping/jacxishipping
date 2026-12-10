@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, Car, ShieldCheck, Ship, Warehouse } from 'lucide-react';
+import SectionDecor from '@/components/landing/SectionDecor';
 
 const services = [
   {
@@ -26,8 +27,10 @@ const services = [
 
 export default function ServicesPreviewSection() {
   return (
-    <section className="border-t border-[var(--border)] bg-[var(--panel)] py-20 sm:py-24">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <section className="relative overflow-hidden border-t border-[var(--border)] bg-[var(--panel)] py-20 sm:py-24">
+      <SectionDecor variant="grid" className="right-0 top-0 h-56 w-56 opacity-30" />
+      <SectionDecor variant="plus" className="bottom-6 left-0 h-24 w-56 opacity-25" />
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ArrowRight, Bell, MapPin, Receipt } from 'lucide-react';
+import SectionDecor from '@/components/landing/SectionDecor';
 
 const portalHighlights = [
   {
@@ -21,10 +22,11 @@ const portalHighlights = [
 
 export default function AboutMiniSection() {
   return (
-    <section id="about" className="relative border-t border-[var(--border)] bg-[var(--panel)] py-20 sm:py-24 scroll-mt-16">
+    <section id="about" className="relative overflow-hidden border-t border-[var(--border)] bg-[var(--panel)] py-20 sm:py-24 scroll-mt-16">
       <div id="about-us" className="absolute -top-16" aria-hidden="true" />
+      <SectionDecor variant="rings" className="-right-10 top-2 h-64 w-64 opacity-30" />
 
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-start">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">
