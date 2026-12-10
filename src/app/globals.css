@@ -1896,3 +1896,90 @@ a[style*="background-color: #D4AF37"] svg,
 	}
 }
 
+/* W8-style monochrome world map for the live maritime radar. The tile
+   palette is flattened to gray so the route, vessel and presence hubs are
+   the only colored elements. */
+.leaflet-container.jacxi-presence-map { background: #4a4a4a; }
+
+[data-map-theme="ocean-light"] .leaflet-container.jacxi-presence-map { background: #cfd4d6; }
+
+[data-map-theme="satellite"] .leaflet-container.jacxi-presence-map { background: #2f3437; }
+
+/* Self-hosted vector world map (public/maps/world-mercator.svg). */
+[data-map-theme="ocean-light"] .jacxi-world-layer {
+	filter: invert(1) brightness(0.85);
+}
+
+[data-map-theme="satellite"] .jacxi-world-layer {
+	filter: brightness(0.55) contrast(1.15);
+}
+
+[data-map-theme="ocean-light"] .jacxi-presence-label {
+	color: #1f1f1f !important;
+	text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85) !important;
+}
+
+[data-map-theme="ocean-light"] .jacxi-presence-title {
+	color: #1f1f1f;
+	text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+.presence-dot-icon {
+	background: transparent;
+	border: 0;
+}
+
+.jacxi-presence-label {
+	background: transparent !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	color: #ffffff !important;
+	font-family: var(--font-inter), 'Inter', system-ui, sans-serif !important;
+	font-size: 10px !important;
+	font-weight: 600 !important;
+	letter-spacing: 0.01em !important;
+	padding: 0 0 0 3px !important;
+	text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9) !important;
+	white-space: nowrap !important;
+}
+
+.jacxi-presence-label::before {
+	display: none !important;
+}
+
+/* Declutter secondary hub labels on wide views; zoom in to reveal them. */
+.jacxi-presence-map[data-zoom="2"] .jacxi-presence-label--secondary,
+.jacxi-presence-map[data-zoom="3"] .jacxi-presence-label--secondary,
+.jacxi-presence-map[data-zoom="4"] .jacxi-presence-label--secondary {
+	display: none;
+}
+
+.jacxi-coord-readout {
+	border: 1px solid rgba(255, 255, 255, 0.16);
+	border-radius: 9999px;
+	background: rgba(0, 0, 0, 0.45);
+	padding: 4px 8px;
+	color: rgba(255, 255, 255, 0.8);
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: 9px;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	backdrop-filter: blur(4px);
+}
+
+.jacxi-presence-map .leaflet-control-zoom a {
+	background: rgba(20, 20, 22, 0.85);
+	border-color: rgba(255, 255, 255, 0.16);
+	color: #ffffff;
+}
+
+.jacxi-presence-map .leaflet-control-zoom a:hover {
+	background: rgba(42, 42, 46, 0.95);
+}
+
+.jacxi-presence-map .leaflet-control-scale-line {
+	background: rgba(0, 0, 0, 0.35);
+	border-color: rgba(255, 255, 255, 0.5);
+	color: #ffffff;
+}
+

@@ -26,6 +26,7 @@ import {
   Gauge
 } from 'lucide-react';
 import 'leaflet/dist/leaflet.css';
+import type { DivIcon, LeafletMouseEvent } from 'leaflet';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { 
   buildMaritimeRoute, 
@@ -38,13 +39,27 @@ import { aisProviderService, type UnifiedAISPosition } from '@/lib/services/ais-
 import { weatherRoutingService, type WeatherRouteOverlay, type OceanWeatherPoint, type StormWarning } from '@/lib/services/weather-routing';
 import { BareSelect, Button, IconButton } from '@/components/design-system';
 
+// JACXI network hubs shown in the W8-style "global presence" layer.
+const PRESENCE_HUBS = [
+  { name: 'Los Angeles, US', lat: 33.73, lng: -118.26, tier: 'primary', role: 'Origin pickup · West Coast' },
+  { name: 'Newark, US', lat: 40.69, lng: -74.17, tier: 'primary', role: 'Origin pickup · East Coast' },
+  { name: 'Houston, US', lat: 29.76, lng: -95.37, tier: 'secondary', role: 'Origin pickup · Gulf' },
+  { name: 'Toronto, CA', lat: 43.65, lng: -79.38, tier: 'secondary', role: 'Origin pickup · Canada' },
+  { name: 'Mersin, TR', lat: 36.8, lng: 34.63, tier: 'primary', role: 'Mediterranean gateway' },
+  { name: 'Jebel Ali, AE', lat: 24.99, lng: 55.07, tier: 'primary', role: 'Gulf transshipment' },
+  { name: 'Herat, AF', lat: 34.35, lng: 62.2, tier: 'primary', role: 'Customs hub · primary entry' },
+  { name: 'Kabul, AF', lat: 34.55, lng: 69.17, tier: 'secondary', role: 'Central delivery hub' },
+  { name: 'Kandahar, AF', lat: 31.61, lng: 65.7, tier: 'secondary', role: 'Southern delivery hub' },
+  { name: 'Mazar-i-Sharif, AF', lat: 36.71, lng: 67.11, tier: 'secondary', role: 'Northern delivery hub' },
+];
+
 // Dynamic Leaflet imports to avoid SSR issues
 const MapContainer = dynamic(
   () => import('react-leaflet').then((mod) => mod.MapContainer),
   { ssr: false }
 );
-const TileLayer = dynamic(
-  () => import('react-leaflet').then((mod) => mod.TileLayer),
+const ImageOverlay = dynamic(
+  () => import('react-leaflet').then((mod) => mod.ImageOverlay),
   { ssr: false }
 );
 const Marker = dynamic(
@@ -61,6 +76,10 @@ const Polyline = dynamic(
 );
 const Tooltip = dynamic(
   () => import('react-leaflet').then((mod) => mod.Tooltip),
+  { ssr: false }
+);
+const ScaleControl = dynamic(
+  () => import('react-leaflet').then((mod) => mod.ScaleControl),
   { ssr: false }
 );
 
@@ -82,6 +101,112 @@ const DynamicMapController = dynamic(
   () => Promise.resolve(MapControllerComponent),
   { ssr: false }
 );
+
+// Faint 30° graticule so the vector world map reads as an atlas.
+function AtlasGraticule() {
+  const lines = useMemo(() => {
+    const out: Array<[[number, number], [number, number]]> = [];
+    for (let lng = -180; lng <= 180; lng += 30) out.push([[-75, lng], [75, lng]]);
+    for (let lat = -60; lat <= 60; lat += 30) out.push([[lat, -180], [lat, 180]]);
+    return out;
+  }, []);
+
+  return (
+    <>
+      {lines.map((positions, index) => (
+        <Polyline
+          key={index}
+          positions={positions}
+          pathOptions={{ color: '#ffffff', weight: 0.5, opacity: 0.08, interactive: false, className: 'jacxi-graticule' }}
+        />
+      ))}
+    </>
+  );
+}
+
+// Exposes the current zoom on the map container so CSS can declutter labels.
+function MapZoomWatcher() {
+  const { useMapEvents } = require('react-leaflet');
+  const map = useMapEvents({
+    zoomend: () => map.getContainer().setAttribute('data-zoom', String(map.getZoom())),
+  });
+
+  useEffect(() => {
+    map.getContainer().setAttribute('data-zoom', String(map.getZoom()));
+  }, [map]);
+
+  return null;
+}
+
+// Cursor coordinates in a bottom-right Leaflet control.
+function CoordinateReadout() {
+  const { useMap } = require('react-leaflet');
+  const map = useMap();
+
+  useEffect(() => {
+    const el = document.createElement('div');
+    el.className = 'jacxi-coord-readout';
+    el.textContent = '0.00°, 0.00°';
+
+    const control = new (require('leaflet').Control)({ position: 'bottomright' });
+    control.onAdd = () => el;
+    control.addTo(map);
+
+    const onMove = (event: LeafletMouseEvent) => {
+      el.textContent = `${event.latlng.lat.toFixed(2)}°, ${event.latlng.lng.toFixed(2)}°`;
+    };
+    map.on('mousemove', onMove);
+
+    return () => {
+      map.off('mousemove', onMove);
+      control.remove();
+    };
+  }, [map]);
+
+  return null;
+}
+
+// W8-style hub layer: labelled dots, hover-free labels, click to fly closer.
+function PresenceHubs({ icon }: { icon: DivIcon | undefined }) {
+  const { useMap } = require('react-leaflet');
+  const map = useMap();
+
+  if (!icon) return null;
+
+  return (
+    <>
+      {PRESENCE_HUBS.map((hub) => (
+        <Marker
+          key={hub.name}
+          position={[hub.lat, hub.lng]}
+          icon={icon}
+          eventHandlers={{
+            click: () => map.flyTo([hub.lat, hub.lng], Math.max(map.getZoom(), 5), { duration: 0.9 }),
+          }}
+        >
+          <Tooltip
+            permanent
+            direction="right"
+            offset={[2, 0]}
+            opacity={1}
+            className={`jacxi-presence-label ${hub.tier === 'secondary' ? 'jacxi-presence-label--secondary' : ''}`}
+          >
+            {hub.name}
+          </Tooltip>
+          <Popup>
+            <div className="p-1 text-slate-900">
+              <span className="text-[10px] font-bold uppercase text-[#b45309]">
+                JACXI network hub
+              </span>
+              <h4 className="font-bold text-xs">{hub.name}</h4>
+              <p className="mt-1 text-[11px] text-slate-600">{hub.role}</p>
+            </div>
+          </Popup>
+        </Marker>
+      ))}
+    </>
+  );
+}
 
 export interface ContainerTrackSummary {
   id: string;
@@ -132,7 +257,7 @@ export function LiveSeaRouteMap({
   selectedContainerId,
   onSelectContainer,
   className = '',
-  defaultTheme = 'ocean-light',
+  defaultTheme = 'nautical-dark',
   containerEvents = [],
 }: LiveSeaRouteMapProps) {
   // Scrubber & Playback state
@@ -499,18 +624,48 @@ export function LiveSeaRouteMap({
     });
   }, []);
 
-  // Tile layer URL based on selected theme
-  const tileUrl = useMemo(() => {
-    switch (mapTheme) {
-      case 'satellite':
-        return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
-      case 'ocean-light':
-        return 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-      case 'nautical-dark':
-      default:
-        return 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
-    }
-  }, [mapTheme]);
+  // W8-style presence dot: red ring, white core, soft halo.
+  const presenceDotIcon = useMemo(() => {
+    if (typeof window === 'undefined') return undefined;
+    const L = require('leaflet');
+    const html = renderToStaticMarkup(
+      <span
+        style={{
+          position: 'relative',
+          display: 'flex',
+          width: 12,
+          height: 12,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <span
+          style={{
+            position: 'absolute',
+            inset: 0,
+            borderRadius: 9999,
+            background: 'rgba(229, 72, 77, 0.35)',
+          }}
+        />
+        <span
+          style={{
+            position: 'relative',
+            width: 8,
+            height: 8,
+            borderRadius: 9999,
+            border: '2px solid #e5484d',
+            background: '#ffffff',
+          }}
+        />
+      </span>
+    );
+    return L.divIcon({
+      html,
+      className: 'presence-dot-icon',
+      iconSize: [12, 12],
+      iconAnchor: [6, 6],
+    });
+  }, []);
 
   return (
     <div 
@@ -728,20 +883,39 @@ export function LiveSeaRouteMap({
       </div>
 
       {/* ── INTERACTIVE LEAFLET MARITIME RADAR ── */}
-      <div className="relative w-full h-[400px] min-h-[360px] bg-[#eef3f7] dark:bg-slate-950">
+      <div
+        data-map-theme={mapTheme}
+        className="relative w-full h-[420px] min-h-[360px] bg-[#4a4a4a] sm:h-[560px]"
+      >
+        <div className="pointer-events-none absolute inset-x-0 top-4 z-[500] flex justify-center">
+          <span className="jacxi-presence-title text-base font-semibold tracking-[-0.01em] text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.7)] sm:text-xl">
+            JACXI Global Presence
+          </span>
+        </div>
         {typeof window !== 'undefined' && (
           <MapContainer
             center={[routeAnalysis.vesselCurrentPos.lat, routeAnalysis.vesselCurrentPos.lng]}
             zoom={4}
             minZoom={2}
             maxZoom={14}
-            className="w-full h-full z-0"
+            className="w-full h-full z-0 jacxi-presence-map"
             attributionControl={false}
           >
-            <TileLayer
-              url={tileUrl}
-              maxZoom={18}
+            {/* Self-hosted world map (Natural Earth, Web Mercator) instead of
+                a third-party tile service. */}
+            <ImageOverlay
+              url="/maps/world-mercator.svg"
+              bounds={[[-85.05, -180], [85.05, 180]]}
+              opacity={1}
+              className="jacxi-world-layer"
             />
+            <AtlasGraticule />
+            <MapZoomWatcher />
+            <CoordinateReadout />
+            <ScaleControl position="bottomright" imperial />
+
+            {/* Global presence hubs, W8-style: red-ring dots with white labels */}
+            <PresenceHubs icon={presenceDotIcon} />
 
             {/* Controller for programmatically flying to coordinates */}
             {centerTarget && <DynamicMapController center={centerTarget} />}
@@ -1103,8 +1277,28 @@ export function LiveSeaRouteMap({
           </MapContainer>
         )}
 
+        {/* Edge vignette + legend for depth */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[300] [box-shadow:inset_0_0_160px_rgba(0,0,0,0.5)]"
+        />
+        <div className="pointer-events-none absolute bottom-3 left-3 z-[400] flex items-center gap-3 rounded-full border border-white/15 bg-black/45 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.12em] text-white/80 backdrop-blur">
+          <span className="flex items-center gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full border border-[#e5484d] bg-white" aria-hidden="true" />
+            Hub
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#06b6d4]" aria-hidden="true" />
+            Vessel
+          </span>
+          <span className="flex items-center gap-1.5">
+            <span className="h-px w-3 bg-[#0891b2]" aria-hidden="true" />
+            Route
+          </span>
+        </div>
+
         {/* Floating Ocean Conditions & Zone Pill Overlay */}
-        <div className="absolute top-4 left-4 z-[400] flex flex-col gap-2 pointer-events-auto">
+        <div className="absolute top-4 left-4 z-[400] flex flex-col gap-2 pointer-events-none">
           <div 
             className="backdrop-blur-md border px-3 py-2 rounded-xl text-xs shadow-lg max-w-[280px]"
             style={{
