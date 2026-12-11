@@ -664,7 +664,7 @@ function CollapsibleNavGroup({
 						onToggleCollapsed();
 					}}
 					style={{ fontFamily: 'inherit' }}
-					className="!h-6 !w-6 !min-h-0 !min-w-0 max-md:!h-11 max-md:!w-11 max-md:!min-h-11 max-md:!min-w-11 !rounded-md !border-0 !bg-transparent !p-0.5 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--accent-gold-rgb),0.1)] hover:!text-[var(--text-primary)] !shadow-none"
+					className="!h-7 !w-7 !min-h-0 !min-w-0 max-md:!h-11 max-md:!w-11 max-md:!min-h-11 max-md:!min-w-11 !rounded-md !border-0 !bg-transparent !p-0.5 !text-[var(--text-secondary)] hover:!bg-[rgba(var(--accent-gold-rgb),0.1)] hover:!text-[var(--text-primary)] !shadow-none"
 					aria-label={collapsed ? `Expand ${title}` : `Collapse ${title}`}
 				>
 					{collapsed ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}

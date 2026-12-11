@@ -1947,6 +1947,19 @@ a[style*="background-color: #D4AF37"] svg,
 	display: none !important;
 }
 
+/* Tab strips scroll horizontally on narrow screens (overflow-x-auto).
+   Hide the scrollbar chrome while keeping wheel/touch scrolling. */
+[role="tablist"] {
+	scrollbar-width: none;
+	-ms-overflow-style: none;
+}
+
+[role="tablist"]::-webkit-scrollbar {
+	display: none;
+	width: 0;
+	height: 0;
+}
+
 /* Declutter secondary hub labels on wide views; zoom in to reveal them. */
 .jacxi-presence-map[data-zoom="2"] .jacxi-presence-label--secondary,
 .jacxi-presence-map[data-zoom="3"] .jacxi-presence-label--secondary,
