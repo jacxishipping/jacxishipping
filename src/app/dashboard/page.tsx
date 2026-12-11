@@ -38,8 +38,18 @@ const formatShortDate = (value: Date | string | null | undefined) => {
     return new Date(value).toLocaleDateString();
 };
 
+export type DashboardExceptionKind =
+    | 'demurrage'
+    | 'documents'
+    | 'tracking'
+    | 'dispatch'
+    | 'eta'
+    | 'transit'
+    | 'released';
+
 export type DashboardExceptionItem = {
     id: string;
+    exceptionKind: DashboardExceptionKind;
     shipmentId?: string;
     containerId?: string;
     transitId?: string;
@@ -494,6 +504,7 @@ async function getDashboardWorkData(
                 detail: `${ageDays} day${ageDays === 1 ? '' : 's'} in dispatch stage`,
                 href: `/dashboard/shipments/${shipment.id}`,
                 severityLabel: 'Dispatch aging',
+                exceptionKind: 'dispatch' as const,
                 ageDays,
             };
         })
@@ -521,6 +532,7 @@ async function getDashboardWorkData(
                     : 'No ETA recorded',
                 href: shipment.container?.id ? `/dashboard/containers/${shipment.container.id}` : `/dashboard/shipments/${shipment.id}`,
                 severityLabel: 'Container ETA risk',
+                exceptionKind: 'eta' as const,
                 ageDays: overdueDays,
             };
         })
@@ -546,6 +558,7 @@ async function getDashboardWorkData(
                 detail: `${ageDays} day${ageDays === 1 ? '' : 's'} waiting for transit`,
                 href: `/dashboard/shipments/${shipment.id}`,
                 severityLabel: 'Transit handoff queue',
+                exceptionKind: 'released' as const,
                 ageDays,
             };
         })
@@ -579,6 +592,7 @@ async function getDashboardWorkData(
                     detail: `Est. delivery ${formatShortDate(transit.estimatedDelivery)} missed by ${overdueDays} day${overdueDays === 1 ? '' : 's'}`,
                     href: `/dashboard/transits/${transit.id}`,
                     severityLabel: 'Delivery overdue',
+                exceptionKind: 'transit' as const,
                     ageDays: overdueDays,
                 });
             }
@@ -613,6 +627,7 @@ async function getDashboardWorkData(
                 detail: demurrage.badgeLabel,
                 href: `/dashboard/containers/${container.id}`,
                 severityLabel: demurrage.level === 'critical' ? 'Demurrage overdue' : 'Demurrage risk',
+                exceptionKind: 'demurrage' as const,
                 ageDays: Math.max(0, demurrage.daysAtPort),
             });
         }
@@ -630,6 +645,7 @@ async function getDashboardWorkData(
                     detail: `No tracking update for ${staleDays} day${staleDays === 1 ? '' : 's'}`,
                     href: `/dashboard/containers/${container.id}`,
                     severityLabel: 'Tracking stale',
+                exceptionKind: 'tracking' as const,
                     ageDays: staleDays,
                 });
             }
@@ -651,6 +667,7 @@ async function getDashboardWorkData(
                     detail: `No documents uploaded · ${ageDays} day${ageDays === 1 ? '' : 's'} since departure`,
                     href: `/dashboard/containers/${container.id}`,
                     severityLabel: 'Documents missing',
+                exceptionKind: 'documents' as const,
                     ageDays,
                 });
             }
@@ -710,7 +727,7 @@ async function getDashboardWorkData(
             exceptions: dashboardExceptions,
         },
         todayWork: {
-            workItems: dashboardExceptions.slice(0, 8),
+            workItems: allDashboardExceptions,
             recentActivity: recentShipmentActivity.map((activity) => ({
                 id: activity.id,
                 label: activity.action.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (char) => char.toUpperCase()),

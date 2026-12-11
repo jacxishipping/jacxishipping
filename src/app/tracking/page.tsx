@@ -1,9 +1,9 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef, Suspense } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { motion, useScroll, useTransform, useSpring, type Variants } from 'framer-motion';
-import { AlertCircle, CheckCircle2, Clock, MapPin, Search, Ship, Package, ArrowRight, Camera } from 'lucide-react';
+import { AlertCircle, Check, CheckCircle2, Clock, Copy, MapPin, Search, Ship, Package, ArrowRight, Camera } from 'lucide-react';
 import Link from 'next/link';
 import Header from '@/components/sections/Header';
 import Footer from '@/components/sections/Footer';
@@ -101,6 +101,7 @@ export default function TrackingPage() {
 
 function TrackingPageInner() {
 	const searchParams = useSearchParams();
+	const router = useRouter();
 	const heroRef = useRef<HTMLElement>(null);
 	const initialParam =
 		searchParams.get('vin') ||
@@ -116,7 +117,28 @@ function TrackingPageInner() {
 	const [errorMessage, setErrorMessage] = useState<string | null>(null);
 	const [scannerOpen, setScannerOpen] = useState(false);
 	const [showRouteMap, setShowRouteMap] = useState(false);
+	const [recentSearches, setRecentSearches] = useState<string[]>([]);
+	const [linkCopied, setLinkCopied] = useState(false);
 	const autoSearchDone = useRef(false);
+
+	// Remember the last few lookups locally so returning visitors can re-open
+	// one with a click. Deferred by a tick to keep the effect out of the render
+	// commit path.
+	useEffect(() => {
+		const timer = window.setTimeout(() => {
+			try {
+				const raw = window.localStorage.getItem('jacxi.tracking.recent');
+				if (!raw) return;
+				const parsed: unknown = JSON.parse(raw);
+				if (Array.isArray(parsed)) {
+					setRecentSearches(parsed.filter((value): value is string => typeof value === 'string').slice(0, 5));
+				}
+			} catch {
+				// Ignore malformed or unavailable storage.
+			}
+		}, 0);
+		return () => window.clearTimeout(timer);
+	}, []);
 
 	const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
 	const smoothY = useSpring(scrollYProgress, { stiffness: 100, damping: 30, restDelta: 0.001 });
@@ -159,13 +181,37 @@ function TrackingPageInner() {
 			}
 
 			setTrackingDetails(details);
+			setRecentSearches((prev) => {
+				const next = [value, ...prev.filter((item) => item !== value)].slice(0, 5);
+				try {
+					window.localStorage.setItem('jacxi.tracking.recent', JSON.stringify(next));
+				} catch {
+					// Ignore storage errors.
+				}
+				return next;
+			});
+			// Make the result shareable without retriggering the auto-search.
+			autoSearchDone.current = true;
+			router.replace(`/tracking?container=${encodeURIComponent(value)}`, { scroll: false });
 		} catch (error: unknown) {
 			console.error('Tracking error:', error);
 			setErrorMessage(error instanceof Error ? error.message : 'Failed to fetch tracking information.');
 		} finally {
 			setIsLoading(false);
 		}
-	}, [trackingNumber]);
+	}, [trackingNumber, router]);
+
+	const copyTrackingLink = useCallback(async () => {
+		if (!trackingDetails) return;
+		const url = `${window.location.origin}/tracking?container=${encodeURIComponent(trackingDetails.containerNumber)}`;
+		try {
+			await navigator.clipboard.writeText(url);
+			setLinkCopied(true);
+			window.setTimeout(() => setLinkCopied(false), 2000);
+		} catch {
+			window.prompt('Copy this tracking link:', url);
+		}
+	}, [trackingDetails]);
 
 	useEffect(() => {
 		const param =
@@ -318,6 +364,27 @@ function TrackingPageInner() {
 								</motion.button>
 							</form>
 
+							{recentSearches.length > 0 && !trackingDetails && (
+								<div className="relative mt-4 flex flex-wrap items-center gap-2">
+									<span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--text-secondary)]">
+										Recent
+									</span>
+									{recentSearches.map((value) => (
+										<button
+											key={value}
+											type="button"
+											onClick={() => {
+												setTrackingNumber(value);
+												handleTrack(value);
+											}}
+											className="rounded-full border border-[var(--border)] bg-[var(--background)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[#D4AF37]/50 hover:text-[var(--text-primary)]"
+										>
+											{value}
+										</button>
+									))}
+								</div>
+							)}
+
 							{errorMessage && (
 								<motion.div
 									id="tracking-error"
@@ -401,9 +468,23 @@ function TrackingPageInner() {
 							<div className="pointer-events-none absolute top-0 right-0 h-64 w-64 rounded-full bg-[#D4AF37]/5 blur-[80px]" />
 
 							<div className="relative z-10">
-								<div className="inline-flex items-center gap-3 mb-8">
-									<span className="h-px w-6 bg-[#D4AF37]" />
-									<span className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--accent-gold-text)]">Container details</span>
+								<div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+									<div className="inline-flex items-center gap-3">
+										<span className="h-px w-6 bg-[#D4AF37]" />
+										<span className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--accent-gold-text)]">Container details</span>
+									</div>
+									<button
+										type="button"
+										onClick={copyTrackingLink}
+										className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--background)] px-3 py-1.5 text-[11px] font-semibold text-[var(--text-secondary)] transition-colors hover:border-[#D4AF37]/50 hover:text-[var(--text-primary)]"
+									>
+										{linkCopied ? (
+											<Check className="h-3.5 w-3.5 text-[var(--success)]" />
+										) : (
+											<Copy className="h-3.5 w-3.5" />
+										)}
+										{linkCopied ? 'Link copied' : 'Copy tracking link'}
+									</button>
 								</div>
 
 								<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">

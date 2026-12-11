@@ -35,6 +35,7 @@ import {
 
 export type TodayWorkItem = {
   id: string;
+  exceptionKind?: 'demurrage' | 'documents' | 'tracking' | 'dispatch' | 'eta' | 'transit' | 'released';
   shipmentId?: string;
   containerId?: string;
   transitId?: string;
@@ -106,6 +107,7 @@ export default function DashboardTodayWork({
 }: DashboardTodayWorkProps) {
   const [peekShipmentId, setPeekShipmentId] = useState<string | null>(null);
   const [peekContainerId, setPeekContainerId] = useState<string | null>(null);
+  const [queueFilter, setQueueFilter] = useState<'all' | 'demurrage' | 'documents' | 'tracking' | 'dispatch' | 'eta'>('all');
   const [notificationPayload, setNotificationPayload] = useState<CustomerNotificationPayload | null>(null);
   const [perspective, setPerspective] = useState<DashboardPerspective>(() => {
     if (typeof window !== 'undefined') {
@@ -148,6 +150,31 @@ export default function DashboardTodayWork({
       return 0;
     });
   }, [workItems, perspective]);
+
+  const queueFilterOptions = useMemo(() => {
+    const kinds = [
+      { id: 'demurrage', label: 'Demurrage' },
+      { id: 'documents', label: 'Documents' },
+      { id: 'tracking', label: 'Tracking' },
+      { id: 'dispatch', label: 'Dispatch' },
+      { id: 'eta', label: 'ETA' },
+    ] as const;
+    return [
+      { id: 'all' as const, label: 'All', count: displayedWorkItems.length },
+      ...kinds.map((kind) => ({
+        ...kind,
+        count: displayedWorkItems.filter((item) => item.exceptionKind === kind.id).length,
+      })),
+    ].filter((option) => option.id === 'all' || option.count > 0);
+  }, [displayedWorkItems]);
+
+  const queueItems = useMemo(
+    () =>
+      queueFilter === 'all'
+        ? displayedWorkItems
+        : displayedWorkItems.filter((item) => item.exceptionKind === queueFilter),
+    [displayedWorkItems, queueFilter]
+  );
 
   const visibleQuickActions = [
     hasPermission(role, 'shipments:manage')
@@ -263,8 +290,31 @@ export default function DashboardTodayWork({
             <h2 className="text-sm font-semibold text-[var(--text-primary)]">Needs attention</h2>
             <p className="text-xs text-[var(--text-secondary)]">Open the record, resolve it, then come back.</p>
           </div>
+          <span className="shrink-0 rounded-full border border-[var(--border)] bg-[var(--background)] px-2.5 py-0.5 text-[11px] font-semibold tabular-nums text-[var(--text-secondary)]">
+            {displayedWorkItems.length}
+          </span>
         </div>
-        {displayedWorkItems.length === 0 ? (
+        {displayedWorkItems.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 border-b border-[var(--border)] px-4 py-2">
+            {queueFilterOptions.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                onClick={() => setQueueFilter(option.id)}
+                aria-pressed={queueFilter === option.id}
+                className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                  queueFilter === option.id
+                    ? 'bg-[var(--text-primary)] text-[var(--panel)]'
+                    : 'text-[var(--text-secondary)] hover:bg-[var(--background)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {option.label}
+                <span className="ml-1 tabular-nums opacity-70">{option.count}</span>
+              </button>
+            ))}
+          </div>
+        )}
+        {queueItems.length === 0 ? (
           <EmptyState
             icon={<AlertTriangle />}
             title="Nothing waiting"
@@ -272,7 +322,7 @@ export default function DashboardTodayWork({
           />
         ) : (
           <ul>
-            {displayedWorkItems.map((item) => (
+            {queueItems.slice(0, 10).map((item) => (
               <li key={item.id} className="flex items-center gap-3 border-b border-[var(--border)] px-4 py-3 last:border-b-0">
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-medium text-[var(--text-primary)]">{item.title}</div>
@@ -286,6 +336,11 @@ export default function DashboardTodayWork({
               </li>
             ))}
           </ul>
+        )}
+        {queueItems.length > 10 && (
+          <p className="border-t border-[var(--border)] px-4 py-2 text-[11px] text-[var(--text-secondary)]">
+            Showing 10 of {queueItems.length}
+          </p>
         )}
         <ShipmentQuickPeek
           shipmentId={peekShipmentId}
