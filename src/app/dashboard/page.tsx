@@ -6,6 +6,7 @@ import { DashboardSurface } from '@/components/dashboard/DashboardSurface';
 import DashboardTodayWork from '@/components/dashboard/DashboardTodayWork';
 import CustomerDashboardSummary from '@/components/dashboard/CustomerDashboardSummary';
 import { Button, PageHeader } from '@/components/design-system';
+import { getContainerDemurrageInfo } from '@/lib/container-demurrage';
 
 // Force dynamic rendering (requires database connection)
 export const dynamic = 'force-dynamic';
@@ -21,6 +22,8 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const DASHBOARD_AGE_THRESHOLDS = {
     dispatchStuckDays: 7,
     releasedAwaitingTransitDays: 5,
+    staleTrackingDays: 7,
+    missingDocumentsDays: 3,
 } as const;
 
 const differenceInWholeDays = (start: Date, end: Date) => {
@@ -319,7 +322,7 @@ async function getDashboardWorkData(
     } = buildDashboardFilters(userId, options);
     const { canReadAllShipments, canManageDispatches } = options;
 
-    const [shipmentWorkflowRecords, recentDispatches, recentShipmentActivity] = await Promise.all([
+    const [shipmentWorkflowRecords, recentDispatches, recentShipmentActivity, openContainers] = await Promise.all([
         prisma.shipment.findMany({
             where: shipmentUserFilter,
             select: {
@@ -421,6 +424,51 @@ async function getDashboardWorkData(
                 timestamp: 'desc',
             },
             take: 5,
+        }),
+
+        // Containers still in the lifecycle: used for demurrage, stale
+        // tracking and missing-document exceptions. Scoped to the viewer.
+        prisma.container.findMany({
+            where: {
+                status: {
+                    notIn: ['RELEASED', 'CLOSED'],
+                },
+                ...(canReadAllShipments
+                    ? {}
+                    : {
+                          shipments: {
+                              some: {
+                                  userId: effectiveUserId,
+                              },
+                          },
+                      }),
+            },
+            select: {
+                id: true,
+                containerNumber: true,
+                status: true,
+                destinationPort: true,
+                estimatedArrival: true,
+                actualArrival: true,
+                departureDate: true,
+                loadingDate: true,
+                createdAt: true,
+                lastLocationUpdate: true,
+                _count: {
+                    select: {
+                        documents: true,
+                    },
+                },
+                trackingEvents: {
+                    select: {
+                        eventDate: true,
+                    },
+                    orderBy: {
+                        eventDate: 'desc',
+                    },
+                    take: 1,
+                },
+            },
         }),
     ]);
 
@@ -540,14 +588,108 @@ async function getDashboardWorkData(
         (left, right) => right.ageDays - left.ageDays,
     );
 
-    const dashboardExceptions = [
+    const demurrageExceptions: DashboardExceptionItem[] = [];
+    const staleTrackingExceptions: DashboardExceptionItem[] = [];
+    const missingDocumentExceptions: DashboardExceptionItem[] = [];
+
+    for (const container of openContainers) {
+        const demurrage = getContainerDemurrageInfo({
+            status: container.status,
+            estimatedArrival: container.estimatedArrival?.toISOString() ?? null,
+            actualArrival: container.actualArrival?.toISOString() ?? null,
+            destinationPort: container.destinationPort,
+        });
+        const statusLabel = container.status.replace(/_/g, ' ').toLowerCase();
+
+        if (demurrage.level === 'critical' || demurrage.level === 'warning') {
+            demurrageExceptions.push({
+                id: `demurrage-${container.id}`,
+                containerId: container.id,
+                type: 'container',
+                title: `Container ${container.containerNumber}`,
+                subtitle: container.destinationPort
+                    ? `${container.destinationPort} · ${statusLabel}`
+                    : statusLabel,
+                detail: demurrage.badgeLabel,
+                href: `/dashboard/containers/${container.id}`,
+                severityLabel: demurrage.level === 'critical' ? 'Demurrage overdue' : 'Demurrage risk',
+                ageDays: Math.max(0, demurrage.daysAtPort),
+            });
+        }
+
+        const lastSignal = container.trackingEvents[0]?.eventDate ?? container.lastLocationUpdate;
+        if (lastSignal && ['LOADED', 'IN_TRANSIT'].includes(container.status)) {
+            const staleDays = differenceInWholeDays(lastSignal, now);
+            if (staleDays > DASHBOARD_AGE_THRESHOLDS.staleTrackingDays) {
+                staleTrackingExceptions.push({
+                    id: `stale-${container.id}`,
+                    containerId: container.id,
+                    type: 'container',
+                    title: `Container ${container.containerNumber}`,
+                    subtitle: container.destinationPort ?? 'Ocean transit',
+                    detail: `No tracking update for ${staleDays} day${staleDays === 1 ? '' : 's'}`,
+                    href: `/dashboard/containers/${container.id}`,
+                    severityLabel: 'Tracking stale',
+                    ageDays: staleDays,
+                });
+            }
+        }
+
+        if (
+            container._count.documents === 0 &&
+            ['LOADED', 'IN_TRANSIT', 'ARRIVED_PORT', 'CUSTOMS_CLEARANCE'].includes(container.status)
+        ) {
+            const referenceDate = container.departureDate ?? container.loadingDate ?? container.createdAt;
+            const ageDays = differenceInWholeDays(referenceDate, now);
+            if (ageDays >= DASHBOARD_AGE_THRESHOLDS.missingDocumentsDays) {
+                missingDocumentExceptions.push({
+                    id: `docs-${container.id}`,
+                    containerId: container.id,
+                    type: 'container',
+                    title: `Container ${container.containerNumber}`,
+                    subtitle: container.destinationPort ?? 'In transit',
+                    detail: `No documents uploaded · ${ageDays} day${ageDays === 1 ? '' : 's'} since departure`,
+                    href: `/dashboard/containers/${container.id}`,
+                    severityLabel: 'Documents missing',
+                    ageDays,
+                });
+            }
+        }
+    }
+
+    // Most urgent first: a fresh demurrage case outranks a years-old
+    // document gap. Age only breaks ties inside the same severity.
+    const exceptionPriority = (item: DashboardExceptionItem) => {
+        const label = item.severityLabel.toLowerCase();
+        if (label.includes('demurrage overdue')) return 0;
+        if (label.includes('demurrage')) return 1;
+        if (label.includes('eta risk')) return 2;
+        if (label.includes('delivery overdue')) return 3;
+        if (label.includes('tracking stale')) return 4;
+        if (label.includes('documents missing')) return 5;
+        if (label.includes('transit handoff')) return 6;
+        return 7;
+    };
+
+    const seenExceptionEntities = new Set<string>();
+    const allDashboardExceptions = [
         ...transitOverdueExceptions,
         ...containerEtaExceptions,
         ...releasedAwaitingTransitExceptions,
         ...dispatchExceptions,
+        ...demurrageExceptions,
+        ...staleTrackingExceptions,
+        ...missingDocumentExceptions,
     ]
-        .sort((left, right) => right.ageDays - left.ageDays)
-        .slice(0, 8);
+        .sort((left, right) => exceptionPriority(left) - exceptionPriority(right) || right.ageDays - left.ageDays)
+        .filter((item) => {
+            const entity = item.containerId ?? item.transitId ?? item.dispatchId ?? item.shipmentId ?? item.id;
+            if (seenExceptionEntities.has(entity)) return false;
+            seenExceptionEntities.add(entity);
+            return true;
+        });
+
+    const dashboardExceptions = allDashboardExceptions.slice(0, 8);
 
     return {
         recentDispatches: recentDispatches.map((dispatch) => ({
@@ -561,7 +703,10 @@ async function getDashboardWorkData(
             releasedAwaitingTransitCount: releasedAwaitingTransitExceptions.length,
             releasedAwaitingTransitThresholdDays: DASHBOARD_AGE_THRESHOLDS.releasedAwaitingTransitDays,
             transitsOverdueCount: transitOverdueExceptions.length,
-            totalExceptions: dashboardExceptions.length,
+            demurrageRiskCount: demurrageExceptions.length,
+            staleTrackingCount: staleTrackingExceptions.length,
+            missingDocumentsCount: missingDocumentExceptions.length,
+            totalExceptions: allDashboardExceptions.length,
             exceptions: dashboardExceptions,
         },
         todayWork: {
