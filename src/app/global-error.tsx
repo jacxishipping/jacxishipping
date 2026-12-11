@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { recoverFromChunkError } from '@/lib/chunk-recovery';
 
 /**
  * Global error boundary for errors thrown in the root layout itself. This one
@@ -14,6 +15,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
+    if (recoverFromChunkError(error)) return;
     console.error('Fatal application error:', error);
   }, [error]);
 

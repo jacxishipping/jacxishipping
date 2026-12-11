@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
+import { recoverFromChunkError } from '@/lib/chunk-recovery';
 
 /**
  * Root error boundary. Catches render/data errors in the app tree and shows a
@@ -16,6 +17,7 @@ export default function RootError({
   reset: () => void;
 }) {
   useEffect(() => {
+    if (recoverFromChunkError(error)) return;
     // Surface the error to the console/observability layer without leaking
     // details to the user.
     console.error('Unhandled application error:', error);

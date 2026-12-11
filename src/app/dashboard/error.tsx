@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { Button } from '@/components/design-system';
+import { recoverFromChunkError } from '@/lib/chunk-recovery';
 
 /**
  * Dashboard-section error boundary. Keeps the failing section isolated so the
@@ -15,6 +16,9 @@ export default function DashboardError({
   reset: () => void;
 }) {
   useEffect(() => {
+    // Stale deploy: the document references chunks that no longer exist.
+    // Reload once to pick up the current build before showing an error.
+    if (recoverFromChunkError(error)) return;
     console.error('Dashboard section error:', error);
   }, [error]);
 
