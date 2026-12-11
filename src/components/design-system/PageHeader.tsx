@@ -73,7 +73,7 @@ export default function PageHeader({ title, description, actions, showBreadcrumb
 						{meta.map((item) => {
 							const content = (
 								<>
-									<p className="text-[0.58rem] uppercase tracking-[0.13em] text-[var(--text-secondary)]">
+									<p className="text-[10px] uppercase tracking-[0.13em] text-[var(--text-secondary)]">
 										{item.label}
 									</p>
 									<p
