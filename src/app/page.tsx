@@ -1,6 +1,6 @@
 import Header from '@/components/sections/Header';
 import Footer from '@/components/sections/Footer';
-import LandingHero from '@/components/landing/LandingHero';
+import CinematicHero from '@/components/hero/CinematicHero';
 import StatStrip from '@/components/landing/StatStrip';
 import LiveLaneSection from '@/components/landing/LiveLaneSection';
 import ShowcaseTabs from '@/components/landing/ShowcaseTabs';
@@ -67,7 +67,7 @@ export default function Home() {
       />
       <Header />
       <main id="main-content">
-        <LandingHero />
+        <CinematicHero />
         <StatStrip />
         <LiveLaneSection />
         <ShowcaseTabs />
