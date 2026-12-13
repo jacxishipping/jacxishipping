@@ -256,8 +256,9 @@ export default function CinematicHero() {
       timeline.to(state, { formation: 1, duration: 0.24, ease: 'power3.inOut' }, 0.56);
       timeline.to(state, { formationB: 1, duration: 0.1, ease: 'power2.inOut' }, 0.7);
       timeline.to(state, { formationC: 1, duration: 0.07, ease: 'power2.inOut' }, 0.73);
-      timeline.to(state, { formation: 0, formationB: 0, formationC: 0, orbit: 0, duration: 0.14, ease: 'power2.inOut' }, 0.82);
-      timeline.to(state, { dissolve: 0, duration: 0.18, ease: 'power2.inOut' }, 0.82);
+      // The vessel is never reassembled: the film settles into the network
+      // formation and holds there.
+      timeline.to(state, { formationB: 0, formationC: 0, duration: 0.12, ease: 'power2.inOut' }, 0.83);
 
       const progressBar = wrapper.querySelector<HTMLElement>('[data-progress]');
       if (progressBar) {
