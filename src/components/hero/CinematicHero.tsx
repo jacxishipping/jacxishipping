@@ -2,12 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowDown, ArrowRight, Camera, Check, MapPin, Palette, Play, Share2, Volume2, VolumeX } from 'lucide-react';
+import { ArrowDown, ArrowRight, MapPin, Play } from 'lucide-react';
+
 import { SiteMark } from '@/components/brand/SiteLogo';
 import { detectDeviceCapabilities } from '@/engine/performance/DeviceCapabilities';
-import { AmbientAudio } from '@/engine/audio/AmbientAudio';
 import HeroRidge from '@/components/landing/HeroRidge';
-import { trackEvent } from '@/lib/analytics';
 import { createCinematicEngine, type CinematicEngineHandle } from '@/engine/CinematicEngine';
 
 interface ActCopy {
@@ -76,75 +75,9 @@ function LoadingExperience({ ratio }: { ratio: number }) {
 export default function CinematicHero() {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const scrollRangeRef = useRef<{ start: number; end: number } | null>(null);
-
-  const jumpToAct = (index: number) => {
-    const range = scrollRangeRef.current;
-    const distance = range ? range.end - range.start : window.innerHeight * 5.2;
-    const start = range ? range.start : 0;
-    window.scrollTo({
-      top: start + (index / (ACTS.length - 1)) * distance,
-      behavior: 'auto',
-    });
-  };
   const [phase, setPhase] = useState<'loading' | 'ready' | 'fallback'>('loading');
   const [loadRatio, setLoadRatio] = useState(0);
-  const [audioOn, setAudioOn] = useState(false);
-  const [colorMode, setColorMode] = useState(0);
-  const [shared, setShared] = useState(false);
-  const audioRef = useRef<AmbientAudio | null>(null);
-  const engineRef = useRef<CinematicEngineHandle | null>(null);
 
-  const COLOR_MODE_LABELS = ['Cargo', 'Gold', 'Route'];
-
-  const cycleColorMode = () => {
-    setColorMode((mode) => {
-      const next = (mode + 1) % 3;
-      if (engineRef.current) engineRef.current.state.colorMode = next;
-      return next;
-    });
-  };
-
-  const downloadFrame = () => {
-    const data = engineRef.current?.exportFrame();
-    if (!data) return;
-    const anchor = document.createElement('a');
-    anchor.href = data;
-    anchor.download = `jacxi-vessel-${Date.now()}.png`;
-    anchor.click();
-  };
-
-  const shareAct = () => {
-    const act = wrapperRef.current?.dataset.act ?? '1';
-    const url = `${window.location.origin}${window.location.pathname}?act=${act}`;
-    void navigator.clipboard
-      .writeText(url)
-      .then(() => {
-        setShared(true);
-        window.setTimeout(() => setShared(false), 2000);
-      })
-      .catch(() => {});
-  };
-
-  const toggleAudio = () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (audio.enabled) {
-      audio.disable();
-      setAudioOn(false);
-      trackEvent('hero_audio', { enabled: false });
-      try { window.localStorage.setItem('jacxi.hero.audio', 'off'); } catch {}
-    } else {
-      void audio
-        .enable()
-        .then(() => {
-          setAudioOn(true);
-          trackEvent('hero_audio', { enabled: true });
-          try { window.localStorage.setItem('jacxi.hero.audio', 'on'); } catch {}
-        })
-        .catch(() => setAudioOn(false));
-    }
-  };
 
   useEffect(() => {
     const wrapper = wrapperRef.current;
@@ -156,61 +89,8 @@ export default function CinematicHero() {
     let cleanupScroll: (() => void) | null = null;
 
     const capabilities = detectDeviceCapabilities();
-    const audio = new AmbientAudio();
-    audioRef.current = audio;
-    let lastAct = -1;
 
-    // Restore a previously chosen sound preference on the first gesture -
-    // browsers require one before audio can start.
-    let restoreAudio: (() => void) | null = null;
-    try {
-      if (window.localStorage.getItem('jacxi.hero.audio') === 'on') {
-        restoreAudio = () => {
-          void audio.enable().then(() => setAudioOn(true)).catch(() => {});
-        };
-        wrapper.addEventListener('pointerdown', restoreAudio, { once: true });
-      }
-    } catch {
-      // Storage unavailable.
-    }
 
-    // Dragging the bottom rule scrubs the whole film.
-    const scrubber = wrapper.querySelector<HTMLElement>('[data-scrubber]');
-    const onScrubDown = (event: PointerEvent) => {
-      const update = (clientX: number) => {
-        const range = scrollRangeRef.current;
-        const start = range ? range.start : 0;
-        const distance = range ? range.end - range.start : window.innerHeight * 5.2;
-        const fraction = Math.min(1, Math.max(0, clientX / window.innerWidth));
-        window.scrollTo({ top: start + fraction * distance });
-      };
-      update(event.clientX);
-      const move = (e: PointerEvent) => update(e.clientX);
-      const up = () => {
-        window.removeEventListener('pointermove', move);
-        window.removeEventListener('pointerup', up);
-      };
-      window.addEventListener('pointermove', move);
-      window.addEventListener('pointerup', up);
-    };
-    scrubber?.addEventListener('pointerdown', onScrubDown);
-
-    const onScrubKey = (event: KeyboardEvent) => {
-      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-      event.preventDefault();
-      const range = scrollRangeRef.current;
-      const start = range ? range.start : 0;
-      const distance = range ? range.end - range.start : window.innerHeight * 5.2;
-      const current = Math.min(distance, Math.max(0, window.scrollY - start));
-      const step =
-        event.key === 'Home'
-          ? -current
-          : event.key === 'End'
-            ? distance - current
-            : (event.key === 'ArrowRight' ? 1 : -1) * distance * 0.02;
-      window.scrollTo({ top: start + Math.min(distance, Math.max(0, current + step)) });
-    };
-    scrubber?.addEventListener('keydown', onScrubKey);
 
     const setupScroll = async () => {
       const { gsap } = await import('gsap');
@@ -233,19 +113,6 @@ export default function CinematicHero() {
             // Fast flicks give the particle cloud a directional trail.
             engine.state.velocity = Math.max(-1.2, Math.min(1.2, self.getVelocity() / 9000));
 
-            const actIndex = Math.min(4, Math.floor(self.progress * 5));
-            scrubber?.setAttribute('aria-valuenow', String(Math.round(self.progress * 100)));
-            if (actIndex !== lastAct) {
-              lastAct = actIndex;
-              wrapper.dataset.act = String(actIndex + 1);
-              wrapper.querySelectorAll<HTMLElement>('[data-rail-dot]').forEach((dot, index) => {
-                dot.setAttribute('data-active', index === actIndex ? 'true' : 'false');
-              });
-              if (actIndex > 0) {
-                audio.transition(actIndex === 4 ? 0.6 : 1);
-                trackEvent('hero_act', { act: actIndex + 1 });
-              }
-            }
           },
         },
       });
@@ -294,7 +161,6 @@ export default function CinematicHero() {
 
       const trigger = timeline.scrollTrigger;
       if (trigger) {
-        scrollRangeRef.current = { start: trigger.start, end: trigger.end };
 
         // Deep link into a specific act: /?act=3. Runs after load so the
         // router's own scroll restoration cannot pull it back to the top.
@@ -348,10 +214,6 @@ export default function CinematicHero() {
         if (cancelled) {
           engine.dispose();
           return;
-        }
-        engineRef.current = engine;
-        if (process.env.NODE_ENV !== 'production') {
-          (window as unknown as { __cinematicHandle?: unknown }).__cinematicHandle = engine;
         }
         setPhase('ready');
         await setupScroll();
@@ -410,14 +272,8 @@ export default function CinematicHero() {
       wrapper.removeEventListener('pointerdown', onPointerDown);
       wrapper.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('deviceorientation', onDeviceOrientation);
-      scrubber?.removeEventListener('pointerdown', onScrubDown);
-      scrubber?.removeEventListener('keydown', onScrubKey);
-      if (restoreAudio) wrapper.removeEventListener('pointerdown', restoreAudio);
       cleanupScroll?.();
       engine?.dispose();
-      engineRef.current = null;
-      audio.dispose();
-      audioRef.current = null;
     };
   }, []);
 
@@ -455,24 +311,6 @@ export default function CinematicHero() {
 
       {phase === 'loading' && <LoadingExperience ratio={loadRatio} />}
 
-      <div className="pointer-events-none absolute right-4 top-1/2 z-10 hidden -translate-y-1/2 flex-col items-end gap-3 sm:flex">
-        {ACTS.map((act, index) => (
-          <button
-            key={act.id}
-            type="button"
-            onClick={() => jumpToAct(index)}
-            aria-label={`Go to act ${act.id}: ${act.eyebrow}`}
-            className="pointer-events-auto flex items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-          >
-            <span className="hidden lg:inline">{act.eyebrow}</span>
-            <span
-              data-rail-dot={act.id}
-              data-active={index === 0 ? 'true' : 'false'}
-              className="h-1.5 w-1.5 rounded-full bg-[var(--border)] transition-[background-color,transform] duration-300 data-[active=true]:scale-150 data-[active=true]:bg-[var(--accent-gold)]"
-            />
-          </button>
-        ))}
-      </div>
 
       <div className="relative z-10 flex h-full flex-col">
         <div className="mx-auto flex w-full max-w-6xl flex-1 items-center px-4 sm:px-6 lg:px-8">
@@ -545,55 +383,12 @@ export default function CinematicHero() {
           </div>
 
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={cycleColorMode}
-              aria-label={`Particle colours: ${COLOR_MODE_LABELS[colorMode]}. Change colours`}
-              title={`Particle colours: ${COLOR_MODE_LABELS[colorMode]}`}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-            >
-              <Palette className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={downloadFrame}
-              aria-label="Download this frame"
-              title="Download this frame"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-            >
-              <Camera className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={shareAct}
-              aria-label="Copy a link to this act"
-              title="Copy a link to this act"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-            >
-              {shared ? <Check className="h-4 w-4 text-[var(--success)]" aria-hidden="true" /> : <Share2 className="h-4 w-4" aria-hidden="true" />}
-            </button>
-            <button
-              type="button"
-              onClick={toggleAudio}
-              aria-pressed={audioOn}
-              aria-label={audioOn ? 'Mute ambient sound' : 'Enable ambient sound'}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-            >
-              {audioOn ? <Volume2 className="h-4 w-4" aria-hidden="true" /> : <VolumeX className="h-4 w-4" aria-hidden="true" />}
-            </button>
             <div data-scroll-hint className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--text-secondary)]">
             {phase === 'ready' ? (
               <>
                 <Play className="h-3 w-3" aria-hidden="true" />
                 Scroll to transform
                 <ArrowDown className="h-3 w-3 animate-bounce" aria-hidden="true" />
-                <button
-                  type="button"
-                  onClick={() => jumpToAct(ACTS.length - 1)}
-                  className="ml-2 rounded-full border border-[var(--border)] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-                >
-                  Skip
-                </button>
               </>
             ) : (
               <span>JACXI Shipping · North America → Afghanistan</span>
@@ -604,18 +399,10 @@ export default function CinematicHero() {
       </div>
 
       <div
-        data-scrubber
-        role="slider"
-        aria-label="Animation progress"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={0}
-        tabIndex={0}
-        className="absolute inset-x-0 bottom-0 z-10 h-3 cursor-ew-resize touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-px bg-[var(--border)]"
+        aria-hidden="true"
       >
-        <div className="absolute inset-x-0 bottom-0 h-px bg-[var(--border)]" aria-hidden="true">
-          <div data-progress className="h-full w-full origin-left bg-[var(--accent-gold)]" />
-        </div>
+        <div data-progress className="h-full w-full origin-left bg-[var(--accent-gold)]" />
       </div>
     </div>
   );
