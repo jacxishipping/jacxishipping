@@ -35,6 +35,11 @@ export function loadVessel(url: string, options: VesselLoadOptions = {}): Promis
         group.traverse((object) => {
           const mesh = object as THREE.Mesh;
           if (!mesh.isMesh) return;
+          // Remember which top-level node (hull, bridge, vehicles, ...) this
+          // mesh belongs to so the sampler can stagger the dissolve.
+          let node: THREE.Object3D = mesh;
+          while (node.parent && node.parent !== group) node = node.parent;
+          mesh.userData.groupName = node.name || 'vessel';
           meshes.push(mesh);
           const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
           for (const material of list) {

@@ -72,3 +72,58 @@ export function buildWaveTargets(count: number, radius: number, center: THREE.Ve
 
   return targets;
 }
+
+/**
+ * Brand formation: particles sampled from a rendered wordmark, laid on a
+ * plane facing the hero camera. Deterministic for a given text and count.
+ */
+export function buildTextTargets(
+  count: number,
+  radius: number,
+  center: THREE.Vector3,
+  text = 'JACXI'
+): Float32Array {
+  const targets = new Float32Array(count * 3);
+  if (typeof document === 'undefined' || count === 0) return targets;
+
+  const width = 512;
+  const height = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  if (!context) return targets;
+
+  context.fillStyle = '#ffffff';
+  context.font = '700 128px Inter, system-ui, sans-serif';
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+  context.fillText(text, width / 2, height / 2);
+
+  const image = context.getImageData(0, 0, width, height).data;
+  const points: Array<[number, number]> = [];
+  for (let y = 0; y < height; y += 2) {
+    for (let x = 0; x < width; x += 2) {
+      if (image[(y * width + x) * 4 + 3] > 128) points.push([x, y]);
+    }
+  }
+  if (points.length === 0) return targets;
+
+  const worldWidth = radius * 1.35;
+  const worldHeight = worldWidth * (height / width);
+  const yaw = Math.PI / 3.6;
+  const cos = Math.cos(yaw);
+  const sin = Math.sin(yaw);
+
+  for (let i = 0; i < count; i++) {
+    const [x, y] = points[i % points.length];
+    const jitter = (((i * 2654435761) % 1000) / 1000 - 0.5);
+    const u = (x / width - 0.5) * worldWidth;
+    const v = (0.5 - y / height) * worldHeight;
+    targets[i * 3] = center.x + u * cos + jitter * 2;
+    targets[i * 3 + 1] = center.y + v + jitter * 1.5;
+    targets[i * 3 + 2] = center.z - u * sin + jitter * 2;
+  }
+
+  return targets;
+}

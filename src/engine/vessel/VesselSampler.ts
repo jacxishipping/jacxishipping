@@ -5,8 +5,20 @@ export interface SampledSurface {
   positions: Float32Array;
   normals: Float32Array;
   colors: Float32Array;
+  /** Dissolve order per particle: lower breaks away first. */
+  priorities: Float32Array;
   count: number;
 }
+
+// Bridge and cars break away before the hull, so the ship keeps its mass
+// while the detail dissolves.
+const GROUP_PRIORITY: Record<string, number> = {
+  bridge: 0.05,
+  superstructure: 0.15,
+  vehicles: 0.35,
+  hull: 0.75,
+  'name plates': 0.9,
+};
 
 function triangleCount(geometry: THREE.BufferGeometry): number {
   const position = geometry.getAttribute('position');
@@ -78,6 +90,7 @@ export function sampleVessel(meshes: THREE.Mesh[], budget: number): SampledSurfa
         geometry,
         material,
         area: surfaceArea(geometry),
+        priority: GROUP_PRIORITY[mesh.userData.groupName as string] ?? 0.5,
         sampler: new MeshSurfaceSampler(new THREE.Mesh(geometry, material)).build(),
       };
     })
@@ -85,7 +98,13 @@ export function sampleVessel(meshes: THREE.Mesh[], budget: number): SampledSurfa
 
   const totalArea = preparations.reduce((sum, entry) => sum + entry.area, 0);
   if (totalArea <= 0) {
-    return { positions: new Float32Array(0), normals: new Float32Array(0), colors: new Float32Array(0), count: 0 };
+    return {
+      positions: new Float32Array(0),
+      normals: new Float32Array(0),
+      colors: new Float32Array(0),
+      priorities: new Float32Array(0),
+      count: 0,
+    };
   }
 
   // Largest-remainder allocation keeps the total exactly at the budget.
@@ -103,6 +122,7 @@ export function sampleVessel(meshes: THREE.Mesh[], budget: number): SampledSurfa
   const positions = new Float32Array(count * 3);
   const normals = new Float32Array(count * 3);
   const colors = new Float32Array(count * 3);
+  const priorities = new Float32Array(count);
 
   const position = new THREE.Vector3();
   const normal = new THREE.Vector3();
@@ -124,10 +144,11 @@ export function sampleVessel(meshes: THREE.Mesh[], budget: number): SampledSurfa
       colors[cursor * 3] = color.r * variation;
       colors[cursor * 3 + 1] = color.g * variation;
       colors[cursor * 3 + 2] = color.b * variation;
+      priorities[cursor] = entry.priority;
       cursor++;
     }
     entry.geometry.dispose();
   });
 
-  return { positions, normals, colors, count };
+  return { positions, normals, colors, priorities, count };
 }

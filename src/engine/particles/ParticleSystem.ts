@@ -8,6 +8,8 @@ export interface ParticleUniforms {
   uDissolve: { value: number };
   uFormation: { value: number };
   uFormationB: { value: number };
+  uFormationC: { value: number };
+  uColorMode: { value: number };
   uOrbit: { value: number };
   uSize: { value: number };
   uPixelRatio: { value: number };
@@ -29,6 +31,7 @@ export class ParticleSystem {
     surface: SampledSurface,
     targets: Float32Array,
     targetsB: Float32Array,
+    targetsC: Float32Array,
     options: { pixelRatio: number; size?: number }
   ) {
     this.geometry = new THREE.BufferGeometry();
@@ -37,6 +40,8 @@ export class ParticleSystem {
     this.geometry.setAttribute('aColor', new THREE.BufferAttribute(surface.colors, 3));
     this.geometry.setAttribute('aTarget', new THREE.BufferAttribute(targets, 3));
     this.geometry.setAttribute('aTargetB', new THREE.BufferAttribute(targetsB, 3));
+    this.geometry.setAttribute('aTargetC', new THREE.BufferAttribute(targetsC, 3));
+    this.geometry.setAttribute('aPriority', new THREE.BufferAttribute(surface.priorities, 1));
 
     // Normalised origin height drives the dissolve/reconstruction order.
     const heights = new Float32Array(surface.count);
@@ -69,6 +74,8 @@ export class ParticleSystem {
       uDissolve: { value: 0 },
       uFormation: { value: 0 },
       uFormationB: { value: 0 },
+      uFormationC: { value: 0 },
+      uColorMode: { value: 0 },
       uOrbit: { value: 0 },
       uSize: { value: options.size ?? 1.7 },
       uPixelRatio: { value: options.pixelRatio },

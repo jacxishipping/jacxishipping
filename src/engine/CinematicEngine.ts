@@ -5,9 +5,10 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js';
 import { CameraController } from '@/engine/camera/CameraController';
 import { ParticleSystem } from '@/engine/particles/ParticleSystem';
-import { buildNetworkTargets, buildWaveTargets } from '@/engine/particles/ParticleTargets';
+import { buildNetworkTargets, buildTextTargets, buildWaveTargets } from '@/engine/particles/ParticleTargets';
 import type { DeviceCapabilities } from '@/engine/performance/DeviceCapabilities';
 import { loadVessel } from '@/engine/vessel/VesselLoader';
 import { sampleVessel } from '@/engine/vessel/VesselSampler';
@@ -21,6 +22,10 @@ export interface CinematicState {
   formation: number;
   /** Network formation -> wave formation, 0..1. */
   formationB: number;
+  /** Wave formation -> brand wordmark, 0..1. */
+  formationC: number;
+  /** 0 cargo colours, 1 brand gold, 2 route gradient. */
+  colorMode: number;
   /** Orbital expansion inside the cloud, 0..1. */
   orbit: number;
   /** Normalised scroll velocity, damped by the render loop. */
@@ -39,6 +44,8 @@ export interface CinematicEngineHandle {
   state: CinematicState;
   setPointer: (clientX: number, clientY: number, active: boolean) => void;
   triggerImpulse: (clientX: number, clientY: number) => void;
+  orbitBy: (deltaX: number, deltaY: number) => void;
+  exportFrame: () => string | null;
   setActive: (active: boolean) => void;
   dispose: () => void;
 }
@@ -115,6 +122,38 @@ function createRadialTexture(inner: string, outer: string, rings = false): THREE
   return texture;
 }
 
+function createWakeTexture(): THREE.CanvasTexture {
+  const width = 512;
+  const height = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d');
+  if (context) {
+    const gradient = context.createLinearGradient(0, 0, width, 0);
+    gradient.addColorStop(0, 'rgba(255,255,255,0)');
+    gradient.addColorStop(0.55, 'rgba(255,255,255,0.5)');
+    gradient.addColorStop(1, 'rgba(255,255,255,0)');
+
+    context.strokeStyle = gradient;
+    context.lineCap = 'round';
+    for (const direction of [-1, 1]) {
+      context.beginPath();
+      context.moveTo(width - 6, height / 2);
+      context.quadraticCurveTo(width * 0.5, height / 2 + direction * 30, 8, height / 2 + direction * 110);
+      context.lineWidth = 9;
+      context.stroke();
+    }
+    context.fillStyle = 'rgba(255,255,255,0.55)';
+    context.beginPath();
+    context.ellipse(width - 10, height / 2, 16, 9, 0, 0, Math.PI * 2);
+    context.fill();
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
 /**
  * Owns the entire WebGL experience. React only calls the small handle API;
  * GSAP mutates the plain `state` object and the render loop reads it, so there
@@ -156,6 +195,15 @@ export async function createCinematicEngine(
   composer.setPixelRatio(renderer.getPixelRatio());
   composer.setSize(canvas.clientWidth || 1, canvas.clientHeight || 1);
   composer.addPass(new RenderPass(scene, camera));
+
+  // Depth of field with a focus pull tied to the camera. Desktop only: it
+  // re-renders the scene for depth, which is too costly on phones.
+  let bokehPass: BokehPass | null = null;
+  if (!capabilities.isMobile) {
+    bokehPass = new BokehPass(scene, camera, { focus: 450, aperture: 0.00055, maxblur: 0.008 });
+    composer.addPass(bokehPass);
+  }
+
   const bloomPass = new UnrealBloomPass(
     new THREE.Vector2(canvas.clientWidth || 1, canvas.clientHeight || 1),
     capabilities.isMobile ? 0.4 : 0.55,
@@ -186,6 +234,8 @@ export async function createCinematicEngine(
   scene.add(vessel.group);
 
   for (const material of vessel.materials) {
+    material.emissive = new THREE.Color(goldToken);
+    material.emissiveIntensity = 0;
     material.envMapIntensity = 1.1;
     material.transparent = true;
     material.opacity = 1;
@@ -219,11 +269,72 @@ export async function createCinematicEngine(
   shadow.position.set(vessel.center.x, vessel.box.min.y + 0.8, vessel.center.z);
   scene.add(shadow);
 
+  // Foam wake trailing behind the stern (bow is +X).
+  const wakeTexture = createWakeTexture();
+  const wakeGeometry = new THREE.PlaneGeometry(vessel.size.x * 1.8, vessel.size.z * 3.2).rotateX(-Math.PI / 2);
+  const wake = new THREE.Mesh(
+    wakeGeometry,
+    new THREE.MeshBasicMaterial({
+      map: wakeTexture,
+      color: goldToken,
+      transparent: true,
+      opacity: 0.28,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    })
+  );
+  wake.position.set(vessel.center.x - vessel.size.x * 0.35, vessel.box.min.y + 1.1, vessel.center.z);
+  scene.add(wake);
+
+  // Soft volumetric shaft above the vessel.
+  const shaftTexture = createRadialTexture('rgba(255,255,255,0.7)', 'rgba(255,255,255,0)');
+  const shaftGeometry = new THREE.CylinderGeometry(14, 190, 620, 32, 1, true);
+  const shaft = new THREE.Mesh(
+    shaftGeometry,
+    new THREE.MeshBasicMaterial({
+      map: shaftTexture,
+      color: goldToken,
+      transparent: true,
+      opacity: 0.07,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+    })
+  );
+  shaft.position.set(vessel.center.x, vessel.center.y + 180, vessel.center.z);
+  scene.add(shaft);
+
+  // Dust motes for parallax depth during the fly-through.
+  const dustCount = capabilities.isMobile ? 260 : 620;
+  const dustPositions = new Float32Array(dustCount * 3);
+  for (let i = 0; i < dustCount; i++) {
+    const radius = 220 + ((i * 37) % 400);
+    const theta = i * 2.399963;
+    const y = ((i * 53) % 300) - 90;
+    dustPositions[i * 3] = Math.cos(theta) * radius + vessel.center.x;
+    dustPositions[i * 3 + 1] = y + vessel.center.y;
+    dustPositions[i * 3 + 2] = Math.sin(theta) * radius * 0.7;
+  }
+  const dustGeometry = new THREE.BufferGeometry();
+  dustGeometry.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+  const dustMaterial = new THREE.PointsMaterial({
+    color: goldToken,
+    size: 2.2,
+    sizeAttenuation: true,
+    transparent: true,
+    opacity: 0.35,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  });
+  const dust = new THREE.Points(dustGeometry, dustMaterial);
+  scene.add(dust);
+
   const surface = sampleVessel(vessel.meshes, capabilities.particleBudget);
   const targetRadius = Math.max(vessel.size.x * 0.62, 120);
   const targets = buildNetworkTargets(surface.count, targetRadius, vessel.center);
   const targetsB = buildWaveTargets(surface.count, targetRadius, vessel.center);
-  const particles = new ParticleSystem(surface, targets, targetsB, {
+  const targetsC = buildTextTargets(surface.count, targetRadius, vessel.center);
+  const particles = new ParticleSystem(surface, targets, targetsB, targetsC, {
     pixelRatio: renderer.getPixelRatio(),
   });
   scene.add(particles.points);
@@ -234,6 +345,8 @@ export async function createCinematicEngine(
     dissolve: 0,
     formation: 0,
     formationB: 0,
+    formationC: 0,
+    colorMode: 0,
     orbit: 0,
     velocity: 0,
     impulse: 0,
@@ -255,14 +368,18 @@ export async function createCinematicEngine(
 
   const applyState = () => {
     const solid = THREE.MathUtils.clamp(1 - state.dissolve * 1.45, 0, 1);
+    const shimmer = Math.sin(Math.min(1, state.dissolve / 0.4) * Math.PI) * 0.35;
     for (const material of vessel.materials) {
       material.opacity = solid;
       material.depthWrite = solid > 0.6;
+      material.emissiveIntensity = shimmer;
     }
     vessel.group.visible = solid > 0.01;
     particles.uniforms.uDissolve.value = state.dissolve;
     particles.uniforms.uFormation.value = state.formation;
     particles.uniforms.uFormationB.value = state.formationB;
+    particles.uniforms.uFormationC.value = state.formationC;
+    particles.uniforms.uColorMode.value = state.colorMode;
     particles.uniforms.uOrbit.value = state.orbit;
     particles.uniforms.uVelocity.value = state.velocity;
     particles.uniforms.uImpulse.value = state.impulse;
@@ -304,7 +421,14 @@ export async function createCinematicEngine(
 
     pointer.lerp(pointerTarget, 0.075);
     cameraController.update(state.progress, pointer, camera);
+
+    if (bokehPass) {
+      const distance = camera.position.distanceTo(vessel.center);
+      const focus = (bokehPass.uniforms as unknown as Record<string, THREE.IUniform>).focus;
+      if (focus) focus.value = distance;
+    }
     particles.update(delta);
+    dust.rotation.y += delta * 0.012;
     state.velocity *= 0.9;
     state.impulse *= 0.93;
 
@@ -368,6 +492,17 @@ export async function createCinematicEngine(
 
   return {
     state,
+    orbitBy: (deltaX, deltaY) => {
+      if (state.progress < 0.15) cameraController.orbitBy(deltaX, deltaY);
+    },
+    exportFrame: () => {
+      composer.render();
+      try {
+        return canvas.toDataURL('image/png');
+      } catch {
+        return null;
+      }
+    },
     triggerImpulse: (clientX, clientY) => {
       const rect = canvas.getBoundingClientRect();
       const nx = ((clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
@@ -408,6 +543,14 @@ export async function createCinematicEngine(
       shadow.geometry.dispose();
       (shadow.material as THREE.Material).dispose();
       shadowTexture.dispose();
+      wakeGeometry.dispose();
+      (wake.material as THREE.Material).dispose();
+      wakeTexture.dispose();
+      shaftGeometry.dispose();
+      (shaft.material as THREE.Material).dispose();
+      shaftTexture.dispose();
+      dustGeometry.dispose();
+      dustMaterial.dispose();
       vessel.group.traverse((object) => {
         const mesh = object as THREE.Mesh;
         if (mesh.isMesh) {

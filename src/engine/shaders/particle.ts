@@ -3,6 +3,8 @@ uniform float uTime;
 uniform float uDissolve;
 uniform float uFormation;
 uniform float uFormationB;
+uniform float uFormationC;
+uniform float uColorMode;
 uniform float uOrbit;
 uniform float uSize;
 uniform float uPixelRatio;
@@ -14,9 +16,11 @@ uniform float uMouseStrength;
 
 attribute vec3 aTarget;
 attribute vec3 aTargetB;
+attribute vec3 aTargetC;
 attribute vec3 aColor;
 attribute vec3 aNormal;
 attribute float aHeight;
+attribute float aPriority;
 attribute float aSeed;
 attribute float aSize;
 
@@ -36,7 +40,7 @@ void main() {
   // Each particle crosses over at its own threshold. Height-biased order means
   // the bridge dissolves first and, on the way back, the hull reconstructs
   // first and the bridge last.
-  float order = aSeed * 0.25 + (1.0 - aHeight) * 0.45;
+  float order = aSeed * 0.12 + (1.0 - aHeight) * 0.14 + aPriority * 0.14;
   float localDissolve = smoothstep(order, order + 0.6, uDissolve);
 
   // Act 3: orbital drift, each particle on its own radius and phase.
@@ -53,6 +57,7 @@ void main() {
 
   vec3 cloud = mix(origin, orbital + drift, localDissolve);
   vec3 formation = mix(aTarget, aTargetB, uFormationB);
+  formation = mix(formation, aTargetC, uFormationC);
   vec3 pos = mix(cloud, formation, uFormation);
   // Fast scrolling gives the cloud a directional trail.
   pos.y -= uVelocity * (6.0 + aSeed * 10.0) * localDissolve;
@@ -85,7 +90,16 @@ void main() {
 
   vec3 viewNormal = normalize(normalMatrix * aNormal);
   float facing = 0.55 + 0.45 * abs(dot(viewNormal, normalize(-mvPosition.xyz)));
-  vColor = aColor * facing;
+
+  // Colour modes: 0 cargo (original materials), 1 JACXI gold, 2 route gradient.
+  vec3 baseColor = aColor;
+  if (uColorMode > 0.5 && uColorMode < 1.5) {
+    baseColor = mix(aColor * 0.25, vec3(0.83, 0.69, 0.21), 0.75);
+  } else if (uColorMode >= 1.5) {
+    baseColor = mix(vec3(0.08, 0.14, 0.23), vec3(0.83, 0.69, 0.21), aHeight);
+  }
+
+  vColor = baseColor * facing;
   vAlpha = smoothstep(0.0, 0.12, localDissolve) * (0.45 + 0.55 * aSize);
 }
 `;

@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowDown, ArrowRight, MapPin, Play, Volume2, VolumeX } from 'lucide-react';
+import { ArrowDown, ArrowRight, Camera, Check, MapPin, Palette, Play, Share2, Volume2, VolumeX } from 'lucide-react';
 import { SiteMark } from '@/components/brand/SiteLogo';
 import { detectDeviceCapabilities } from '@/engine/performance/DeviceCapabilities';
 import { AmbientAudio } from '@/engine/audio/AmbientAudio';
+import HeroRidge from '@/components/landing/HeroRidge';
 import { trackEvent } from '@/lib/analytics';
 import { createCinematicEngine, type CinematicEngineHandle } from '@/engine/CinematicEngine';
 
@@ -89,7 +90,41 @@ export default function CinematicHero() {
   const [phase, setPhase] = useState<'loading' | 'ready' | 'fallback'>('loading');
   const [loadRatio, setLoadRatio] = useState(0);
   const [audioOn, setAudioOn] = useState(false);
+  const [colorMode, setColorMode] = useState(0);
+  const [shared, setShared] = useState(false);
   const audioRef = useRef<AmbientAudio | null>(null);
+  const engineRef = useRef<CinematicEngineHandle | null>(null);
+
+  const COLOR_MODE_LABELS = ['Cargo', 'Gold', 'Route'];
+
+  const cycleColorMode = () => {
+    setColorMode((mode) => {
+      const next = (mode + 1) % 3;
+      if (engineRef.current) engineRef.current.state.colorMode = next;
+      return next;
+    });
+  };
+
+  const downloadFrame = () => {
+    const data = engineRef.current?.exportFrame();
+    if (!data) return;
+    const anchor = document.createElement('a');
+    anchor.href = data;
+    anchor.download = `jacxi-vessel-${Date.now()}.png`;
+    anchor.click();
+  };
+
+  const shareAct = () => {
+    const act = wrapperRef.current?.dataset.act ?? '1';
+    const url = `${window.location.origin}${window.location.pathname}?act=${act}`;
+    void navigator.clipboard
+      .writeText(url)
+      .then(() => {
+        setShared(true);
+        window.setTimeout(() => setShared(false), 2000);
+      })
+      .catch(() => {});
+  };
 
   const toggleAudio = () => {
     const audio = audioRef.current;
@@ -202,6 +237,7 @@ export default function CinematicHero() {
             scrubber?.setAttribute('aria-valuenow', String(Math.round(self.progress * 100)));
             if (actIndex !== lastAct) {
               lastAct = actIndex;
+              wrapper.dataset.act = String(actIndex + 1);
               wrapper.querySelectorAll<HTMLElement>('[data-rail-dot]').forEach((dot, index) => {
                 dot.setAttribute('data-active', index === actIndex ? 'true' : 'false');
               });
@@ -219,7 +255,8 @@ export default function CinematicHero() {
       timeline.to(state, { orbit: 0.75, duration: 0.22, ease: 'sine.inOut' }, 0.34);
       timeline.to(state, { formation: 1, duration: 0.24, ease: 'power3.inOut' }, 0.56);
       timeline.to(state, { formationB: 1, duration: 0.1, ease: 'power2.inOut' }, 0.7);
-      timeline.to(state, { formation: 0, formationB: 0, orbit: 0, duration: 0.14, ease: 'power2.inOut' }, 0.82);
+      timeline.to(state, { formationC: 1, duration: 0.07, ease: 'power2.inOut' }, 0.73);
+      timeline.to(state, { formation: 0, formationB: 0, formationC: 0, orbit: 0, duration: 0.14, ease: 'power2.inOut' }, 0.82);
       timeline.to(state, { dissolve: 0, duration: 0.18, ease: 'power2.inOut' }, 0.82);
 
       const progressBar = wrapper.querySelector<HTMLElement>('[data-progress]');
@@ -258,12 +295,21 @@ export default function CinematicHero() {
       if (trigger) {
         scrollRangeRef.current = { start: trigger.start, end: trigger.end };
 
-        // Deep link into a specific act: /?act=3
+        // Deep link into a specific act: /?act=3. Runs after load so the
+        // router's own scroll restoration cannot pull it back to the top.
         const requestedAct = Number(new URLSearchParams(window.location.search).get('act'));
         if (Number.isFinite(requestedAct) && requestedAct >= 1 && requestedAct <= ACTS.length) {
-          window.scrollTo({
-            top: trigger.start + ((requestedAct - 1) / (ACTS.length - 1)) * (trigger.end - trigger.start),
-          });
+          const scrollToAct = () => {
+            window.scrollTo({
+              top: trigger.start + ((requestedAct - 1) / (ACTS.length - 1)) * (trigger.end - trigger.start),
+            });
+          };
+          const runDeepLink = () => window.setTimeout(scrollToAct, 1500);
+          if (document.readyState === 'complete') {
+            runDeepLink();
+          } else {
+            window.addEventListener('load', runDeepLink, { once: true });
+          }
         }
       }
 
@@ -276,7 +322,9 @@ export default function CinematicHero() {
     void (async () => {
       const deviceMemory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
       const cores = navigator.hardwareConcurrency ?? 4;
-      const lowPower = deviceMemory <= 2 || cores <= 2;
+      // Cores alone are a poor signal (a 2-core laptop can still have a GPU);
+      // only downgrade low-memory devices, or weak mobile ones.
+      const lowPower = deviceMemory <= 2 || (capabilities.isMobile && cores <= 2);
       if (!capabilities.webgl2 || capabilities.reducedMotion || lowPower) {
         setPhase('fallback');
         return;
@@ -300,6 +348,10 @@ export default function CinematicHero() {
           engine.dispose();
           return;
         }
+        engineRef.current = engine;
+        if (process.env.NODE_ENV !== 'production') {
+          (window as unknown as { __cinematicHandle?: unknown }).__cinematicHandle = engine;
+        }
         setPhase('ready');
         await setupScroll();
       } catch (error) {
@@ -308,31 +360,61 @@ export default function CinematicHero() {
       }
     })();
 
+    let dragging = false;
+    let dragX = 0;
+    let dragY = 0;
+
     const onPointerMove = (event: PointerEvent) => {
       engine?.setPointer(event.clientX, event.clientY, true);
+      if (dragging && (event.buttons & 1) === 1) {
+        engine?.orbitBy(event.clientX - dragX, event.clientY - dragY);
+        dragX = event.clientX;
+        dragY = event.clientY;
+      }
     };
     const onPointerLeave = () => {
       engine?.setPointer(0, 0, false);
+      dragging = false;
     };
+    const onDeviceOrientation = (event: DeviceOrientationEvent) => {
+      if (event.gamma == null || event.beta == null) return;
+      if (!window.matchMedia('(pointer: coarse)').matches) return;
+      engine?.setPointer(
+        Math.max(-1, Math.min(1, event.gamma / 35)),
+        Math.max(-1, Math.min(1, (event.beta - 45) / 35)),
+        true
+      );
+    };
+    window.addEventListener('deviceorientation', onDeviceOrientation);
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as HTMLElement;
       if (target.closest('button, a, input, select, textarea, [data-scrubber], [role="tab"]')) return;
+      dragging = true;
+      dragX = event.clientX;
+      dragY = event.clientY;
       engine?.triggerImpulse(event.clientX, event.clientY);
+    };
+    const onPointerUp = () => {
+      dragging = false;
     };
     wrapper.addEventListener('pointermove', onPointerMove);
     wrapper.addEventListener('pointerleave', onPointerLeave);
     wrapper.addEventListener('pointerdown', onPointerDown);
+    wrapper.addEventListener('pointerup', onPointerUp);
 
     return () => {
       cancelled = true;
       wrapper.removeEventListener('pointermove', onPointerMove);
       wrapper.removeEventListener('pointerleave', onPointerLeave);
       wrapper.removeEventListener('pointerdown', onPointerDown);
+      wrapper.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('deviceorientation', onDeviceOrientation);
       scrubber?.removeEventListener('pointerdown', onScrubDown);
       scrubber?.removeEventListener('keydown', onScrubKey);
       if (restoreAudio) wrapper.removeEventListener('pointerdown', restoreAudio);
       cleanupScroll?.();
       engine?.dispose();
+      engineRef.current = null;
       audio.dispose();
       audioRef.current = null;
     };
@@ -365,6 +447,10 @@ export default function CinematicHero() {
           <div className="absolute inset-0 bg-gradient-to-t from-[var(--background)] via-[var(--background)]/60 to-[var(--background)]/25" />
         )}
       </div>
+
+      {phase !== 'ready' && (
+        <HeroRidge className="pointer-events-none absolute inset-x-0 bottom-0 h-[140px] w-full opacity-50" />
+      )}
 
       {phase === 'loading' && <LoadingExperience ratio={loadRatio} />}
 
@@ -458,6 +544,33 @@ export default function CinematicHero() {
           </div>
 
           <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={cycleColorMode}
+              aria-label={`Particle colours: ${COLOR_MODE_LABELS[colorMode]}. Change colours`}
+              title={`Particle colours: ${COLOR_MODE_LABELS[colorMode]}`}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+            >
+              <Palette className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={downloadFrame}
+              aria-label="Download this frame"
+              title="Download this frame"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+            >
+              <Camera className="h-4 w-4" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={shareAct}
+              aria-label="Copy a link to this act"
+              title="Copy a link to this act"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+            >
+              {shared ? <Check className="h-4 w-4 text-[var(--success)]" aria-hidden="true" /> : <Share2 className="h-4 w-4" aria-hidden="true" />}
+            </button>
             <button
               type="button"
               onClick={toggleAudio}

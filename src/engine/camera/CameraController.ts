@@ -27,7 +27,19 @@ export class CameraController {
   private readonly parallax = new THREE.Vector2();
   private readonly desired = new THREE.Vector3();
   private readonly target = new THREE.Vector3();
+  private readonly offset = new THREE.Vector3();
+  private readonly spherical = new THREE.Spherical();
   private fov = 38;
+  private yaw = 0;
+  private pitch = 0;
+  private targetYaw = 0;
+  private targetPitch = 0;
+
+  /** Drag-to-orbit offsets, damped and only used before the story starts. */
+  orbitBy(deltaX: number, deltaY: number) {
+    this.targetYaw = THREE.MathUtils.clamp(this.targetYaw + deltaX * 0.004, -0.8, 0.8);
+    this.targetPitch = THREE.MathUtils.clamp(this.targetPitch + deltaY * 0.003, -0.3, 0.3);
+  }
 
   update(progress: number, pointer: THREE.Vector2, camera: THREE.PerspectiveCamera) {
     const p = THREE.MathUtils.clamp(progress, 0, 1);
@@ -65,6 +77,17 @@ export class CameraController {
     this.target.copy(this.look).add(
       new THREE.Vector3(this.parallax.x * 6, this.parallax.y * 4, 0)
     );
+
+    this.yaw += (this.targetYaw - this.yaw) * 0.08;
+    this.pitch += (this.targetPitch - this.pitch) * 0.08;
+    if (Math.abs(this.yaw) > 0.0001 || Math.abs(this.pitch) > 0.0001) {
+      this.offset.copy(this.desired).sub(this.target);
+      this.spherical.setFromVector3(this.offset);
+      this.spherical.theta += this.yaw;
+      this.spherical.phi = THREE.MathUtils.clamp(this.spherical.phi + this.pitch, 0.25, Math.PI - 0.25);
+      this.offset.setFromSpherical(this.spherical);
+      this.desired.copy(this.target).add(this.offset);
+    }
 
     camera.position.copy(this.desired);
     camera.lookAt(this.target);
