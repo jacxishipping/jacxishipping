@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Header from '@/components/sections/Header';
 import Footer from '@/components/sections/Footer';
 import CinematicHero from '@/components/hero/CinematicHero';
@@ -7,6 +8,9 @@ import ShowcaseTabs from '@/components/landing/ShowcaseTabs';
 import PartnerMarquee from '@/components/landing/PartnerMarquee';
 import CtaBand from '@/components/landing/CtaBand';
 import Reveal from '@/components/landing/Reveal';
+import CorridorCompare from '@/components/landing/CorridorCompare';
+import StickyCtaBar from '@/components/landing/StickyCtaBar';
+import SectionBridge from '@/components/landing/SectionBridge';
 import AboutMiniSection from '@/components/sections/AboutMiniSection';
 import QuoteFormSection from '@/components/sections/QuoteFormSection';
 import ContactSection from '@/components/sections/home/ContactSection';
@@ -16,6 +20,23 @@ import PublicRateCalculatorSection from '@/components/sections/PublicRateCalcula
 import RoutesAnimatedSection from '@/components/sections/RoutesAnimatedSection';
 import ServicesPreviewSection from '@/components/sections/home/ServicesPreviewSection';
 import TestimonialsSection from '@/components/sections/home/TestimonialsSection';
+
+export const metadata: Metadata = {
+  openGraph: {
+    title: 'JACXI Shipping — Vehicle Shipping to Afghanistan',
+    description:
+      'Vehicle shipping from the USA and Canada to Afghanistan via Mersin or the UAE, with customs clearance and delivery to all 34 provinces.',
+    type: 'website',
+    images: ['/images/jacxi-vessel-preview.png'],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'JACXI Shipping — Vehicle Shipping to Afghanistan',
+    description:
+      'Vehicle shipping from the USA and Canada to Afghanistan via Mersin or the UAE, with customs clearance and delivery to all 34 provinces.',
+    images: ['/images/jacxi-vessel-preview.png'],
+  },
+};
 
 const structuredData = {
   '@context': 'https://schema.org',
@@ -68,12 +89,16 @@ export default function Home() {
       <Header />
       <main id="main-content">
         <CinematicHero />
+        <SectionBridge label="The journey continues" />
         <StatStrip />
         <LiveLaneSection />
         <ShowcaseTabs />
         <PartnerMarquee />
         <Reveal variant="fade">
           <RoutesAnimatedSection />
+        </Reveal>
+        <Reveal variant="fade">
+          <CorridorCompare />
         </Reveal>
         <Reveal variant="fade">
           <ServicesPreviewSection />
@@ -99,10 +124,12 @@ export default function Home() {
         <Reveal variant="fade">
           <ContactSection />
         </Reveal>
+        <SectionBridge label="Ready when you are" />
         <Reveal variant="fade">
           <CtaBand />
         </Reveal>
       </main>
+      <StickyCtaBar />
       <Footer />
     </div>
   );

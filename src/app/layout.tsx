@@ -8,6 +8,7 @@ import PWARegister from "@/components/pwa/PWARegister";
 import OfflineStatusBanner from "@/components/pwa/OfflineStatusBanner";
 import SmoothScrolling from "@/components/ui/SmoothScrolling";
 import { LenisWrapperProvider } from "@/components/providers/LenisWrapperProvider";
+import { Analytics } from '@vercel/analytics/next';
 
 const inter = Inter({
   subsets: ["latin"],
@@ -100,6 +101,7 @@ export default function RootLayout({
         </a>
         <Providers>
           <PWARegister />
+          <Analytics />
           <OfflineStatusBanner />
           <LenisWrapperProvider>
             <SmoothScrolling>

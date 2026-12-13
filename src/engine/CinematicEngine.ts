@@ -25,6 +25,8 @@ export interface CinematicState {
   orbit: number;
   /** Normalised scroll velocity, damped by the render loop. */
   velocity: number;
+  /** One-shot click impulse, decays in the render loop. */
+  impulse: number;
 }
 
 export interface CinematicEngineOptions {
@@ -36,6 +38,7 @@ export interface CinematicEngineOptions {
 export interface CinematicEngineHandle {
   state: CinematicState;
   setPointer: (clientX: number, clientY: number, active: boolean) => void;
+  triggerImpulse: (clientX: number, clientY: number) => void;
   setActive: (active: boolean) => void;
   dispose: () => void;
 }
@@ -233,6 +236,7 @@ export async function createCinematicEngine(
     formationB: 0,
     orbit: 0,
     velocity: 0,
+    impulse: 0,
   };
 
   const pointerTarget = new THREE.Vector2();
@@ -240,6 +244,7 @@ export async function createCinematicEngine(
   let pointerActive = false;
 
   const mouseWorld = new THREE.Vector3();
+  const impulseOrigin = new THREE.Vector3(99999, 99999, 99999);
   const ndc = new THREE.Vector3();
   const rayDirection = new THREE.Vector3();
 
@@ -260,6 +265,8 @@ export async function createCinematicEngine(
     particles.uniforms.uFormationB.value = state.formationB;
     particles.uniforms.uOrbit.value = state.orbit;
     particles.uniforms.uVelocity.value = state.velocity;
+    particles.uniforms.uImpulse.value = state.impulse;
+    particles.uniforms.uImpulsePos.value.copy(impulseOrigin);
   };
 
   // Adaptive resolution keeps the frame rate up on weaker GPUs.
@@ -299,6 +306,7 @@ export async function createCinematicEngine(
     cameraController.update(state.progress, pointer, camera);
     particles.update(delta);
     state.velocity *= 0.9;
+    state.impulse *= 0.93;
 
     // Project the cursor onto a plane through the vessel centre.
     ndc.set(pointer.x, pointer.y, 0.5).unproject(camera);
@@ -360,6 +368,17 @@ export async function createCinematicEngine(
 
   return {
     state,
+    triggerImpulse: (clientX, clientY) => {
+      const rect = canvas.getBoundingClientRect();
+      const nx = ((clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+      const ny = -(((clientY - rect.top) / Math.max(1, rect.height)) * 2 - 1);
+      ndc.set(nx, ny, 0.5).unproject(camera);
+      rayDirection.copy(ndc).sub(camera.position).normalize();
+      impulseOrigin
+        .copy(camera.position)
+        .addScaledVector(rayDirection, camera.position.distanceTo(vessel.center));
+      state.impulse = 1;
+    },
     setPointer: (clientX, clientY, isActive) => {
       const rect = canvas.getBoundingClientRect();
       pointerTarget.set(

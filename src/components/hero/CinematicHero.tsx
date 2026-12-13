@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowDown, ArrowRight, MapPin, Play } from 'lucide-react';
+import { ArrowDown, ArrowRight, MapPin, Play, Volume2, VolumeX } from 'lucide-react';
 import { SiteMark } from '@/components/brand/SiteLogo';
 import { detectDeviceCapabilities } from '@/engine/performance/DeviceCapabilities';
+import { AmbientAudio } from '@/engine/audio/AmbientAudio';
+import { trackEvent } from '@/lib/analytics';
 import { createCinematicEngine, type CinematicEngineHandle } from '@/engine/CinematicEngine';
 
 interface ActCopy {
@@ -86,6 +88,28 @@ export default function CinematicHero() {
   };
   const [phase, setPhase] = useState<'loading' | 'ready' | 'fallback'>('loading');
   const [loadRatio, setLoadRatio] = useState(0);
+  const [audioOn, setAudioOn] = useState(false);
+  const audioRef = useRef<AmbientAudio | null>(null);
+
+  const toggleAudio = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.enabled) {
+      audio.disable();
+      setAudioOn(false);
+      trackEvent('hero_audio', { enabled: false });
+      try { window.localStorage.setItem('jacxi.hero.audio', 'off'); } catch {}
+    } else {
+      void audio
+        .enable()
+        .then(() => {
+          setAudioOn(true);
+          trackEvent('hero_audio', { enabled: true });
+          try { window.localStorage.setItem('jacxi.hero.audio', 'on'); } catch {}
+        })
+        .catch(() => setAudioOn(false));
+    }
+  };
 
   useEffect(() => {
     const wrapper = wrapperRef.current;
@@ -97,7 +121,23 @@ export default function CinematicHero() {
     let cleanupScroll: (() => void) | null = null;
 
     const capabilities = detectDeviceCapabilities();
+    const audio = new AmbientAudio();
+    audioRef.current = audio;
     let lastAct = -1;
+
+    // Restore a previously chosen sound preference on the first gesture -
+    // browsers require one before audio can start.
+    let restoreAudio: (() => void) | null = null;
+    try {
+      if (window.localStorage.getItem('jacxi.hero.audio') === 'on') {
+        restoreAudio = () => {
+          void audio.enable().then(() => setAudioOn(true)).catch(() => {});
+        };
+        wrapper.addEventListener('pointerdown', restoreAudio, { once: true });
+      }
+    } catch {
+      // Storage unavailable.
+    }
 
     // Dragging the bottom rule scrubs the whole film.
     const scrubber = wrapper.querySelector<HTMLElement>('[data-scrubber]');
@@ -119,6 +159,23 @@ export default function CinematicHero() {
       window.addEventListener('pointerup', up);
     };
     scrubber?.addEventListener('pointerdown', onScrubDown);
+
+    const onScrubKey = (event: KeyboardEvent) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      event.preventDefault();
+      const range = scrollRangeRef.current;
+      const start = range ? range.start : 0;
+      const distance = range ? range.end - range.start : window.innerHeight * 5.2;
+      const current = Math.min(distance, Math.max(0, window.scrollY - start));
+      const step =
+        event.key === 'Home'
+          ? -current
+          : event.key === 'End'
+            ? distance - current
+            : (event.key === 'ArrowRight' ? 1 : -1) * distance * 0.02;
+      window.scrollTo({ top: start + Math.min(distance, Math.max(0, current + step)) });
+    };
+    scrubber?.addEventListener('keydown', onScrubKey);
 
     const setupScroll = async () => {
       const { gsap } = await import('gsap');
@@ -142,11 +199,16 @@ export default function CinematicHero() {
             engine.state.velocity = Math.max(-1.2, Math.min(1.2, self.getVelocity() / 9000));
 
             const actIndex = Math.min(4, Math.floor(self.progress * 5));
+            scrubber?.setAttribute('aria-valuenow', String(Math.round(self.progress * 100)));
             if (actIndex !== lastAct) {
               lastAct = actIndex;
               wrapper.querySelectorAll<HTMLElement>('[data-rail-dot]').forEach((dot, index) => {
                 dot.setAttribute('data-active', index === actIndex ? 'true' : 'false');
               });
+              if (actIndex > 0) {
+                audio.transition(actIndex === 4 ? 0.6 : 1);
+                trackEvent('hero_act', { act: actIndex + 1 });
+              }
             }
           },
         },
@@ -193,7 +255,17 @@ export default function CinematicHero() {
       }
 
       const trigger = timeline.scrollTrigger;
-      if (trigger) scrollRangeRef.current = { start: trigger.start, end: trigger.end };
+      if (trigger) {
+        scrollRangeRef.current = { start: trigger.start, end: trigger.end };
+
+        // Deep link into a specific act: /?act=3
+        const requestedAct = Number(new URLSearchParams(window.location.search).get('act'));
+        if (Number.isFinite(requestedAct) && requestedAct >= 1 && requestedAct <= ACTS.length) {
+          window.scrollTo({
+            top: trigger.start + ((requestedAct - 1) / (ACTS.length - 1)) * (trigger.end - trigger.start),
+          });
+        }
+      }
 
       cleanupScroll = () => {
         timeline.scrollTrigger?.kill();
@@ -202,12 +274,19 @@ export default function CinematicHero() {
     };
 
     void (async () => {
-      if (!capabilities.webgl2 || capabilities.reducedMotion) {
+      const deviceMemory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
+      const cores = navigator.hardwareConcurrency ?? 4;
+      const lowPower = deviceMemory <= 2 || cores <= 2;
+      if (!capabilities.webgl2 || capabilities.reducedMotion || lowPower) {
         setPhase('fallback');
         return;
       }
 
       try {
+        // Let the poster/HTML paint before paying for WebGL setup.
+        await new Promise((resolve) => window.setTimeout(resolve, 180));
+        if (cancelled) return;
+
         engine = await createCinematicEngine(canvas, {
           capabilities,
           onLoadProgress: (ratio) => {
@@ -235,16 +314,27 @@ export default function CinematicHero() {
     const onPointerLeave = () => {
       engine?.setPointer(0, 0, false);
     };
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as HTMLElement;
+      if (target.closest('button, a, input, select, textarea, [data-scrubber], [role="tab"]')) return;
+      engine?.triggerImpulse(event.clientX, event.clientY);
+    };
     wrapper.addEventListener('pointermove', onPointerMove);
     wrapper.addEventListener('pointerleave', onPointerLeave);
+    wrapper.addEventListener('pointerdown', onPointerDown);
 
     return () => {
       cancelled = true;
       wrapper.removeEventListener('pointermove', onPointerMove);
       wrapper.removeEventListener('pointerleave', onPointerLeave);
+      wrapper.removeEventListener('pointerdown', onPointerDown);
       scrubber?.removeEventListener('pointerdown', onScrubDown);
+      scrubber?.removeEventListener('keydown', onScrubKey);
+      if (restoreAudio) wrapper.removeEventListener('pointerdown', restoreAudio);
       cleanupScroll?.();
       engine?.dispose();
+      audio.dispose();
+      audioRef.current = null;
     };
   }, []);
 
@@ -264,15 +354,17 @@ export default function CinematicHero() {
         }`}
       />
 
-      {phase === 'fallback' && (
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/images/jacxi-vessel-preview.png')" }}
-          aria-hidden="true"
-        >
+      <div
+        className={`absolute inset-0 bg-cover bg-center transition-opacity duration-700 ${
+          phase === 'ready' ? 'opacity-0' : 'opacity-100'
+        }`}
+        style={{ backgroundImage: "url('/images/jacxi-vessel-preview.png')" }}
+        aria-hidden="true"
+      >
+        {phase === 'fallback' && (
           <div className="absolute inset-0 bg-gradient-to-t from-[var(--background)] via-[var(--background)]/60 to-[var(--background)]/25" />
-        </div>
-      )}
+        )}
+      </div>
 
       {phase === 'loading' && <LoadingExperience ratio={loadRatio} />}
 
@@ -365,7 +457,17 @@ export default function CinematicHero() {
             </Link>
           </div>
 
-          <div data-scroll-hint className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--text-secondary)]">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={toggleAudio}
+              aria-pressed={audioOn}
+              aria-label={audioOn ? 'Mute ambient sound' : 'Enable ambient sound'}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+            >
+              {audioOn ? <Volume2 className="h-4 w-4" aria-hidden="true" /> : <VolumeX className="h-4 w-4" aria-hidden="true" />}
+            </button>
+            <div data-scroll-hint className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--text-secondary)]">
             {phase === 'ready' ? (
               <>
                 <Play className="h-3 w-3" aria-hidden="true" />
@@ -382,11 +484,21 @@ export default function CinematicHero() {
             ) : (
               <span>JACXI Shipping · North America → Afghanistan</span>
             )}
+            </div>
           </div>
         </div>
       </div>
 
-      <div data-scrubber className="absolute inset-x-0 bottom-0 z-10 h-3 cursor-ew-resize touch-none">
+      <div
+        data-scrubber
+        role="slider"
+        aria-label="Animation progress"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={0}
+        tabIndex={0}
+        className="absolute inset-x-0 bottom-0 z-10 h-3 cursor-ew-resize touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)]"
+      >
         <div className="absolute inset-x-0 bottom-0 h-px bg-[var(--border)]" aria-hidden="true">
           <div data-progress className="h-full w-full origin-left bg-[var(--accent-gold)]" />
         </div>

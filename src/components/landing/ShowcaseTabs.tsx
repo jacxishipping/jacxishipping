@@ -6,6 +6,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import SectionHeading from '@/components/landing/SectionHeading';
 import Reveal from '@/components/landing/Reveal';
 import SectionDecor from '@/components/landing/SectionDecor';
+import { trackEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 
 interface ShowcaseCard {
@@ -103,7 +104,10 @@ export default function ShowcaseTabs() {
               role="tab"
               aria-selected={active === item.id}
               aria-controls={`panel-${item.id}`}
-              onClick={() => setActive(item.id)}
+              onClick={() => {
+                setActive(item.id);
+                trackEvent('showcase_tab', { tab: item.id });
+              }}
               className={cn(
                 'rounded-full px-4 py-2 text-sm font-medium transition-colors duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold)] active:scale-[0.97]',
                 active === item.id
@@ -163,6 +167,20 @@ export default function ShowcaseTabs() {
               </div>
             </article>
           ))}
+          <Link
+            href="/#quote"
+            className="group flex flex-col justify-between gap-4 rounded-xl border border-dashed border-[var(--border)] bg-[var(--panel)] p-5 transition-[transform,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-[var(--accent-gold)] sm:col-span-2 lg:col-span-3"
+          >
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">Planning a shipment?</p>
+              <h3 className="mt-2 text-lg font-semibold tracking-tight text-[var(--text-primary)]">Get a firm lane quote</h3>
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">Mersin and UAE corridors priced side by side, with export paperwork and customs guidance included.</p>
+            </div>
+            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--accent-gold-text)]">
+              Start a quote
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
+            </span>
+          </Link>
         </div>
       </div>
     </section>

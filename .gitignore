@@ -54,3 +54,6 @@ next-env.d.ts
 
 # Local OpenClaw runtime cache
 .openclaw/
+
+# Local spike workspace
+.tmp/

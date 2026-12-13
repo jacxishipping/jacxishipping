@@ -7,6 +7,8 @@ uniform float uOrbit;
 uniform float uSize;
 uniform float uPixelRatio;
 uniform float uVelocity;
+uniform float uImpulse;
+uniform vec3 uImpulsePos;
 uniform vec3 uMouse;
 uniform float uMouseStrength;
 
@@ -69,6 +71,11 @@ void main() {
   float distanceToMouse = length(toMouse);
   float influence = smoothstep(95.0, 0.0, distanceToMouse) * uMouseStrength;
   pos += normalize(toMouse + vec3(0.0001)) * influence * 15.0;
+
+  // One-shot click impulse, stronger and wider than the hover field.
+  vec3 toImpulse = pos - uImpulsePos;
+  float impulseDistance = length(toImpulse);
+  pos += normalize(toImpulse + vec3(0.0001)) * smoothstep(170.0, 0.0, impulseDistance) * uImpulse * 26.0;
 
   vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
   gl_Position = projectionMatrix * mvPosition;

@@ -12,6 +12,8 @@ export interface ParticleUniforms {
   uSize: { value: number };
   uPixelRatio: { value: number };
   uVelocity: { value: number };
+  uImpulse: { value: number };
+  uImpulsePos: { value: THREE.Vector3 };
   uMouse: { value: THREE.Vector3 };
   uMouseStrength: { value: number };
 }
@@ -71,6 +73,8 @@ export class ParticleSystem {
       uSize: { value: options.size ?? 1.7 },
       uPixelRatio: { value: options.pixelRatio },
       uVelocity: { value: 0 },
+      uImpulse: { value: 0 },
+      uImpulsePos: { value: new THREE.Vector3(99999, 99999, 99999) },
       uMouse: { value: new THREE.Vector3(99999, 99999, 99999) },
       uMouseStrength: { value: 0 },
     };
