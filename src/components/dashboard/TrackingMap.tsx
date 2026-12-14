@@ -12,8 +12,8 @@ const MapContainer = dynamic(
   () => import('react-leaflet').then((mod) => mod.MapContainer),
   { ssr: false }
 );
-const TileLayer = dynamic(
-  () => import('react-leaflet').then((mod) => mod.TileLayer),
+const ImageOverlay = dynamic(
+  () => import('react-leaflet').then((mod) => mod.ImageOverlay),
   { ssr: false }
 );
 const Marker = dynamic(
@@ -241,11 +241,13 @@ export function TrackingMap({ origin, destination, currentLocation, currentCoord
 
   return (
     <div style={{height: 400, width: '100%', borderRadius: '16px', overflow: 'hidden', border: '1px solid var(--border)'}} className={className}>
-      <MapContainer center={center} zoom={3} style={{ height: '100%', width: '100%' }}>
-        {/* CartoDB Voyager Tiles - Cleaner, professional look */}
-        <TileLayer
-          attribution='&copy; <a href="https://carto.com/attributions">CARTO</a>'
-          url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+      <MapContainer center={center} zoom={3} attributionControl={false} style={{ height: '100%', width: '100%' }}>
+        {/* Self-hosted world map (Natural Earth, Web Mercator) instead of a
+            third-party tile service, so the map also renders offline. */}
+        <ImageOverlay
+          url="/maps/world-mercator.svg"
+          bounds={[[-85.05, -180], [85.05, 180]]}
+          opacity={1}
         />
         
         {coords.origin && (

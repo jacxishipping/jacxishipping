@@ -141,9 +141,10 @@ export default function ShipmentLiveMapPanel({
       originPort,
       destinationPort,
       progressPercent,
-      estimatedArrival ? new Date(estimatedArrival) : undefined
+      departureDate ? new Date(departureDate) : null,
+      estimatedArrival ? new Date(estimatedArrival) : null
     );
-  }, [originPort, destinationPort, progressPercent, estimatedArrival]);
+  }, [originPort, destinationPort, progressPercent, departureDate, estimatedArrival]);
 
   const aisTelemetry = useMemo<VesselAISTelemetry>(() => {
     return generateVesselAISTelemetry(vesselName, voyageNumber, routeAnalysis);

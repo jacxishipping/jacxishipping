@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { Icon, type IconOptions } from 'leaflet';
 
 const MapContainer = dynamic(() => import('react-leaflet').then((m) => m.MapContainer), { ssr: false });
-const TileLayer = dynamic(() => import('react-leaflet').then((m) => m.TileLayer), { ssr: false });
+const ImageOverlay = dynamic(() => import('react-leaflet').then((m) => m.ImageOverlay), { ssr: false });
 const Marker = dynamic(() => import('react-leaflet').then((m) => m.Marker), { ssr: false });
 const Popup = dynamic(() => import('react-leaflet').then((m) => m.Popup), { ssr: false });
 const Polyline = dynamic(() => import('react-leaflet').then((m) => m.Polyline), { ssr: false });
@@ -196,8 +196,10 @@ export default function CompactMapInner({ shipments }: CompactMapInnerProps) {
       scrollWheelZoom={false}
       style={{ height: '100%', width: '100%', borderRadius: '8px' }}
     >
-      <TileLayer
-        url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+      <ImageOverlay
+        url="/maps/world-mercator.svg"
+        bounds={[[-85.05, -180], [85.05, 180]]}
+        opacity={1}
       />
       <Polyline
         positions={mapData.route}

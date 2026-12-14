@@ -31,6 +31,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { 
   buildMaritimeRoute, 
   generateVesselAISTelemetry, 
+  positionAlongRoute,
   type SeaRouteAnalysis, 
   type VesselAISTelemetry,
   type MaritimeWaypoint
@@ -102,6 +103,74 @@ const DynamicMapController = dynamic(
   { ssr: false }
 );
 
+// Human-readable coordinate with hemisphere suffixes (e.g. 40.6895°N, 74.1745°W).
+function formatLatLng(lat: number, lng: number, precision = 2): string {
+  const latHemisphere = lat >= 0 ? 'N' : 'S';
+  const lngHemisphere = lng >= 0 ? 'E' : 'W';
+  return `${Math.abs(lat).toFixed(precision)}°${latHemisphere}, ${Math.abs(lng).toFixed(precision)}°${lngHemisphere}`;
+}
+
+// Keeps Leaflet's internal size in sync when the container resizes or toggles
+// fullscreen; without this the map renders off-center after layout changes.
+function MapResizeHandler() {
+  const { useMap } = require('react-leaflet');
+  const map = useMap();
+
+  useEffect(() => {
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize({ pan: false });
+    });
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
+
+  return null;
+}
+
+// Self-contained ETA ticker so the one-second countdown never re-renders the map.
+function EtaCountdown({ etaDate, confidence }: { etaDate: Date; confidence?: number }) {
+  const [timeRemaining, setTimeRemaining] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+
+  useEffect(() => {
+    const updateCountdown = () => {
+      const diff = Math.max(0, etaDate.getTime() - Date.now());
+      setTimeRemaining({
+        days: Math.floor(diff / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((diff / (1000 * 60 * 60)) % 24),
+        minutes: Math.floor((diff / (1000 * 60)) % 60),
+        seconds: Math.floor((diff / 1000) % 60),
+      });
+    };
+    updateCountdown();
+    const interval = setInterval(updateCountdown, 1000);
+    return () => clearInterval(interval);
+  }, [etaDate]);
+
+  return (
+    <div className="flex items-center gap-1.5 font-mono text-xs font-extrabold text-amber-600 dark:text-amber-300">
+      <span>{timeRemaining.days}d</span>
+      <span>:</span>
+      <span>{String(timeRemaining.hours).padStart(2, '0')}h</span>
+      <span>:</span>
+      <span>{String(timeRemaining.minutes).padStart(2, '0')}m</span>
+      <span className="opacity-60">:</span>
+      <span className="text-[11px] opacity-80">{String(timeRemaining.seconds).padStart(2, '0')}s</span>
+      {confidence !== undefined && (
+        <span
+          className="ml-2 text-[10px] font-bold px-1.5 py-0.5 rounded-full"
+          style={{
+            backgroundColor: confidence >= 80 ? '#065f46' : confidence >= 60 ? '#78350f' : '#7f1d1d',
+            color: confidence >= 80 ? '#10b981' : confidence >= 60 ? '#f59e0b' : '#ef4444',
+          }}
+        >
+          {confidence}% confidence
+        </span>
+      )}
+    </div>
+  );
+}
+
 // Faint 30° graticule so the vector world map reads as an atlas.
 function AtlasGraticule() {
   const lines = useMemo(() => {
@@ -146,14 +215,14 @@ function CoordinateReadout() {
   useEffect(() => {
     const el = document.createElement('div');
     el.className = 'jacxi-coord-readout';
-    el.textContent = '0.00°, 0.00°';
+    el.textContent = formatLatLng(0, 0);
 
     const control = new (require('leaflet').Control)({ position: 'bottomright' });
     control.onAdd = () => el;
     control.addTo(map);
 
     const onMove = (event: LeafletMouseEvent) => {
-      el.textContent = `${event.latlng.lat.toFixed(2)}°, ${event.latlng.lng.toFixed(2)}°`;
+      el.textContent = formatLatLng(event.latlng.lat, event.latlng.lng);
     };
     map.on('mousemove', onMove);
 
@@ -244,12 +313,12 @@ export interface LiveSeaRouteMapProps {
 type MapTileTheme = 'nautical-dark' | 'satellite' | 'ocean-light';
 
 export function LiveSeaRouteMap({
-  containerNumber = 'MSKU9048123',
-  originPort = 'Port of Newark (USNWK)',
-  destinationPort = 'Port of Jebel Ali (AEJEA)',
-  vesselName = 'MAERSK VOYAGER',
-  voyageNumber = 'V-2409W',
-  currentProgressPct = 68,
+  containerNumber = 'Unassigned',
+  originPort = '',
+  destinationPort = '',
+  vesselName = 'Vessel assignment pending',
+  voyageNumber = 'Unassigned',
+  currentProgressPct = 0,
   departureDate,
   estimatedArrival,
   status = 'In Transit',
@@ -260,6 +329,9 @@ export function LiveSeaRouteMap({
   defaultTheme = 'nautical-dark',
   containerEvents = [],
 }: LiveSeaRouteMapProps) {
+  // No fabricated route: the map is only meaningful once both ports are known.
+  const hasRoute = Boolean(originPort && destinationPort);
+
   // Scrubber & Playback state
   const [isLiveAIS, setIsLiveAIS] = useState(true);
   // Manual scrub, playback and historical positions override the live
@@ -271,6 +343,13 @@ export function LiveSeaRouteMap({
   const [mapTheme, setMapTheme] = useState<MapTileTheme>(defaultTheme);
   const [centerTarget, setCenterTarget] = useState<[number, number] | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  // Keep fullscreen state in sync with the browser (Esc exits fullscreen too).
+  useEffect(() => {
+    const onFullscreenChange = () => setIsFullscreen(document.fullscreenElement === containerRef.current);
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+  }, []);
 
   const scrubberProgress = isLiveAIS ? currentProgressPct : scrubberOverride ?? currentProgressPct;
   const setScrubberProgress = useCallback(
@@ -347,6 +426,15 @@ export function LiveSeaRouteMap({
     return () => { mounted = false; clearInterval(interval); };
   }, [selectedAISProvider, telemetry.imoNumber]);
 
+  // Prefer real AIS when a provider is active; otherwise fall back to the
+  // simulated position along the route.
+  const vesselPosition = useMemo<[number, number]>(() => {
+    if (aisProviderStatus === 'active' && realAISPosition) {
+      return [realAISPosition.lat, realAISPosition.lng];
+    }
+    return [routeAnalysis.vesselCurrentPos.lat, routeAnalysis.vesselCurrentPos.lng];
+  }, [aisProviderStatus, realAISPosition, routeAnalysis.vesselCurrentPos]);
+
   // ── Weather Routing Integration State ──
   const [showWeatherOverlay, setShowWeatherOverlay] = useState(false);
   const [weatherOverlay, setWeatherOverlay] = useState<WeatherRouteOverlay | null>(null);
@@ -401,7 +489,8 @@ export function LiveSeaRouteMap({
         lat: coord[0],
         lng: coord[1],
         timestamp: new Date(now.getTime() - totalDurationMs * (1 - frac)),
-        speedKnots: telemetry.speedKnots * (0.7 + Math.random() * 0.6),
+        // Deterministic variation so playback is reproducible across runs.
+        speedKnots: telemetry.speedKnots * (0.7 + ((i * 37) % 100) / 100 * 0.6),
       };
     });
 
@@ -444,27 +533,6 @@ export function LiveSeaRouteMap({
     setScrubberOverride(null);
   }, []);
 
-  // Live ETA countdown timer ticking every second
-  const [timeRemaining, setTimeRemaining] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-
-  useEffect(() => {
-    const updateCountdown = () => {
-      const targetTime = routeAnalysis.etaDate.getTime();
-      const diff = Math.max(0, targetTime - Date.now());
-
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const minutes = Math.floor((diff / (1000 * 60)) % 60);
-      const seconds = Math.floor((diff / 1000) % 60);
-
-      setTimeRemaining({ days, hours, minutes, seconds });
-    };
-
-    updateCountdown();
-    const interval = setInterval(updateCountdown, 1000);
-    return () => clearInterval(interval);
-  }, [routeAnalysis.etaDate]);
-
   // Voyage animation playback loop
   useEffect(() => {
     if (!isPlaying) return;
@@ -501,14 +569,14 @@ export function LiveSeaRouteMap({
 
   // Recenter map on vessel
   const handleCenterOnVessel = useCallback(() => {
-    setCenterTarget([routeAnalysis.vesselCurrentPos.lat, routeAnalysis.vesselCurrentPos.lng]);
-  }, [routeAnalysis.vesselCurrentPos]);
+    setCenterTarget(vesselPosition);
+  }, [vesselPosition]);
 
   // Reset to Live AIS
   const handleResetToLive = () => {
     setIsPlaying(false);
+    setScrubberOverride(null);
     setIsLiveAIS(true);
-    setScrubberProgress(currentProgressPct);
     handleCenterOnVessel();
   };
 
@@ -777,35 +845,18 @@ export function LiveSeaRouteMap({
             )}
           </div>
 
-          {/* Live ETA Ticker */}
-          <div className="bg-gradient-to-r from-amber-500/10 to-amber-600/5 border border-amber-500/25 px-3.5 py-1.5 rounded-xl flex items-center gap-3">
-            <Clock className="w-4 h-4 text-amber-500 shrink-0" />
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-300/80 block">
-                Estimated Port Arrival
-              </span>
-              <div className="flex items-center gap-1.5 font-mono text-xs font-extrabold text-amber-600 dark:text-amber-300">
-                <span>{timeRemaining.days}d</span>
-                <span>:</span>
-                <span>{String(timeRemaining.hours).padStart(2, '0')}h</span>
-                <span>:</span>
-                <span>{String(timeRemaining.minutes).padStart(2, '0')}m</span>
-                <span className="opacity-60">:</span>
-                <span className="text-[11px] opacity-80">{String(timeRemaining.seconds).padStart(2, '0')}s</span>
-                {routeAnalysis.etaConfidenceScore !== undefined && (
-                  <span
-                    className="ml-2 text-[10px] font-bold px-1.5 py-0.5 rounded-full"
-                    style={{
-                      backgroundColor: routeAnalysis.etaConfidenceScore >= 80 ? '#065f46' : routeAnalysis.etaConfidenceScore >= 60 ? '#78350f' : '#7f1d1d',
-                      color: routeAnalysis.etaConfidenceScore >= 80 ? '#10b981' : routeAnalysis.etaConfidenceScore >= 60 ? '#f59e0b' : '#ef4444',
-                    }}
-                  >
-                    {routeAnalysis.etaConfidenceScore}% confidence
-                  </span>
-                )}
+          {/* Live ETA Ticker (isolated so the 1s tick doesn't re-render the map) */}
+          {hasRoute && (
+            <div className="bg-gradient-to-r from-amber-500/10 to-amber-600/5 border border-amber-500/25 px-3.5 py-1.5 rounded-xl flex items-center gap-3">
+              <Clock className="w-4 h-4 text-amber-500 shrink-0" />
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-300/80 block">
+                  Estimated Port Arrival
+                </span>
+                <EtaCountdown etaDate={routeAnalysis.etaDate} confidence={routeAnalysis.etaConfidenceScore} />
               </div>
             </div>
-          </div>
+          )}
 
           {/* Map Controls Group */}
           <div className="flex items-center gap-1.5 bg-[var(--background)] p-1 rounded-xl border border-[var(--border)]">
@@ -885,15 +936,26 @@ export function LiveSeaRouteMap({
       {/* ── INTERACTIVE LEAFLET MARITIME RADAR ── */}
       <div
         data-map-theme={mapTheme}
-        className="relative w-full h-[420px] min-h-[360px] bg-[#4a4a4a] sm:h-[560px]"
+        className={`relative w-full bg-[#4a4a4a] ${
+          isFullscreen ? 'flex-1 min-h-0' : 'h-[420px] min-h-[360px] sm:h-[560px]'
+        }`}
       >
         <div className="pointer-events-none absolute inset-x-0 top-4 z-[500] flex justify-center">
           <span className="jacxi-presence-title text-base font-semibold tracking-[-0.01em] text-white [text-shadow:0_2px_10px_rgba(0,0,0,0.7)] sm:text-xl">
             JACXI Global Presence
           </span>
         </div>
-        {typeof window !== 'undefined' && (
+        {!hasRoute ? (
+          <div className="flex h-full min-h-[360px] flex-col items-center justify-center gap-2 px-6 text-center">
+            <MapPin className="h-8 w-8 text-white/60" aria-hidden="true" />
+            <p className="text-sm font-semibold text-white">Route pending port assignment</p>
+            <p className="max-w-sm text-xs text-white/60">
+              Assign an origin and destination port to plot the sea route and vessel position.
+            </p>
+          </div>
+        ) : typeof window !== 'undefined' && (
           <MapContainer
+            key={`${containerNumber}-${originPort}-${destinationPort}`}
             center={[routeAnalysis.vesselCurrentPos.lat, routeAnalysis.vesselCurrentPos.lng]}
             zoom={4}
             minZoom={2}
@@ -911,6 +973,7 @@ export function LiveSeaRouteMap({
             />
             <AtlasGraticule />
             <MapZoomWatcher />
+            <MapResizeHandler />
             <CoordinateReadout />
             <ScaleControl position="bottomright" imperial />
 
@@ -1188,7 +1251,7 @@ export function LiveSeaRouteMap({
             {/* Live Vessel AIS Marker */}
             {vesselIcon && (
               <Marker
-                position={[routeAnalysis.vesselCurrentPos.lat, routeAnalysis.vesselCurrentPos.lng]}
+                position={vesselPosition}
                 icon={vesselIcon}
               >
                 <Popup>
@@ -1198,9 +1261,9 @@ export function LiveSeaRouteMap({
                       <span>{vesselName}</span>
                     </div>
                     <div className="text-[11px] text-slate-600 mt-1 space-y-0.5">
-                      <div>Position: {routeAnalysis.vesselCurrentPos.lat.toFixed(4)}°N, {routeAnalysis.vesselCurrentPos.lng.toFixed(4)}°E</div>
-                      <div>Speed: <strong>{telemetry.speedKnots} knots</strong></div>
-                      <div>Heading: <strong>{telemetry.headingDegrees}° COG</strong></div>
+                      <div>Position: {formatLatLng(vesselPosition[0], vesselPosition[1], 4)}</div>
+                      <div>Speed: <strong>{aisProviderStatus === 'active' && realAISPosition ? realAISPosition.speedKnots : telemetry.speedKnots} knots</strong></div>
+                      <div>Heading: <strong>{aisProviderStatus === 'active' && realAISPosition ? realAISPosition.courseDeg : telemetry.headingDegrees}° COG</strong></div>
                       <div>Zone: <strong>{routeAnalysis.currentZoneName}</strong></div>
                       <div>Status: <strong>{telemetry.navigationalStatus}</strong></div>
                       {routeAnalysis.etaConfidenceScore !== undefined && (
@@ -1261,10 +1324,11 @@ export function LiveSeaRouteMap({
                   return (
                     <Marker
                       key={`fleet-${c.id}`}
-                      position={[
-                        routeAnalysis.vesselCurrentPos.lat + (Math.random() - 0.5) * 0.5,
-                        routeAnalysis.vesselCurrentPos.lng + (Math.random() - 0.5) * 0.5
-                      ]}
+                      position={positionAlongRoute(
+                        routeAnalysis.denseRouteCoordinates,
+                        c.progress,
+                        vesselPosition
+                      )}
                       icon={fleetIcon}
                     >
                       <Tooltip direction="top" offset={[0, -4]} opacity={0.9}>

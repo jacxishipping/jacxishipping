@@ -115,6 +115,15 @@ export const MARITIME_CHOKEPOINTS: Record<string, GeoPoint & { name: string; typ
   
   // Asia Corridors
   MALACCA_STRAIT: { name: 'Strait of Malacca (Singapore)', type: 'strait', lat: 1.25, lng: 103.80, description: 'Major East Asia shipping artery' },
+
+  // Pacific, Americas, Aegean & Indian Ocean access lanes
+  PANAMA_CANAL: { name: 'Panama Canal', type: 'canal', lat: 9.08, lng: -79.68, description: 'Atlantic - Pacific interoceanic gateway' },
+  CARIBBEAN_SEA: { name: 'Caribbean Sea Corridor', type: 'sea_lane', lat: 18.0, lng: -75.0, description: 'Caribbean transit toward the Panama Canal' },
+  EASTERN_PACIFIC: { name: 'Eastern Pacific Approach', type: 'sea_lane', lat: 8.0, lng: -120.0, description: 'Pacific coastal approach to the Americas' },
+  PACIFIC_CROSSING: { name: 'Central Pacific Crossing', type: 'sea_lane', lat: 18.0, lng: -155.0, description: 'Trans-Pacific great circle corridor' },
+  WESTERN_PACIFIC: { name: 'Western Pacific Corridor', type: 'sea_lane', lat: 15.0, lng: 140.0, description: 'Western Pacific approach to the Indonesian straits' },
+  AEGEAN_SEA: { name: 'Aegean Sea Approach', type: 'sea_lane', lat: 37.5, lng: 25.5, description: 'Aegean corridor to the Dardanelles and Turkish ports' },
+  INDIAN_OCEAN_CROSSING: { name: 'Indian Ocean Crossing', type: 'sea_lane', lat: 5.0, lng: 80.0, description: 'Equatorial Indian Ocean corridor south of Sri Lanka' },
 };
 
 // Known Port Geo-Registry with Standard UN/LOCODEs
@@ -393,6 +402,30 @@ function interpolateIntermediatePoint(
 }
 
 /**
+ * Deterministic position along a dense route polyline for a given progress
+ * percentage. Secondary overlays (fleet markers, badges) use this instead of
+ * random offsets so the same container always lands on the same spot.
+ */
+export function positionAlongRoute(
+  coordinates: Array<[number, number]>,
+  progressPct: number,
+  fallback: [number, number] = [0, 0]
+): [number, number] {
+  if (coordinates.length === 0) return fallback;
+  if (coordinates.length === 1) return coordinates[0];
+
+  const safeProgress = Math.min(100, Math.max(0, progressPct));
+  const index = (safeProgress / 100) * (coordinates.length - 1);
+  const lower = Math.floor(index);
+  const upper = Math.min(coordinates.length - 1, lower + 1);
+  const fraction = index - lower;
+
+  const [lat1, lng1] = coordinates[lower];
+  const [lat2, lng2] = coordinates[upper];
+  return interpolateIntermediatePoint(lat1, lng1, lat2, lng2, fraction);
+}
+
+/**
  * Generate high-resolution maritime sea route through canonical choke points.
  */
 export function buildMaritimeRoute(
@@ -405,23 +438,185 @@ export function buildMaritimeRoute(
   const origin = resolvePortLocation(originQuery);
   const destination = resolvePortLocation(destinationQuery);
 
-  // Assemble the sequential choke points for standard Transatlantic -> Med -> Suez -> Gulf corridor
-  const isFromGulfOrEastUS = origin.lng < -60;
-  const isToMersin = destination.name.toLowerCase().includes('mersin') || destinationQuery.toLowerCase().includes('mersin');
-  const isToGulfOrUAE = destination.lng > 45 && destination.lat > 15;
-  const isToAfrica = destination.lat < 40 && destination.lat > -35 && destination.lng > -20 && destination.lng < 45;
-  const isToSouthAsia = destination.lng > 45 && destination.lng < 100 && destination.lat < 30;
-  const isToEastAsia = destination.lng > 100 && destination.lat > 0;
-  const isToOceania = destination.lat < 0 && destination.lng > 110;
-  const isToSouthAmerica = destination.lng < -35 && destination.lat < 10;
-  const isToWestAfrica = destination.lng > -20 && destination.lng < 15 && destination.lat < 20 && destination.lat > -5;
+  // ── Route topology ────────────────────────────────────────────────────────
+  // Ports are projected onto one west→east chain of maritime nodes. A route is
+  // the slice of that chain between the two ports (in either direction) plus
+  // region-specific approaches. This replaces the old boolean corridor flags,
+  // which sent US East Coast traffic around the Cape of Good Hope and routed
+  // Turkish ports through the Red Sea.
 
-  // Determine if Cape of Good Hope route is preferred (Africa destinations, or South/East Asia from US East Coast)
-  const useCapeRoute = isToAfrica || isToWestAfrica || (isFromGulfOrEastUS && (isToSouthAsia || isToEastAsia || isToOceania));
+  type RouteRegion =
+    | 'usEast' | 'usGulf' | 'usWest'
+    | 'atlanticEurope' | 'gibraltar' | 'medWest' | 'medCentral' | 'medEast' | 'blackSea'
+    | 'suezNorth' | 'suezSouth' | 'redSea' | 'babElMandeb' | 'eastAfricaNorth'
+    | 'westAfrica' | 'capeAfrica'
+    | 'gulf' | 'arabianSea' | 'southAsia' | 'eastAsia' | 'oceania'
+    | 'caribbean' | 'southAmericaEast' | 'southAmericaWest'
+    | 'other';
+
+  interface PortProfile {
+    region: RouteRegion;
+    chainPos: number;
+    gulf: boolean;
+    cape: boolean;
+    pacificSide: boolean;
+    approach?: 'aegean' | 'mersin';
+  }
+
+  const MAIN_CHAIN = [
+    'NORTH_ATLANTIC_WAYPOINT',
+    'GIBRALTAR_ENTRANCE',
+    'MED_WEST',
+    'MED_SICILY_STRAIT',
+    'MED_EAST_CRETEROUTE',
+    'SUEZ_NORTH_PORT_SAID',
+    'SUEZ_SOUTH',
+    'RED_SEA_CENTRAL',
+    'BAB_EL_MANDEB',
+    'GULF_OF_ADEN',
+    'ARABIAN_SEA_WEST',
+    'MALACCA_STRAIT',
+  ] as const;
+
+  const CHAIN_POSITIONS: Record<RouteRegion, number> = {
+    usEast: 0, usGulf: 0, usWest: 0, atlanticEurope: 0, gibraltar: 1,
+    medWest: 2, medCentral: 3, medEast: 4, blackSea: 4,
+    suezNorth: 5, suezSouth: 6, redSea: 7, babElMandeb: 8, eastAfricaNorth: 9,
+    westAfrica: 0, capeAfrica: 0,
+    gulf: 10, arabianSea: 10, southAsia: 10, eastAsia: 11, oceania: 11,
+    caribbean: 0, southAmericaEast: 0, southAmericaWest: 0, other: 0,
+  };
+
+  const classifyPort = (
+    port: { name: string; locode: string; lat: number; lng: number },
+    query: string
+  ): PortProfile => {
+    const haystack = `${query} ${port.name}`.toLowerCase();
+    const has = (...terms: string[]) => terms.some((term) => haystack.includes(term));
+    const make = (region: RouteRegion, extra: Partial<PortProfile> = {}): PortProfile => ({
+      region,
+      chainPos: CHAIN_POSITIONS[region],
+      gulf: false,
+      cape: false,
+      pacificSide: false,
+      ...extra,
+    });
+
+    // Explicit terminal overrides win over the broad coordinate boxes.
+    if (has('khorfakkan', 'sohar', 'salalah')) return make('arabianSea');
+    if (has('mersin', 'iskenderun')) return make('medEast', { approach: 'mersin' });
+    if (has('istanbul', 'gebze', 'constanta', 'odessa', 'novorossiysk')) {
+      return make('blackSea', { approach: 'aegean' });
+    }
+    if (has('piraeus', 'thessaloniki')) return make('medEast', { approach: 'aegean' });
+    if (has('tanger med', 'algeciras')) return make('gibraltar');
+    if (has('port said')) return make('suezNorth');
+    if (has('djibouti')) return make('babElMandeb');
+    if (has('sudan')) return make('redSea');
+
+    // Americas
+    if (port.lng < -114) return make('usWest', { pacificSide: true });
+    if (port.lng >= -98 && port.lng <= -88 && port.lat < 32) return make('usGulf');
+    if (port.lng >= -88 && port.lng <= -60 && port.lat >= 24 && port.lat <= 46) return make('usEast');
+    if (port.lng >= -90 && port.lng <= -60 && port.lat >= 8 && port.lat <= 22) return make('caribbean');
+    if (port.lat < 15 && port.lng >= -80 && port.lng <= -34) {
+      return port.lng < -60 ? make('southAmericaWest') : make('southAmericaEast');
+    }
+
+    // Mediterranean, Black Sea approaches and Red Sea
+    if (port.lat >= 30 && port.lat <= 37 && port.lng >= -6 && port.lng <= 36) return make('medEast');
+    if (port.lat >= 10 && port.lat <= 30 && port.lng >= 32 && port.lng <= 52) return make('redSea');
+
+    // Europe (Atlantic seaboard, North Sea, Baltic)
+    if (port.lng >= -20 && port.lng <= 40 && port.lat > 35) {
+      if (port.lat < 46 && port.lng > -6 && port.lng < 36) {
+        if (port.lng < 5) return make('medWest');
+        if (port.lng < 18) return make('medCentral');
+        return make('medEast');
+      }
+      return make('atlanticEurope');
+    }
+
+    // Africa
+    if (port.lat <= -10 && port.lng >= 16 && port.lng <= 50) return make('capeAfrica', { cape: true });
+    if (port.lng >= -20 && port.lng <= 16 && port.lat < 25) return make('westAfrica');
+    if (port.lng >= -20 && port.lng <= 20 && port.lat >= 20 && port.lat < 36) return make('westAfrica');
+    if (port.lng >= 32 && port.lng <= 52 && port.lat >= -10 && port.lat < 30) return make('eastAfricaNorth');
+
+    // Gulf, South Asia, East Asia and Oceania
+    if (port.lng >= 44 && port.lng <= 60 && port.lat >= 22 && port.lat <= 31) return make('gulf', { gulf: true });
+    if (port.lng >= 60 && port.lng < 100 && port.lat >= -10 && port.lat <= 30) return make('southAsia');
+    if (port.lat <= -10 && port.lng > 110) return make('oceania');
+    if (port.lng >= 95) return make('eastAsia');
+
+    return make('other');
+  };
+
+  const originProfile = classifyPort(origin, originQuery);
+  const destinationProfile = classifyPort(destination, destinationQuery);
 
   const corridorWaypoints: MaritimeWaypoint[] = [];
 
-  // 1. Origin
+  const pushWaypoint = (waypoint: MaritimeWaypoint) => {
+    const last = corridorWaypoints[corridorWaypoints.length - 1];
+    if (last && (last.id === waypoint.id || (last.lat === waypoint.lat && last.lng === waypoint.lng))) return;
+    corridorWaypoints.push(waypoint);
+  };
+
+  const pushChoke = (key: keyof typeof MARITIME_CHOKEPOINTS) => {
+    const point = MARITIME_CHOKEPOINTS[key];
+    pushWaypoint({
+      id: `wp-${key.toLowerCase().replace(/_/g, '-')}`,
+      name: point.name,
+      type: point.type,
+      lat: point.lat,
+      lng: point.lng,
+      description: point.description,
+    });
+  };
+
+  const pushChain = (from: number, to: number) => {
+    const start = Math.max(0, Math.min(MAIN_CHAIN.length - 1, from));
+    const end = Math.max(0, Math.min(MAIN_CHAIN.length - 1, to));
+    if (start === end) {
+      pushChoke(MAIN_CHAIN[start]);
+      return;
+    }
+    const step = end > start ? 1 : -1;
+    for (let index = start; index !== end + step; index += step) {
+      pushChoke(MAIN_CHAIN[index]);
+    }
+  };
+
+  const pushGulfEntry = () => {
+    pushChoke('GULF_OF_OMAN');
+    pushChoke('STRAIT_OF_HORMUZ');
+    pushChoke('ARABIAN_GULF_SOUTH');
+  };
+
+  const pushGulfExit = () => {
+    pushChoke('ARABIAN_GULF_SOUTH');
+    pushChoke('STRAIT_OF_HORMUZ');
+    pushChoke('GULF_OF_OMAN');
+  };
+
+  const pushOriginPrelude = () => {
+    if (originProfile.region === 'usEast') pushChoke('US_EAST_OFFSHORE');
+    else if (originProfile.region === 'usGulf') pushChoke('GULF_FLORIDA_STRAIT');
+    else if (originProfile.gulf) pushGulfExit();
+  };
+
+  const pushDestinationApproach = () => {
+    if (destinationProfile.approach === 'aegean') pushChoke('AEGEAN_SEA');
+    else if (destinationProfile.approach === 'mersin') pushChoke('MERSIN_APPROACH');
+    if (destinationProfile.region === 'southAsia' && destination.lng > 77) {
+      pushChoke('INDIAN_OCEAN_CROSSING');
+    }
+    if (destinationProfile.gulf) pushGulfEntry();
+    if (destinationProfile.region === 'usEast') pushChoke('US_EAST_OFFSHORE');
+    else if (destinationProfile.region === 'usGulf') pushChoke('GULF_FLORIDA_STRAIT');
+  };
+
   corridorWaypoints.push({
     id: 'wp-origin',
     name: origin.name,
@@ -432,266 +627,89 @@ export function buildMaritimeRoute(
     description: `Departure port: ${origin.name}`,
   });
 
-  // 2. Outbound Sea Lane
-  if (isFromGulfOrEastUS) {
-    if (origin.lat < 30) {
-      corridorWaypoints.push({
-        id: 'wp-florida-strait',
-        name: MARITIME_CHOKEPOINTS.GULF_FLORIDA_STRAIT.name,
-        type: 'strait',
-        lat: MARITIME_CHOKEPOINTS.GULF_FLORIDA_STRAIT.lat,
-        lng: MARITIME_CHOKEPOINTS.GULF_FLORIDA_STRAIT.lng,
-        description: MARITIME_CHOKEPOINTS.GULF_FLORIDA_STRAIT.description,
-      });
+  const sameRegionDirect =
+    originProfile.region === destinationProfile.region &&
+    !originProfile.gulf && !destinationProfile.gulf &&
+    !originProfile.cape && !destinationProfile.cape;
+
+  const pacificDestination = ['gulf', 'arabianSea', 'southAsia', 'eastAsia', 'oceania']
+    .includes(destinationProfile.region);
+
+  const transPacificCoast =
+    (originProfile.pacificSide && destinationProfile.region === 'southAmericaWest') ||
+    (destinationProfile.pacificSide && originProfile.region === 'southAmericaWest');
+
+  if (sameRegionDirect || (originProfile.gulf && destinationProfile.gulf) || transPacificCoast) {
+    // Short same-basin or coastal leg: no ocean corridor required.
+  } else if (originProfile.cape || destinationProfile.cape) {
+    const atlanticSide = (profile: PortProfile) =>
+      ['usEast', 'usGulf', 'atlanticEurope', 'gibraltar', 'medWest', 'medCentral', 'medEast', 'blackSea', 'westAfrica', 'southAmericaEast', 'caribbean', 'other']
+        .includes(profile.region);
+    const indianSide = (profile: PortProfile) =>
+      ['gulf', 'arabianSea', 'southAsia', 'eastAsia', 'oceania'].includes(profile.region);
+
+    if (originProfile.cape && destinationProfile.cape) {
+      // Both ports are in southern Africa: coastal leg only.
+    } else if (originProfile.cape && indianSide(destinationProfile)) {
+      if (origin.lng < 25) pushChoke('CAPE_OF_GOOD_HOPE');
+      if (origin.lat > -20) pushChoke('MOZAMBIQUE_CHANNEL');
+      pushChoke('INDIAN_OCEAN_CROSSING');
+      pushChain(10, destinationProfile.chainPos);
+      pushDestinationApproach();
+    } else if (destinationProfile.cape && indianSide(originProfile)) {
+      pushChain(originProfile.chainPos, 10);
+      pushChoke('INDIAN_OCEAN_CROSSING');
+      if (destination.lat > -20) pushChoke('MOZAMBIQUE_CHANNEL');
+      if (destination.lng < 25) pushChoke('CAPE_OF_GOOD_HOPE');
+    } else if (destinationProfile.cape && atlanticSide(originProfile)) {
+      pushOriginPrelude();
+      pushChain(originProfile.chainPos, 0);
+      pushChoke('CAPE_VERDE_OFFSHORE');
+      pushChoke('CAPE_OF_GOOD_HOPE');
+      if (destination.lat > -20) pushChoke('MOZAMBIQUE_CHANNEL');
     } else {
-      corridorWaypoints.push({
-        id: 'wp-us-offshore',
-        name: MARITIME_CHOKEPOINTS.US_EAST_OFFSHORE.name,
-        type: 'sea_lane',
-        lat: MARITIME_CHOKEPOINTS.US_EAST_OFFSHORE.lat,
-        lng: MARITIME_CHOKEPOINTS.US_EAST_OFFSHORE.lng,
-        description: MARITIME_CHOKEPOINTS.US_EAST_OFFSHORE.description,
-      });
+      // Origin in southern Africa, destination on the Atlantic side.
+      if (origin.lat > -20) pushChoke('MOZAMBIQUE_CHANNEL');
+      pushChoke('CAPE_OF_GOOD_HOPE');
+      pushChoke('CAPE_VERDE_OFFSHORE');
+      pushChain(0, destinationProfile.chainPos);
+      pushDestinationApproach();
     }
-
-    // Mid-Atlantic
-    corridorWaypoints.push({
-      id: 'wp-atlantic',
-      name: MARITIME_CHOKEPOINTS.NORTH_ATLANTIC_WAYPOINT.name,
-      type: 'sea_lane',
-      lat: MARITIME_CHOKEPOINTS.NORTH_ATLANTIC_WAYPOINT.lat,
-      lng: MARITIME_CHOKEPOINTS.NORTH_ATLANTIC_WAYPOINT.lng,
-      description: MARITIME_CHOKEPOINTS.NORTH_ATLANTIC_WAYPOINT.description,
-    });
-  }
-
-  if (useCapeRoute) {
-    // ── CAPE OF GOOD HOPE ROUTE ──
-    corridorWaypoints.push({
-      id: 'wp-cape-verde',
-      name: MARITIME_CHOKEPOINTS.CAPE_VERDE_OFFSHORE.name,
-      type: 'sea_lane',
-      lat: MARITIME_CHOKEPOINTS.CAPE_VERDE_OFFSHORE.lat,
-      lng: MARITIME_CHOKEPOINTS.CAPE_VERDE_OFFSHORE.lng,
-      description: MARITIME_CHOKEPOINTS.CAPE_VERDE_OFFSHORE.description,
-    });
-
-    corridorWaypoints.push({
-      id: 'wp-cape-good-hope',
-      name: MARITIME_CHOKEPOINTS.CAPE_OF_GOOD_HOPE.name,
-      type: 'strait',
-      lat: MARITIME_CHOKEPOINTS.CAPE_OF_GOOD_HOPE.lat,
-      lng: MARITIME_CHOKEPOINTS.CAPE_OF_GOOD_HOPE.lng,
-      description: MARITIME_CHOKEPOINTS.CAPE_OF_GOOD_HOPE.description,
-    });
-
-    if (isToAfrica || isToWestAfrica) {
-      // Northbound along Africa's west coast
-      corridorWaypoints.push({
-        id: 'wp-mozambique',
-        name: MARITIME_CHOKEPOINTS.MOZAMBIQUE_CHANNEL.name,
-        type: 'sea_lane',
-        lat: MARITIME_CHOKEPOINTS.MOZAMBIQUE_CHANNEL.lat,
-        lng: MARITIME_CHOKEPOINTS.MOZAMBIQUE_CHANNEL.lng,
-        description: MARITIME_CHOKEPOINTS.MOZAMBIQUE_CHANNEL.description,
-      });
-    } else {
-      // Continue to Indian Ocean for Asia/Oceania
-      corridorWaypoints.push({
-        id: 'wp-mozambique',
-        name: MARITIME_CHOKEPOINTS.MOZAMBIQUE_CHANNEL.name,
-        type: 'sea_lane',
-        lat: MARITIME_CHOKEPOINTS.MOZAMBIQUE_CHANNEL.lat,
-        lng: MARITIME_CHOKEPOINTS.MOZAMBIQUE_CHANNEL.lng,
-        description: MARITIME_CHOKEPOINTS.MOZAMBIQUE_CHANNEL.description,
-      });
-
-      corridorWaypoints.push({
-        id: 'wp-arabian-sea',
-        name: MARITIME_CHOKEPOINTS.ARABIAN_SEA_WEST.name,
-        type: 'sea_lane',
-        lat: MARITIME_CHOKEPOINTS.ARABIAN_SEA_WEST.lat,
-        lng: MARITIME_CHOKEPOINTS.ARABIAN_SEA_WEST.lng,
-        description: MARITIME_CHOKEPOINTS.ARABIAN_SEA_WEST.description,
-      });
-
-      if (isToGulfOrUAE) {
-        corridorWaypoints.push({
-          id: 'wp-gulf-oman',
-          name: MARITIME_CHOKEPOINTS.GULF_OF_OMAN.name,
-          type: 'sea_lane',
-          lat: MARITIME_CHOKEPOINTS.GULF_OF_OMAN.lat,
-          lng: MARITIME_CHOKEPOINTS.GULF_OF_OMAN.lng,
-          description: MARITIME_CHOKEPOINTS.GULF_OF_OMAN.description,
-        });
-
-        corridorWaypoints.push({
-          id: 'wp-hormuz',
-          name: MARITIME_CHOKEPOINTS.STRAIT_OF_HORMUZ.name,
-          type: 'strait',
-          lat: MARITIME_CHOKEPOINTS.STRAIT_OF_HORMUZ.lat,
-          lng: MARITIME_CHOKEPOINTS.STRAIT_OF_HORMUZ.lng,
-          description: MARITIME_CHOKEPOINTS.STRAIT_OF_HORMUZ.description,
-        });
-
-        corridorWaypoints.push({
-          id: 'wp-gulf-south',
-          name: MARITIME_CHOKEPOINTS.ARABIAN_GULF_SOUTH.name,
-          type: 'sea_lane',
-          lat: MARITIME_CHOKEPOINTS.ARABIAN_GULF_SOUTH.lat,
-          lng: MARITIME_CHOKEPOINTS.ARABIAN_GULF_SOUTH.lng,
-          description: MARITIME_CHOKEPOINTS.ARABIAN_GULF_SOUTH.description,
-        });
+  } else if (originProfile.pacificSide && pacificDestination) {
+    pushChoke('PACIFIC_CROSSING');
+    pushChoke('WESTERN_PACIFIC');
+    if (destinationProfile.gulf || destinationProfile.region === 'arabianSea' || destinationProfile.region === 'southAsia') {
+      pushChoke('MALACCA_STRAIT');
+      if (destinationProfile.gulf) {
+        pushChoke('ARABIAN_SEA_WEST');
+        pushGulfEntry();
+      } else if (destinationProfile.region === 'southAsia' && destination.lng > 75) {
+        pushChoke('INDIAN_OCEAN_CROSSING');
+      } else {
+        pushChoke('ARABIAN_SEA_WEST');
       }
-
-      if (isToEastAsia) {
-        corridorWaypoints.push({
-          id: 'wp-malacca',
-          name: MARITIME_CHOKEPOINTS.MALACCA_STRAIT.name,
-          type: 'strait',
-          lat: MARITIME_CHOKEPOINTS.MALACCA_STRAIT.lat,
-          lng: MARITIME_CHOKEPOINTS.MALACCA_STRAIT.lng,
-          description: MARITIME_CHOKEPOINTS.MALACCA_STRAIT.description,
-        });
-      }
+    }
+  } else if (destinationProfile.pacificSide) {
+    pushOriginPrelude();
+    if (originProfile.region !== 'caribbean') pushChain(originProfile.chainPos, 0);
+    pushChoke('CARIBBEAN_SEA');
+    pushChoke('PANAMA_CANAL');
+    pushChoke('EASTERN_PACIFIC');
+  } else if (originProfile.pacificSide) {
+    pushChoke('EASTERN_PACIFIC');
+    pushChoke('PANAMA_CANAL');
+    pushChoke('CARIBBEAN_SEA');
+    if (destinationProfile.region !== 'caribbean') {
+      pushChain(0, destinationProfile.chainPos);
+      pushDestinationApproach();
     }
   } else {
-    // ── STANDARD SUEZ ROUTE ──
-    // 3. Strait of Gibraltar (Key gateway for Europe/Middle East)
-    corridorWaypoints.push({
-      id: 'wp-gibraltar',
-      name: MARITIME_CHOKEPOINTS.GIBRALTAR_ENTRANCE.name,
-      type: 'strait',
-      lat: MARITIME_CHOKEPOINTS.GIBRALTAR_ENTRANCE.lat,
-      lng: MARITIME_CHOKEPOINTS.GIBRALTAR_ENTRANCE.lng,
-      description: MARITIME_CHOKEPOINTS.GIBRALTAR_ENTRANCE.description,
-    });
-
-    // 4. Mediterranean Sea
-    corridorWaypoints.push({
-      id: 'wp-med-west',
-      name: MARITIME_CHOKEPOINTS.MED_WEST.name,
-      type: 'sea_lane',
-      lat: MARITIME_CHOKEPOINTS.MED_WEST.lat,
-      lng: MARITIME_CHOKEPOINTS.MED_WEST.lng,
-      description: MARITIME_CHOKEPOINTS.MED_WEST.description,
-    });
-
-    corridorWaypoints.push({
-      id: 'wp-med-sicily',
-      name: MARITIME_CHOKEPOINTS.MED_SICILY_STRAIT.name,
-      type: 'strait',
-      lat: MARITIME_CHOKEPOINTS.MED_SICILY_STRAIT.lat,
-      lng: MARITIME_CHOKEPOINTS.MED_SICILY_STRAIT.lng,
-      description: MARITIME_CHOKEPOINTS.MED_SICILY_STRAIT.description,
-    });
-
-    if (isToMersin) {
-      // Route direct to Mersin / Eastern Turkey
-      corridorWaypoints.push({
-        id: 'wp-mersin-gulf',
-        name: MARITIME_CHOKEPOINTS.MERSIN_APPROACH.name,
-        type: 'sea_lane',
-        lat: MARITIME_CHOKEPOINTS.MERSIN_APPROACH.lat,
-        lng: MARITIME_CHOKEPOINTS.MERSIN_APPROACH.lng,
-        description: MARITIME_CHOKEPOINTS.MERSIN_APPROACH.description,
-      });
-    } else {
-      // Eastern Med -> Suez
-      corridorWaypoints.push({
-        id: 'wp-med-east',
-        name: MARITIME_CHOKEPOINTS.MED_EAST_CRETEROUTE.name,
-        type: 'sea_lane',
-        lat: MARITIME_CHOKEPOINTS.MED_EAST_CRETEROUTE.lat,
-        lng: MARITIME_CHOKEPOINTS.MED_EAST_CRETEROUTE.lng,
-        description: MARITIME_CHOKEPOINTS.MED_EAST_CRETEROUTE.description,
-      });
-
-      corridorWaypoints.push({
-        id: 'wp-suez-north',
-        name: MARITIME_CHOKEPOINTS.SUEZ_NORTH_PORT_SAID.name,
-        type: 'canal',
-        lat: MARITIME_CHOKEPOINTS.SUEZ_NORTH_PORT_SAID.lat,
-        lng: MARITIME_CHOKEPOINTS.SUEZ_NORTH_PORT_SAID.lng,
-        description: MARITIME_CHOKEPOINTS.SUEZ_NORTH_PORT_SAID.description,
-      });
-
-      corridorWaypoints.push({
-        id: 'wp-suez-south',
-        name: MARITIME_CHOKEPOINTS.SUEZ_SOUTH.name,
-        type: 'canal',
-        lat: MARITIME_CHOKEPOINTS.SUEZ_SOUTH.lat,
-        lng: MARITIME_CHOKEPOINTS.SUEZ_SOUTH.lng,
-        description: MARITIME_CHOKEPOINTS.SUEZ_SOUTH.description,
-      });
-
-      corridorWaypoints.push({
-        id: 'wp-red-sea',
-        name: MARITIME_CHOKEPOINTS.RED_SEA_CENTRAL.name,
-        type: 'sea_lane',
-        lat: MARITIME_CHOKEPOINTS.RED_SEA_CENTRAL.lat,
-        lng: MARITIME_CHOKEPOINTS.RED_SEA_CENTRAL.lng,
-        description: MARITIME_CHOKEPOINTS.RED_SEA_CENTRAL.description,
-      });
-
-      corridorWaypoints.push({
-        id: 'wp-bab-el-mandeb',
-        name: MARITIME_CHOKEPOINTS.BAB_EL_MANDEB.name,
-        type: 'strait',
-        lat: MARITIME_CHOKEPOINTS.BAB_EL_MANDEB.lat,
-        lng: MARITIME_CHOKEPOINTS.BAB_EL_MANDEB.lng,
-        description: MARITIME_CHOKEPOINTS.BAB_EL_MANDEB.description,
-      });
-
-      corridorWaypoints.push({
-        id: 'wp-gulf-aden',
-        name: MARITIME_CHOKEPOINTS.GULF_OF_ADEN.name,
-        type: 'sea_lane',
-        lat: MARITIME_CHOKEPOINTS.GULF_OF_ADEN.lat,
-        lng: MARITIME_CHOKEPOINTS.GULF_OF_ADEN.lng,
-        description: MARITIME_CHOKEPOINTS.GULF_OF_ADEN.description,
-      });
-
-      if (isToGulfOrUAE) {
-        corridorWaypoints.push({
-          id: 'wp-arabian-sea',
-          name: MARITIME_CHOKEPOINTS.ARABIAN_SEA_WEST.name,
-          type: 'sea_lane',
-          lat: MARITIME_CHOKEPOINTS.ARABIAN_SEA_WEST.lat,
-          lng: MARITIME_CHOKEPOINTS.ARABIAN_SEA_WEST.lng,
-          description: MARITIME_CHOKEPOINTS.ARABIAN_SEA_WEST.description,
-        });
-
-        corridorWaypoints.push({
-          id: 'wp-gulf-oman',
-          name: MARITIME_CHOKEPOINTS.GULF_OF_OMAN.name,
-          type: 'sea_lane',
-          lat: MARITIME_CHOKEPOINTS.GULF_OF_OMAN.lat,
-          lng: MARITIME_CHOKEPOINTS.GULF_OF_OMAN.lng,
-          description: MARITIME_CHOKEPOINTS.GULF_OF_OMAN.description,
-        });
-
-        corridorWaypoints.push({
-          id: 'wp-hormuz',
-          name: MARITIME_CHOKEPOINTS.STRAIT_OF_HORMUZ.name,
-          type: 'strait',
-          lat: MARITIME_CHOKEPOINTS.STRAIT_OF_HORMUZ.lat,
-          lng: MARITIME_CHOKEPOINTS.STRAIT_OF_HORMUZ.lng,
-          description: MARITIME_CHOKEPOINTS.STRAIT_OF_HORMUZ.description,
-        });
-
-        corridorWaypoints.push({
-          id: 'wp-gulf-south',
-          name: MARITIME_CHOKEPOINTS.ARABIAN_GULF_SOUTH.name,
-          type: 'sea_lane',
-          lat: MARITIME_CHOKEPOINTS.ARABIAN_GULF_SOUTH.lat,
-          lng: MARITIME_CHOKEPOINTS.ARABIAN_GULF_SOUTH.lng,
-          description: MARITIME_CHOKEPOINTS.ARABIAN_GULF_SOUTH.description,
-        });
-      }
-    }
+    pushOriginPrelude();
+    pushChain(originProfile.chainPos, destinationProfile.chainPos);
+    pushDestinationApproach();
   }
 
+  const usesCapeRoute = corridorWaypoints.some((waypoint) => waypoint.id === 'wp-cape-of-good-hope');
   // Final destination port
   corridorWaypoints.push({
     id: 'wp-destination',
@@ -789,7 +807,7 @@ export function buildMaritimeRoute(
   const isAtDestination = safeProgress >= 100 || distanceToDestNM <= 15;
 
   // ETA confidence score based on route complexity and remaining distance
-  const routeComplexity = useCapeRoute ? 0.85 : 0.92;
+  const routeComplexity = usesCapeRoute ? 0.85 : 0.92;
   const distanceFactor = Math.min(1, distanceRemainingNM / 10000);
   const etaConfidenceScore = Math.round(100 * routeComplexity * (1 - distanceFactor * 0.3));
 
@@ -814,7 +832,7 @@ export function buildMaritimeRoute(
     activeWaypointIndex,
     currentZoneName: currentZone,
     etaConfidenceScore,
-    usesCapeRoute: useCapeRoute,
+    usesCapeRoute: usesCapeRoute,
     isAtDestination,
     distanceToDestNM,
   };
