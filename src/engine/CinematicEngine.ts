@@ -260,6 +260,16 @@ export async function createCinematicEngine(
   sea.position.y = vessel.box.min.y + 0.6;
   scene.add(sea);
 
+  // Follow the design-token theme without rebuilding the scene.
+  const applyThemeColors = () => {
+    const background = readDesignToken('--background', '#09090B');
+    const gold = readDesignToken('--accent-gold', '#D4AF37');
+    if (scene.fog instanceof THREE.FogExp2) scene.fog.color.set(background);
+    (sea.material as THREE.MeshStandardMaterial).color.set(gold);
+  };
+  const themeObserver = new MutationObserver(applyThemeColors);
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+
   const shadowTexture = createRadialTexture('rgba(0,0,0,0.55)', 'rgba(0,0,0,0)');
   const shadow = new THREE.Mesh(
     new THREE.PlaneGeometry(vessel.size.x * 1.15, vessel.size.z * 2.4),
@@ -536,6 +546,7 @@ export async function createCinematicEngine(
       intersectionObserver.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
       canvas.removeEventListener('webglcontextlost', onContextLost);
+      themeObserver.disconnect();
       particles.dispose();
       sea.geometry.dispose();
       (sea.material as THREE.Material).dispose();

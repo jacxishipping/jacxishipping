@@ -79,6 +79,11 @@ export default function CinematicHero() {
   const [loadRatio, setLoadRatio] = useState(0);
 
 
+  const scrollToQuote = () => {
+    // Instant, not smooth: the pinned ScrollTrigger cancels animated scrolls.
+    document.getElementById('quote')?.scrollIntoView({ block: 'start' });
+  };
+
   useEffect(() => {
     const wrapper = wrapperRef.current;
     const canvas = canvasRef.current;
@@ -149,9 +154,11 @@ export default function CinematicHero() {
         const [start, end] = ranges[index] ?? [0, 1];
         if (index > 0) {
           timeline.to(element, { opacity: 1, y: 0, duration: 0.03, ease: 'power2.out' }, start);
+          timeline.set(element, { pointerEvents: 'auto' }, start);
         }
         if (index < acts.length - 1) {
           timeline.to(element, { opacity: 0, y: -18, duration: 0.03, ease: 'power2.in' }, end - 0.02);
+          timeline.set(element, { pointerEvents: 'none' }, end);
         }
       });
 
@@ -324,7 +331,7 @@ export default function CinematicHero() {
                     ? 'will-change-transform'
                     : 'absolute inset-0 flex items-center will-change-transform'
                 }
-                style={{ opacity: index === 0 ? 1 : 0 }}
+                style={{ opacity: index === 0 ? 1 : 0, pointerEvents: index === 0 ? 'auto' : 'none' }}
               >
                 <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-[var(--accent-gold-text)]">
                   <span className="h-px w-6 bg-[var(--accent-gold)]" aria-hidden="true" />
@@ -352,13 +359,17 @@ export default function CinematicHero() {
                   </details>
                 )}
                 {act.cta && (
-                  <Link
-                    href="/#quote"
-                    className="group mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-[var(--accent-gold)] px-6 text-sm font-semibold text-[var(--accent-gold-foreground)] transition-opacity duration-300 hover:opacity-90"
+                  <a
+                    href="#quote"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      scrollToQuote();
+                    }}
+                    className="group relative z-20 mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-[var(--accent-gold)] px-6 text-sm font-semibold text-[var(--accent-gold-foreground)] transition-opacity duration-300 hover:opacity-90"
                   >
                     Get a shipping quote
                     <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
-                  </Link>
+                  </a>
                 )}
               </div>
             ))}
@@ -374,12 +385,16 @@ export default function CinematicHero() {
               <MapPin className="h-4 w-4" aria-hidden="true" />
               Track your shipment
             </Link>
-            <Link
-              href="/#quote"
+            <a
+              href="#quote"
+              onClick={(event) => {
+                event.preventDefault();
+                scrollToQuote();
+              }}
               className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--border)] px-5 text-sm font-semibold text-[var(--text-primary)] transition-colors duration-300 hover:border-[var(--text-primary)] hover:bg-[var(--panel)]"
             >
               Get a quote
-            </Link>
+            </a>
           </div>
 
           <div className="flex items-center gap-3">

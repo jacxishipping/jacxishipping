@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Menu, X } from 'lucide-react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { SiteMark } from '@/components/brand/SiteLogo';
+import { useTheme } from '@/hooks/useTheme';
 
 const navigation = [
   { key: 'services', href: '/services' },
@@ -23,6 +24,7 @@ const LANGUAGES = [
 
 export default function Header({ isAuthenticated: isAuthenticatedProp }: { isAuthenticated?: boolean }) {
   const { t, i18n } = useTranslation();
+  const { resolvedTheme, toggleTheme } = useTheme();
   const [clientAuthenticated, setClientAuthenticated] = useState(false);
   const isAuthenticated = isAuthenticatedProp ?? clientAuthenticated;
   const [isScrolled, setIsScrolled] = useState(false);
@@ -114,6 +116,16 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: { isAut
               ))}
             </select>
 
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} theme`}
+              title={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} theme`}
+              className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--panel)] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+            >
+              {resolvedTheme === 'dark' ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
+            </button>
+
             <Link
               href={isAuthenticated ? '/dashboard' : '/auth/signin'}
               className="hidden sm:inline-flex h-9 items-center px-3 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
@@ -198,6 +210,15 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: { isAut
               >
                 {isAuthenticated ? t('navigation.dashboard', 'Go to Dashboard') : t('auth.signIn', 'Sign in')}
               </Link>
+
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="flex h-12 items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--panel)] text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--background)]"
+              >
+                {resolvedTheme === 'dark' ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
+                {resolvedTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+              </button>
 
               <div className="mt-2 flex items-center justify-center gap-2">
                 <span className="text-xs text-[var(--text-secondary)]">{t('common.language', 'Language')}:</span>
