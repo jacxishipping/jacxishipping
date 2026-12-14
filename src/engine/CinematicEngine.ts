@@ -173,14 +173,19 @@ export async function createCinematicEngine(
     alpha: true,
     powerPreference: 'high-performance',
   });
-  renderer.setPixelRatio(capabilities.devicePixelRatio);
+  renderer.setPixelRatio(Math.min(capabilities.devicePixelRatio, 1.75));
   renderer.setSize(canvas.clientWidth || 1, canvas.clientHeight || 1, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = !capabilities.isMobile;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(new THREE.Color(backgroundToken), 0.0011);
+  scene.fog = new THREE.FogExp2(
+    new THREE.Color(backgroundToken).lerp(new THREE.Color(goldToken), 0.08),
+    0.0007
+  );
 
   const camera = new THREE.PerspectiveCamera(
     38,
@@ -200,15 +205,15 @@ export async function createCinematicEngine(
   // re-renders the scene for depth, which is too costly on phones.
   let bokehPass: BokehPass | null = null;
   if (!capabilities.isMobile) {
-    bokehPass = new BokehPass(scene, camera, { focus: 450, aperture: 0.00055, maxblur: 0.008 });
+    bokehPass = new BokehPass(scene, camera, { focus: 450, aperture: 0.0003, maxblur: 0.004 });
     composer.addPass(bokehPass);
   }
 
   const bloomPass = new UnrealBloomPass(
     new THREE.Vector2(canvas.clientWidth || 1, canvas.clientHeight || 1),
-    capabilities.isMobile ? 0.4 : 0.55,
-    0.6,
-    0.82
+    capabilities.isMobile ? 0.18 : 0.28,
+    0.5,
+    0.9
   );
   composer.addPass(bloomPass);
   composer.addPass(new OutputPass());
@@ -219,24 +224,42 @@ export async function createCinematicEngine(
   const environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = environment;
 
-  const hemi = new THREE.HemisphereLight('#c9d8ef', '#0a0f16', 0.55);
-  const key = new THREE.DirectionalLight('#fff4e0', 2.4);
-  key.position.set(220, 320, 180);
-  const rim = new THREE.DirectionalLight('#d4af37', 1.7);
-  rim.position.set(-260, 130, -180);
-  const fill = new THREE.DirectionalLight('#8fb8ff', 0.6);
+  // Golden hour: a low warm key, warm rim and a cool sky-bounce fill.
+  const hemi = new THREE.HemisphereLight('#f6c98f', '#0a0f16', 0.5);
+  const key = new THREE.DirectionalLight('#ffb066', 2.8);
+  key.position.set(300, 82, 140);
+  key.castShadow = !capabilities.isMobile;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -180;
+  key.shadow.camera.right = 180;
+  key.shadow.camera.top = 180;
+  key.shadow.camera.bottom = -180;
+  key.shadow.camera.near = 1;
+  key.shadow.camera.far = 900;
+  key.shadow.bias = -0.0005;
+  const rim = new THREE.DirectionalLight('#ffd9a0', 2.0);
+  rim.position.set(-240, 90, -150);
+  const fill = new THREE.DirectionalLight('#5f7fb3', 0.5);
   fill.position.set(-120, 60, 220);
   scene.add(hemi, key, rim, fill);
 
-  const vessel = await loadVessel('/models/jacxi-vessel.glb', {
-    onProgress: options.onLoadProgress,
-  });
+  const vessel = await loadVessel(
+    capabilities.isMobile ? '/models/jacxi-vessel.glb' : '/models/jacxi-vessel-hq.glb',
+    { onProgress: options.onLoadProgress }
+  );
   scene.add(vessel.group);
+
+  vessel.group.traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    mesh.castShadow = !capabilities.isMobile;
+    mesh.receiveShadow = !capabilities.isMobile;
+  });
 
   for (const material of vessel.materials) {
     material.emissive = new THREE.Color(goldToken);
     material.emissiveIntensity = 0;
-    material.envMapIntensity = 1.1;
+    material.envMapIntensity = 1.35;
     material.transparent = true;
     material.opacity = 1;
     material.needsUpdate = true;
@@ -249,7 +272,7 @@ export async function createCinematicEngine(
     new THREE.MeshStandardMaterial({
       map: seaTexture,
       transparent: true,
-      opacity: 0.3,
+      opacity: 0.26,
       roughness: 0.4,
       metalness: 0.6,
       color: goldToken,
@@ -258,7 +281,23 @@ export async function createCinematicEngine(
   );
   sea.rotation.x = -Math.PI / 2;
   sea.position.y = vessel.box.min.y + 0.6;
+  sea.receiveShadow = !capabilities.isMobile;
   scene.add(sea);
+
+  // Warm horizon glow behind the vessel.
+  const glowTexture = createRadialTexture('rgba(255,176,103,0.55)', 'rgba(255,176,103,0)');
+  const glow = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: glowTexture,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      opacity: 0.22,
+    })
+  );
+  glow.scale.set(1200, 760, 1);
+  glow.position.set(-200, 90, -420);
+  scene.add(glow);
 
   // Follow the design-token theme without rebuilding the scene.
   const applyThemeColors = () => {
@@ -436,6 +475,8 @@ export async function createCinematicEngine(
       const distance = camera.position.distanceTo(vessel.center);
       const focus = (bokehPass.uniforms as unknown as Record<string, THREE.IUniform>).focus;
       if (focus) focus.value = distance;
+      // Depth of field only earns its cost while the vessel is transforming.
+      bokehPass.enabled = state.progress > 0.12 && state.progress < 0.95;
     }
     particles.update(delta);
     dust.rotation.y += delta * 0.012;
@@ -554,6 +595,8 @@ export async function createCinematicEngine(
       shadow.geometry.dispose();
       (shadow.material as THREE.Material).dispose();
       shadowTexture.dispose();
+      glowTexture.dispose();
+      (glow.material as THREE.SpriteMaterial).dispose();
       wakeGeometry.dispose();
       (wake.material as THREE.Material).dispose();
       wakeTexture.dispose();

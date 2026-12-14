@@ -114,7 +114,7 @@ void main() {
   if (d > 0.5) discard;
 
   float soft = smoothstep(0.5, 0.08, d);
-  vec3 highlight = vec3(0.28) * pow(max(0.0, 1.0 - d * 2.0), 4.0);
+  vec3 highlight = vec3(0.14) * pow(max(0.0, 1.0 - d * 2.0), 4.0);
 
   gl_FragColor = vec4(vColor + highlight, soft * vAlpha);
   #include <colorspace_fragment>

@@ -289,8 +289,9 @@ export default function CinematicHero() {
       ref={wrapperRef}
       className="relative h-[100svh] min-h-[560px] w-full overflow-hidden bg-[var(--background)] text-[var(--text-primary)]"
     >
-      <link rel="preload" href="/models/jacxi-vessel.glb" as="fetch" crossOrigin="anonymous" />
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_50%_42%,rgba(var(--accent-gold-rgb),0.14),transparent_70%)]" />
+      <link rel="preload" href="/models/jacxi-vessel-hq.glb" as="fetch" media="(min-width: 821px)" crossOrigin="anonymous" />
+      <link rel="preload" href="/models/jacxi-vessel.glb" as="fetch" media="(max-width: 820px)" crossOrigin="anonymous" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_82%,rgba(255,176,103,0.18),transparent_62%),linear-gradient(180deg,var(--background)_18%,rgba(var(--accent-gold-rgb),0.10))]" />
 
       <canvas
         ref={canvasRef}
