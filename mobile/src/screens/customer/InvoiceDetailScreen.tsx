@@ -109,6 +109,8 @@ const InvoiceDetailScreen: React.FC = () => {
             <View style={styles.topBarActions}>
               <TouchableOpacity
                 onPress={handleShare}
+                accessibilityRole="button"
+                accessibilityLabel="Share invoice"
                 activeOpacity={0.8}
                 style={[styles.iconButton, { backgroundColor: colors.panel, borderColor: colors.border }]}
               >
@@ -116,6 +118,8 @@ const InvoiceDetailScreen: React.FC = () => {
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleOpenPdf}
+                accessibilityRole="button"
+                accessibilityLabel="Download invoice PDF"
                 activeOpacity={0.8}
                 style={[styles.iconButton, { backgroundColor: colors.panel, borderColor: colors.border }]}
               >
@@ -246,7 +250,7 @@ const InvoiceDetailScreen: React.FC = () => {
                 <AppIcon name="shipments" size={18} color={colors.accent} />
                 <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Associated Shipment</Text>
               </View>
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 onPress={() => navigation.navigate('ShipmentDetail', { id: invoice.shipmentId! })}
                 style={styles.linkRow}
               >
@@ -341,7 +345,7 @@ const InvoiceDetailScreen: React.FC = () => {
 
         {/* Payment Instructions & Bank Details */}
         <Card style={styles.sectionCard}>
-          <TouchableOpacity
+          <TouchableOpacity accessibilityRole="button"
             activeOpacity={0.8}
             onPress={() => setWireInfoExpanded(!wireInfoExpanded)}
             style={styles.collapsibleHeader}
@@ -364,7 +368,7 @@ const InvoiceDetailScreen: React.FC = () => {
                   <Text style={[styles.wireLabel, { color: colors.textSecondary }]}>Beneficiary</Text>
                   <Text style={[styles.wireValue, { color: colors.textPrimary }]}>Jacxi Shipping LLC</Text>
                 </View>
-                <TouchableOpacity onPress={() => handleCopyWireDetail('Beneficiary', 'Jacxi Shipping LLC')}>
+                <TouchableOpacity onPress={() => handleCopyWireDetail('Beneficiary', 'Jacxi Shipping LLC')} accessibilityRole="button" accessibilityLabel="Copy beneficiary" hitSlop={12}>
                   <AppIcon name="copy" size={16} color={colors.accent} />
                 </TouchableOpacity>
               </View>
@@ -374,7 +378,7 @@ const InvoiceDetailScreen: React.FC = () => {
                   <Text style={[styles.wireLabel, { color: colors.textSecondary }]}>Bank Name</Text>
                   <Text style={[styles.wireValue, { color: colors.textPrimary }]}>Chase Bank USA, N.A.</Text>
                 </View>
-                <TouchableOpacity onPress={() => handleCopyWireDetail('Bank', 'Chase Bank USA, N.A.')}>
+                <TouchableOpacity onPress={() => handleCopyWireDetail('Bank', 'Chase Bank USA, N.A.')} accessibilityRole="button" accessibilityLabel="Copy bank name" hitSlop={12}>
                   <AppIcon name="copy" size={16} color={colors.accent} />
                 </TouchableOpacity>
               </View>
@@ -384,13 +388,13 @@ const InvoiceDetailScreen: React.FC = () => {
                   <Text style={[styles.wireLabel, { color: colors.textSecondary }]}>Payment Reference / Memo</Text>
                   <Text style={[styles.wireValue, { color: colors.accent }]}>{invoice.invoiceNumber}</Text>
                 </View>
-                <TouchableOpacity onPress={() => handleCopyWireDetail('Reference', invoice.invoiceNumber)}>
+                <TouchableOpacity onPress={() => handleCopyWireDetail('Reference', invoice.invoiceNumber)} accessibilityRole="button" accessibilityLabel="Copy payment reference" hitSlop={12}>
                   <AppIcon name="copy" size={16} color={colors.accent} />
                 </TouchableOpacity>
               </View>
 
               <Text style={[styles.wireNote, { color: colors.textTertiary }]}>
-                Important: Always include invoice number "{invoice.invoiceNumber}" in your wire transfer memo for rapid automated clearing.
+                Important: Always include invoice number &quot;{invoice.invoiceNumber}&quot; in your wire transfer memo for rapid automated clearing.
               </Text>
             </View>
           )}
@@ -452,8 +456,8 @@ const styles = StyleSheet.create({
     gap: Spacing.xs,
   },
   iconButton: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     borderRadius: BorderRadius.full,
     borderWidth: 1,
     alignItems: 'center',

@@ -83,7 +83,7 @@ export const DateField: React.FC<DateFieldProps> = ({
     <View style={[styles.container, containerStyle]}>
       {label ? <Text style={[styles.label, { color: colors.textPrimary }]}>{label}</Text> : null}
       <View style={styles.row}>
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           activeOpacity={0.85}
           onPress={() => setShowPicker((current) => !current)}
           style={[styles.fieldButton, { backgroundColor: colors.panel, borderColor: colors.border }]}
@@ -91,7 +91,7 @@ export const DateField: React.FC<DateFieldProps> = ({
           <Text style={[styles.fieldButtonText, { color: value ? colors.textPrimary : colors.textTertiary }]}>{formatDateLabel(value, placeholder)}</Text>
         </TouchableOpacity>
         {value ? (
-          <TouchableOpacity onPress={() => onChange('')} activeOpacity={0.85} style={[styles.clearButton, { borderColor: colors.border, backgroundColor: colors.panel }]}>
+          <TouchableOpacity accessibilityRole="button" onPress={() => onChange('')} activeOpacity={0.85} style={[styles.clearButton, { borderColor: colors.border, backgroundColor: colors.panel }]}>
             <Text style={[styles.clearButtonText, { color: colors.textSecondary }]}>Clear</Text>
           </TouchableOpacity>
         ) : null}
@@ -106,7 +106,7 @@ export const DateField: React.FC<DateFieldProps> = ({
             maximumDate={maxDate}
             onChange={handleChange}
           />
-          <TouchableOpacity activeOpacity={0.85} onPress={() => setShowPicker(false)} style={styles.doneButton}>
+          <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={() => setShowPicker(false)} style={styles.doneButton}>
             <Text style={[styles.doneButtonText, { color: colors.accent }]}>Done</Text>
           </TouchableOpacity>
         </View>

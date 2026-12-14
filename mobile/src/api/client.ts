@@ -1,4 +1,4 @@
-import axios, { AxiosError, AxiosInstance, InternalAxiosRequestConfig } from 'axios';
+import { AxiosError, AxiosInstance, InternalAxiosRequestConfig, create } from 'axios';
 import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 import { ApiError } from '../types/api';
@@ -61,7 +61,7 @@ export class ApiClient {
   private unauthorizedHandler: (() => Promise<void> | void) | null = null;
 
   constructor() {
-    this.client = axios.create({
+    this.client = create({
       baseURL: API_URL,
       timeout: 30000,
       headers: {

@@ -112,7 +112,7 @@ const AgingReportScreen: React.FC = () => {
             autoCorrect={false}
           />
           <View style={styles.filterRow}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               activeOpacity={0.85}
               style={StyleSheet.flatten([
                 styles.filterChip,
@@ -128,7 +128,7 @@ const AgingReportScreen: React.FC = () => {
             {filterUsers.map((user: AdminUserSummary) => {
               const selected = user.id === filterUserId;
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={user.id}
                   activeOpacity={0.85}
                   style={StyleSheet.flatten([
@@ -154,7 +154,7 @@ const AgingReportScreen: React.FC = () => {
             if (!bucket) return null;
 
             return (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={bucketKey}
                 activeOpacity={0.85}
                 style={StyleSheet.flatten([

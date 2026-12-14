@@ -246,7 +246,7 @@ const CustomerEditScreen: React.FC = () => {
             {collectionStatusOptions.map((option) => {
               const selected = option.value === form.collectionStatus;
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={option.value}
                   activeOpacity={0.85}
                   style={StyleSheet.flatten([

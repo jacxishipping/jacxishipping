@@ -91,7 +91,7 @@ export const AssignToTransitModal: React.FC<AssignToTransitModalProps> = ({
           ) : transitsQuery.error ? (
             <View style={styles.statusWrap}>
               <Text style={[styles.statusText, { color: colors.textSecondary }]}>Could not load transits.</Text>
-              <TouchableOpacity activeOpacity={0.85} onPress={() => void transitsQuery.refetch()}>
+              <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={() => void transitsQuery.refetch()}>
                 <Text style={[styles.retryLink, { color: colors.accent }]}>Tap to retry</Text>
               </TouchableOpacity>
             </View>
@@ -104,7 +104,7 @@ export const AssignToTransitModal: React.FC<AssignToTransitModalProps> = ({
               const selected = transit.id === selectedTransitId;
 
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={transit.id}
                   activeOpacity={0.85}
                   onPress={() => setSelectedTransitId(transit.id)}

@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Spacing, BorderRadius } from '../../constants/spacing';
+import { BorderRadius } from '../../constants/spacing';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -9,7 +9,7 @@ import Animated, {
   withTiming,
   Easing,
 } from 'react-native-reanimated';
-import { useEffect } from 'react';
+
 import { useAppTheme } from '../../hooks/useAppTheme';
 
 interface SkeletonProps {
@@ -37,7 +37,7 @@ export const Skeleton: React.FC<SkeletonProps> = ({
       -1,
       false
     );
-  }, []);
+  }, [translateX]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: translateX.value * 200 }],

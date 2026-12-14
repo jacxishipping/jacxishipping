@@ -52,7 +52,7 @@ export const Modal: React.FC<ModalProps> = ({
         exiting={FadeOut.duration(200)}
         style={[styles.overlay, { backgroundColor: colors.overlay }]}
       >
-        <TouchableOpacity style={styles.overlayTouch} onPress={onClose} activeOpacity={1} />
+        <TouchableOpacity style={styles.overlayTouch} onPress={onClose} activeOpacity={1} accessible={false} importantForAccessibility="no" />
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           keyboardVerticalOffset={Platform.OS === 'ios' ? 12 : 0}
@@ -60,6 +60,7 @@ export const Modal: React.FC<ModalProps> = ({
           <Animated.View
             entering={SlideInDown.duration(300).springify()}
             exiting={SlideOutDown.duration(200)}
+            accessibilityViewIsModal
             style={[
               styles.modalContent,
               {
@@ -75,7 +76,7 @@ export const Modal: React.FC<ModalProps> = ({
               <View style={[styles.header, { borderBottomColor: colors.border }]}> 
                 <View style={styles.headerCopy}>
                   {title && (
-                    <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
+                    <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
                   )}
                   {subtitle ? (
                     <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{subtitle}</Text>
@@ -84,6 +85,9 @@ export const Modal: React.FC<ModalProps> = ({
                 {showCloseButton && (
                   <TouchableOpacity
                     onPress={onClose}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel="Close dialog"
                     style={[styles.closeButton, { backgroundColor: colors.surfaceMuted, borderColor: colors.border }]}
                   >
                     <AppIcon name="close" size={20} color={colors.textSecondary} />
@@ -160,8 +164,8 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   closeButton: {
-    width: 36,
-    height: 36,
+    width: 44,
+    height: 44,
     borderRadius: BorderRadius.full,
     borderWidth: 1,
     alignItems: 'center',

@@ -25,7 +25,7 @@ export const DetailTabs: React.FC<DetailTabsProps> = ({ tabs, activeTab, onChang
           const selected = tab.key === activeTab;
 
           return (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={tab.key}
               activeOpacity={0.85}
               onPress={() => onChange(tab.key)}

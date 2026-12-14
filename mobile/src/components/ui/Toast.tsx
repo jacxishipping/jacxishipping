@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { Text, StyleSheet } from 'react-native';
 import { Typography } from '../../constants/typography';
 import { Spacing, BorderRadius } from '../../constants/spacing';
 import Animated, {
@@ -55,6 +55,8 @@ export const Toast: React.FC<ToastProps> = ({
     <Animated.View
       entering={SlideInDown.duration(300).springify()}
       exiting={SlideOutUp.duration(200)}
+      accessibilityRole="alert"
+      accessibilityLiveRegion="polite"
       style={[
         styles.container,
         {

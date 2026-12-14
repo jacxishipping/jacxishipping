@@ -109,7 +109,7 @@ export const LedgerEntryEditModal: React.FC<LedgerEntryEditModalProps> = ({ visi
             const selected = option.value === type;
 
             return (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={option.value}
                 activeOpacity={0.85}
                 style={StyleSheet.flatten([

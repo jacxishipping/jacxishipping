@@ -187,7 +187,7 @@ const CustomerDetailScreen: React.FC = () => {
             <Text style={[styles.emptyText, { color: colors.textSecondary }]}>No shipment history linked to this customer yet.</Text>
           ) : (
             recentShipments.map((shipment, index) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={shipment.id}
                 activeOpacity={0.85}
                 onPress={() => navigation.navigate('ShipmentDetail', { id: shipment.id })}

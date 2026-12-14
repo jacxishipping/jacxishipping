@@ -158,7 +158,7 @@ const DispatchDetailScreen: React.FC = () => {
               <EmptyState icon="shipment" title="No Shipments Assigned" description="This dispatch does not have any assigned shipments yet." />
             ) : (
               dispatch.shipments.map((shipment, index) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={shipment.id}
                   activeOpacity={0.85}
                   onPress={() => navigation.navigate('ShipmentDetail', { id: shipment.id })}
@@ -229,7 +229,7 @@ const DispatchDetailScreen: React.FC = () => {
                       <Text style={[styles.amountPillText, { color: colors.accent }]}>{formatCurrency(expense.amount)}</Text>
                     </View>
                     {expensesEditable ? (
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         activeOpacity={0.85}
                         onPress={() => setEditingExpense(expense)}
                         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}

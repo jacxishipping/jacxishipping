@@ -49,7 +49,7 @@ export const DateField: React.FC<DateFieldProps> = ({
           })}
         </View>
         {value ? (
-          <TouchableOpacity onPress={() => onChange('')} activeOpacity={0.85} style={[styles.clearButton, { borderColor: colors.border, backgroundColor: colors.panel }]}>
+          <TouchableOpacity accessibilityRole="button" onPress={() => onChange('')} activeOpacity={0.85} style={[styles.clearButton, { borderColor: colors.border, backgroundColor: colors.panel }]}>
             <Text style={[styles.clearButtonText, { color: colors.textSecondary }]}>Clear</Text>
           </TouchableOpacity>
         ) : null}

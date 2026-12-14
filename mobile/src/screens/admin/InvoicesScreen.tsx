@@ -45,7 +45,7 @@ const InvoicesScreen: React.FC = () => {
     { pageSize: 50 },
   );
 
-  const invoices = data?.invoices || [];
+  const invoices = useMemo(() => data?.invoices || [], [data]);
   const summary = useMemo(
     () => ({
       total: invoices.length,
@@ -130,7 +130,7 @@ const InvoicesScreen: React.FC = () => {
           {statusOptions.map((option) => {
             const selected = option.value === status;
             return (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={option.value}
                 activeOpacity={0.85}
                 style={StyleSheet.flatten([

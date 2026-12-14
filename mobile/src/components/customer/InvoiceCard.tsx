@@ -135,7 +135,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoice, onPress, foot
       </View>
 
       {onPress && (
-        <TouchableOpacity
+        <TouchableOpacity accessibilityRole="button"
           activeOpacity={0.8}
           onPress={onPress}
           style={[styles.actionRow, { borderTopColor: colors.border }]}

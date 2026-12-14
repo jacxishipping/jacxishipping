@@ -9,7 +9,7 @@ import {
   CompanyLedgerEntryUpdateInput,
   CompanyLedgerSummary,
   DueAgingReportData,
-  FilteredBankSummary,
+
   FinanceCompanyDetail,
   FinanceCompanySummary,
   FinancialReportData,
@@ -124,8 +124,8 @@ export const financeApi = {
     return response.data.connectUrl;
   },
 
-  async syncConnectedAccounts(itemId?: string): Promise<{ results: Array<{ importedCount?: number }> }> {
-    const response = await client.post<{ results: Array<{ importedCount?: number }> }>('/api/finicity/sync', {
+  async syncConnectedAccounts(itemId?: string): Promise<{ results: { importedCount?: number }[] }> {
+    const response = await client.post<{ results: { importedCount?: number }[] }>('/api/finicity/sync', {
       ...(itemId ? { itemId } : {}),
       refresh: true,
     });

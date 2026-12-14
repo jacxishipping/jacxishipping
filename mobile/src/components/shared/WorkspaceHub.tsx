@@ -99,7 +99,7 @@ export const WorkspaceHub: React.FC<WorkspaceHubProps> = ({
 
             <View style={styles.grid}>
               {section.items.map((item) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={item.title}
                   style={styles.gridItem}
                   activeOpacity={0.9}

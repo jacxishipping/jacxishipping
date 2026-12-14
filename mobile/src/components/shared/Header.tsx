@@ -12,10 +12,12 @@ interface HeaderProps {
   leftAction?: {
     icon: AppIconName;
     onPress: () => void;
+    accessibilityLabel?: string;
   };
   rightAction?: {
     icon: AppIconName;
     onPress: () => void;
+    accessibilityLabel?: string;
   };
 }
 
@@ -29,7 +31,7 @@ export const Header: React.FC<HeaderProps> = ({ title, subtitle, leftAction, rig
     >
       <View style={styles.content}>
         {leftAction && (
-          <TouchableOpacity onPress={leftAction.onPress} style={[styles.action, { backgroundColor: colors.surfaceMuted, borderColor: colors.border }]}> 
+          <TouchableOpacity onPress={leftAction.onPress} accessibilityRole="button" accessibilityLabel={leftAction.accessibilityLabel ?? leftAction.icon} style={[styles.action, { backgroundColor: colors.surfaceMuted, borderColor: colors.border }]}>
             <AppIcon name={leftAction.icon} size={20} color={colors.textPrimary} />
           </TouchableOpacity>
         )}
@@ -40,7 +42,7 @@ export const Header: React.FC<HeaderProps> = ({ title, subtitle, leftAction, rig
           )}
         </View>
         {rightAction && (
-          <TouchableOpacity onPress={rightAction.onPress} style={[styles.action, { backgroundColor: colors.surfaceMuted, borderColor: colors.border }]}> 
+          <TouchableOpacity onPress={rightAction.onPress} accessibilityRole="button" accessibilityLabel={rightAction.accessibilityLabel ?? rightAction.icon} style={[styles.action, { backgroundColor: colors.surfaceMuted, borderColor: colors.border }]}>
             <AppIcon name={rightAction.icon} size={20} color={colors.textPrimary} />
           </TouchableOpacity>
         )}
@@ -73,8 +75,8 @@ const styles = StyleSheet.create({
     marginTop: Spacing.xs,
   },
   action: {
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
     borderWidth: 1,
     borderRadius: BorderRadius.xl,
     justifyContent: 'center',

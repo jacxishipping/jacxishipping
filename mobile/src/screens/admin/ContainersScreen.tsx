@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useInfiniteQuery } from '@tanstack/react-query';
@@ -35,7 +35,7 @@ const ContainersScreen: React.FC = () => {
       lastPage.pagination.page < lastPage.pagination.totalPages ? lastPage.pagination.page + 1 : undefined,
   });
 
-  const containers: Container[] = query.data?.pages.flatMap((page) => page.containers) || [];
+  const containers: Container[] = useMemo(() => query.data?.pages.flatMap((page) => page.containers) || [], [query.data]);
   const totalContainers = query.data?.pages[0]?.pagination.totalCount || 0;
   const summary = useMemo(
     () => ({

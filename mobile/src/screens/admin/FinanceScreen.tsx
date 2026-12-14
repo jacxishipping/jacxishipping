@@ -35,7 +35,7 @@ const FinanceScreen: React.FC = () => {
     queryFn: () => invoicesApi.getInvoices({}, { pageSize: 50 }),
   });
 
-  const invoices = invoicesQuery.data?.invoices || [];
+  const invoices = useMemo(() => invoicesQuery.data?.invoices || [], [invoicesQuery.data]);
   const actionQueue = useMemo(
     () => invoices.filter((invoice) => invoice.status === 'OVERDUE' || invoice.status === 'PENDING').slice(0, 8),
     [invoices],
@@ -87,7 +87,7 @@ const FinanceScreen: React.FC = () => {
         <Text style={[styles.sectionText, { color: colors.textSecondary }]}>Jump into the finance areas that need active admin attention without dropping into old flat utility tiles.</Text>
         <View style={styles.actionGrid}>
           {quickActions.map((action) => (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={action.title}
               activeOpacity={0.85}
               onPress={() => navigation.navigate(action.screen)}

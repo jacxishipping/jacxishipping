@@ -1,6 +1,6 @@
 import client from './client';
-import { PaginationParams } from '../types/api';
-import { Notification, NotificationListResponse } from '../types/api';
+import { PaginationParams , Notification, NotificationListResponse } from '../types/api';
+
 
 function normalizeNotification(item: any): Notification {
   return {

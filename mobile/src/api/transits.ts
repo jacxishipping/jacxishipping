@@ -12,7 +12,7 @@ export interface TransitDetailResponse {
 
 export interface BulkAssignResult {
   assigned: number;
-  errors: Array<{ shipmentId: string; error: string }>;
+  errors: { shipmentId: string; error: string }[];
 }
 
 export const transitsApi = {

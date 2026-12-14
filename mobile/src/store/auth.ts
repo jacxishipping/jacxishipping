@@ -161,7 +161,7 @@ export const useAuthStore = create<AuthState>((set) => {
             isAuthenticated: true,
             isLoading: false,
           });
-        } catch (error) {
+        } catch {
           await clearSession();
           set({
             user: null,

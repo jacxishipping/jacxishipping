@@ -147,7 +147,7 @@ const CompanyLedgerDetailScreen: React.FC = () => {
             <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Recent Containers</Text>
             {company.containers && company.containers.length > 0 ? (
               company.containers.slice(0, 6).map((container, index) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={container.id}
                   activeOpacity={0.85}
                   onPress={() => navigation.navigate('ContainerDetail', { id: container.id })}
@@ -174,7 +174,7 @@ const CompanyLedgerDetailScreen: React.FC = () => {
             <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Recent Dispatches</Text>
             {company.dispatches && company.dispatches.length > 0 ? (
               company.dispatches.slice(0, 6).map((dispatch, index) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={dispatch.id}
                   activeOpacity={0.85}
                   onPress={() => navigation.navigate('DispatchDetail', { id: dispatch.id })}
@@ -204,7 +204,7 @@ const CompanyLedgerDetailScreen: React.FC = () => {
             <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Recent Transits</Text>
             {company.transits && company.transits.length > 0 ? (
               company.transits.slice(0, 6).map((transit, index) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={transit.id}
                   activeOpacity={0.85}
                   onPress={() => navigation.navigate('TransitDetail', { id: transit.id })}
@@ -233,7 +233,7 @@ const CompanyLedgerDetailScreen: React.FC = () => {
           <Card style={styles.sectionCard}>
             <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Assigned Shipments</Text>
             {dispatchLinkedShipments.slice(0, 8).map((shipment, index) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={shipment.id}
                 activeOpacity={0.85}
                 onPress={() => navigation.navigate('ShipmentDetail', { id: shipment.id })}
@@ -256,7 +256,7 @@ const CompanyLedgerDetailScreen: React.FC = () => {
           <Card style={styles.sectionCard}>
             <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Assigned Shipments</Text>
             {transitLinkedShipments.slice(0, 8).map((shipment, index) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={shipment.id}
                 activeOpacity={0.85}
                 onPress={() => navigation.navigate('ShipmentDetail', { id: shipment.id })}
@@ -300,7 +300,7 @@ const CompanyLedgerDetailScreen: React.FC = () => {
                   <View style={StyleSheet.flatten([styles.amountPill, { backgroundColor: `${colors.accent}16`, borderColor: `${colors.accent}32` }])}>
                     <Text style={[styles.amountPillText, { color: colors.accent }]}>{formatCurrency(entry.amount)}</Text>
                   </View>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     activeOpacity={0.85}
                     onPress={() => setEditingEntry(entry)}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}

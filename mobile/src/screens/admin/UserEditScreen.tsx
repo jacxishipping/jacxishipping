@@ -224,7 +224,7 @@ const UserEditScreen: React.FC = () => {
             {roleOptions.map((option) => {
               const selected = option.value === form.role;
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={option.value}
                   activeOpacity={0.85}
                   style={StyleSheet.flatten([

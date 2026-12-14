@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -7,16 +7,20 @@ import { Card } from '../../components/ui/Card';
 import { DateField } from '../../components/ui/DateField';
 import { EmptyState } from '../../components/shared/EmptyState';
 import { ErrorState } from '../../components/shared/ErrorState';
+import { ListPaginationFooter } from '../../components/shared/ListPaginationFooter';
 import { SectionHeader } from '../../components/shared/SectionHeader';
 import { ShipmentCard } from '../../components/shared/ShipmentCard';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { BorderRadius, Spacing } from '../../constants/spacing';
+import { MOBILE_LIST_PAGE_SIZE } from '../../constants/pagination';
 import { Typography } from '../../constants/typography';
 import { useAppTheme } from '../../hooks/useAppTheme';
 import { MobileShipmentSearchFilters, searchApi } from '../../api/search';
 import { Shipment } from '../../types/shipment';
+import { addRecentSearch, buildRecentSearch, hasActiveSearch, type RecentSearch } from '../../utils/searchState';
+import { loadRecentSearches, loadSearchState, saveRecentSearches, saveSearchState } from '../../utils/searchStateStorage';
 
 const SHIPMENT_STATUSES = [
   { value: 'ON_HAND', label: 'On Hand' },
@@ -34,6 +38,13 @@ const WORKFLOW_STAGES = [
   { value: 'DELIVERED', label: 'Delivered' },
 ];
 
+type SearchMode = 'replace' | 'append';
+
+function mergeShipments(current: Shipment[], incoming: Shipment[]): Shipment[] {
+  const seen = new Set(current.map((shipment) => shipment.id));
+  return [...current, ...incoming.filter((shipment) => !seen.has(shipment.id))];
+}
+
 const SearchScreen: React.FC = () => {
   const navigation = useNavigation<any>();
   const { colors } = useAppTheme();
@@ -41,10 +52,22 @@ const SearchScreen: React.FC = () => {
   const [showFilters, setShowFilters] = useState(false);
   const [filters, setFilters] = useState<MobileShipmentSearchFilters>({});
   const [results, setResults] = useState<Shipment[]>([]);
+  const [recentSearches, setRecentSearches] = useState<RecentSearch[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
   const [hasSearched, setHasSearched] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const requestIdRef = useRef(0);
+
+  const activeFilters = useMemo<MobileShipmentSearchFilters>(
+    () => ({ ...filters, query: query.trim() || undefined }),
+    [filters, query],
+  );
 
   const activeFiltersCount = useMemo(() => {
     return [
@@ -60,39 +83,111 @@ const SearchScreen: React.FC = () => {
 
   const hasSearchInput = Boolean(query.trim()) || activeFiltersCount > 0;
 
-  const performSearch = async (nextFilters: MobileShipmentSearchFilters) => {
-    if (!nextFilters.query?.trim() && !nextFilters.status && !nextFilters.workflowStage && !nextFilters.yardReceived && !nextFilters.dateFrom && !nextFilters.dateTo && !nextFilters.minPrice && !nextFilters.maxPrice) {
+  const performSearch = useCallback(async (
+    nextFilters: MobileShipmentSearchFilters,
+    nextPage: number,
+    mode: SearchMode,
+  ) => {
+    const normalizedFilters = { ...nextFilters, query: nextFilters.query?.trim() || undefined };
+
+    if (!hasActiveSearch(normalizedFilters)) {
+      requestIdRef.current += 1;
       setResults([]);
+      setTotal(0);
+      setPage(1);
+      setHasMore(false);
       setHasSearched(false);
       setError(null);
+      setLoading(false);
+      setLoadingMore(false);
       return;
     }
 
-    try {
+    const requestId = requestIdRef.current + 1;
+    requestIdRef.current = requestId;
+
+    if (mode === 'replace') {
       setLoading(true);
-      setError(null);
-      const response = await searchApi.searchShipments(nextFilters, 20);
-      setResults(response.shipments);
-      setHasSearched(true);
-    } catch (searchError: any) {
-      setError(searchError?.message || 'Unable to search right now.');
-      setResults([]);
-      setHasSearched(true);
-    } finally {
-      setLoading(false);
+    } else {
+      setLoadingMore(true);
     }
-  };
+    setError(null);
+
+    try {
+      const response = await searchApi.searchShipments(normalizedFilters, {
+        page: nextPage,
+        limit: MOBILE_LIST_PAGE_SIZE,
+      });
+
+      if (requestId !== requestIdRef.current) return;
+
+      setResults((current) => (
+        mode === 'append' ? mergeShipments(current, response.shipments) : response.shipments
+      ));
+      setTotal(response.totalShipments);
+      setPage(response.page);
+      setHasMore(response.page * response.limit < response.totalShipments);
+      setHasSearched(true);
+
+      if (nextPage === 1) {
+        const recentSearch = buildRecentSearch(normalizedFilters.query ?? '', normalizedFilters);
+        if (recentSearch) {
+          setRecentSearches((current) => addRecentSearch(current, recentSearch));
+        }
+      }
+    } catch (searchError: any) {
+      if (requestId !== requestIdRef.current) return;
+
+      setError(searchError?.message || 'Unable to search right now.');
+      setHasSearched(true);
+      if (mode === 'replace') {
+        setResults([]);
+        setTotal(0);
+        setHasMore(false);
+      }
+    } finally {
+      if (requestId === requestIdRef.current) {
+        setLoading(false);
+        setLoadingMore(false);
+      }
+    }
+  }, []);
 
   useEffect(() => {
+    let cancelled = false;
+
+    const restoreSearch = async () => {
+      const [storedSearch, storedRecentSearches] = await Promise.all([
+        loadSearchState().catch(() => ({ query: '', filters: {} })),
+        loadRecentSearches().catch(() => []),
+      ]);
+
+      if (cancelled) return;
+      setQuery(storedSearch.query);
+      setFilters(storedSearch.filters);
+      setRecentSearches(storedRecentSearches);
+      setHydrated(true);
+    };
+
+    void restoreSearch();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+
+    requestIdRef.current += 1;
     if (timerRef.current) {
       clearTimeout(timerRef.current);
     }
 
+    void saveSearchState({ query: query.trim(), filters }).catch(() => {});
+
     timerRef.current = setTimeout(() => {
-      void performSearch({
-        ...filters,
-        query: query.trim(),
-      });
+      void performSearch(activeFilters, 1, 'replace');
     }, 300);
 
     return () => {
@@ -100,13 +195,31 @@ const SearchScreen: React.FC = () => {
         clearTimeout(timerRef.current);
       }
     };
-  }, [filters, query]);
+  }, [activeFilters, filters, hydrated, performSearch, query]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    void saveRecentSearches(recentSearches).catch(() => {});
+  }, [hydrated, recentSearches]);
+
+  useEffect(() => () => {
+    requestIdRef.current += 1;
+  }, []);
 
   const retry = () => {
-    void performSearch({
-      ...filters,
-      query: query.trim(),
-    });
+    void performSearch(activeFilters, 1, 'replace');
+  };
+
+  const loadMore = () => {
+    if (!hasMore || loading || loadingMore) return;
+    void performSearch(activeFilters, page + 1, 'append');
+  };
+
+  const submitSearch = () => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+    }
+    void performSearch(activeFilters, 1, 'replace');
   };
 
   const updateFilter = (key: keyof MobileShipmentSearchFilters, value: MobileShipmentSearchFilters[keyof MobileShipmentSearchFilters]) => {
@@ -122,12 +235,21 @@ const SearchScreen: React.FC = () => {
     setShowFilters(false);
   };
 
+  const applyRecentSearch = (recentSearch: RecentSearch) => {
+    setQuery(recentSearch.query);
+    setFilters(recentSearch.filters);
+    setShowFilters(false);
+  };
+
   const renderChip = (
     label: string,
     selected: boolean,
     onPress: () => void,
   ) => (
     <TouchableOpacity
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ selected }}
       key={label}
       activeOpacity={0.85}
       onPress={onPress}
@@ -152,7 +274,8 @@ const SearchScreen: React.FC = () => {
           title="Smart Global Search"
           description="Search shipment records across the mobile workspace using the same backend search service and advanced filters as web."
           meta={[
-            { label: 'Results', value: results.length },
+            { label: 'Matches', value: total },
+            { label: 'Loaded', value: results.length },
             { label: 'Filters', value: activeFiltersCount, intent: activeFiltersCount > 0 ? 'warning' : 'default' },
           ]}
           action={
@@ -167,6 +290,10 @@ const SearchScreen: React.FC = () => {
           placeholder="Search by VIN, make, model, lot number, or container..."
           value={query}
           onChangeText={setQuery}
+          onSubmitEditing={submitSearch}
+          returnKeyType="search"
+          autoCapitalize="none"
+          autoCorrect={false}
           containerStyle={styles.search}
         />
 
@@ -225,32 +352,75 @@ const SearchScreen: React.FC = () => {
 
         {!hasSearchInput ? (
           <View style={[styles.helperCard, { backgroundColor: colors.panel, borderColor: colors.border }]}>
-            <Text style={[styles.helperTitle, { color: colors.textPrimary }]}>Start typing to search</Text>
-            <Text style={[styles.helperText, { color: colors.textSecondary }]}>Results are role-aware. Customers only see their own shipments, while admins can search across the workspace. Use filters to narrow by workflow stage, date, yard receipt, or price range.</Text>
+            <Text style={[styles.helperTitle, { color: colors.textPrimary }]}>Search your workspace</Text>
+            <Text style={[styles.helperText, { color: colors.textSecondary }]}>Results are role-aware. Customers only see their own shipments, while admins can search across the workspace. Your last query and filters are restored automatically.</Text>
+
+            {recentSearches.length > 0 ? (
+              <>
+                <View style={styles.recentHeader}>
+                  <Text style={[styles.recentTitle, { color: colors.textPrimary }]}>Recent searches</Text>
+                  <Button title="Clear" size="sm" variant="ghost" onPress={() => setRecentSearches([])} />
+                </View>
+                <View style={styles.recentList}>
+                  {recentSearches.map((recentSearch) => (
+                    <TouchableOpacity
+                      key={recentSearch.id}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Repeat search: ${recentSearch.label}`}
+                      onPress={() => applyRecentSearch(recentSearch)}
+                      style={[styles.recentChip, { backgroundColor: colors.surfaceMuted, borderColor: colors.border }]}
+                    >
+                      <Text numberOfLines={1} style={[styles.recentChipText, { color: colors.textPrimary }]}>{recentSearch.label}</Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </>
+            ) : null}
           </View>
         ) : null}
 
         {loading ? <LoadingSpinner /> : null}
 
-        {error ? <ErrorState message={error} onRetry={retry} /> : null}
+        {!loading && error && results.length === 0 ? <ErrorState message={error} onRetry={retry} /> : null}
 
-        {!loading && !error ? (
+        {!loading && (!error || results.length > 0) ? (
           <FlatList
+            style={styles.resultsList}
             data={results}
             renderItem={({ item }) => (
               <ShipmentCard shipment={item} onPress={() => navigation.navigate('ShipmentDetail', { id: item.id })} showCustomer />
             )}
             keyExtractor={(item) => item.id}
             contentContainerStyle={styles.list}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
             ListEmptyComponent={
               hasSearched ? (
                 <EmptyState
                   icon="shipments"
                   title="No Matches Found"
-                  description="Try a VIN, vehicle make/model, auction name, or container search term."
+                  description="Try a VIN, vehicle make/model, auction name, container search term, or remove a filter."
                 />
               ) : null
             }
+            ListFooterComponent={
+              error && results.length > 0 ? (
+                <View style={styles.footerError}>
+                  <Text style={[styles.footerErrorText, { color: colors.error }]}>{error}</Text>
+                  <Button title="Retry Load More" size="sm" variant="secondary" onPress={loadMore} />
+                </View>
+              ) : hasSearched && results.length > 0 ? (
+                <ListPaginationFooter
+                  loadedCount={results.length}
+                  totalCount={total}
+                  hasNextPage={hasMore}
+                  isFetchingNextPage={loadingMore}
+                  onLoadMore={loadMore}
+                />
+              ) : null
+            }
+            onEndReached={loadMore}
+            onEndReachedThreshold={0.5}
             showsVerticalScrollIndicator={false}
           />
         ) : null}
@@ -299,8 +469,11 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.base,
   },
   filterChip: {
+    alignItems: 'center',
     borderWidth: 1,
     borderRadius: BorderRadius.full,
+    justifyContent: 'center',
+    minHeight: 44,
     paddingHorizontal: Spacing.md,
     paddingVertical: 10,
   },
@@ -337,8 +510,48 @@ const styles = StyleSheet.create({
     fontSize: Typography.fontSize.sm,
     lineHeight: 20,
   },
+  recentHeader: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: Spacing.base,
+  },
+  recentTitle: {
+    fontSize: Typography.fontSize.sm,
+    fontWeight: Typography.fontWeight.semibold,
+  },
+  recentList: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: Spacing.sm,
+  },
+  recentChip: {
+    borderWidth: 1,
+    borderRadius: BorderRadius.full,
+    maxWidth: '100%',
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.md,
+  },
+  recentChipText: {
+    fontSize: Typography.fontSize.sm,
+    maxWidth: 240,
+  },
+  resultsList: {
+    flex: 1,
+  },
   list: {
     paddingBottom: Spacing['2xl'],
+  },
+  footerError: {
+    alignItems: 'center',
+    gap: Spacing.sm,
+    paddingBottom: Spacing.xl,
+    paddingTop: Spacing.sm,
+  },
+  footerErrorText: {
+    fontSize: Typography.fontSize.sm,
+    textAlign: 'center',
   },
 });
 

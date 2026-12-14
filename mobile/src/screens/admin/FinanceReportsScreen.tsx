@@ -18,13 +18,13 @@ import { BorderRadius, Spacing } from '../../constants/spacing';
 import { AdminUserSummary, FinancialReportType, FinancialShipmentReport, FinancialUserReport } from '../../types/admin';
 import { FinanceDatePreset, loadFinanceReportFilters, saveFinanceReportFilters } from '../../utils/financeFilterStorage';
 
-const reportOptions: Array<{ label: string; value: FinancialReportType }> = [
+const reportOptions: { label: string; value: FinancialReportType }[] = [
   { label: 'Summary', value: 'summary' },
   { label: 'User Wise', value: 'user-wise' },
   { label: 'Shipment Wise', value: 'shipment-wise' },
 ];
 
-const datePresetOptions: Array<{ label: string; value: Exclude<FinanceDatePreset, 'custom' | null> }> = [
+const datePresetOptions: { label: string; value: Exclude<FinanceDatePreset, 'custom' | null> }[] = [
   { label: 'This Month', value: 'this-month' },
   { label: 'Last 30 Days', value: 'last-30-days' },
   { label: 'Quarter to Date', value: 'quarter-to-date' },
@@ -186,7 +186,7 @@ const FinanceReportsScreen: React.FC = () => {
 
   const renderUserDrilldown = (user: FinancialUserReport) => (
     <Card key={user.userId} style={styles.sectionCard}>
-      <TouchableOpacity activeOpacity={0.85} onPress={() => setSelectedUserId(user.userId)}>
+      <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={() => setSelectedUserId(user.userId)}>
         <Text style={[styles.sectionEyebrow, { color: colors.textSecondary }]}>User Ledger</Text>
         <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>{user.userName}</Text>
         <Text style={[styles.rowMeta, { color: colors.textSecondary }]}>
@@ -211,7 +211,7 @@ const FinanceReportsScreen: React.FC = () => {
 
   const renderShipmentDrilldown = (shipment: FinancialShipmentReport) => (
     <Card key={shipment.shipmentId} style={styles.sectionCard}>
-      <TouchableOpacity activeOpacity={0.85} onPress={() => setSelectedShipmentId(shipment.shipmentId)}>
+      <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={() => setSelectedShipmentId(shipment.shipmentId)}>
         <Text style={[styles.sectionEyebrow, { color: colors.textSecondary }]}>Shipment Ledger</Text>
         <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>{shipment.vehicle}</Text>
         <Text style={[styles.rowMeta, { color: colors.textSecondary }]}> 
@@ -264,7 +264,7 @@ const FinanceReportsScreen: React.FC = () => {
             {datePresetOptions.map((option) => {
               const selected = option.value === datePreset;
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={option.value}
                   activeOpacity={0.85}
                   style={StyleSheet.flatten([
@@ -298,7 +298,7 @@ const FinanceReportsScreen: React.FC = () => {
           />
           <Text style={[styles.filterLabel, { color: colors.textSecondary }]}>User</Text>
           <View style={styles.switcherRow}>
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               activeOpacity={0.85}
               style={StyleSheet.flatten([
                 styles.switcherChip,
@@ -314,7 +314,7 @@ const FinanceReportsScreen: React.FC = () => {
             {filterUsers.map((user: AdminUserSummary) => {
               const selected = user.id === filterUserId;
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={user.id}
                   activeOpacity={0.85}
                   style={StyleSheet.flatten([
@@ -348,7 +348,7 @@ const FinanceReportsScreen: React.FC = () => {
           {reportOptions.map((option) => {
             const selected = option.value === reportType;
             return (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={option.value}
                 activeOpacity={0.85}
                 style={StyleSheet.flatten([
@@ -405,7 +405,7 @@ const FinanceReportsScreen: React.FC = () => {
               <Text style={[styles.sectionEyebrow, { color: colors.textSecondary }]}>Account Snapshot</Text>
               <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>User Balances</Text>
               {(data.userBalances || []).slice(0, 8).map((item, index) => (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={item.userId}
                   activeOpacity={0.85}
                   onPress={() => navigation.navigate('UserDetail', { id: item.userId })}

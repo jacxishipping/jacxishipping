@@ -20,7 +20,7 @@ import { DispatchStatus } from '../../types/dispatch';
 import { AdminStackParamList } from '../../navigation/AdminNavigator';
 import { MOBILE_LIST_PAGE_SIZE } from '../../constants/pagination';
 
-const statusOptions: Array<{ label: string; value: 'all' | DispatchStatus }> = [
+const statusOptions: { label: string; value: 'all' | DispatchStatus }[] = [
   { label: 'All', value: 'all' },
   { label: 'Pending', value: 'PENDING' },
   { label: 'Dispatched', value: 'DISPATCHED' },
@@ -67,7 +67,7 @@ const DispatchesScreen: React.FC = () => {
     queryFn: () => containersApi.getContainers({}, { pageSize: 50 }),
   });
 
-  const dispatches = query.data?.pages.flatMap((page) => page.dispatches) || [];
+  const dispatches = useMemo(() => query.data?.pages.flatMap((page) => page.dispatches) || [], [query.data]);
   const totalDispatches = query.data?.pages[0]?.pagination.total || 0;
   const availableContainers = (containersQuery.data?.containers || []).filter(
     (container) => eligibleContainerStatuses.includes(container.status) && container.company,
@@ -231,7 +231,7 @@ const DispatchesScreen: React.FC = () => {
                     const selected = container.id === selectedContainerId;
 
                     return (
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         key={container.id}
                         activeOpacity={0.85}
                         style={StyleSheet.flatten([
@@ -294,7 +294,7 @@ const DispatchesScreen: React.FC = () => {
               {statusOptions.map((option) => {
                 const selected = option.value === status;
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={option.value}
                     activeOpacity={0.85}
                     style={StyleSheet.flatten([

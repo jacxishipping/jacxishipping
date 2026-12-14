@@ -13,6 +13,13 @@ type SearchResponse = {
 export type MobileSearchResult = {
   shipments: Shipment[];
   totalShipments: number;
+  page: number;
+  limit: number;
+};
+
+export type MobileSearchPagination = {
+  page?: number;
+  limit?: number;
 };
 
 export type MobileShipmentSearchFilters = {
@@ -85,7 +92,12 @@ const normalizeShipment = (rawShipment: BackendSearchShipment): Shipment => {
 };
 
 export const searchApi = {
-  async searchShipments(filters: MobileShipmentSearchFilters, limit = 20): Promise<MobileSearchResult> {
+  async searchShipments(
+    filters: MobileShipmentSearchFilters,
+    pagination: MobileSearchPagination = {},
+  ): Promise<MobileSearchResult> {
+    const page = Math.max(1, pagination.page ?? 1);
+    const limit = Math.max(1, pagination.limit ?? 20);
     const response = await client.get<SearchResponse>('/api/search', {
       params: {
         query: filters.query,
@@ -97,6 +109,7 @@ export const searchApi = {
         dateTo: filters.dateTo,
         minPrice: filters.minPrice,
         maxPrice: filters.maxPrice,
+        page,
         limit,
       },
     });
@@ -104,6 +117,8 @@ export const searchApi = {
     return {
       shipments: (response.data.shipments || []).map(normalizeShipment),
       totalShipments: response.data.totalShipments || 0,
+      page: response.data.page ?? page,
+      limit: response.data.limit ?? limit,
     };
   },
 };

@@ -114,7 +114,7 @@ const PartnerPortalEditScreen: React.FC = () => {
             {toggleItems.map((item) => {
               const selected = form[item.key];
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={item.key}
                   activeOpacity={0.85}
                   style={StyleSheet.flatten([

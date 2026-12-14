@@ -53,6 +53,8 @@ export const Input: React.FC<InputProps> = ({
       >
         {leftIcon && <View style={styles.leftIcon}>{leftIcon}</View>}
         <TextInput
+          accessibilityLabel={label ?? props.placeholder}
+          accessibilityHint={error}
           {...props}
           secureTextEntry={isSecure}
           onFocus={(e) => {
@@ -76,6 +78,10 @@ export const Input: React.FC<InputProps> = ({
           <TouchableOpacity
             onPress={() => setIsSecure(!isSecure)}
             style={styles.rightIcon}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel={isSecure ? 'Show password' : 'Hide password'}
+            accessibilityState={{ expanded: !isSecure }}
           >
             <Text style={{ color: colors.textSecondary, fontSize: 12 }}>
               {isSecure ? 'SHOW' : 'HIDE'}

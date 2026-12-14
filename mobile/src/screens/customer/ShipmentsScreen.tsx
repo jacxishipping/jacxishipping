@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, FlatList } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { shipmentsApi } from '../../api/shipments';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { ErrorState } from '../../components/shared/ErrorState';
@@ -27,19 +27,12 @@ const ShipmentsScreen: React.FC = () => {
   const query = useInfiniteQuery({
     queryKey: ['shipments', 'customer', search],
     initialPageParam: 1,
+    placeholderData: keepPreviousData,
     queryFn: ({ pageParam }) =>
       shipmentsApi.getShipments({ search }, { page: pageParam, pageSize: MOBILE_LIST_PAGE_SIZE }),
     getNextPageParam: (lastPage) =>
       lastPage.page * lastPage.pageSize < lastPage.total ? lastPage.page + 1 : undefined,
   });
-
-  if (query.isLoading) {
-    return <LoadingSpinner fullScreen />;
-  }
-
-  if (query.error) {
-    return <ErrorState message={(query.error as any).message} onRetry={query.refetch} />;
-  }
 
   const shipments = query.data?.pages.flatMap((page) => page.data) || [];
   const totalShipments = query.data?.pages[0]?.total || 0;
@@ -61,36 +54,42 @@ const ShipmentsScreen: React.FC = () => {
           onChangeText={setSearch}
           containerStyle={styles.search}
         />
-        
-        <FlatList
-          data={shipments}
-          renderItem={({ item }) => (
-            <ShipmentCard
-              shipment={item}
-              onPress={() => navigation.navigate('ShipmentDetail', { id: item.id })}
-            />
-          )}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.list}
-          ListEmptyComponent={
-            <EmptyState icon="shipments" title="No Shipments Found" />
-          }
-          ListFooterComponent={
-            shipments.length > 0 ? (
-              <ListPaginationFooter
-                loadedCount={shipments.length}
-                totalCount={totalShipments}
-                hasNextPage={query.hasNextPage}
-                isFetchingNextPage={query.isFetchingNextPage}
-                onLoadMore={loadMore}
+
+        {query.isPending ? (
+          <LoadingSpinner />
+        ) : query.error ? (
+          <ErrorState message={(query.error as any).message} onRetry={query.refetch} />
+        ) : (
+          <FlatList
+            data={shipments}
+            renderItem={({ item }) => (
+              <ShipmentCard
+                shipment={item}
+                onPress={() => navigation.navigate('ShipmentDetail', { id: item.id })}
               />
-            ) : null
-          }
-          onEndReached={loadMore}
-          onEndReachedThreshold={0.5}
-          onRefresh={query.refetch}
-          refreshing={query.isRefetching && !query.isFetchingNextPage}
-        />
+            )}
+            keyExtractor={(item) => item.id}
+            contentContainerStyle={styles.list}
+            ListEmptyComponent={
+              <EmptyState icon="shipments" title="No Shipments Found" />
+            }
+            ListFooterComponent={
+              shipments.length > 0 ? (
+                <ListPaginationFooter
+                  loadedCount={shipments.length}
+                  totalCount={totalShipments}
+                  hasNextPage={query.hasNextPage}
+                  isFetchingNextPage={query.isFetchingNextPage}
+                  onLoadMore={loadMore}
+                />
+              ) : null
+            }
+            onEndReached={loadMore}
+            onEndReachedThreshold={0.5}
+            onRefresh={query.refetch}
+            refreshing={query.isRefetching && !query.isFetchingNextPage}
+          />
+        )}
       </View>
     </SafeAreaView>
   );

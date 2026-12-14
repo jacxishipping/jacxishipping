@@ -107,6 +107,8 @@ const DashboardScreen: React.FC = () => {
             style={[styles.actionButton, { backgroundColor: colors.accent }]}
             activeOpacity={0.85}
             onPress={() => navigation.navigate('ShipmentCreate')}
+            accessibilityRole="button"
+            accessibilityLabel="Create shipment"
           >
             <AppIcon name="add" size={20} color={colors.accentContrast} />
             <Text style={[styles.actionText, { color: colors.accentContrast }]}>New Shipment</Text>
@@ -115,6 +117,8 @@ const DashboardScreen: React.FC = () => {
             style={[styles.actionButton, { backgroundColor: colors.panel, borderWidth: 1, borderColor: colors.border }]}
             activeOpacity={0.85}
             onPress={() => navigation.navigate('Containers')}
+            accessibilityRole="button"
+            accessibilityLabel="Open containers"
           >
             <AppIcon name="containers" size={20} color={colors.textPrimary} />
             <Text style={[styles.actionText, { color: colors.textPrimary }]}>Containers</Text>
@@ -134,7 +138,7 @@ const DashboardScreen: React.FC = () => {
               onPress={() => navigation.navigate('ShipmentDetail', { id: shipment.id })}
             />
           ))}
-          <TouchableOpacity onPress={() => openTab('Shipments')}>
+          <TouchableOpacity onPress={() => openTab('Shipments')} accessibilityRole="button">
             <View style={styles.viewAllWrap}>
               <Text style={[styles.viewAll, { color: colors.accent }]}>View All</Text>
               <AppIcon name="forward" size={16} color={colors.accent} />

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, Linking, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { documentsApi } from '../../api/documents';
 import { useAuth } from '../../hooks/useAuth';
@@ -39,7 +39,7 @@ export const ShipmentDocumentsCard: React.FC<ShipmentDocumentsCardProps> = ({ sh
     queryFn: () => documentsApi.getDocuments({ shipmentId, limit: 50 }),
   });
 
-  const documents = documentsQuery.data?.documents || [];
+  const documents = useMemo(() => documentsQuery.data?.documents || [], [documentsQuery.data]);
   const canUpload = isAdmin;
 
   const visibleSummary = useMemo(
@@ -134,11 +134,11 @@ export const ShipmentDocumentsCard: React.FC<ShipmentDocumentsCardProps> = ({ sh
               {document.user?.name || document.user?.email || document.uploadedBy}
             </Text>
             <View style={styles.documentActions}>
-              <TouchableOpacity activeOpacity={0.85} onPress={() => void Linking.openURL(document.fileUrl)}>
+              <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={() => void Linking.openURL(document.fileUrl)}>
                 <Text style={[styles.documentLink, { color: colors.accent }]}>Open / Download</Text>
               </TouchableOpacity>
               {canDeleteDocument(document) ? (
-                <TouchableOpacity activeOpacity={0.85} onPress={() => handleDelete(document)} disabled={deletingId === document.id}>
+                <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={() => handleDelete(document)} disabled={deletingId === document.id}>
                   <Text style={[styles.documentDelete, { color: colors.error }]}>{deletingId === document.id ? 'Deleting...' : 'Delete'}</Text>
                 </TouchableOpacity>
               ) : null}

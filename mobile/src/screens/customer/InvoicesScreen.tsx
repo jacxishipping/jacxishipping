@@ -12,7 +12,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { invoicesApi } from '../../api/invoices';
 import { AppTopBar } from '../../components/shared/AppTopBar';
-import { AppIcon } from '../../components/shared/AppIcon';
+
 import { Card } from '../../components/ui/Card';
 import { Input } from '../../components/ui/Input';
 import { ListPaginationFooter } from '../../components/shared/ListPaginationFooter';
@@ -172,7 +172,7 @@ const InvoicesScreen: React.FC = () => {
         {filterOptions.map((option) => {
           const isSelected = option.value === selectedFilter;
           return (
-            <TouchableOpacity
+            <TouchableOpacity accessibilityRole="button"
               key={option.value}
               activeOpacity={0.8}
               onPress={() => setSelectedFilter(option.value)}

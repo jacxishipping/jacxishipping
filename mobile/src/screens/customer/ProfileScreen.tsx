@@ -7,6 +7,7 @@ import { WorkspaceHub } from '../../components/shared/WorkspaceHub';
 import { useAppTheme } from '../../hooks/useAppTheme';
 import { Typography } from '../../constants/typography';
 import { Spacing } from '../../constants/spacing';
+import { APP_VERSION_LABEL } from '../../utils/appVersion';
 
 const ProfileScreen: React.FC = () => {
   const { user, logout } = useAuth();
@@ -78,7 +79,7 @@ const ProfileScreen: React.FC = () => {
       footer={
         <View style={styles.footer}>
           <Button title="Logout" onPress={handleLogout} variant="danger" fullWidth style={styles.logoutButton} />
-          <Text style={[styles.version, { color: colors.textTertiary }]}>Version 1.0.0</Text>
+          <Text style={[styles.version, { color: colors.textTertiary }]}>{APP_VERSION_LABEL}</Text>
         </View>
       }
     />

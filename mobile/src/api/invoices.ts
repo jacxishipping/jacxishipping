@@ -42,14 +42,14 @@ export const invoicesApi = {
       discount?: number;
       tax?: number;
       status?: 'DRAFT' | 'PENDING';
-      lineItems: Array<{
+      lineItems: {
         description: string;
         type?: string;
         quantity?: number;
         unitPrice?: number;
         amount: number;
         shipmentId?: string | null;
-      }>;
+      }[];
     },
   ): Promise<Invoice> {
     const response = await client.post<{ invoice: Invoice }>('/api/invoices', data);

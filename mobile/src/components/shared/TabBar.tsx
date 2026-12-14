@@ -52,7 +52,7 @@ export const TabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, naviga
             key={route.key}
             accessibilityRole="button"
             accessibilityState={isFocused ? { selected: true } : {}}
-            accessibilityLabel={options.tabBarAccessibilityLabel}
+            accessibilityLabel={options.tabBarAccessibilityLabel ?? (typeof label === 'string' ? label : route.name)}
             testID={options.tabBarTestID}
             onPress={onPress}
             style={styles.tab}

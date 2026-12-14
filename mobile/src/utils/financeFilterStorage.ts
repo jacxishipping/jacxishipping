@@ -1,5 +1,6 @@
 import { BankImportPreview, DueAgingBucketKey, FinancialReportType } from '../types/admin';
 import * as secureStorage from './secureStorage';
+import { createJsonStateStore } from './jsonStateStore';
 
 const FINANCE_REPORT_FILTERS_KEY = 'finance_report_filters';
 const AGING_REPORT_FILTERS_KEY = 'aging_report_filters';
@@ -71,55 +72,36 @@ const defaultBankingImportDraft: PersistedBankingImportDraft = {
   statementEndingBalance: '',
 };
 
-async function loadJsonState<T>(key: string, fallback: T): Promise<T> {
-  try {
-    const storedValue = await secureStorage.getItem(key);
-    if (!storedValue) {
-      return fallback;
-    }
-
-    return {
-      ...fallback,
-      ...JSON.parse(storedValue),
-    } as T;
-  } catch (error) {
-    await secureStorage.deleteItem(key);
-    return fallback;
-  }
-}
-
-async function saveJsonState(key: string, value: unknown): Promise<void> {
-  await secureStorage.setItem(key, JSON.stringify(value));
-}
+const jsonState = createJsonStateStore(secureStorage);
 
 export function loadFinanceReportFilters() {
-  return loadJsonState(FINANCE_REPORT_FILTERS_KEY, defaultFinanceReportFilters);
+  return jsonState.load(FINANCE_REPORT_FILTERS_KEY, defaultFinanceReportFilters);
 }
 
 export function saveFinanceReportFilters(value: PersistedFinanceReportFilters) {
-  return saveJsonState(FINANCE_REPORT_FILTERS_KEY, value);
+  return jsonState.save(FINANCE_REPORT_FILTERS_KEY, value);
 }
 
 export function loadAgingReportFilters() {
-  return loadJsonState(AGING_REPORT_FILTERS_KEY, defaultAgingReportFilters);
+  return jsonState.load(AGING_REPORT_FILTERS_KEY, defaultAgingReportFilters);
 }
 
 export function saveAgingReportFilters(value: PersistedAgingReportFilters) {
-  return saveJsonState(AGING_REPORT_FILTERS_KEY, value);
+  return jsonState.save(AGING_REPORT_FILTERS_KEY, value);
 }
 
 export function loadBankingReviewState() {
-  return loadJsonState(BANKING_REVIEW_STATE_KEY, defaultBankingReviewState);
+  return jsonState.load(BANKING_REVIEW_STATE_KEY, defaultBankingReviewState);
 }
 
 export function saveBankingReviewState(value: PersistedBankingReviewState) {
-  return saveJsonState(BANKING_REVIEW_STATE_KEY, value);
+  return jsonState.save(BANKING_REVIEW_STATE_KEY, value);
 }
 
 export function loadBankingImportDraft() {
-  return loadJsonState(BANKING_IMPORT_DRAFT_KEY, defaultBankingImportDraft);
+  return jsonState.load(BANKING_IMPORT_DRAFT_KEY, defaultBankingImportDraft);
 }
 
 export function saveBankingImportDraft(value: PersistedBankingImportDraft) {
-  return saveJsonState(BANKING_IMPORT_DRAFT_KEY, value);
+  return jsonState.save(BANKING_IMPORT_DRAFT_KEY, value);
 }

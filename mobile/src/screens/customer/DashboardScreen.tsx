@@ -85,6 +85,8 @@ const DashboardScreen: React.FC = () => {
           <TouchableOpacity
             style={[styles.actionButton, { backgroundColor: colors.panel, borderColor: colors.border }]}
             onPress={() => openTab('Tracking')}
+            accessibilityRole="button"
+            accessibilityLabel="Track shipment"
           >
             <AppIcon name="tracking" size={28} color={colors.accent} />
             <Text style={[styles.actionLabel, { color: colors.textPrimary }]}>Track</Text>
@@ -92,6 +94,8 @@ const DashboardScreen: React.FC = () => {
           <TouchableOpacity
             style={[styles.actionButton, { backgroundColor: colors.panel, borderColor: colors.border }]}
             onPress={() => openTab('Invoices')}
+            accessibilityRole="button"
+            accessibilityLabel="Open invoices"
           >
             <AppIcon name="invoices" size={28} color={colors.accent} />
             <Text style={[styles.actionLabel, { color: colors.textPrimary }]}>Invoices</Text>
@@ -99,6 +103,8 @@ const DashboardScreen: React.FC = () => {
           <TouchableOpacity
             style={[styles.actionButton, { backgroundColor: colors.panel, borderColor: colors.border }]}
             onPress={() => navigation.navigate('Containers')}
+            accessibilityRole="button"
+            accessibilityLabel="Open containers"
           >
             <AppIcon name="containers" size={28} color={colors.accent} />
             <Text style={[styles.actionLabel, { color: colors.textPrimary }]}>Containers</Text>
@@ -106,6 +112,8 @@ const DashboardScreen: React.FC = () => {
           <TouchableOpacity
             style={[styles.actionButton, { backgroundColor: colors.panel, borderColor: colors.border }]}
             onPress={() => navigation.navigate('Documents')}
+            accessibilityRole="button"
+            accessibilityLabel="Open documents"
           >
             <AppIcon name="documents" size={28} color={colors.accent} />
             <Text style={[styles.actionLabel, { color: colors.textPrimary }]}>Documents</Text>
@@ -115,7 +123,7 @@ const DashboardScreen: React.FC = () => {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Recent Shipments</Text>
-            <TouchableOpacity onPress={() => openTab('Shipments')}>
+            <TouchableOpacity onPress={() => openTab('Shipments')} accessibilityRole="button">
               <Text style={[styles.sectionLink, { color: colors.accent }]}>View All</Text>
             </TouchableOpacity>
           </View>

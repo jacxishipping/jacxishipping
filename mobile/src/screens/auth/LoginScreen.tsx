@@ -102,7 +102,7 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
           )}
         />
 
-        <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')}>
+        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('ForgotPassword')}>
           <Text style={[styles.link, { color: colors.accent }]}>Forgot Password?</Text>
         </TouchableOpacity>
 

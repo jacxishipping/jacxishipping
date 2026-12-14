@@ -1,13 +1,13 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, FlatList, Linking, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { FlatList, Linking, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { documentsApi } from '../../api/documents';
 import { EmptyState } from '../../components/shared/EmptyState';
-import { ErrorState } from '../../components/shared/ErrorState';
+
 import { AppTopBar } from '../../components/shared/AppTopBar';
 import { ListPaginationFooter } from '../../components/shared/ListPaginationFooter';
-import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
+
 import { Card } from '../../components/ui/Card';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
@@ -69,7 +69,7 @@ const DocumentsScreen: React.FC = () => {
         : undefined,
   });
 
-  const documents = documentsQuery.data?.pages.flatMap((page) => page.documents) || [];
+  const documents = useMemo(() => documentsQuery.data?.pages.flatMap((page) => page.documents) || [], [documentsQuery.data]);
   const totalDocuments = documentsQuery.data?.pages[0]?.pagination.total || 0;
   const summary = useMemo(
     () => ({
@@ -114,7 +114,7 @@ const DocumentsScreen: React.FC = () => {
           <Text style={[styles.contextValue, { color: colors.textPrimary }]}>{document.shipment?.id ? document.shipment.id.slice(0, 8) : 'Unlinked'}</Text>
         </View>
       </View>
-      <TouchableOpacity activeOpacity={0.85} onPress={() => void Linking.openURL(document.fileUrl)}>
+      <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={() => void Linking.openURL(document.fileUrl)}>
         <Text style={[styles.openLink, { color: colors.accent }]}>Open / Download</Text>
       </TouchableOpacity>
     </Card>
@@ -136,7 +136,7 @@ const DocumentsScreen: React.FC = () => {
             {shipments.length > 0 ? (
               <View style={styles.shipmentSection}>
                 <View style={styles.filterRow}>
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     activeOpacity={0.85}
                     style={StyleSheet.flatten([
                       styles.filterChip,
@@ -154,7 +154,7 @@ const DocumentsScreen: React.FC = () => {
                     const label = [shipment.vehicle.make, shipment.vehicle.model].filter(Boolean).join(' ') || shipment.vehicle.vin || shipment.id.slice(0, 8);
 
                     return (
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         key={shipment.id}
                         activeOpacity={0.85}
                         style={StyleSheet.flatten([
@@ -179,7 +179,7 @@ const DocumentsScreen: React.FC = () => {
                 const selected = option.value === category;
 
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={option.value}
                     activeOpacity={0.85}
                     style={StyleSheet.flatten([

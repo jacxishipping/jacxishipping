@@ -25,6 +25,9 @@ export const Avatar: React.FC<AvatarProps> = ({ name, imageUrl, size = 40 }) => 
 
   return (
     <View
+      accessible
+      accessibilityRole="image"
+      accessibilityLabel={name ? `${name} avatar` : 'User avatar'}
       style={[
         styles.container,
         {

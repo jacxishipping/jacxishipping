@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Alert, Platform, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Platform, StyleSheet, Switch, Text, View , TouchableOpacity } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
@@ -8,7 +8,6 @@ import { Typography } from '../../constants/typography';
 import { Spacing, BorderRadius } from '../../constants/spacing';
 import { documentsApi } from '../../api/documents';
 import { DocumentCategory } from '../../types/document';
-import { TouchableOpacity } from 'react-native';
 
 const categoryOptions: DocumentCategory[] = ['OTHER', 'TITLE', 'INSURANCE', 'BILL_OF_LADING', 'INSPECTION_REPORT'];
 const titleCase = (value: string) => value.replace(/_/g, ' ').toLowerCase().replace(/(^|\s)\w/g, (match) => match.toUpperCase());
@@ -149,7 +148,7 @@ export const DocumentUploadModal: React.FC<DocumentUploadModalProps> = ({
             const selected = option === category;
 
             return (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={option}
                 activeOpacity={0.85}
                 style={StyleSheet.flatten([

@@ -3,7 +3,6 @@ import {
   TouchableOpacity,
   Text,
   ActivityIndicator,
-  StyleSheet,
   StyleProp,
   ViewStyle,
   TextStyle,
@@ -182,6 +181,9 @@ export const Button: React.FC<ButtonProps> = ({
       disabled={disabled || loading}
       style={[animatedStyle, getButtonStyle(), style]}
       activeOpacity={0.8}
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityState={{ disabled: disabled || loading, busy: loading }}
     >
       {loading ? (
         <ActivityIndicator

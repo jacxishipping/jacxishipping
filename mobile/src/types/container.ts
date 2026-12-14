@@ -34,13 +34,13 @@ export interface Container {
     name: string;
     code: string | null;
   } | null;
-  shipments?: Array<{
+  shipments?: {
     id: string;
     vehicleVIN: string | null;
     vehicleMake: string | null;
     vehicleModel: string | null;
     status: string;
-  }>;
+  }[];
   _count?: {
     shipments: number;
     expenses: number;

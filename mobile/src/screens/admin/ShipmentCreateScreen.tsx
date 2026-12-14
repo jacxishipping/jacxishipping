@@ -41,7 +41,7 @@ interface ShipmentCreateFormValues {
   internalNotes: string;
 }
 
-const serviceTypeOptions: Array<{ value: ServiceType; label: string; description: string }> = [
+const serviceTypeOptions: { value: ServiceType; label: string; description: string }[] = [
   {
     value: 'SHIPPING_ONLY',
     label: 'Shipping Only',
@@ -56,7 +56,7 @@ const serviceTypeOptions: Array<{ value: ServiceType; label: string; description
 
 const vehicleTypeOptions = ['Sedan', 'SUV', 'Truck', 'Motorcycle', 'Van', 'Coupe', 'Convertible', 'Wagon', 'Other'];
 
-const statusOptions: Array<{ value: ShipmentLifecycleStatus; label: string; description: string }> = [
+const statusOptions: { value: ShipmentLifecycleStatus; label: string; description: string }[] = [
   {
     value: 'ON_HAND',
     label: 'On Hand',
@@ -142,7 +142,7 @@ const ShipmentCreateScreen: React.FC = () => {
     queryFn: () => containersApi.getContainers({}, { pageSize: 40 }),
   });
 
-  const availableUsers = usersQuery.data?.users || [];
+  const availableUsers = useMemo(() => usersQuery.data?.users || [], [usersQuery.data]);
   const filteredUsers = useMemo(() => {
     const normalizedSearch = customerSearch.trim().toLowerCase();
     if (!normalizedSearch) {
@@ -295,7 +295,7 @@ const ShipmentCreateScreen: React.FC = () => {
               const selected = values.serviceType === option.value;
 
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={option.value}
                   activeOpacity={0.88}
                   style={StyleSheet.flatten([
@@ -320,7 +320,7 @@ const ShipmentCreateScreen: React.FC = () => {
               const selected = values.vehicleType === option;
 
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={option}
                   activeOpacity={0.85}
                   style={StyleSheet.flatten([
@@ -522,7 +522,7 @@ const ShipmentCreateScreen: React.FC = () => {
               const selected = values.status === option.value;
 
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={option.value}
                   activeOpacity={0.88}
                   style={StyleSheet.flatten([
@@ -561,7 +561,7 @@ const ShipmentCreateScreen: React.FC = () => {
                     const selected = values.containerId === container.id;
 
                     return (
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         key={container.id}
                         activeOpacity={0.85}
                         style={StyleSheet.flatten([
@@ -618,7 +618,7 @@ const ShipmentCreateScreen: React.FC = () => {
                 const selected = values.userId === user.id;
 
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={user.id}
                     activeOpacity={0.85}
                     style={StyleSheet.flatten([

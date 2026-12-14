@@ -37,7 +37,7 @@ type UserDetailResponse = {
     loginCode?: string | null;
     createdAt: string;
     updatedAt: string;
-    shipments?: Array<{
+    shipments?: {
       id: string;
       vehicleMake?: string | null;
       vehicleModel?: string | null;
@@ -50,7 +50,7 @@ type UserDetailResponse = {
       container?: {
         containerNumber?: string | null;
       } | null;
-    }>;
+    }[];
     statement?: {
       summary?: {
         accountBalance?: number;

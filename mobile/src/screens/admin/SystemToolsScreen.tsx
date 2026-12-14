@@ -36,6 +36,29 @@ const SystemToolsScreen: React.FC = () => {
     queryFn: () => settingsApi.getAuditLogs(20),
   });
 
+  const settings = settingsQuery.data?.settings;
+  const callAgent = callAgentQuery.data;
+  const logs = useMemo(() => aiLogsQuery.data?.logs || [], [aiLogsQuery.data]);
+  const auditLogs = useMemo(() => auditLogsQuery.data?.logs || [], [auditLogsQuery.data]);
+  const aiSummary = useMemo(
+    () => ({
+      total: logs.length,
+      success: logs.filter((log) => log.status === 'SUCCESS').length,
+      fallback: logs.filter((log) => log.status === 'FALLBACK').length,
+    }),
+    [logs],
+  );
+
+  const auditSummary = useMemo(
+    () => ({
+      total: auditLogs.length,
+      create: auditLogs.filter((log) => log.action === 'CREATE').length,
+      update: auditLogs.filter((log) => log.action === 'UPDATE').length,
+      delete: auditLogs.filter((log) => log.action === 'DELETE').length,
+    }),
+    [auditLogs],
+  );
+
   if (settingsQuery.isLoading || callAgentQuery.isLoading || aiLogsQuery.isLoading || auditLogsQuery.isLoading) {
     return <LoadingSpinner fullScreen />;
   }
@@ -55,29 +78,6 @@ const SystemToolsScreen: React.FC = () => {
   if (auditLogsQuery.error) {
     return <ErrorState message={(auditLogsQuery.error as any).message} onRetry={auditLogsQuery.refetch} />;
   }
-
-  const settings = settingsQuery.data?.settings;
-  const callAgent = callAgentQuery.data;
-  const logs = aiLogsQuery.data?.logs || [];
-  const auditLogs = auditLogsQuery.data?.logs || [];
-  const aiSummary = useMemo(
-    () => ({
-      total: logs.length,
-      success: logs.filter((log) => log.status === 'SUCCESS').length,
-      fallback: logs.filter((log) => log.status === 'FALLBACK').length,
-    }),
-    [logs],
-  );
-
-  const auditSummary = useMemo(
-    () => ({
-      total: auditLogs.length,
-      create: auditLogs.filter((log) => log.action === 'CREATE').length,
-      update: auditLogs.filter((log) => log.action === 'UPDATE').length,
-      delete: auditLogs.filter((log) => log.action === 'DELETE').length,
-    }),
-    [auditLogs],
-  );
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>

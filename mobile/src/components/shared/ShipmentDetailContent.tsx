@@ -10,7 +10,7 @@ import { AppIcon } from './AppIcon';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { StatusBadge } from './StatusBadge';
-import { Divider } from '../ui/Divider';
+
 import { TrackingTimeline } from '../customer/TrackingTimeline';
 import { ShipmentDocumentsCard } from './ShipmentDocumentsCard';
 import { EmptyState } from './EmptyState';
@@ -245,13 +245,13 @@ export const ShipmentDetailContent: React.FC<ShipmentDetailContentProps> = ({ sh
         <View style={styles.photoGrid}>
           {shipment.photos.map((photo, index) => (
             <View key={photo.id} style={styles.photoCell}>
-              <TouchableOpacity activeOpacity={0.88} onPress={() => setSelectedPhotoIndex(index)}>
+              <TouchableOpacity activeOpacity={0.88} onPress={() => setSelectedPhotoIndex(index)} accessibilityRole="button" accessibilityLabel={`Open photo ${index + 1}`}>
                 <Image source={{ uri: photo.url }} style={[styles.photo, { backgroundColor: colors.surfaceMuted, borderColor: colors.border }]} resizeMode="cover" />
               </TouchableOpacity>
               <Text style={[styles.photoCaption, { color: colors.textSecondary }]} numberOfLines={2}>
                 {photo.caption || format(new Date(photo.uploadedAt), 'MMM d, yyyy')}
               </Text>
-              <TouchableOpacity activeOpacity={0.85} onPress={() => void handleDownloadPhoto(photo.url)}>
+              <TouchableOpacity activeOpacity={0.85} onPress={() => void handleDownloadPhoto(photo.url)} accessibilityRole="button" accessibilityLabel="Open or download photo">
                 <Text style={[styles.photoActionLink, { color: colors.accent }]}>Open / Download</Text>
               </TouchableOpacity>
             </View>
@@ -401,6 +401,8 @@ export const ShipmentDetailContent: React.FC<ShipmentDetailContentProps> = ({ sh
                   <TouchableOpacity
                     activeOpacity={0.85}
                     onPress={() => setSelectedPhotoIndex(null)}
+                    accessibilityRole="button"
+                    accessibilityLabel="Close photo viewer"
                     style={[styles.viewerCloseButtonInline, { backgroundColor: colors.surfaceMuted, borderColor: colors.border }]}
                   >
                     <AppIcon name="close" size={20} color={colors.textPrimary} />
@@ -421,6 +423,8 @@ export const ShipmentDetailContent: React.FC<ShipmentDetailContentProps> = ({ sh
                     <TouchableOpacity
                       activeOpacity={0.85}
                       onPress={() => void openPhotoExternal(selectedPhoto.url)}
+                      accessibilityRole="button"
+                      accessibilityLabel="Open image"
                       style={[styles.viewerUtilityAction, { backgroundColor: 'rgba(255,255,255,0.14)', borderColor: 'rgba(255,255,255,0.2)' }]}
                     >
                       <Text style={styles.viewerUtilityActionText}>Open Image</Text>
@@ -428,6 +432,8 @@ export const ShipmentDetailContent: React.FC<ShipmentDetailContentProps> = ({ sh
                     <TouchableOpacity
                       activeOpacity={0.85}
                       onPress={() => void handleDownloadPhoto(selectedPhoto.url)}
+                      accessibilityRole="button"
+                      accessibilityLabel="Download photo"
                       style={[styles.viewerUtilityAction, { backgroundColor: 'rgba(212,175,55,0.2)', borderColor: 'rgba(212,175,55,0.4)' }]}
                     >
                       <Text style={styles.viewerUtilityActionText}>Download</Text>
@@ -438,6 +444,9 @@ export const ShipmentDetailContent: React.FC<ShipmentDetailContentProps> = ({ sh
                       <TouchableOpacity
                         activeOpacity={0.85}
                         disabled={selectedPhotoIndex === 0}
+                        accessibilityRole="button"
+                        accessibilityLabel="Previous photo"
+                        accessibilityState={{ disabled: selectedPhotoIndex === 0 }}
                         onPress={() => setSelectedPhotoIndex((current) => (current === null ? current : Math.max(current - 1, 0)))}
                         style={StyleSheet.flatten([
                           styles.viewerAction,
@@ -452,6 +461,9 @@ export const ShipmentDetailContent: React.FC<ShipmentDetailContentProps> = ({ sh
                       <TouchableOpacity
                         activeOpacity={0.85}
                         disabled={selectedPhotoIndex === shipment.photos.length - 1}
+                        accessibilityRole="button"
+                        accessibilityLabel="Next photo"
+                        accessibilityState={{ disabled: selectedPhotoIndex === shipment.photos.length - 1 }}
                         onPress={() => setSelectedPhotoIndex((current) => (current === null ? current : Math.min(current + 1, shipment.photos.length - 1)))}
                         style={StyleSheet.flatten([
                           styles.viewerAction,

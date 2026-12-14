@@ -16,7 +16,7 @@ export const ShipmentRow: React.FC<ShipmentRowProps> = ({ shipment, onPress }) =
   const { colors } = useAppTheme();
 
   return (
-    <TouchableOpacity
+    <TouchableOpacity accessibilityRole="button"
       onPress={onPress}
       style={[styles.row, { borderBottomColor: colors.border }]}
     >

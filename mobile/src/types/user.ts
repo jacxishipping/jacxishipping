@@ -29,7 +29,7 @@ export interface Customer {
   paidAmount?: number;
   availableCredit?: number;
   statementGeneratedAt?: string;
-  shipments?: Array<{
+  shipments?: {
     id: string;
     status: string;
     createdAt: string;
@@ -39,7 +39,7 @@ export interface Customer {
     vehicleVIN?: string;
     containerNumber?: string;
     price?: number;
-  }>;
+  }[];
   createdAt: string;
   updatedAt: string;
 }

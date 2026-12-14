@@ -87,7 +87,7 @@ export interface PartnerPortalSummary {
   isActive: boolean;
   companyLabel?: string | null;
   customDomain?: string | null;
-  memberships?: Array<{ role: string }>;
+  memberships?: { role: string }[];
   _count?: {
     memberships?: number;
     customers?: number;
@@ -292,7 +292,7 @@ export interface FinanceCompanyDetail extends FinanceCompanySummary {
     shipments: number;
     transits: number;
   };
-  dispatches?: Array<{
+  dispatches?: {
     id: string;
     referenceNumber: string;
     status: string;
@@ -302,16 +302,16 @@ export interface FinanceCompanyDetail extends FinanceCompanySummary {
     _count: {
       shipments: number;
     };
-  }>;
-  containers?: Array<{
+  }[];
+  containers?: {
     id: string;
     containerNumber: string;
     status: string;
     currentCount: number;
     maxCapacity: number;
     createdAt: string;
-  }>;
-  shipments?: Array<{
+  }[];
+  shipments?: {
     id: string;
     vehicleVIN: string | null;
     vehicleMake: string | null;
@@ -321,8 +321,8 @@ export interface FinanceCompanyDetail extends FinanceCompanySummary {
     dispatchId?: string | null;
     containerId?: string | null;
     transitId: string | null;
-  }>;
-  transits?: Array<{
+  }[];
+  transits?: {
     id: string;
     referenceNumber: string;
     status: string;
@@ -332,7 +332,7 @@ export interface FinanceCompanyDetail extends FinanceCompanySummary {
     _count: {
       shipments: number;
     };
-  }>;
+  }[];
 }
 
 export interface CompanyLedgerSummary {
@@ -525,7 +525,7 @@ export interface FinancialUserReport {
     paid: number;
     due: number;
   };
-  recentLedgerEntries: Array<{
+  recentLedgerEntries: {
     id: string;
     description: string;
     type: 'DEBIT' | 'CREDIT';
@@ -533,8 +533,8 @@ export interface FinancialUserReport {
     balance: number;
     transactionDate: string;
     notes?: string | null;
-  }>;
-  recentShipments: Array<{
+  }[];
+  recentShipments: {
     id: string;
     vehicleMake: string | null;
     vehicleModel: string | null;
@@ -542,7 +542,7 @@ export interface FinancialUserReport {
     paymentStatus: string;
     paymentMode?: string | null;
     createdAt: string;
-  }>;
+  }[];
 }
 
 export interface FinancialLinkedCompanyLedgerEntry {
@@ -610,11 +610,11 @@ export interface FinancialReportData {
     debitCount: number;
     creditCount: number;
   };
-  shipmentSummary?: Array<{
+  shipmentSummary?: {
     status: string;
     totalAmount: number;
     count: number;
-  }>;
+  }[];
   userBalances?: FinancialUserBalance[];
   users?: FinancialUserReport[];
   summary?: {
@@ -629,10 +629,10 @@ export interface FinancialReportData {
     totalCount: number;
     totalExpenseAmount: number;
     expenseCount: number;
-    statuses: Array<{
+    statuses: {
       status: string;
       count: number;
-    }>;
+    }[];
   };
   shipments?: FinancialShipmentReport[];
 }

@@ -115,7 +115,7 @@ const PartnerPortalCreateScreen: React.FC = () => {
             {ownerOptions.map((owner) => {
               const selected = owner.id === selectedOwner?.id;
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={owner.id}
                   activeOpacity={0.85}
                   style={StyleSheet.flatten([

@@ -74,7 +74,7 @@ const BankingScreen: React.FC = () => {
     queryKey: ['bank-items'],
     queryFn: () => financeApi.getBankItems(),
   });
-  const bankItems = bankItemsQuery.data?.items || [];
+  const bankItems = useMemo(() => bankItemsQuery.data?.items || [], [bankItemsQuery.data]);
   const selectedBankItem = bankItems.find((item) => item.id === selectedBankItemId) || null;
   const selectedBankAccount = selectedBankItem?.selectedAccounts?.find((account) => account.accountId === selectedBankAccountId) || null;
   const selectedFinicityCustomerId = selectedBankItem?.itemId
@@ -577,7 +577,7 @@ const BankingScreen: React.FC = () => {
             <Text style={[styles.sectionText, { color: colors.textSecondary }]}>No connected bank accounts yet.</Text>
           ) : (
             bankItems.map((item, index) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={item.id}
                 activeOpacity={0.85}
                 onPress={() => {
@@ -601,7 +601,7 @@ const BankingScreen: React.FC = () => {
                   const selectedAccount = item.id === selectedBankItemId && account.accountId === selectedBankAccountId;
 
                   return (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       key={account.accountId}
                       activeOpacity={0.85}
                       onPress={() => {
@@ -732,7 +732,7 @@ const BankingScreen: React.FC = () => {
             {entryFilterOptions.map((option) => {
               const selected = option.value === entryFilter;
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={option.value}
                   activeOpacity={0.85}
                   style={StyleSheet.flatten([
@@ -789,7 +789,7 @@ const BankingScreen: React.FC = () => {
               const hasLocalDraft = Boolean(reviewNoteDrafts[entry.id]) && reviewNoteDrafts[entry.id] !== (entry.notes || '');
 
               return (
-                <TouchableOpacity
+                <TouchableOpacity accessibilityRole="button"
                   key={entry.id}
                   activeOpacity={0.85}
                   onPress={() => setSelectedEntryId(entry.id)}

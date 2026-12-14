@@ -184,7 +184,7 @@ const ContainerDetailScreen: React.FC = () => {
                 const selected = type === selectedDocumentType;
 
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={type}
                     activeOpacity={0.85}
                     style={StyleSheet.flatten([
@@ -220,7 +220,7 @@ const ContainerDetailScreen: React.FC = () => {
                 <Text style={[styles.rowMeta, { color: colors.textSecondary }]}> 
                   {titleCase(document.type)} • {new Date(document.uploadedAt).toLocaleDateString()}
                 </Text>
-                <TouchableOpacity activeOpacity={0.85} onPress={() => void Linking.openURL(document.fileUrl)}>
+                <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={() => void Linking.openURL(document.fileUrl)}>
                   <Text style={[styles.linkText, { color: colors.accent }]}>Open document</Text>
                 </TouchableOpacity>
               </View>
@@ -267,7 +267,7 @@ const ContainerDetailScreen: React.FC = () => {
                       </Text>
                     </View>
                     {expensesEditable ? (
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         activeOpacity={0.85}
                         onPress={() => setEditingExpense(expense)}
                         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}

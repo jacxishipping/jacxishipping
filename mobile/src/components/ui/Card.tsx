@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, StyleProp, ViewStyle, TouchableOpacity } from 'react-native';
+import { View, StyleProp, ViewStyle, TouchableOpacity } from 'react-native';
 import { Spacing, BorderRadius } from '../../constants/spacing';
 import Animated, {
   useAnimatedStyle,

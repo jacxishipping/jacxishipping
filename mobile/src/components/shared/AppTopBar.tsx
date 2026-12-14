@@ -28,7 +28,7 @@ type QuickShortcut = {
   onPress: () => void;
 };
 
-const themeOptions: Array<{ label: string; value: ThemePreference }> = [
+const themeOptions: { label: string; value: ThemePreference }[] = [
   { label: 'System', value: 'system' },
   { label: 'Light', value: 'light' },
   { label: 'Dark', value: 'dark' },
@@ -189,6 +189,8 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
           <TouchableOpacity
             activeOpacity={0.85}
             onPress={showBack ? () => navigation.goBack() : openDashboard}
+            accessibilityRole="button"
+            accessibilityLabel={showBack ? 'Go back' : 'Go to dashboard'}
             style={[
               styles.brandButton,
               {
@@ -220,6 +222,8 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
             <TouchableOpacity
               activeOpacity={0.85}
               onPress={openNotifications}
+              accessibilityRole="button"
+              accessibilityLabel={'Notifications' + (unreadCount > 0 ? ', ' + unreadCount + ' unread' : '')}
               style={[styles.actionButton, { backgroundColor: colors.surfaceMuted, borderColor: colors.border }]}
             >
               <AppIcon name="notifications" size={20} color={colors.textPrimary} />
@@ -234,7 +238,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
           ) : null}
 
           {!hideWorkspace && isAuthenticated ? (
-            <TouchableOpacity activeOpacity={0.9} onPress={openWorkspace} style={styles.avatarButton}>
+            <TouchableOpacity activeOpacity={0.9} onPress={openWorkspace} style={styles.avatarButton} accessibilityRole="button" accessibilityLabel="Open workspace">
               <Avatar name={user?.name} imageUrl={user?.avatar} size={36} />
             </TouchableOpacity>
           ) : null}
@@ -242,6 +246,8 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
           <TouchableOpacity
             activeOpacity={0.85}
             onPress={() => setMenuVisible(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Open quick menu"
             style={[styles.actionButton, { backgroundColor: colors.surfaceMuted, borderColor: colors.border }]}
           >
             <AppIcon name="menu" size={20} color={colors.textPrimary} />
@@ -269,6 +275,9 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
                   <TouchableOpacity
                     key={option.value}
                     activeOpacity={0.85}
+                    accessibilityRole="button"
+                    accessibilityLabel={option.label + ' theme'}
+                    accessibilityState={{ selected }}
                     style={[
                       styles.themeChip,
                       {
@@ -295,6 +304,9 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
                 <TouchableOpacity
                   key={shortcut.title}
                   activeOpacity={0.88}
+                  accessibilityRole="button"
+                  accessibilityLabel={shortcut.title}
+                  accessibilityHint={shortcut.description}
                   style={[styles.shortcutCard, { backgroundColor: colors.surfaceMuted, borderColor: colors.border }]}
                   onPress={() => handleShortcutPress(shortcut.onPress)}
                 >
@@ -344,8 +356,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   brandButton: {
-    width: 42,
-    height: 42,
+    width: 44,
+    height: 44,
     borderRadius: BorderRadius.xl,
     borderWidth: 1,
     alignItems: 'center',
@@ -376,8 +388,8 @@ const styles = StyleSheet.create({
     marginLeft: Spacing.sm,
   },
   actionButton: {
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
     borderRadius: BorderRadius.xl,
     borderWidth: 1,
     alignItems: 'center',

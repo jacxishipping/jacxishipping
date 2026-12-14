@@ -171,7 +171,7 @@ const AddShipmentsModal: React.FC<AddShipmentsModalProps> = ({ visible, transitI
               {shipmentsQuery.isLoading ? 'Loading released shipments…' : `${eligible.length} eligible shipment(s)`}
             </Text>
             {eligible.length > 0 ? (
-              <TouchableOpacity activeOpacity={0.85} onPress={toggleSelectAll} disabled={submitting}>
+              <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={toggleSelectAll} disabled={submitting}>
                 <Text style={[styles.selectAllLink, { color: colors.accent }]}>{allSelected ? 'Clear selection' : 'Select all'}</Text>
               </TouchableOpacity>
             ) : null}
@@ -186,7 +186,7 @@ const AddShipmentsModal: React.FC<AddShipmentsModalProps> = ({ visible, transitI
             ) : shipmentsQuery.error ? (
               <View style={styles.listStatusWrap}>
                 <Text style={[styles.listStatusText, { color: colors.textSecondary }]}>Could not load shipments.</Text>
-                <TouchableOpacity activeOpacity={0.85} onPress={() => void shipmentsQuery.refetch()}>
+                <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={() => void shipmentsQuery.refetch()}>
                   <Text style={[styles.retryLink, { color: colors.accent }]}>Tap to retry</Text>
                 </TouchableOpacity>
               </View>
@@ -199,7 +199,7 @@ const AddShipmentsModal: React.FC<AddShipmentsModalProps> = ({ visible, transitI
                 const selected = selectedIds.has(shipment.id);
 
                 return (
-                  <TouchableOpacity
+                  <TouchableOpacity accessibilityRole="button"
                     key={shipment.id}
                     activeOpacity={0.85}
                     onPress={() => toggleShipment(shipment.id)}
@@ -316,7 +316,7 @@ const EventEditModal: React.FC<EventEditModalProps> = ({ visible, transitId, eve
           <Input label="Description" value={description} onChangeText={setDescription} placeholder="Notes / details" multiline numberOfLines={2} />
           <View style={{ marginTop: Spacing.md, gap: Spacing.sm }}>
             <Button title="Save Changes" onPress={handleSubmit} loading={submitting} fullWidth />
-            <Button title="Cancel" variant="outline" onPress={onClose} disabled={submitting} fullWidth />
+            <Button title="Cancel" variant="secondary" onPress={onClose} disabled={submitting} fullWidth />
           </View>
         </View>
       </Modal>
@@ -478,7 +478,7 @@ const TransitDetailScreen: React.FC = () => {
               </View>
             ) : null}
             {transit.deliveryProofUrl ? (
-              <TouchableOpacity activeOpacity={0.85} onPress={() => void Linking.openURL(transit.deliveryProofUrl!)} style={styles.proofButton}>
+              <TouchableOpacity accessibilityRole="button" activeOpacity={0.85} onPress={() => void Linking.openURL(transit.deliveryProofUrl!)} style={styles.proofButton}>
                 <Text style={[styles.proofButtonText, { color: colors.accent }]}>{transit.deliveryProofName || 'Open delivery proof'}</Text>
               </TouchableOpacity>
             ) : null}
@@ -498,7 +498,7 @@ const TransitDetailScreen: React.FC = () => {
             <EmptyState icon="shipment" title="No Shipments Linked" description="This transit does not have any linked shipments yet." />
           ) : (
             transit.shipments.map((shipment, index) => (
-              <TouchableOpacity
+              <TouchableOpacity accessibilityRole="button"
                 key={shipment.id}
                 activeOpacity={0.85}
                 onPress={() => navigation.navigate('ShipmentDetail', { id: shipment.id })}
@@ -553,14 +553,14 @@ const TransitDetailScreen: React.FC = () => {
                   </View>
                   {expensesEditable ? (
                     <View style={{ flexDirection: 'row', gap: Spacing.sm, alignItems: 'center' }}>
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         activeOpacity={0.85}
                         onPress={() => setEditingEvent(event)}
                         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                       >
                         <Text style={[styles.editLink, { color: colors.accent }]}>Edit</Text>
                       </TouchableOpacity>
-                      <TouchableOpacity
+                      <TouchableOpacity accessibilityRole="button"
                         activeOpacity={0.85}
                         onPress={() => handleDeleteEvent(event)}
                         hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -606,7 +606,7 @@ const TransitDetailScreen: React.FC = () => {
                     <Text style={[styles.amountPillText, { color: colors.accent }]}>{formatCurrency(expense.amount)}</Text>
                   </View>
                   {expensesEditable && expense.source === 'TRANSIT_EXPENSE' ? (
-                    <TouchableOpacity
+                    <TouchableOpacity accessibilityRole="button"
                       activeOpacity={0.85}
                       onPress={() => setEditingExpense(expense)}
                       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
