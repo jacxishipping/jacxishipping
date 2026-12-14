@@ -1,5 +1,6 @@
-using System.Windows;
-using System.Windows.Controls;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Windows.Foundation;
 
 namespace JacxiShipping.WindowsApp.Controls;
 
@@ -11,24 +12,33 @@ public class ResponsiveColumnsPanel : Panel
 {
     public static readonly DependencyProperty MinColumnWidthProperty =
         DependencyProperty.Register(nameof(MinColumnWidth), typeof(double), typeof(ResponsiveColumnsPanel),
-            new FrameworkPropertyMetadata(230.0, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
+            new PropertyMetadata(230.0, OnLayoutPropertyChanged));
 
     public static readonly DependencyProperty MaxColumnsProperty =
         DependencyProperty.Register(nameof(MaxColumns), typeof(int), typeof(ResponsiveColumnsPanel),
-            new FrameworkPropertyMetadata(4, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
+            new PropertyMetadata(4, OnLayoutPropertyChanged));
 
     public static readonly DependencyProperty ColumnGapProperty =
         DependencyProperty.Register(nameof(ColumnGap), typeof(double), typeof(ResponsiveColumnsPanel),
-            new FrameworkPropertyMetadata(16.0, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
+            new PropertyMetadata(16.0, OnLayoutPropertyChanged));
 
     public static readonly DependencyProperty RowGapProperty =
         DependencyProperty.Register(nameof(RowGap), typeof(double), typeof(ResponsiveColumnsPanel),
-            new FrameworkPropertyMetadata(16.0, FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsArrange));
+            new PropertyMetadata(16.0, OnLayoutPropertyChanged));
 
     public double MinColumnWidth { get => (double)GetValue(MinColumnWidthProperty); set => SetValue(MinColumnWidthProperty, value); }
     public int MaxColumns { get => (int)GetValue(MaxColumnsProperty); set => SetValue(MaxColumnsProperty, value); }
     public double ColumnGap { get => (double)GetValue(ColumnGapProperty); set => SetValue(ColumnGapProperty, value); }
     public double RowGap { get => (double)GetValue(RowGapProperty); set => SetValue(RowGapProperty, value); }
+
+    private static void OnLayoutPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is ResponsiveColumnsPanel panel)
+        {
+            panel.InvalidateMeasure();
+            panel.InvalidateArrange();
+        }
+    }
 
     private int CalculateColumnCount(double availableWidth)
     {
@@ -48,7 +58,7 @@ public class ResponsiveColumnsPanel : Panel
     protected override Size MeasureOverride(Size availableSize)
     {
         int visibleCount = 0;
-        foreach (UIElement child in InternalChildren)
+        foreach (UIElement child in Children)
         {
             if (child.Visibility != Visibility.Collapsed) visibleCount++;
         }
@@ -64,7 +74,7 @@ public class ResponsiveColumnsPanel : Panel
         double currentRowHeight = 0;
         double totalHeight = 0;
 
-        foreach (UIElement child in InternalChildren)
+        foreach (UIElement child in Children)
         {
             if (child.Visibility == Visibility.Collapsed) continue;
             child.Measure(new Size(colWidth, double.PositiveInfinity));
@@ -81,9 +91,7 @@ public class ResponsiveColumnsPanel : Panel
         }
 
         if (col > 0)
-        {
             totalHeight += currentRowHeight + (row > 0 ? RowGap : 0);
-        }
 
         double desiredWidth = double.IsInfinity(availableSize.Width)
             ? cols * MinColumnWidth + (cols - 1) * ColumnGap
@@ -101,7 +109,7 @@ public class ResponsiveColumnsPanel : Panel
         int col = 0;
         double currentRowHeight = 0;
 
-        foreach (UIElement child in InternalChildren)
+        foreach (UIElement child in Children)
         {
             if (child.Visibility == Visibility.Collapsed) continue;
             currentRowHeight = Math.Max(currentRowHeight, child.DesiredSize.Height);
@@ -119,7 +127,7 @@ public class ResponsiveColumnsPanel : Panel
         col = 0;
         double y = 0;
 
-        foreach (UIElement child in InternalChildren)
+        foreach (UIElement child in Children)
         {
             if (child.Visibility == Visibility.Collapsed) continue;
             double x = col * (colWidth + ColumnGap);

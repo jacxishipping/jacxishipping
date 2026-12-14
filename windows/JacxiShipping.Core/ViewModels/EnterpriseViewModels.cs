@@ -254,7 +254,7 @@ public class TrackingDiagnosticsViewModel : ViewModelBase
             if (SelectedContainer == null) return;
             var diag = _store.RunTrackingSync(SelectedContainer.ContainerNumber);
             Refresh();
-            StatusMessage = $"AIS Sync OK ({diag.LatencyMs}ms): {diag.ContainerNumber} at {diag.VesselPosition}";
+            StatusMessage = $"Local simulation only: {diag.ContainerNumber} at {diag.LastLocation}. No carrier API was called.";
         });
 
         OpenVesselMapCommand = new RelayCommand(() =>
@@ -334,7 +334,6 @@ public class AiCopilotViewModel : ViewModelBase
 public class CommunicationsViewModel : ViewModelBase
 {
     private readonly IAdminStoreService _store;
-    private readonly IJacxiCloudClient _cloud;
     private string _channel = "WHATSAPP";
     private string _recipient = "+90 532 994 1283";
     private string _subject = "Shipment Update & Release Token";
@@ -355,9 +354,8 @@ public class CommunicationsViewModel : ViewModelBase
     public CommunicationsViewModel(IAdminStoreService store, IJacxiCloudClient cloud)
     {
         _store = store;
-        _cloud = cloud;
 
-        SendMessageCommand = new RelayCommand(async () =>
+        SendMessageCommand = new RelayCommand(() =>
         {
             if (string.IsNullOrWhiteSpace(Recipient) || string.IsNullOrWhiteSpace(Body))
             {
@@ -373,11 +371,6 @@ public class CommunicationsViewModel : ViewModelBase
                 Body = Body.Trim(),
                 Status = "SENT"
             };
-
-            if (_store.Session.IsCloudConnected && !string.IsNullOrWhiteSpace(_store.Session.BearerToken))
-            {
-                await _cloud.DispatchCommunicationAsync(_store.Session.ServerUrl, _store.Session.BearerToken, rec);
-            }
 
             _store.AddCommunicationDispatch(rec);
             Refresh();

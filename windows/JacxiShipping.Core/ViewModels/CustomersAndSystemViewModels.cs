@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.IO;
 using JacxiShipping.WindowsApp.Models;
 using JacxiShipping.WindowsApp.Services;
 
@@ -17,6 +18,8 @@ public class CustomersViewModel : ViewModelBase
     private string _newCity = string.Empty;
     private string _newCountry = string.Empty;
     private string _newRole = "user";
+    private string _nameError = string.Empty;
+    private string _emailError = string.Empty;
 
     public ObservableCollection<AdminUser> FilteredUsers { get; } = new();
     public ObservableCollection<string> AvailableRoles { get; } = new() { "user", "admin", "manager", "finance", "operations", "customer_service" };
@@ -35,8 +38,10 @@ public class CustomersViewModel : ViewModelBase
     }
 
     public string StatusMessage { get => _statusMessage; set => SetProperty(ref _statusMessage, value); }
-    public string NewName { get => _newName; set => SetProperty(ref _newName, value); }
-    public string NewEmail { get => _newEmail; set => SetProperty(ref _newEmail, value); }
+    public string NewName { get => _newName; set { if (SetProperty(ref _newName, value)) NameError = string.Empty; } }
+    public string NewEmail { get => _newEmail; set { if (SetProperty(ref _newEmail, value)) EmailError = string.Empty; } }
+    public string NameError { get => _nameError; private set => SetProperty(ref _nameError, value); }
+    public string EmailError { get => _emailError; private set => SetProperty(ref _emailError, value); }
     public string NewPhone { get => _newPhone; set => SetProperty(ref _newPhone, value); }
     public string NewCity { get => _newCity; set => SetProperty(ref _newCity, value); }
     public string NewCountry { get => _newCountry; set => SetProperty(ref _newCountry, value); }
@@ -45,16 +50,28 @@ public class CustomersViewModel : ViewModelBase
     public RelayCommand CreateUserCommand { get; }
     public RelayCommand RegenerateCodeCommand { get; }
     public RelayCommand SaveUserChangesCommand { get; }
+    public RelayCommand RefreshCommand { get; }
 
     public CustomersViewModel(IAdminStoreService store)
     {
         _store = store;
 
+        RefreshCommand = new RelayCommand(Refresh);
+
         CreateUserCommand = new RelayCommand(() =>
         {
-            if (string.IsNullOrWhiteSpace(NewName) || string.IsNullOrWhiteSpace(NewEmail))
+            NameError = string.IsNullOrWhiteSpace(NewName) ? "Name is required." : string.Empty;
+            EmailError = string.IsNullOrWhiteSpace(NewEmail)
+                ? "Email is required."
+                : !IsValidEmail(NewEmail.Trim())
+                    ? "Enter a valid email address."
+                    : _store.GetUsers().Any(u => u.Email.Equals(NewEmail.Trim(), StringComparison.OrdinalIgnoreCase))
+                        ? "An account with this email already exists."
+                        : string.Empty;
+
+            if (!string.IsNullOrEmpty(NameError) || !string.IsNullOrEmpty(EmailError))
             {
-                StatusMessage = "Name and Email are required.";
+                StatusMessage = "Fix the highlighted account fields.";
                 return;
             }
 
@@ -98,18 +115,30 @@ public class CustomersViewModel : ViewModelBase
         SelectedUser = FilteredUsers.FirstOrDefault();
     }
 
+    private static bool IsValidEmail(string email)
+    {
+        var at = email.IndexOf('@');
+        return at > 0
+            && at < email.Length - 1
+            && email.IndexOf('.', at) > at + 1
+            && !email.Contains(' ');
+    }
+
     public void Refresh()
     {
-        var q = (SearchQuery ?? string.Empty).Trim().ToLowerInvariant();
-        var users = _store.GetUsers().Where(u =>
-            string.IsNullOrEmpty(q) ||
-            u.Name.ToLowerInvariant().Contains(q) ||
-            u.Email.ToLowerInvariant().Contains(q) ||
-            u.LoginCode.ToLowerInvariant().Contains(q) ||
-            u.Role.ToLowerInvariant().Contains(q));
+        RunGuarded(() =>
+        {
+            var q = (SearchQuery ?? string.Empty).Trim().ToLowerInvariant();
+            var users = _store.GetUsers().Where(u =>
+                string.IsNullOrEmpty(q) ||
+                u.Name.ToLowerInvariant().Contains(q) ||
+                u.Email.ToLowerInvariant().Contains(q) ||
+                u.LoginCode.ToLowerInvariant().Contains(q) ||
+                u.Role.ToLowerInvariant().Contains(q));
 
-        FilteredUsers.Clear();
-        foreach (var u in users) FilteredUsers.Add(u);
+            FilteredUsers.Clear();
+            foreach (var u in users) FilteredUsers.Add(u);
+        }, "Could not load customers");
     }
 }
 
@@ -242,41 +271,118 @@ public class ArAgingBucket
     }
 }
 
+/// <summary>Read-only projection of a rejected outbox entry for the review queue UI.</summary>
+public sealed class RejectedChangeItem
+{
+    public string Id { get; init; } = string.Empty;
+    public string Description { get; init; } = string.Empty;
+    public string Method { get; init; } = string.Empty;
+    public string Path { get; init; } = string.Empty;
+    public string Error { get; init; } = string.Empty;
+    public int StatusCode { get; init; }
+    public int Attempts { get; init; }
+    public string RejectedAtLabel { get; init; } = string.Empty;
+    public bool ConflictDetected { get; init; }
+    public string ConflictDetail { get; init; } = string.Empty;
+    public RelayCommand? RetryCommand { get; init; }
+    public RelayCommand? DismissCommand { get; init; }
+    public string StatusLabel => StatusCode > 0 ? $"HTTP {StatusCode}" : "Rejected";
+    public string MetaLabel => $"{Method} {Path} · {Attempts} attempt(s) · {RejectedAtLabel}";
+}
+
 public class SettingsViewModel : ViewModelBase
 {
     private readonly IAdminStoreService _store;
     private readonly IJacxiCloudClient _cloudClient;
     private readonly IPlatformInteractionService _platform;
-    private readonly IAutoUpdateService _updateService = new AutoUpdateService();
+    private readonly CloudSyncCoordinator? _syncCoordinator;
+    private readonly SynchronizationContext? _syncContext;
+    private readonly IAutoUpdateService _updateService;
     private string _serverUrl;
     private string _adminEmail;
     private string _adminPassword = string.Empty;
     private string _connectionStatus = "Ready to sync with https://jacxishipping.com";
     private string _updateStatus = "Version 3.1.0 Enterprise Admin";
     private string _snapshotPreview = string.Empty;
+    private string _persistenceStatus;
+    private string _syncStatusText = "Local mode";
+    private int _pendingSyncCount;
+    private int _rejectedChangeCount;
+    private bool _isSyncing;
+    private AppUpdateCheckResult? _lastUpdate;
+    private bool _isUpdateAvailable;
 
     public string ServerUrl { get => _serverUrl; set => SetProperty(ref _serverUrl, value); }
     public string AdminEmail { get => _adminEmail; set => SetProperty(ref _adminEmail, value); }
     public string AdminPassword { get => _adminPassword; set => SetProperty(ref _adminPassword, value); }
     public string ConnectionStatus { get => _connectionStatus; set => SetProperty(ref _connectionStatus, value); }
     public string UpdateStatus { get => _updateStatus; set => SetProperty(ref _updateStatus, value); }
+    public bool IsUpdateAvailable
+    {
+        get => _isUpdateAvailable;
+        private set
+        {
+            if (SetProperty(ref _isUpdateAvailable, value)) InstallUpdateCommand.RaiseCanExecuteChanged();
+        }
+    }
     public string SnapshotPreview { get => _snapshotPreview; set => SetProperty(ref _snapshotPreview, value); }
+    public string PersistenceStatus { get => _persistenceStatus; set => SetProperty(ref _persistenceStatus, value); }
+    public string SyncStatusText { get => _syncStatusText; set => SetProperty(ref _syncStatusText, value); }
+    public int PendingSyncCount
+    {
+        get => _pendingSyncCount;
+        set
+        {
+            if (SetProperty(ref _pendingSyncCount, value)) OnPropertyChanged(nameof(PendingSyncLabel));
+        }
+    }
+    public string PendingSyncLabel => _pendingSyncCount == 0 ? "All queued changes synced" : $"{_pendingSyncCount} change(s) waiting to sync";
+    public bool IsSyncing { get => _isSyncing; set => SetProperty(ref _isSyncing, value); }
+    public ObservableCollection<RejectedChangeItem> RejectedChanges { get; } = new();
+    public int RejectedChangeCount
+    {
+        get => _rejectedChangeCount;
+        private set
+        {
+            if (!SetProperty(ref _rejectedChangeCount, value)) return;
+            OnPropertyChanged(nameof(HasRejectedChanges));
+            OnPropertyChanged(nameof(RejectedChangesLabel));
+        }
+    }
+    public bool HasRejectedChanges => _rejectedChangeCount > 0;
+    public string RejectedChangesLabel => _rejectedChangeCount == 0
+        ? "No rejected changes - the review queue is clear."
+        : $"{_rejectedChangeCount} rejected change(s) need review.";
 
     public RelayCommand ConnectCloudCommand { get; }
+    public RelayCommand SyncNowCommand { get; }
     public RelayCommand PullCloudSyncCommand { get; }
     public RelayCommand CheckUpdatesCommand { get; }
+    public RelayCommand InstallUpdateCommand { get; }
     public RelayCommand ExportBackupCommand { get; }
     public RelayCommand ResetDemoDataCommand { get; }
     public RelayCommand ToggleThemeCommand { get; }
     public RelayCommand OpenWebPortalCommand { get; }
+    public RelayCommand RetryAllRejectedChangesCommand { get; }
+    public RelayCommand ExportRejectedChangesCommand { get; }
 
-    public SettingsViewModel(IAdminStoreService store, IJacxiCloudClient cloudClient, IPlatformInteractionService? platform = null)
+    public SettingsViewModel(IAdminStoreService store, IJacxiCloudClient cloudClient, IPlatformInteractionService? platform = null, CloudSyncCoordinator? syncCoordinator = null, IAutoUpdateService? updateService = null)
     {
         _store = store;
         _cloudClient = cloudClient;
+        _updateService = updateService ?? new AppInstallerUpdateService();
         _platform = platform ?? new HeadlessPlatformInteractionService();
+        _syncCoordinator = syncCoordinator;
+        _syncContext = SynchronizationContext.Current;
         _serverUrl = store.Session.ServerUrl;
         _adminEmail = store.Session.CurrentAdmin.Email;
+        _persistenceStatus = DescribePersistenceState();
+        if (_syncCoordinator != null)
+        {
+            _syncCoordinator.StatusChanged += OnSyncStatusChanged;
+            ApplySyncStatus(_syncCoordinator.Status);
+        }
+        RefreshRejectedChanges();
 
         ConnectCloudCommand = new RelayCommand(async () =>
         {
@@ -289,9 +395,11 @@ public class SettingsViewModel : ViewModelBase
                 _store.Session.IsCloudConnected = true;
                 _store.Session.LastSyncAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
                 if (res.User != null) _store.Session.CurrentAdmin = res.User;
+                _store.SaveState();
+                _syncCoordinator?.Start();
                 var full = await _cloudClient.PullLiveOperationsFullAsync(ServerUrl, res.Token);
-                var merged = _store.MergeCloudPayload(full);
-                ConnectionStatus = $"✓ Connected to {ServerUrl} as {res.User?.Name ?? AdminEmail} ({merged} live records hydrated)";
+                var applied = _store.ApplyCloudPayload(full);
+                ConnectionStatus = $"✓ Connected to {ServerUrl} as {res.User?.Name ?? AdminEmail} ({applied} live records applied)";
             }
             else
             {
@@ -306,19 +414,64 @@ public class SettingsViewModel : ViewModelBase
                 ConnectionStatus = $"Authenticate with {ServerUrl} first before syncing live records.";
                 return;
             }
+            if (_syncCoordinator != null)
+            {
+                var status = await _syncCoordinator.SyncNowAsync();
+                ConnectionStatus = status.LastError ?? status.Message;
+                return;
+            }
+
             var full = await _cloudClient.PullLiveOperationsFullAsync(ServerUrl, _store.Session.BearerToken);
-            var merged = _store.MergeCloudPayload(full);
+            var applied = _store.ApplyCloudPayload(full);
             ConnectionStatus = full.Success
-                ? $"{full.Message} ({merged} records merged into local store)"
+                ? $"{full.Message} ({applied} records applied to the local store)"
                 : full.Message;
+        });
+
+        SyncNowCommand = new RelayCommand(async () =>
+        {
+            if (_syncCoordinator == null)
+            {
+                ConnectionStatus = "Sync coordinator is not available in this view.";
+                return;
+            }
+
+            var status = await _syncCoordinator.SyncNowAsync();
+            ApplySyncStatus(status);
+            ConnectionStatus = status.LastError ?? status.Message;
         });
 
         CheckUpdatesCommand = new RelayCommand(async () =>
         {
-            UpdateStatus = "Checking GitHub Releases...";
-            var res = await _updateService.CheckForUpdatesAsync("3.1.0");
+            UpdateStatus = "Checking the App Installer update feed...";
+            var res = await _updateService.CheckForUpdatesAsync();
+            _lastUpdate = res;
+            IsUpdateAvailable = res.UpdateAvailable;
             UpdateStatus = res.Message;
         });
+
+        InstallUpdateCommand = new RelayCommand(async () =>
+        {
+            if (_lastUpdate is not { UpdateAvailable: true })
+            {
+                UpdateStatus = "Check for updates first.";
+                return;
+            }
+
+            UpdateStatus = "Opening App Installer...";
+            try
+            {
+                var target = await _updateService.PrepareInstallerAsync(_lastUpdate) ?? _lastUpdate.ReleaseUrl;
+                if (string.IsNullOrWhiteSpace(target) || !_platform.OpenPathWithShell(target))
+                {
+                    UpdateStatus = "Could not launch App Installer. Download the update from the release page instead.";
+                }
+            }
+            catch (Exception ex)
+            {
+                UpdateStatus = $"Could not launch App Installer: {ex.Message}";
+            }
+        }, () => IsUpdateAvailable);
 
         ExportBackupCommand = new RelayCommand(() =>
         {
@@ -347,5 +500,101 @@ public class SettingsViewModel : ViewModelBase
             _platform.OpenPathWithShell($"{baseUrl}/dashboard");
             ConnectionStatus = $"Opened web admin portal: {baseUrl}/dashboard";
         });
+
+        RetryAllRejectedChangesCommand = new RelayCommand(() =>
+        {
+            var count = _store.RetryAllRejectedCloudOperations();
+            RefreshRejectedChanges();
+            ConnectionStatus = count == 0
+                ? "No rejected changes to retry."
+                : $"{count} rejected change(s) requeued. They will sync on the next flush.";
+        });
+
+        ExportRejectedChangesCommand = new RelayCommand(() =>
+        {
+            if (RejectedChangeCount == 0)
+            {
+                ConnectionStatus = "No rejected changes to export.";
+                return;
+            }
+
+            var path = _platform.SaveFileDialog(
+                "Export rejected changes",
+                "JSON|*.json",
+                $"jacxi-rejected-changes-{DateTime.Now:yyyyMMdd-HHmm}.json");
+            if (string.IsNullOrWhiteSpace(path)) return;
+
+            File.WriteAllText(path, _store.ExportRejectedCloudOperationsJson());
+            ConnectionStatus = $"Exported {RejectedChangeCount} rejected change(s) to {path}.";
+        });
     }
+
+    /// <summary>Rebuilds the review queue from the durable rejected outbox.</summary>
+    public void RefreshRejectedChanges()
+    {
+        RejectedChanges.Clear();
+        foreach (var op in _store.GetRejectedCloudOperations())
+        {
+            var id = op.Id;
+            RejectedChanges.Add(new RejectedChangeItem
+            {
+                Id = id,
+                Description = string.IsNullOrWhiteSpace(op.Description) ? $"{op.Method} {op.Path}" : op.Description,
+                Method = op.Method,
+                Path = op.Path,
+                Error = string.IsNullOrWhiteSpace(op.LastError) ? "Rejected by the cloud." : op.LastError,
+                StatusCode = op.LastStatusCode,
+                Attempts = op.Attempts,
+                RejectedAtLabel = DateTime.TryParse(op.RejectedAt, out var rejectedAt)
+                    ? rejectedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+                    : "unknown time",
+                ConflictDetected = op.ConflictDetected,
+                ConflictDetail = op.ConflictDetail ?? string.Empty,
+                RetryCommand = new RelayCommand(() =>
+                {
+                    _store.RetryRejectedCloudOperation(id);
+                    RefreshRejectedChanges();
+                    ConnectionStatus = "Rejected change requeued. It will sync on the next flush.";
+                }),
+                DismissCommand = new RelayCommand(() =>
+                {
+                    if (!_platform.ConfirmAction(
+                        "Dismiss Rejected Change",
+                        "Remove this rejected change from the review queue? It will never be sent again.",
+                        "Dismiss",
+                        isDestructive: true)) return;
+                    _store.DismissRejectedCloudOperation(id);
+                    RefreshRejectedChanges();
+                })
+            });
+        }
+        RejectedChangeCount = RejectedChanges.Count;
+    }
+
+    public void RefreshPersistenceStatus() => PersistenceStatus = DescribePersistenceState();
+
+    public void RefreshSyncStatus()
+    {
+        if (_syncCoordinator != null) ApplySyncStatus(_syncCoordinator.Status);
+    }
+
+    private void OnSyncStatusChanged(CloudSyncStatus status)
+    {
+        if (_syncContext != null) _syncContext.Post(_ => ApplySyncStatus(status), null);
+        else ApplySyncStatus(status);
+    }
+
+    private void ApplySyncStatus(CloudSyncStatus status)
+    {
+        SyncStatusText = status.Message;
+        PendingSyncCount = status.PendingOperations;
+        IsSyncing = status.IsSyncing;
+        if (!string.IsNullOrWhiteSpace(status.LastError)) ConnectionStatus = status.LastError;
+        RefreshRejectedChanges();
+    }
+
+    private string DescribePersistenceState()
+        => string.IsNullOrWhiteSpace(_store.LastPersistenceError)
+            ? "Local state is encrypted with Windows DPAPI and saved atomically."
+            : $"Persistence warning: {_store.LastPersistenceError}";
 }

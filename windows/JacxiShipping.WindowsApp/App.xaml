@@ -1,45 +1,60 @@
 <Application x:Class="JacxiShipping.WindowsApp.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:JacxiShipping.WindowsApp"
-             xmlns:vm="clr-namespace:JacxiShipping.WindowsApp.ViewModels;assembly=JacxiShipping.Core"
-             xmlns:views="clr-namespace:JacxiShipping.WindowsApp.Views"
-             StartupUri="MainWindow.xaml">
+             xmlns:converters="using:JacxiShipping.WindowsApp.Converters"
+             xmlns:views="using:JacxiShipping.WindowsApp.Views">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
-                <ResourceDictionary Source="Themes/JacxiDesignTokens.xaml" />
-                <ResourceDictionary Source="Themes/JacxiControls.xaml" />
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+                <ResourceDictionary Source="ms-appx:///Themes/JacxiControls.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- MVVM View-ViewModel mappings (Full 24-Module Enterprise Admin Suite) -->
-            <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><views:DashboardView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:ShipmentsViewModel}"><views:ShipmentsView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:OperationsBoardViewModel}"><views:OperationsBoardView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:ContainersViewModel}"><views:ContainersView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:DispatchesViewModel}"><views:DispatchesView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:TransitsViewModel}"><views:TransitsView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:GatePassesViewModel}"><views:GatePassesView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:InspectionsViewModel}"><views:InspectionsView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:TrackingViewModel}"><views:TrackingView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:TrackingDiagnosticsViewModel}"><views:TrackingDiagnosticsView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:FinanceViewModel}"><views:FinanceView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:BankingViewModel}"><views:BankingView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:InvoicesViewModel}"><views:InvoicesView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:OfficeExpensesViewModel}"><views:OfficeExpensesView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:CompanyLedgersViewModel}"><views:CompanyLedgersView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:PriceComparisonViewModel}"><views:PriceComparisonView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:CustomersViewModel}"><views:CustomersView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:PartnerPortalsViewModel}"><views:PartnerPortalsView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:CalculatorViewModel}"><views:CalculatorView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:DocumentsViewModel}"><views:DocumentsView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:CommunicationsViewModel}"><views:CommunicationsView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:AiCopilotViewModel}"><views:AiCopilotView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:McpServerViewModel}"><views:McpServerView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:CallAgentSettingsViewModel}"><views:CallAgentSettingsView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:ProfileViewModel}"><views:ProfileView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:AnalyticsViewModel}"><views:AnalyticsView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView /></DataTemplate>
+            <!-- Shared converters (the WPF shell declared these at Window scope) -->
+            <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
+            <converters:InverseBoolToVisibilityConverter x:Key="InvBoolToVis" />
+            <converters:PositiveIntToVisibilityConverter x:Key="PosIntToVis" />
+            <converters:ZeroToVisibilityConverter x:Key="ZeroToVis" />
+            <converters:ZeroToBoolConverter x:Key="ZeroToBool" />
+            <converters:NullToVisibilityConverter x:Key="NullToVis" />
+            <converters:NonEmptyStringToVisibilityConverter x:Key="NonEmptyStringToVis" />
+            <converters:CurrencyFormatConverter x:Key="CurrencyFormat" />
+            <converters:StringFormatConverter x:Key="StringFormat" />
+            <converters:SafeImagePathConverter x:Key="SafeImagePath" />
+            <converters:StatusToBrushConverter x:Key="StatusToBrush" />
+            <converters:StatusToBackgroundConverter x:Key="StatusToBackground" />
+            <converters:StatusToBorderConverter x:Key="StatusToBorder" />
+            <converters:BoolToDoubleConverter x:Key="SidebarWidth" TrueValue="64" FalseValue="236" />
+            <converters:ViewTemplateConverter x:Key="ViewTemplate" />
+
+            <!-- View-model to view mapping (WinUI resolves these through ViewTemplateConverter) -->
+            <DataTemplate x:Key="DashboardViewModel"><views:DashboardView /></DataTemplate>
+            <DataTemplate x:Key="ShipmentsViewModel"><views:ShipmentsView /></DataTemplate>
+            <DataTemplate x:Key="OperationsBoardViewModel"><views:OperationsBoardView /></DataTemplate>
+            <DataTemplate x:Key="ContainersViewModel"><views:ContainersView /></DataTemplate>
+            <DataTemplate x:Key="DispatchesViewModel"><views:DispatchesView /></DataTemplate>
+            <DataTemplate x:Key="TransitsViewModel"><views:TransitsView /></DataTemplate>
+            <DataTemplate x:Key="GatePassesViewModel"><views:GatePassesView /></DataTemplate>
+            <DataTemplate x:Key="InspectionsViewModel"><views:InspectionsView /></DataTemplate>
+            <DataTemplate x:Key="TrackingViewModel"><views:TrackingView /></DataTemplate>
+            <DataTemplate x:Key="TrackingDiagnosticsViewModel"><views:TrackingDiagnosticsView /></DataTemplate>
+            <DataTemplate x:Key="FinanceViewModel"><views:FinanceView /></DataTemplate>
+            <DataTemplate x:Key="BankingViewModel"><views:BankingView /></DataTemplate>
+            <DataTemplate x:Key="InvoicesViewModel"><views:InvoicesView /></DataTemplate>
+            <DataTemplate x:Key="OfficeExpensesViewModel"><views:OfficeExpensesView /></DataTemplate>
+            <DataTemplate x:Key="CompanyLedgersViewModel"><views:CompanyLedgersView /></DataTemplate>
+            <DataTemplate x:Key="PriceComparisonViewModel"><views:PriceComparisonView /></DataTemplate>
+            <DataTemplate x:Key="CustomersViewModel"><views:CustomersView /></DataTemplate>
+            <DataTemplate x:Key="PartnerPortalsViewModel"><views:PartnerPortalsView /></DataTemplate>
+            <DataTemplate x:Key="CalculatorViewModel"><views:CalculatorView /></DataTemplate>
+            <DataTemplate x:Key="DocumentsViewModel"><views:DocumentsView /></DataTemplate>
+            <DataTemplate x:Key="CommunicationsViewModel"><views:CommunicationsView /></DataTemplate>
+            <DataTemplate x:Key="AiCopilotViewModel"><views:AiCopilotView /></DataTemplate>
+            <DataTemplate x:Key="McpServerViewModel"><views:McpServerView /></DataTemplate>
+            <DataTemplate x:Key="CallAgentSettingsViewModel"><views:CallAgentSettingsView /></DataTemplate>
+            <DataTemplate x:Key="ProfileViewModel"><views:ProfileView /></DataTemplate>
+            <DataTemplate x:Key="AnalyticsViewModel"><views:AnalyticsView /></DataTemplate>
+            <DataTemplate x:Key="SettingsViewModel"><views:SettingsView /></DataTemplate>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

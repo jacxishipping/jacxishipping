@@ -1,11 +1,8 @@
 <UserControl x:Class="JacxiShipping.WindowsApp.Views.CallAgentSettingsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:controls="clr-namespace:JacxiShipping.WindowsApp.Controls"
-             mc:Ignorable="d"
-             d:DesignHeight="800" d:DesignWidth="1120">
+             xmlns:toolkit="using:CommunityToolkit.WinUI.UI.Controls"
+             xmlns:controls="using:JacxiShipping.WindowsApp.Controls">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="32,24,32,32">
             <!-- Header -->
@@ -15,7 +12,7 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel>
-                    <TextBlock Text="Call Agent &amp; Voice AI Settings" FontSize="22" FontWeight="Bold" Foreground="{StaticResource JacxiTextPrimaryBrush}" />
+                    <TextBlock Text="Call Agent &amp; Voice AI Settings" FontSize="22" FontWeight="Bold" Foreground="{StaticResource JacxiTextPrimaryBrush}" AutomationProperties.HeadingLevel="Level1" />
                     <TextBlock Text="Twilio Voice Webhooks, WebSocket audio streaming, and Gemini Live telephony models." FontSize="12.5" Foreground="{StaticResource JacxiTextSecondaryBrush}" Margin="0,4,0,0" />
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
@@ -40,41 +37,42 @@
                         <TextBlock Text="Twilio Voice POST Webhook" FontSize="11.5" FontWeight="SemiBold" Margin="0,0,0,4" />
                         <Grid Margin="0,0,0,12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                            <TextBox Style="{StaticResource JacxiTextBox}" Text="{Binding Config.WebhookUrl, UpdateSourceTrigger=PropertyChanged}" Height="36" Margin="0,0,8,0" />
-                            <Button Grid.Column="1" Content="Copy" Style="{StaticResource JacxiOutlineButton}" Command="{Binding CopyWebhookCommand}" />
+                            <TextBox Style="{StaticResource JacxiTextBox}" Text="{Binding Config.WebhookUrl}" Height="36" Margin="0,0,8,0" AutomationProperties.Name="Twilio voice POST webhook URL" />
+                            <Button Grid.Column="1" Content="Copy" Style="{StaticResource JacxiOutlineButton}" Command="{Binding CopyWebhookCommand}" AutomationProperties.Name="Copy Twilio webhook URL" />
                         </Grid>
 
                         <TextBlock Text="Gemini Live Media Stream WebSocket" FontSize="11.5" FontWeight="SemiBold" Margin="0,0,0,4" />
                         <Grid Margin="0,0,0,12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                            <TextBox Style="{StaticResource JacxiTextBox}" Text="{Binding Config.WebsocketUrl, UpdateSourceTrigger=PropertyChanged}" Height="36" Margin="0,0,8,0" />
-                            <Button Grid.Column="1" Content="Copy" Style="{StaticResource JacxiOutlineButton}" Command="{Binding CopyWebsocketCommand}" />
+                            <TextBox Style="{StaticResource JacxiTextBox}" Text="{Binding Config.WebsocketUrl}" Height="36" Margin="0,0,8,0" AutomationProperties.Name="Gemini Live media stream WebSocket URL" />
+                            <Button Grid.Column="1" Content="Copy" Style="{StaticResource JacxiOutlineButton}" Command="{Binding CopyWebsocketCommand}" AutomationProperties.Name="Copy Gemini WebSocket URL" />
                         </Grid>
 
                         <TextBlock Text="Twilio Phone Number" FontSize="11.5" FontWeight="SemiBold" Margin="0,0,0,4" />
-                        <TextBox Style="{StaticResource JacxiTextBox}" Text="{Binding Config.TwilioPhoneNumber, UpdateSourceTrigger=PropertyChanged}" Height="36" Margin="0,0,0,12" />
+                        <TextBox Style="{StaticResource JacxiTextBox}" Text="{Binding Config.TwilioPhoneNumber}" Height="36" Margin="0,0,0,12" AutomationProperties.Name="Twilio phone number" />
 
                         <TextBlock Text="Gemini Live Model ID" FontSize="11.5" FontWeight="SemiBold" Margin="0,0,0,4" />
-                        <TextBox Style="{StaticResource JacxiTextBox}" Text="{Binding Config.GeminiLiveModel, UpdateSourceTrigger=PropertyChanged}" Height="36" />
+                        <TextBox Style="{StaticResource JacxiTextBox}" Text="{Binding Config.GeminiLiveModel}" Height="36" AutomationProperties.Name="Gemini Live model ID" />
                     </StackPanel>
                 </Border>
 
                 <Border Style="{StaticResource JacxiCardBorder}">
                     <StackPanel>
                         <TextBlock Text="RECENT VOICE CALL LOGS" FontSize="11" FontWeight="Bold" Foreground="{StaticResource JacxiTextMutedBrush}" Margin="0,0,0,12" />
-                        <DataGrid ItemsSource="{Binding CallLogs}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" MinHeight="240">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="Customer" Binding="{Binding CustomerName}" Width="140" />
-                                <DataGridTextColumn Header="Dir" Binding="{Binding Direction}" Width="85" />
-                                <DataGridTextColumn Header="Dur" Binding="{Binding Duration}" Width="65" />
-                                <DataGridTextColumn Header="Summary" Binding="{Binding Summary}" Width="*" />
-                            </DataGrid.Columns>
-                        </DataGrid>
+                        <toolkit:DataGrid ItemsSource="{Binding CallLogs}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" MinHeight="240" AutomationProperties.Name="Recent voice call logs" MaxHeight="320">
+                            <toolkit:DataGrid.Columns>
+                                <toolkit:DataGridTextColumn Header="Customer" Binding="{Binding CustomerName}" Width="140" />
+                                <toolkit:DataGridTextColumn Header="Dir" Binding="{Binding Direction}" Width="85" />
+                                <toolkit:DataGridTextColumn Header="Dur" Binding="{Binding Duration}" Width="65" />
+                                <toolkit:DataGridTextColumn Header="Summary" Binding="{Binding Summary}" Width="*" />
+                            </toolkit:DataGrid.Columns>
+                        </toolkit:DataGrid>
                     </StackPanel>
                 </Border>
             </controls:ResponsiveColumnsPanel>
 
-            <TextBlock Text="{Binding StatusMessage}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource JacxiGoldActiveBrush}" />
+            <TextBlock Text="{Binding StatusMessage}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource JacxiGoldActiveBrush}" AutomationProperties.LiveSetting="Polite" />
         </StackPanel>
     </ScrollViewer>
 </UserControl>
+

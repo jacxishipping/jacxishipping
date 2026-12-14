@@ -1,15 +1,27 @@
+using System.Globalization;
+using System.Security.Cryptography;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using JacxiShipping.WindowsApp.Models;
 
 namespace JacxiShipping.WindowsApp.Services;
 
-public class AdminStoreService : IAdminStoreService
+public class AdminStoreService : IAdminStoreService, IDisposable
 {
+    private const int CurrentSchemaVersion = 1;
+    private const string ProtectedStatePrefix = "JX1:";
     private readonly object _lock = new();
     private readonly string _storagePath;
+    private readonly StateFileLock _stateFileLock;
     private AdminDatabaseState _state = new();
 
     public CloudSessionConfig Session => _state.Session;
+    public string? LastPersistenceError { get; private set; }
+    public int PendingCloudOperationCount { get { lock (_lock) return _state.CloudOutbox.Count; } }
+    public int RejectedCloudOperationCount { get { lock (_lock) return _state.RejectedCloudOutbox.Count; } }
+
+    /// <summary>Raised after a local mutation queues a web-equivalent cloud write.</summary>
+    public event Action<CloudOperation>? CloudMutationRequested;
 
     public AdminStoreService(string? customStoragePath = null)
     {
@@ -25,9 +37,13 @@ public class AdminStoreService : IAdminStoreService
             _storagePath = Path.Combine(dir, "admin-state.json");
         }
 
+        // One process at a time may own the encrypted state and its outbox.
+        _stateFileLock = StateFileLock.Acquire(_storagePath);
+
         if (!TryLoadState())
         {
             SeedDemoData();
+            SaveStateInternal();
         }
     }
 
@@ -222,6 +238,7 @@ public class AdminStoreService : IAdminStoreService
             };
 
             UpdateMilestoneProgress(s);
+            EnqueueCloudOperationInternal("PATCH", $"/api/shipments/{s.Id}", new { status = s.SimpleStatus.ToString() }, $"Shipment {s.TrackingNumber} status -> {s.SimpleStatus}", s.Id);
             SaveStateInternal();
         }
     }
@@ -247,6 +264,7 @@ public class AdminStoreService : IAdminStoreService
             };
 
             UpdateMilestoneProgress(s);
+            EnqueueCloudOperationInternal("PATCH", $"/api/shipments/{s.Id}", new { status = s.SimpleStatus.ToString() }, $"Shipment {s.TrackingNumber} status -> {s.SimpleStatus}", s.Id);
             SaveStateInternal();
         }
     }
@@ -258,6 +276,10 @@ public class AdminStoreService : IAdminStoreService
             var s = _state.Shipments.FirstOrDefault(x => x.Id == shipmentId || x.TrackingNumber == shipmentId);
             var c = _state.Containers.FirstOrDefault(x => x.Id == containerId || x.ContainerNumber == containerId);
             if (s == null || c == null) return;
+
+            var alreadyAssigned = string.Equals(s.ContainerId, c.Id, StringComparison.OrdinalIgnoreCase);
+            if (alreadyAssigned) return;
+            if (c.MaxCapacity > 0 && c.CurrentCount >= c.MaxCapacity) return;
 
             if (!string.IsNullOrWhiteSpace(s.ContainerId))
             {
@@ -271,6 +293,7 @@ public class AdminStoreService : IAdminStoreService
             s.VoyageNumber = c.VoyageNumber;
             s.DestinationPort = c.DestinationPort;
             c.CurrentCount++;
+            EnqueueCloudOperationInternal("PATCH", $"/api/shipments/{s.Id}", new { containerId = c.Id }, $"Assign {s.TrackingNumber} to {c.ContainerNumber}", s.Id);
             SaveStateInternal();
         }
     }
@@ -283,6 +306,7 @@ public class AdminStoreService : IAdminStoreService
             if (s == null) return;
             s.ReleaseToken = $"REL-{Random.Shared.Next(100000, 999999)}";
             AddNotificationInternal("Release Token Issued", $"{s.TrackingNumber}: {s.ReleaseToken}", "INFO");
+            EnqueueCloudOperationInternal("POST", $"/api/shipments/{s.Id}/release-token", null, $"Release token for {s.TrackingNumber}", s.Id);
             SaveStateInternal();
         }
     }
@@ -317,6 +341,7 @@ public class AdminStoreService : IAdminStoreService
                 ContainerLifecycleStatus.CLOSED => 100,
                 _ => c.Progress
             };
+            EnqueueCloudOperationInternal("PATCH", $"/api/containers/{c.Id}", new { status = c.Status.ToString(), progress = c.Progress }, $"Container {c.ContainerNumber} -> {c.Status}", c.Id);
             SaveStateInternal();
         }
     }
@@ -328,6 +353,19 @@ public class AdminStoreService : IAdminStoreService
             if (string.IsNullOrWhiteSpace(dispatch.ReferenceNumber))
                 dispatch.ReferenceNumber = $"DSP-{DateTime.UtcNow:yyMM}-{Random.Shared.Next(100, 999)}";
             _state.Dispatches.Insert(0, dispatch);
+            if (!string.IsNullOrWhiteSpace(dispatch.CompanyId))
+            {
+                EnqueueCloudOperationInternal("POST", "/api/dispatches", new
+                {
+                    companyId = dispatch.CompanyId,
+                    origin = dispatch.Origin,
+                    destination = dispatch.Destination,
+                    dispatchDate = dispatch.DispatchDate,
+                    estimatedArrival = dispatch.EstimatedArrival,
+                    cost = dispatch.Cost > 0 ? dispatch.Cost : (decimal?)null,
+                    notes = dispatch.Notes
+                }, $"Create dispatch {dispatch.ReferenceNumber}", dispatch.Id);
+            }
             SaveStateInternal();
         }
     }
@@ -339,6 +377,7 @@ public class AdminStoreService : IAdminStoreService
             var d = _state.Dispatches.FirstOrDefault(x => x.Id == dispatchId || x.ReferenceNumber == dispatchId);
             if (d == null) return;
             d.Status = newStatus;
+            EnqueueCloudOperationInternal("PATCH", $"/api/dispatches/{d.Id}", new { status = d.Status.ToString() }, $"Dispatch {d.ReferenceNumber} -> {d.Status}", d.Id);
             SaveStateInternal();
         }
     }
@@ -350,6 +389,16 @@ public class AdminStoreService : IAdminStoreService
             if (string.IsNullOrWhiteSpace(transit.ReferenceNumber))
                 transit.ReferenceNumber = $"TRN-{DateTime.UtcNow:yyMM}-{Random.Shared.Next(100, 999)}";
             _state.Transits.Insert(0, transit);
+            EnqueueCloudOperationInternal("POST", "/api/transits", new
+            {
+                companyId = string.IsNullOrWhiteSpace(transit.CompanyId) ? null : transit.CompanyId,
+                origin = transit.Origin,
+                destination = transit.Destination,
+                dispatchDate = transit.DispatchDate,
+                estimatedDelivery = transit.EstimatedDelivery,
+                cost = transit.Cost > 0 ? transit.Cost : (decimal?)null,
+                notes = transit.Notes
+            }, $"Create transit {transit.ReferenceNumber}", transit.Id);
             SaveStateInternal();
         }
     }
@@ -365,6 +414,26 @@ public class AdminStoreService : IAdminStoreService
             {
                 t.ActualDelivery = DateTime.UtcNow.ToString("yyyy-MM-dd");
                 if (!string.IsNullOrWhiteSpace(receiverName)) t.DeliveryReceiverName = receiverName;
+                if (string.IsNullOrWhiteSpace(t.ProofUrl))
+                {
+                    t.ProofUrl = $"{_state.Session.ServerUrl.TrimEnd('/')}/tracking?container={Uri.EscapeDataString(t.ReferenceNumber)}";
+                }
+                if (_state.Shipments.Any(shp => shp.TransitId == t.Id))
+                {
+                    EnqueueCloudOperationInternal("POST", $"/api/transits/{t.Id}/confirm-delivery", new
+                    {
+                        deliveredDate = t.ActualDelivery,
+                        receiverName = string.IsNullOrWhiteSpace(t.DeliveryReceiverName) ? "Admin Desk" : t.DeliveryReceiverName,
+                        proofUrl = t.ProofUrl,
+                        proofName = "Delivery confirmation",
+                        proofType = "LINK",
+                        notes = t.Notes
+                    }, $"Confirm delivery {t.ReferenceNumber}", t.Id);
+                }
+            }
+            else
+            {
+                EnqueueCloudOperationInternal("PATCH", $"/api/transits/{t.Id}", new { status = t.Status.ToString() }, $"Transit {t.ReferenceNumber} -> {t.Status}", t.Id);
             }
             SaveStateInternal();
         }
@@ -398,6 +467,7 @@ public class AdminStoreService : IAdminStoreService
                 });
             }
             AddNotificationInternal("Gate Pass Requested", $"{s.Vehicle.FullDescription} ({s.ReleaseToken})", "WARNING");
+            EnqueueCloudOperationInternal("POST", $"/api/shipments/{s.Id}/company-getpass", null, $"Request company gate pass for {s.TrackingNumber}", s.Id);
             SaveStateInternal();
         }
     }
@@ -411,7 +481,14 @@ public class AdminStoreService : IAdminStoreService
 
             gp.Status = "COMPLETED";
             gp.CompletedAt = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm");
-            gp.DurationMinutes = Random.Shared.Next(18, 95);
+            gp.DurationMinutes = DateTime.TryParseExact(
+                gp.RequestedAt,
+                "yyyy-MM-dd HH:mm",
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.None,
+                out var requestedAt)
+                ? Math.Max(0, (int)Math.Round((DateTime.UtcNow - requestedAt).TotalMinutes))
+                : 0;
 
             var shp = _state.Shipments.FirstOrDefault(s => s.Id == gp.ShipmentId);
             if (shp != null)
@@ -420,6 +497,7 @@ public class AdminStoreService : IAdminStoreService
                 shp.SimpleStatus = ShipmentSimpleStatus.RELEASED;
                 shp.Status = ShipmentStatus.CustomsCleared;
             }
+            EnqueueCloudOperationInternal("PATCH", $"/api/shipments/{gp.ShipmentId}/company-getpass", null, $"Complete company gate pass for {gp.TrackingNumber}", gp.ShipmentId);
             SaveStateInternal();
         }
     }
@@ -492,6 +570,24 @@ public class AdminStoreService : IAdminStoreService
         lock (_lock)
         {
             RecordInvoicePaymentInternal(invoiceId, amount, method);
+            var paidInvoice = _state.Invoices.FirstOrDefault(i => i.Id == invoiceId || i.InvoiceNumber == invoiceId);
+            if (paidInvoice != null && !string.IsNullOrWhiteSpace(paidInvoice.ShipmentId))
+            {
+                var category = paidInvoice.LineItems.Any(l => string.Equals(l.Type, "PURCHASE_PRICE", StringComparison.OrdinalIgnoreCase))
+                    ? "PURCHASE_PRICE"
+                    : "EXPENSES";
+                EnqueueCloudOperationInternal("POST", "/api/ledger/payment", new
+                {
+                    userId = paidInvoice.UserId,
+                    shipmentIds = new[] { paidInvoice.ShipmentId },
+                    amount,
+                    paymentCategory = category,
+                    paymentMethod = NormalizePaymentMethod(method),
+                    invoiceId = paidInvoice.Id,
+                    notes = $"Desktop payment for {paidInvoice.InvoiceNumber}",
+                    idempotencyKey = $"win-{Guid.NewGuid():N}"
+                }, $"Record payment {paidInvoice.InvoiceNumber}", paidInvoice.Id);
+            }
             SaveStateInternal();
         }
     }
@@ -499,11 +595,9 @@ public class AdminStoreService : IAdminStoreService
     private void RecordInvoicePaymentInternal(string invoiceId, decimal amount, string method)
     {
         var inv = _state.Invoices.FirstOrDefault(i => i.Id == invoiceId || i.InvoiceNumber == invoiceId);
-        if (inv == null || amount <= 0) return;
+        if (inv == null || amount <= 0 || inv.AmountRemaining <= 0) return;
 
         var applied = Math.Min(amount, inv.AmountRemaining);
-        if (applied <= 0) applied = amount;
-
         inv.AmountPaid += applied;
         inv.PaymentMethod = method;
         if (inv.AmountRemaining <= 0.01m)
@@ -538,6 +632,7 @@ public class AdminStoreService : IAdminStoreService
             var inv = _state.Invoices.FirstOrDefault(i => i.Id == invoiceId || i.InvoiceNumber == invoiceId);
             if (inv == null) return;
             inv.Status = UserInvoiceStatus.OVERDUE;
+            EnqueueCloudOperationInternal("PATCH", $"/api/invoices/{inv.Id}", new { status = "OVERDUE" }, $"Mark {inv.InvoiceNumber} overdue", inv.Id);
             SaveStateInternal();
         }
     }
@@ -547,6 +642,19 @@ public class AdminStoreService : IAdminStoreService
         lock (_lock)
         {
             AddLedgerEntryInternal(userId, description, type, amount, infoType);
+            var ledgerUser = _state.Users.FirstOrDefault(u => u.Id == userId) ?? _state.Users.FirstOrDefault();
+            if (ledgerUser != null && amount > 0)
+            {
+                EnqueueCloudOperationInternal("POST", "/api/ledger", new
+                {
+                    userId = ledgerUser.Id,
+                    description,
+                    type = type.ToString(),
+                    transactionInfoType = NormalizeLedgerInfoType(infoType),
+                    amount,
+                    notes = string.Empty
+                }, $"Ledger {type} ${amount:N2} for {ledgerUser.Name}", ledgerUser.Id);
+            }
             SaveStateInternal();
         }
     }
@@ -581,6 +689,19 @@ public class AdminStoreService : IAdminStoreService
             _state.OfficeExpenses.Insert(0, expense);
             var budget = _state.ExpenseBudgets.FirstOrDefault(b => b.Category == expense.Category);
             if (budget != null) budget.SpentAmount += expense.Amount;
+            EnqueueCloudOperationInternal("POST", "/api/finance/office-expenses", new
+            {
+                title = expense.Title,
+                category = expense.Category.ToString(),
+                amount = expense.Amount,
+                currency = expense.Currency,
+                expenseDate = expense.ExpenseDate,
+                paymentMethod = expense.PaymentMethod,
+                vendor = expense.Vendor,
+                referenceNumber = expense.ReferenceNumber,
+                notes = expense.Notes,
+                status = expense.Status
+            }, $"Office expense {expense.Title}", expense.Id);
             SaveStateInternal();
         }
     }
@@ -599,8 +720,18 @@ public class AdminStoreService : IAdminStoreService
         lock (_lock)
         {
             int count = 0;
+            var today = DateTime.Today;
             foreach (var rec in _state.RecurringExpenses.Where(r => r.IsActive))
             {
+                var hasDueDate = DateTime.TryParseExact(
+                    rec.NextDueDate,
+                    "yyyy-MM-dd",
+                    CultureInfo.InvariantCulture,
+                    DateTimeStyles.None,
+                    out var dueDate);
+                if (!hasDueDate) dueDate = today;
+                if (dueDate.Date > today) continue;
+
                 var exp = new OfficeExpenseRecord
                 {
                     Title = $"{rec.Title} ({rec.Frequency})",
@@ -613,6 +744,12 @@ public class AdminStoreService : IAdminStoreService
                 _state.OfficeExpenses.Insert(0, exp);
                 var budget = _state.ExpenseBudgets.FirstOrDefault(b => b.Category == exp.Category);
                 if (budget != null) budget.SpentAmount += exp.Amount;
+
+                do
+                {
+                    dueDate = AdvanceRecurringDueDate(dueDate, rec.Frequency);
+                } while (dueDate.Date <= today);
+                rec.NextDueDate = dueDate.ToString("yyyy-MM-dd");
                 count++;
             }
             if (count > 0)
@@ -733,11 +870,11 @@ public class AdminStoreService : IAdminStoreService
             var diag = new TrackingDiagnosticRecord
             {
                 ContainerNumber = containerNumber,
-                CarrierApi = "MarineTraffic AIS + Carrier EDI",
-                SyncStatus = "OK (200)",
-                LatencyMs = Random.Shared.Next(120, 340),
-                VesselPosition = $"{32 + Random.Shared.NextDouble() * 8:F4}° N, {10 + Random.Shared.NextDouble() * 18:F4}° E",
-                LastLocation = c?.CurrentLocation ?? "Mid-Atlantic Corridor"
+                CarrierApi = "Local simulation (no AIS provider configured)",
+                SyncStatus = "SIMULATED (local)",
+                LatencyMs = 0,
+                VesselPosition = "Position unavailable in local simulation",
+                LastLocation = c?.CurrentLocation ?? "Unknown"
             };
             _state.TrackingDiagnostics.Insert(0, diag);
             SaveStateInternal();
@@ -760,6 +897,13 @@ public class AdminStoreService : IAdminStoreService
         {
             _state.CommunicationDispatches.Insert(0, dispatch);
             AddNotificationInternal($"{dispatch.Channel} Sent", $"To {dispatch.Recipient}: {dispatch.Subject}", "SUCCESS");
+            EnqueueCloudOperationInternal("POST", "/api/communications/dispatch", new
+            {
+                channel = dispatch.Channel.ToLowerInvariant(),
+                to = dispatch.Recipient,
+                subject = dispatch.Subject,
+                message = dispatch.Body
+            }, $"Send {dispatch.Channel} to {dispatch.Recipient}", dispatch.Id);
             SaveStateInternal();
         }
     }
@@ -810,6 +954,7 @@ public class AdminStoreService : IAdminStoreService
             var u = _state.Users.FirstOrDefault(x => x.Id == userId);
             if (u == null) return;
             u.Role = newRole;
+            EnqueueCloudOperationInternal("PATCH", $"/api/users/{u.Id}", new { role = u.Role }, $"User {u.Email} role -> {u.Role}", u.Id);
             SaveStateInternal();
         }
     }
@@ -821,6 +966,7 @@ public class AdminStoreService : IAdminStoreService
             var u = _state.Users.FirstOrDefault(x => x.Id == userId);
             if (u == null) return;
             u.CollectionStatus = status;
+            EnqueueCloudOperationInternal("PATCH", $"/api/users/{u.Id}", new { collectionStatus = status.ToString() }, $"User {u.Email} collections -> {status}", u.Id);
             SaveStateInternal();
         }
     }
@@ -834,6 +980,7 @@ public class AdminStoreService : IAdminStoreService
             if (u != null)
             {
                 u.LoginCode = code;
+                EnqueueCloudOperationInternal("POST", "/api/users/login-code", new { userId = u.Id, customCode = code }, $"Rotate login code for {u.Email}", u.Id);
                 SaveStateInternal();
             }
             return code;
@@ -918,39 +1065,688 @@ public class AdminStoreService : IAdminStoreService
 
     public int MergeCloudPayload(CloudSyncPayload payload)
     {
-        if (!payload.Success) return 0;
         var merged = 0;
         lock (_lock)
         {
             foreach (var s in payload.Shipments)
             {
                 var idx = _state.Shipments.FindIndex(x => x.Id == s.Id || (!string.IsNullOrWhiteSpace(s.Vehicle.Vin) && x.Vehicle.Vin == s.Vehicle.Vin));
-                if (idx >= 0) _state.Shipments[idx] = s;
+                if (idx >= 0) MergeShipment(_state.Shipments[idx], s);
                 else _state.Shipments.Insert(0, s);
                 merged++;
             }
             foreach (var c in payload.Containers)
             {
-                var idx = _state.Containers.FindIndex(x => x.Id == c.Id || x.ContainerNumber == c.ContainerNumber);
-                if (idx >= 0) _state.Containers[idx] = c;
+                var idx = _state.Containers.FindIndex(x => x.Id == c.Id || (!string.IsNullOrWhiteSpace(c.ContainerNumber) && x.ContainerNumber == c.ContainerNumber));
+                if (idx >= 0) MergeContainer(_state.Containers[idx], c);
                 else _state.Containers.Insert(0, c);
                 merged++;
             }
             foreach (var inv in payload.Invoices)
             {
-                var idx = _state.Invoices.FindIndex(x => x.Id == inv.Id || x.InvoiceNumber == inv.InvoiceNumber);
-                if (idx >= 0) _state.Invoices[idx] = inv;
+                var idx = _state.Invoices.FindIndex(x => x.Id == inv.Id || (!string.IsNullOrWhiteSpace(inv.InvoiceNumber) && x.InvoiceNumber == inv.InvoiceNumber));
+                if (idx >= 0) MergeInvoice(_state.Invoices[idx], inv);
                 else _state.Invoices.Insert(0, inv);
                 merged++;
             }
-            _state.Session.LastSyncAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+
+            if (payload.Success || merged > 0)
+            {
+                _state.Session.LastSyncAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+            }
             if (merged > 0)
             {
-                AddNotificationInternal("Cloud Sync Complete", $"Merged {merged} live records from {_state.Session.ServerUrl}.", "SUCCESS");
+                AddNotificationInternal(
+                    "Cloud Sync Complete",
+                    $"Merged {merged} live records from {_state.Session.ServerUrl}.",
+                    payload.Success ? "SUCCESS" : "WARNING");
             }
             SaveStateInternal();
         }
         return merged;
+    }
+
+    public int ApplyCloudPayload(CloudSyncPayload payload)
+    {
+        if (payload == null) return 0;
+        var applied = 0;
+        lock (_lock)
+        {
+            var pendingKeys = _state.CloudOutbox
+                .Select(o => o.EntityKey)
+                .Where(k => !string.IsNullOrWhiteSpace(k))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            applied += ApplyShipments(payload, pendingKeys);
+            applied += ApplyContainers(payload, pendingKeys);
+            applied += ApplyInvoices(payload, pendingKeys);
+            applied += ApplyUsers(payload, pendingKeys);
+            applied += ApplyDispatches(payload, pendingKeys);
+            applied += ApplyTransits(payload, pendingKeys);
+            applied += ApplyGatePasses(payload, pendingKeys);
+
+            _state.Session.LastSyncAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm");
+            AddNotificationInternal(
+                "Cloud Sync Complete",
+                $"Applied {applied} authoritative records from {_state.Session.ServerUrl}.",
+                payload.Success ? "SUCCESS" : "WARNING");
+            SaveStateInternal();
+        }
+        return applied;
+    }
+
+    private int ApplyShipments(CloudSyncPayload payload, HashSet<string> pending)
+    {
+        if (payload.Shipments.Count == 0 && !payload.ShipmentsComplete) return 0;
+        var applied = 0;
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var incoming in payload.Shipments)
+        {
+            var idx = _state.Shipments.FindIndex(x =>
+                SameKey(x.Id, incoming.Id) ||
+                (!string.IsNullOrWhiteSpace(incoming.Vehicle.Vin) && SameKey(x.Vehicle.Vin, incoming.Vehicle.Vin)) ||
+                (!IsFallbackTrackingNumber(incoming) && SameKey(x.TrackingNumber, incoming.TrackingNumber)));
+            if (idx >= 0)
+            {
+                MergeShipment(_state.Shipments[idx], incoming);
+                seen.Add(_state.Shipments[idx].Id);
+            }
+            else
+            {
+                _state.Shipments.Insert(0, incoming);
+                seen.Add(incoming.Id);
+            }
+            applied++;
+        }
+        if (payload.ShipmentsComplete)
+            applied += PruneDemoRecords(_state.Shipments, "shipments", x => x.Id, x => new[] { x.TrackingNumber, x.Vehicle.Vin }, seen, pending);
+        return applied;
+    }
+
+    private int ApplyContainers(CloudSyncPayload payload, HashSet<string> pending)
+    {
+        if (payload.Containers.Count == 0 && !payload.ContainersComplete) return 0;
+        var applied = 0;
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var incoming in payload.Containers)
+        {
+            var idx = _state.Containers.FindIndex(x =>
+                SameKey(x.Id, incoming.Id) ||
+                (!string.IsNullOrWhiteSpace(incoming.ContainerNumber) && SameKey(x.ContainerNumber, incoming.ContainerNumber)));
+            if (idx >= 0)
+            {
+                MergeContainer(_state.Containers[idx], incoming);
+                seen.Add(_state.Containers[idx].Id);
+            }
+            else
+            {
+                _state.Containers.Insert(0, incoming);
+                seen.Add(incoming.Id);
+            }
+            applied++;
+        }
+        if (payload.ContainersComplete)
+            applied += PruneDemoRecords(_state.Containers, "containers", x => x.Id, x => new[] { x.ContainerNumber, x.TrackingNumber }, seen, pending);
+        return applied;
+    }
+
+    private int ApplyInvoices(CloudSyncPayload payload, HashSet<string> pending)
+    {
+        if (payload.Invoices.Count == 0 && !payload.InvoicesComplete) return 0;
+        var applied = 0;
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var incoming in payload.Invoices)
+        {
+            var idx = _state.Invoices.FindIndex(x =>
+                SameKey(x.Id, incoming.Id) ||
+                (!string.IsNullOrWhiteSpace(incoming.InvoiceNumber) && SameKey(x.InvoiceNumber, incoming.InvoiceNumber)));
+            if (idx >= 0)
+            {
+                MergeInvoice(_state.Invoices[idx], incoming);
+                seen.Add(_state.Invoices[idx].Id);
+            }
+            else
+            {
+                _state.Invoices.Insert(0, incoming);
+                seen.Add(incoming.Id);
+            }
+            applied++;
+        }
+        if (payload.InvoicesComplete)
+            applied += PruneDemoRecords(_state.Invoices, "invoices", x => x.Id, x => new[] { x.InvoiceNumber }, seen, pending);
+        return applied;
+    }
+
+    private int ApplyUsers(CloudSyncPayload payload, HashSet<string> pending)
+    {
+        if (payload.Users.Count == 0 && !payload.UsersComplete) return 0;
+        var applied = 0;
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var incoming in payload.Users)
+        {
+            var idx = _state.Users.FindIndex(x =>
+                SameKey(x.Id, incoming.Id) ||
+                (!string.IsNullOrWhiteSpace(incoming.Email) && SameKey(x.Email, incoming.Email)));
+            if (idx >= 0)
+            {
+                MergeUser(_state.Users[idx], incoming);
+                seen.Add(_state.Users[idx].Id);
+            }
+            else
+            {
+                _state.Users.Insert(0, incoming);
+                seen.Add(incoming.Id);
+            }
+            applied++;
+        }
+        if (payload.UsersComplete)
+            applied += PruneDemoRecords(_state.Users, "users", x => x.Id, x => new[] { x.Email }, seen, pending);
+        return applied;
+    }
+
+    private int ApplyDispatches(CloudSyncPayload payload, HashSet<string> pending)
+    {
+        if (payload.Dispatches.Count == 0 && !payload.DispatchesComplete) return 0;
+        var applied = 0;
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var incoming in payload.Dispatches)
+        {
+            var idx = _state.Dispatches.FindIndex(x =>
+                SameKey(x.Id, incoming.Id) ||
+                (!string.IsNullOrWhiteSpace(incoming.ReferenceNumber) && SameKey(x.ReferenceNumber, incoming.ReferenceNumber)));
+            if (idx >= 0)
+            {
+                MergeDispatch(_state.Dispatches[idx], incoming);
+                seen.Add(_state.Dispatches[idx].Id);
+            }
+            else
+            {
+                _state.Dispatches.Insert(0, incoming);
+                seen.Add(incoming.Id);
+            }
+            applied++;
+        }
+        if (payload.DispatchesComplete)
+            applied += PruneDemoRecords(_state.Dispatches, "dispatches", x => x.Id, x => new[] { x.ReferenceNumber }, seen, pending);
+        return applied;
+    }
+
+    private int ApplyTransits(CloudSyncPayload payload, HashSet<string> pending)
+    {
+        if (payload.Transits.Count == 0 && !payload.TransitsComplete) return 0;
+        var applied = 0;
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var incoming in payload.Transits)
+        {
+            var idx = _state.Transits.FindIndex(x =>
+                SameKey(x.Id, incoming.Id) ||
+                (!string.IsNullOrWhiteSpace(incoming.ReferenceNumber) && SameKey(x.ReferenceNumber, incoming.ReferenceNumber)));
+            if (idx >= 0)
+            {
+                MergeTransit(_state.Transits[idx], incoming);
+                seen.Add(_state.Transits[idx].Id);
+            }
+            else
+            {
+                _state.Transits.Insert(0, incoming);
+                seen.Add(incoming.Id);
+            }
+            applied++;
+        }
+        if (payload.TransitsComplete)
+            applied += PruneDemoRecords(_state.Transits, "transits", x => x.Id, x => new[] { x.ReferenceNumber }, seen, pending);
+        return applied;
+    }
+
+    private int ApplyGatePasses(CloudSyncPayload payload, HashSet<string> pending)
+    {
+        if (payload.GatePasses.Count == 0 && !payload.GatePassesComplete) return 0;
+        var applied = 0;
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var incoming in payload.GatePasses)
+        {
+            var idx = _state.GatePassRequests.FindIndex(x =>
+                SameKey(x.Id, incoming.Id) ||
+                (!string.IsNullOrWhiteSpace(incoming.ShipmentId) && SameKey(x.ShipmentId, incoming.ShipmentId)));
+            if (idx >= 0)
+            {
+                MergeGatePass(_state.GatePassRequests[idx], incoming);
+                seen.Add(_state.GatePassRequests[idx].Id);
+            }
+            else
+            {
+                _state.GatePassRequests.Insert(0, incoming);
+                seen.Add(incoming.Id);
+            }
+            applied++;
+        }
+        if (payload.GatePassesComplete)
+            applied += PruneDemoRecords(_state.GatePassRequests, "gatePasses", x => x.Id, x => new[] { x.ShipmentId }, seen, pending);
+        return applied;
+    }
+
+    private int PruneDemoRecords<T>(
+        List<T> local,
+        string collection,
+        Func<T, string> id,
+        Func<T, string[]> naturalKeys,
+        HashSet<string> seenCloudIds,
+        HashSet<string> pendingKeys)
+    {
+        if (!_state.DemoRecordIds.TryGetValue(collection, out var demoIds) || demoIds.Count == 0)
+            return 0;
+
+        var removed = 0;
+        for (var i = local.Count - 1; i >= 0; i--)
+        {
+            var item = local[i];
+            var itemId = id(item) ?? string.Empty;
+            if (!demoIds.Contains(itemId, StringComparer.OrdinalIgnoreCase)) continue;
+            if (seenCloudIds.Contains(itemId)) continue;
+            if (pendingKeys.Contains(itemId)) continue;
+            if (naturalKeys(item).Any(k => !string.IsNullOrWhiteSpace(k) && pendingKeys.Contains(k))) continue;
+            if (collection == "users" && SameKey(itemId, _state.Session.CurrentAdmin.Id)) continue;
+            local.RemoveAt(i);
+            removed++;
+        }
+        return removed;
+    }
+
+    private static bool SameKey(string? a, string? b) =>
+        !string.IsNullOrWhiteSpace(a) && !string.IsNullOrWhiteSpace(b) &&
+        string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
+
+    private static void MergeUser(AdminUser local, AdminUser incoming)
+    {
+        if (!string.IsNullOrWhiteSpace(incoming.Name)) local.Name = incoming.Name;
+        if (!string.IsNullOrWhiteSpace(incoming.Email)) local.Email = incoming.Email;
+        if (!string.IsNullOrWhiteSpace(incoming.Role)) local.Role = incoming.Role;
+        if (!string.IsNullOrWhiteSpace(incoming.Phone)) local.Phone = incoming.Phone;
+        if (!string.IsNullOrWhiteSpace(incoming.Address)) local.Address = incoming.Address;
+        if (!string.IsNullOrWhiteSpace(incoming.City)) local.City = incoming.City;
+        if (!string.IsNullOrWhiteSpace(incoming.Country)) local.Country = incoming.Country;
+        if (!string.IsNullOrWhiteSpace(incoming.LoginCode)) local.LoginCode = incoming.LoginCode;
+        local.CollectionStatus = incoming.CollectionStatus;
+        if (!string.IsNullOrWhiteSpace(incoming.PromiseToPayDate)) local.PromiseToPayDate = incoming.PromiseToPayDate;
+        if (!string.IsNullOrWhiteSpace(incoming.CollectionNotes)) local.CollectionNotes = incoming.CollectionNotes;
+        if (incoming.Balance > 0) local.Balance = incoming.Balance;
+        if (incoming.ShipmentCount > 0) local.ShipmentCount = incoming.ShipmentCount;
+    }
+
+    private static void MergeDispatch(DispatchRecord local, DispatchRecord incoming)
+    {
+        local.Status = incoming.Status;
+        if (!string.IsNullOrWhiteSpace(incoming.ReferenceNumber)) local.ReferenceNumber = incoming.ReferenceNumber;
+        if (!string.IsNullOrWhiteSpace(incoming.CompanyId)) local.CompanyId = incoming.CompanyId;
+        if (!string.IsNullOrWhiteSpace(incoming.CompanyName)) local.CompanyName = incoming.CompanyName;
+        if (!string.IsNullOrWhiteSpace(incoming.Origin)) local.Origin = incoming.Origin;
+        if (!string.IsNullOrWhiteSpace(incoming.Destination)) local.Destination = incoming.Destination;
+        if (!string.IsNullOrWhiteSpace(incoming.DispatchDate)) local.DispatchDate = incoming.DispatchDate;
+        if (!string.IsNullOrWhiteSpace(incoming.EstimatedArrival)) local.EstimatedArrival = incoming.EstimatedArrival;
+        if (!string.IsNullOrWhiteSpace(incoming.Notes)) local.Notes = incoming.Notes;
+        if (incoming.Cost > 0) local.Cost = incoming.Cost;
+        if (incoming.VehicleCount > 0) local.VehicleCount = incoming.VehicleCount;
+    }
+
+    private static void MergeTransit(TransitRecord local, TransitRecord incoming)
+    {
+        local.Status = incoming.Status;
+        if (!string.IsNullOrWhiteSpace(incoming.ReferenceNumber)) local.ReferenceNumber = incoming.ReferenceNumber;
+        if (!string.IsNullOrWhiteSpace(incoming.CompanyId)) local.CompanyId = incoming.CompanyId;
+        if (!string.IsNullOrWhiteSpace(incoming.CompanyName)) local.CompanyName = incoming.CompanyName;
+        if (!string.IsNullOrWhiteSpace(incoming.Origin)) local.Origin = incoming.Origin;
+        if (!string.IsNullOrWhiteSpace(incoming.Destination)) local.Destination = incoming.Destination;
+        if (!string.IsNullOrWhiteSpace(incoming.BorderCrossing)) local.BorderCrossing = incoming.BorderCrossing;
+        if (!string.IsNullOrWhiteSpace(incoming.DispatchDate)) local.DispatchDate = incoming.DispatchDate;
+        if (!string.IsNullOrWhiteSpace(incoming.EstimatedDelivery)) local.EstimatedDelivery = incoming.EstimatedDelivery;
+        if (!string.IsNullOrWhiteSpace(incoming.ActualDelivery)) local.ActualDelivery = incoming.ActualDelivery;
+        if (!string.IsNullOrWhiteSpace(incoming.DeliveryReceiverName)) local.DeliveryReceiverName = incoming.DeliveryReceiverName;
+        if (!string.IsNullOrWhiteSpace(incoming.ProofUrl)) local.ProofUrl = incoming.ProofUrl;
+        if (!string.IsNullOrWhiteSpace(incoming.Notes)) local.Notes = incoming.Notes;
+        if (incoming.Cost > 0) local.Cost = incoming.Cost;
+        if (incoming.VehicleCount > 0) local.VehicleCount = incoming.VehicleCount;
+    }
+
+    private static void MergeGatePass(GatePassRequest local, GatePassRequest incoming)
+    {
+        if (!string.IsNullOrWhiteSpace(incoming.ShipmentId)) local.ShipmentId = incoming.ShipmentId;
+        if (!string.IsNullOrWhiteSpace(incoming.TrackingNumber)) local.TrackingNumber = incoming.TrackingNumber;
+        if (!string.IsNullOrWhiteSpace(incoming.VehicleLabel)) local.VehicleLabel = incoming.VehicleLabel;
+        if (!string.IsNullOrWhiteSpace(incoming.Vin)) local.Vin = incoming.Vin;
+        if (!string.IsNullOrWhiteSpace(incoming.CustomerName)) local.CustomerName = incoming.CustomerName;
+        if (!string.IsNullOrWhiteSpace(incoming.ContainerNumber)) local.ContainerNumber = incoming.ContainerNumber;
+        if (!string.IsNullOrWhiteSpace(incoming.ReleaseToken)) local.ReleaseToken = incoming.ReleaseToken;
+        if (!string.IsNullOrWhiteSpace(incoming.RequestedAt)) local.RequestedAt = incoming.RequestedAt;
+        if (!string.IsNullOrWhiteSpace(incoming.CompletedAt)) local.CompletedAt = incoming.CompletedAt;
+        if (incoming.DurationMinutes > 0) local.DurationMinutes = incoming.DurationMinutes;
+        if (!string.IsNullOrWhiteSpace(incoming.Status)) local.Status = incoming.Status;
+    }
+
+    private static bool IsFallbackTrackingNumber(Shipment shipment) =>
+        string.IsNullOrWhiteSpace(shipment.TrackingNumber) ||
+        shipment.TrackingNumber.StartsWith("JX-", StringComparison.OrdinalIgnoreCase) ||
+        (!string.IsNullOrWhiteSpace(shipment.Vehicle.Vin) &&
+         string.Equals(shipment.TrackingNumber, shipment.Vehicle.Vin, StringComparison.OrdinalIgnoreCase));
+
+    private static void MergeShipment(Shipment local, Shipment incoming)
+    {
+        // Cloud status fields are authoritative.
+        local.SimpleStatus = incoming.SimpleStatus;
+        local.Status = incoming.Status;
+        local.ServiceType = incoming.ServiceType;
+        local.PaymentStatus = incoming.PaymentStatus;
+        local.CompanyGatePassRequested = incoming.CompanyGatePassRequested;
+
+        // Text fields are only overwritten when the cloud actually supplied them.
+        if (!IsFallbackTrackingNumber(incoming)) local.TrackingNumber = incoming.TrackingNumber;
+        if (!string.IsNullOrWhiteSpace(incoming.ContainerId)) local.ContainerId = incoming.ContainerId;
+        if (!string.IsNullOrWhiteSpace(incoming.ContainerNumber)) local.ContainerNumber = incoming.ContainerNumber;
+        if (!string.IsNullOrWhiteSpace(incoming.CustomerName)) local.CustomerName = incoming.CustomerName;
+        if (!string.IsNullOrWhiteSpace(incoming.CustomerEmail)) local.CustomerEmail = incoming.CustomerEmail;
+        if (!string.IsNullOrWhiteSpace(incoming.CustomerPhone)) local.CustomerPhone = incoming.CustomerPhone;
+        if (!string.IsNullOrWhiteSpace(incoming.UserId)) local.UserId = incoming.UserId;
+        if (!string.IsNullOrWhiteSpace(incoming.VesselName)) local.VesselName = incoming.VesselName;
+        if (!string.IsNullOrWhiteSpace(incoming.VoyageNumber)) local.VoyageNumber = incoming.VoyageNumber;
+        if (!string.IsNullOrWhiteSpace(incoming.OriginPort)) local.OriginPort = incoming.OriginPort;
+        if (!string.IsNullOrWhiteSpace(incoming.DestinationPort)) local.DestinationPort = incoming.DestinationPort;
+        if (!string.IsNullOrWhiteSpace(incoming.BookingDate)) local.BookingDate = incoming.BookingDate;
+        if (!string.IsNullOrWhiteSpace(incoming.EstimatedDelivery)) local.EstimatedDelivery = incoming.EstimatedDelivery;
+        if (!string.IsNullOrWhiteSpace(incoming.ReleaseToken)) local.ReleaseToken = incoming.ReleaseToken;
+        if (!string.IsNullOrWhiteSpace(incoming.CompanyGatePassRequestedAt)) local.CompanyGatePassRequestedAt = incoming.CompanyGatePassRequestedAt;
+        if (!string.IsNullOrWhiteSpace(incoming.CompanyGatePassCompletedAt)) local.CompanyGatePassCompletedAt = incoming.CompanyGatePassCompletedAt;
+        if (!string.IsNullOrWhiteSpace(incoming.Notes)) local.Notes = incoming.Notes;
+
+        // Financial values coming back as zero/null keep the local figure.
+        if (incoming.OceanFreightCost > 0) local.OceanFreightCost = incoming.OceanFreightCost;
+        if (incoming.InlandTowingCost > 0) local.InlandTowingCost = incoming.InlandTowingCost;
+        if (incoming.DocumentationFee > 0) local.DocumentationFee = incoming.DocumentationFee;
+        if (incoming.CompanyShippingFare > 0) local.CompanyShippingFare = incoming.CompanyShippingFare;
+        if (incoming.PurchasePrice.HasValue) local.PurchasePrice = incoming.PurchasePrice;
+        if (incoming.DamageCost > 0) local.DamageCost = incoming.DamageCost;
+        if (incoming.DamageCredit > 0) local.DamageCredit = incoming.DamageCredit;
+
+        if (!string.IsNullOrWhiteSpace(incoming.Vehicle.Vin)) local.Vehicle.Vin = incoming.Vehicle.Vin;
+        if (incoming.Vehicle.Year > 0) local.Vehicle.Year = incoming.Vehicle.Year;
+        if (!string.IsNullOrWhiteSpace(incoming.Vehicle.Make)) local.Vehicle.Make = incoming.Vehicle.Make;
+        if (!string.IsNullOrWhiteSpace(incoming.Vehicle.Model)) local.Vehicle.Model = incoming.Vehicle.Model;
+        if (!string.IsNullOrWhiteSpace(incoming.Vehicle.LotNumber)) local.Vehicle.LotNumber = incoming.Vehicle.LotNumber;
+        if (!string.IsNullOrWhiteSpace(incoming.Vehicle.AuctionYard)) local.Vehicle.AuctionYard = incoming.Vehicle.AuctionYard;
+        if (!string.IsNullOrWhiteSpace(incoming.Vehicle.TitleStatus)) local.Vehicle.TitleStatus = incoming.Vehicle.TitleStatus;
+
+        if (incoming.Milestones.Count > 0) local.Milestones = incoming.Milestones;
+    }
+
+    private static void MergeContainer(ContainerRecord local, ContainerRecord incoming)
+    {
+        local.Status = incoming.Status;
+        if (!string.IsNullOrWhiteSpace(incoming.ContainerNumber)) local.ContainerNumber = incoming.ContainerNumber;
+        if (!string.IsNullOrWhiteSpace(incoming.TrackingNumber)) local.TrackingNumber = incoming.TrackingNumber;
+        if (!string.IsNullOrWhiteSpace(incoming.CompanyId)) local.CompanyId = incoming.CompanyId;
+        if (!string.IsNullOrWhiteSpace(incoming.VesselName)) local.VesselName = incoming.VesselName;
+        if (!string.IsNullOrWhiteSpace(incoming.VoyageNumber)) local.VoyageNumber = incoming.VoyageNumber;
+        if (!string.IsNullOrWhiteSpace(incoming.ShippingLine)) local.ShippingLine = incoming.ShippingLine;
+        if (!string.IsNullOrWhiteSpace(incoming.BookingNumber)) local.BookingNumber = incoming.BookingNumber;
+        if (!string.IsNullOrWhiteSpace(incoming.LoadingPort)) local.LoadingPort = incoming.LoadingPort;
+        if (!string.IsNullOrWhiteSpace(incoming.DestinationPort)) local.DestinationPort = incoming.DestinationPort;
+        if (!string.IsNullOrWhiteSpace(incoming.CurrentLocation)) local.CurrentLocation = incoming.CurrentLocation;
+        if (!string.IsNullOrWhiteSpace(incoming.LoadingDate)) local.LoadingDate = incoming.LoadingDate;
+        if (!string.IsNullOrWhiteSpace(incoming.DepartureDate)) local.DepartureDate = incoming.DepartureDate;
+        if (!string.IsNullOrWhiteSpace(incoming.EstimatedArrival)) local.EstimatedArrival = incoming.EstimatedArrival;
+        if (!string.IsNullOrWhiteSpace(incoming.Notes)) local.Notes = incoming.Notes;
+        if (incoming.Progress > 0) local.Progress = incoming.Progress;
+        if (incoming.MaxCapacity > 0) local.MaxCapacity = incoming.MaxCapacity;
+        if (incoming.CurrentCount > 0) local.CurrentCount = incoming.CurrentCount;
+        if (incoming.ExpensesTotal > 0) local.ExpensesTotal = incoming.ExpensesTotal;
+    }
+
+    private static void MergeInvoice(UserInvoiceRecord local, UserInvoiceRecord incoming)
+    {
+        local.Status = incoming.Status;
+        if (!string.IsNullOrWhiteSpace(incoming.InvoiceNumber)) local.InvoiceNumber = incoming.InvoiceNumber;
+        if (!string.IsNullOrWhiteSpace(incoming.UserId)) local.UserId = incoming.UserId;
+        if (!string.IsNullOrWhiteSpace(incoming.CustomerName)) local.CustomerName = incoming.CustomerName;
+        if (!string.IsNullOrWhiteSpace(incoming.CustomerEmail)) local.CustomerEmail = incoming.CustomerEmail;
+        if (!string.IsNullOrWhiteSpace(incoming.ShipmentId)) local.ShipmentId = incoming.ShipmentId;
+        if (!string.IsNullOrWhiteSpace(incoming.ContainerNumber)) local.ContainerNumber = incoming.ContainerNumber;
+        if (!string.IsNullOrWhiteSpace(incoming.IssueDate)) local.IssueDate = incoming.IssueDate;
+        if (!string.IsNullOrWhiteSpace(incoming.DueDate)) local.DueDate = incoming.DueDate;
+        if (!string.IsNullOrWhiteSpace(incoming.PaidDate)) local.PaidDate = incoming.PaidDate;
+        if (!string.IsNullOrWhiteSpace(incoming.PaymentMethod)) local.PaymentMethod = incoming.PaymentMethod;
+        if (!string.IsNullOrWhiteSpace(incoming.Notes)) local.Notes = incoming.Notes;
+        if (!string.IsNullOrWhiteSpace(incoming.Currency)) local.Currency = incoming.Currency;
+        if (incoming.Subtotal > 0) local.Subtotal = incoming.Subtotal;
+        if (incoming.Tax > 0) local.Tax = incoming.Tax;
+        if (incoming.Discount > 0) local.Discount = incoming.Discount;
+        if (incoming.AmountPaid > 0) local.AmountPaid = incoming.AmountPaid;
+        if (incoming.LineItems.Count > 0) local.LineItems = incoming.LineItems;
+    }
+
+    public IReadOnlyList<CloudOperation> GetPendingCloudOperations()
+    {
+        lock (_lock)
+            return _state.CloudOutbox
+                .OrderBy(o => o.CreatedAt, StringComparer.Ordinal)
+                .Select(CloneCloudOperation)
+                .ToList();
+    }
+
+    public void CompleteCloudOperation(string operationId)
+    {
+        lock (_lock)
+        {
+            var op = _state.CloudOutbox.FirstOrDefault(o => o.Id == operationId);
+            if (op == null) return;
+            _state.CloudOutbox.Remove(op);
+            SaveStateInternal();
+        }
+    }
+
+    public void FailCloudOperation(string operationId, bool drop, string message, int statusCode = 0)
+    {
+        lock (_lock)
+        {
+            var op = _state.CloudOutbox.FirstOrDefault(o => o.Id == operationId);
+            if (op == null) return;
+            op.Attempts++;
+            op.LastError = message;
+            op.LastStatusCode = statusCode;
+            if (drop)
+            {
+                // Permanent 4xx answers are retained for review instead of vanishing
+                // with only a transient status string to show for it.
+                _state.CloudOutbox.Remove(op);
+                op.RejectedAt = DateTime.UtcNow.ToString("o");
+                _state.RejectedCloudOutbox.Add(op);
+            }
+            SaveStateInternal();
+        }
+    }
+
+    public IReadOnlyList<CloudOperation> GetRejectedCloudOperations()
+    {
+        lock (_lock)
+            return _state.RejectedCloudOutbox
+                .OrderByDescending(o => o.RejectedAt, StringComparer.Ordinal)
+                .Select(CloneCloudOperation)
+                .ToList();
+    }
+
+    public void RetryRejectedCloudOperation(string operationId)
+    {
+        lock (_lock)
+        {
+            var op = _state.RejectedCloudOutbox.FirstOrDefault(o => o.Id == operationId);
+            if (op == null) return;
+            _state.RejectedCloudOutbox.Remove(op);
+            op.RejectedAt = null;
+            op.Attempts = 0;
+            _state.CloudOutbox.Add(op);
+            RaiseCloudMutationRequested(op);
+            SaveStateInternal();
+        }
+    }
+
+    public int RetryAllRejectedCloudOperations()
+    {
+        lock (_lock)
+        {
+            if (_state.RejectedCloudOutbox.Count == 0) return 0;
+            var retried = _state.RejectedCloudOutbox.ToList();
+            foreach (var op in retried)
+            {
+                op.RejectedAt = null;
+                op.Attempts = 0;
+                _state.CloudOutbox.Add(op);
+                RaiseCloudMutationRequested(op);
+            }
+            _state.RejectedCloudOutbox.Clear();
+            SaveStateInternal();
+            return retried.Count;
+        }
+    }
+
+    public void DismissRejectedCloudOperation(string operationId)
+    {
+        lock (_lock)
+        {
+            var op = _state.RejectedCloudOutbox.FirstOrDefault(o => o.Id == operationId);
+            if (op == null) return;
+            _state.RejectedCloudOutbox.Remove(op);
+            SaveStateInternal();
+        }
+    }
+
+    public string ExportRejectedCloudOperationsJson()
+    {
+        lock (_lock)
+            return JsonSerializer.Serialize(_state.RejectedCloudOutbox, new JsonSerializerOptions { WriteIndented = true });
+    }
+
+    public void ClearCloudSession()
+    {
+        lock (_lock)
+        {
+            _state.Session.BearerToken = null;
+            _state.Session.IsCloudConnected = false;
+            _state.Session.LastSyncAt = "Local Mode (Instant)";
+            SaveStateInternal();
+        }
+    }
+
+    private CloudOperation? EnqueueCloudOperationInternal(string method, string path, object? body, string description, string entityKey)
+    {
+        // Pure local/demo mode should not accumulate writes that can never be synced.
+        if (string.IsNullOrWhiteSpace(_state.Session.BearerToken)) return null;
+
+        var bodyJson = body == null ? "{}" : JsonSerializer.Serialize(body);
+        if (method == "PATCH")
+        {
+            var existing = _state.CloudOutbox.FirstOrDefault(o => o.Method == method && o.Path == path);
+            if (existing != null)
+            {
+                var overwritten = DescribeOverwrittenFields(existing.BodyJson, bodyJson);
+                if (overwritten.Count > 0)
+                {
+                    existing.FirstBodyJson ??= existing.BodyJson;
+                    existing.ConflictDetected = true;
+                    existing.ConflictDetail =
+                        $"Coalesced local edits overwrote {string.Join(", ", overwritten)}. First queued body: {existing.FirstBodyJson}";
+                }
+                existing.CoalescedEdits++;
+                existing.BodyJson = bodyJson;
+                existing.Description = description;
+                existing.EntityKey = entityKey;
+                existing.CreatedAt = DateTime.UtcNow.ToString("o");
+                existing.Attempts = 0;
+                existing.LastError = null;
+                RaiseCloudMutationRequested(existing);
+                return existing;
+            }
+        }
+
+        var op = new CloudOperation
+        {
+            Method = method,
+            Path = path,
+            BodyJson = bodyJson,
+            Description = description,
+            EntityKey = entityKey
+        };
+        _state.CloudOutbox.Add(op);
+        RaiseCloudMutationRequested(op);
+        return op;
+    }
+
+    private static List<string> DescribeOverwrittenFields(string? oldJson, string? newJson)
+    {
+        var fields = new List<string>();
+        try
+        {
+            using var oldDoc = JsonDocument.Parse(string.IsNullOrWhiteSpace(oldJson) ? "{}" : oldJson);
+            using var newDoc = JsonDocument.Parse(string.IsNullOrWhiteSpace(newJson) ? "{}" : newJson);
+            if (oldDoc.RootElement.ValueKind != JsonValueKind.Object || newDoc.RootElement.ValueKind != JsonValueKind.Object)
+                return fields;
+
+            foreach (var property in newDoc.RootElement.EnumerateObject())
+            {
+                if (oldDoc.RootElement.TryGetProperty(property.Name, out var oldValue) &&
+                    oldValue.GetRawText() != property.Value.GetRawText())
+                {
+                    fields.Add(property.Name);
+                }
+            }
+        }
+        catch (JsonException)
+        {
+            // Malformed bodies are still sent as-is; conflict metadata is best-effort.
+        }
+        return fields;
+    }
+
+    private void RaiseCloudMutationRequested(CloudOperation op)
+    {
+        var snapshot = CloneCloudOperation(op);
+        ThreadPool.QueueUserWorkItem(_ => CloudMutationRequested?.Invoke(snapshot));
+    }
+
+    private static CloudOperation CloneCloudOperation(CloudOperation op) => new()
+    {
+        Id = op.Id,
+        Method = op.Method,
+        Path = op.Path,
+        BodyJson = op.BodyJson,
+        Description = op.Description,
+        EntityKey = op.EntityKey,
+        CreatedAt = op.CreatedAt,
+        Attempts = op.Attempts,
+        LastError = op.LastError,
+        LastStatusCode = op.LastStatusCode,
+        RejectedAt = op.RejectedAt,
+        ConflictDetected = op.ConflictDetected,
+        ConflictDetail = op.ConflictDetail,
+        FirstBodyJson = op.FirstBodyJson,
+        CoalescedEdits = op.CoalescedEdits
+    };
+
+    private static string NormalizePaymentMethod(string method)
+    {
+        var normalized = (method ?? string.Empty).Trim().ToUpperInvariant().Replace(' ', '_');
+        var allowed = new[] { "CASH", "CHECK", "CREDIT_CARD", "DEBIT_CARD", "BANK_TRANSFER", "WIRE", "WIRE_TRANSFER", "PAYPAL", "STRIPE" };
+        if (allowed.Contains(normalized)) return normalized;
+        if (normalized.Contains("WIRE")) return "WIRE_TRANSFER";
+        if (normalized.Contains("BANK") || normalized.Contains("ACH")) return "BANK_TRANSFER";
+        if (normalized.Contains("CARD")) return "CREDIT_CARD";
+        if (normalized.Contains("PAYPAL")) return "PAYPAL";
+        if (normalized.Contains("STRIPE")) return "STRIPE";
+        return "CASH";
+    }
+
+    private static string NormalizeLedgerInfoType(string infoType)
+    {
+        var normalized = (infoType ?? string.Empty).Trim().ToUpperInvariant();
+        return normalized is "CAR_PAYMENT" or "SHIPPING_PAYMENT" or "STORAGE_PAYMENT"
+            ? normalized
+            : "SHIPPING_PAYMENT";
     }
 
     public string ExportSnapshotJson()
@@ -975,16 +1771,34 @@ public class AdminStoreService : IAdminStoreService
         lock (_lock) SaveStateInternal();
     }
 
+    public void Dispose()
+    {
+        _stateFileLock.Dispose();
+    }
+
     private void SaveStateInternal()
     {
         try
         {
             var dir = Path.GetDirectoryName(_storagePath);
             if (!string.IsNullOrWhiteSpace(dir)) Directory.CreateDirectory(dir);
+            if (!OperatingSystem.IsWindows())
+                throw new PlatformNotSupportedException("JACXI local state encryption requires Windows DPAPI.");
             var json = JsonSerializer.Serialize(_state, new JsonSerializerOptions { WriteIndented = true });
-            File.WriteAllText(_storagePath, json);
+            var protectedBytes = ProtectedData.Protect(
+                System.Text.Encoding.UTF8.GetBytes(json),
+                optionalEntropy: null,
+                DataProtectionScope.CurrentUser);
+            var payload = ProtectedStatePrefix + Convert.ToBase64String(protectedBytes);
+            var tempPath = _storagePath + ".tmp";
+            File.WriteAllText(tempPath, payload);
+            File.Move(tempPath, _storagePath, overwrite: true);
+            LastPersistenceError = null;
         }
-        catch { }
+        catch (Exception ex)
+        {
+            LastPersistenceError = ex.Message;
+        }
     }
 
     private bool TryLoadState()
@@ -992,16 +1806,66 @@ public class AdminStoreService : IAdminStoreService
         try
         {
             if (!File.Exists(_storagePath)) return false;
-            var json = File.ReadAllText(_storagePath);
+
+            var raw = File.ReadAllText(_storagePath).Trim();
+            if (string.IsNullOrWhiteSpace(raw))
+                throw new InvalidDataException("The local state file is empty.");
+
+            var wasLegacyPlaintext = raw.StartsWith("{", StringComparison.Ordinal);
+            string json;
+            if (raw.StartsWith(ProtectedStatePrefix, StringComparison.Ordinal))
+            {
+                if (!OperatingSystem.IsWindows())
+                    throw new PlatformNotSupportedException("JACXI local state decryption requires Windows DPAPI.");
+                var protectedBytes = Convert.FromBase64String(raw[ProtectedStatePrefix.Length..]);
+                var plainBytes = ProtectedData.Unprotect(protectedBytes, optionalEntropy: null, DataProtectionScope.CurrentUser);
+                json = System.Text.Encoding.UTF8.GetString(plainBytes);
+            }
+            else if (wasLegacyPlaintext)
+            {
+                json = raw;
+            }
+            else
+            {
+                throw new InvalidDataException("Unrecognized local state file format.");
+            }
+
             var loaded = JsonSerializer.Deserialize<AdminDatabaseState>(json);
-            if (loaded == null || loaded.Shipments.Count == 0) return false;
+            if (loaded == null)
+                throw new InvalidDataException("The local state file could not be deserialized.");
+
             _state = loaded;
+            _state.CloudOutbox ??= new List<CloudOperation>();
+            _state.RejectedCloudOutbox ??= new List<CloudOperation>();
+            _state.DemoRecordIds ??= new Dictionary<string, List<string>>();
+            CaptureLegacyDemoRecordIdsIfMissing();
             if (_state.BankTransactions.Count == 0) SeedEnterpriseModules();
+            if (wasLegacyPlaintext || _state.SchemaVersion < CurrentSchemaVersion)
+            {
+                _state.SchemaVersion = CurrentSchemaVersion;
+                SaveStateInternal();
+            }
             return true;
+        }
+        catch (Exception ex)
+        {
+            LastPersistenceError = ex.Message;
+            TryBackupUnreadableState();
+            return false;
+        }
+    }
+
+    private void TryBackupUnreadableState()
+    {
+        try
+        {
+            if (!File.Exists(_storagePath)) return;
+            var backupPath = $"{_storagePath}.unreadable-{DateTime.Now:yyyyMMddHHmmss}.bak";
+            File.Copy(_storagePath, backupPath, overwrite: true);
         }
         catch
         {
-            return false;
+            // Preserve the original persistence error; backup is best-effort.
         }
     }
 
@@ -1031,6 +1895,15 @@ public class AdminStoreService : IAdminStoreService
             s.Milestones[i].IsCurrent = i == targetIndex && s.Status != ShipmentStatus.Delivered;
         }
     }
+
+    private static DateTime AdvanceRecurringDueDate(DateTime dueDate, string? frequency)
+        => (frequency ?? string.Empty).Trim().ToUpperInvariant() switch
+        {
+            "WEEKLY" => dueDate.AddDays(7),
+            "QUARTERLY" => dueDate.AddMonths(3),
+            "YEARLY" => dueDate.AddYears(1),
+            _ => dueDate.AddMonths(1)
+        };
 
     private void SeedDemoData()
     {
@@ -1285,6 +2158,44 @@ public class AdminStoreService : IAdminStoreService
         });
 
         SeedEnterpriseModules();
+        CaptureDemoRecordIds();
+    }
+
+    private static readonly Regex SeedRecordIdPattern = new(
+        @"^(shp|cnt|inv|dsp|trn|gp|usr|adm|stf|prt|exp|bdg|trf|bnk|ldg)-\d{3}$",
+        RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+    private void CaptureDemoRecordIds()
+    {
+        _state.DemoRecordIds = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["shipments"] = _state.Shipments.Select(x => x.Id).ToList(),
+            ["containers"] = _state.Containers.Select(x => x.Id).ToList(),
+            ["invoices"] = _state.Invoices.Select(x => x.Id).ToList(),
+            ["users"] = _state.Users.Select(x => x.Id).ToList(),
+            ["dispatches"] = _state.Dispatches.Select(x => x.Id).ToList(),
+            ["transits"] = _state.Transits.Select(x => x.Id).ToList(),
+            ["gatePasses"] = _state.GatePassRequests.Select(x => x.Id).ToList()
+        };
+    }
+
+    private void CaptureLegacyDemoRecordIdsIfMissing()
+    {
+        if (_state.DemoRecordIds.Count > 0) return;
+
+        List<string> Match(IEnumerable<string> ids) =>
+            ids.Where(id => !string.IsNullOrWhiteSpace(id) && SeedRecordIdPattern.IsMatch(id)).Distinct().ToList();
+
+        _state.DemoRecordIds = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["shipments"] = Match(_state.Shipments.Select(x => x.Id)),
+            ["containers"] = Match(_state.Containers.Select(x => x.Id)),
+            ["invoices"] = Match(_state.Invoices.Select(x => x.Id)),
+            ["users"] = Match(_state.Users.Select(x => x.Id)),
+            ["dispatches"] = Match(_state.Dispatches.Select(x => x.Id)),
+            ["transits"] = Match(_state.Transits.Select(x => x.Id)),
+            ["gatePasses"] = Match(_state.GatePassRequests.Select(x => x.Id))
+        };
     }
 
     private void SeedEnterpriseModules()
@@ -1361,6 +2272,7 @@ public class AdminStoreService : IAdminStoreService
 
     private class AdminDatabaseState
     {
+        public int SchemaVersion { get; set; }
         public CloudSessionConfig Session { get; set; } = new();
         public McpServerConfig McpConfig { get; set; } = new();
         public CallAgentConfigModel CallAgentConfig { get; set; } = new();
@@ -1387,5 +2299,8 @@ public class AdminStoreService : IAdminStoreService
         public List<VoiceCallLogRecord> VoiceCallLogs { get; set; } = new();
         public List<CommunicationDispatchRecord> CommunicationDispatches { get; set; } = new();
         public List<AdminNotificationItem> Notifications { get; set; } = new();
+        public List<CloudOperation> CloudOutbox { get; set; } = new();
+        public List<CloudOperation> RejectedCloudOutbox { get; set; } = new();
+        public Dictionary<string, List<string>> DemoRecordIds { get; set; } = new();
     }
 }

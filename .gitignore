@@ -57,3 +57,10 @@ next-env.d.ts
 
 # Local spike workspace
 .tmp/
+
+# Windows build/packaging output (MSIX binaries, checksums, dev certificates)
+/dist/
+
+# Code-signing material (never commit private keys)
+*.pfx
+*.p12

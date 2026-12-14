@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="NavDashboard.Text" xml:space="preserve">
+    <value>لوحة التحكم</value>
+  </data>
+  <data name="NavGroupLogistics.Text" xml:space="preserve">
+    <value>الخدمات اللوجستية</value>
+  </data>
+  <data name="NavShipments.Text" xml:space="preserve">
+    <value>الشحنات</value>
+  </data>
+  <data name="NavOperationsBoard.Text" xml:space="preserve">
+    <value>لوحة العمليات</value>
+  </data>
+  <data name="NavContainers.Text" xml:space="preserve">
+    <value>الحاويات</value>
+  </data>
+  <data name="NavDispatches.Text" xml:space="preserve">
+    <value>الإرسالات</value>
+  </data>
+  <data name="NavTransits.Text" xml:space="preserve">
+    <value>العبور</value>
+  </data>
+  <data name="NavGatePasses.Text" xml:space="preserve">
+    <value>تصاريح البوابة</value>
+  </data>
+  <data name="NavQualityPhotos.Text" xml:space="preserve">
+    <value>الجودة والصور</value>
+  </data>
+  <data name="NavLiveTracking.Text" xml:space="preserve">
+    <value>التتبع المباشر</value>
+  </data>
+  <data name="NavAisDiagnostics.Text" xml:space="preserve">
+    <value>تشخيص AIS</value>
+  </data>
+  <data name="NavGroupFinance.Text" xml:space="preserve">
+    <value>المالية</value>
+  </data>
+  <data name="NavGroupCustomers.Text" xml:space="preserve">
+    <value>العملاء</value>
+  </data>
+  <data name="NavGroupSystem.Text" xml:space="preserve">
+    <value>النظام</value>
+  </data>
+  <data name="NavSettings.Text" xml:space="preserve">
+    <value>الإعدادات والمزامنة</value>
+  </data>
+  <data name="LanguageCardTitle.Text" xml:space="preserve">
+    <value>اللغة والاتجاه</value>
+  </data>
+  <data name="LanguageCardDescription.Text" xml:space="preserve">
+    <value>اختر لغة واجهة الإدارة. تعكس اللغات التي تُكتب من اليمين إلى اليسار تخطيط الواجهة.</value>
+  </data>
+  <data name="LanguageComboBox.Header" xml:space="preserve">
+    <value>لغة العرض</value>
+  </data>
+  <data name="LanguageRestartHint.Text" xml:space="preserve">
+    <value>تُطبَّق تغييرات اللغة بعد إعادة التشغيل. يُحدَّث اتجاه التخطيط فورًا.</value>
+  </data>
+</root>

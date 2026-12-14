@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="NavDashboard.Text" xml:space="preserve">
+    <value>داشبورد</value>
+  </data>
+  <data name="NavGroupLogistics.Text" xml:space="preserve">
+    <value>لوژستیک</value>
+  </data>
+  <data name="NavShipments.Text" xml:space="preserve">
+    <value>محموله‌ها</value>
+  </data>
+  <data name="NavOperationsBoard.Text" xml:space="preserve">
+    <value>تخته عملیات</value>
+  </data>
+  <data name="NavContainers.Text" xml:space="preserve">
+    <value>کانتینرها</value>
+  </data>
+  <data name="NavDispatches.Text" xml:space="preserve">
+    <value>ارسال‌ها</value>
+  </data>
+  <data name="NavTransits.Text" xml:space="preserve">
+    <value>ترانزیت‌ها</value>
+  </data>
+  <data name="NavGatePasses.Text" xml:space="preserve">
+    <value>اجازه‌نامه‌های دروازه</value>
+  </data>
+  <data name="NavQualityPhotos.Text" xml:space="preserve">
+    <value>کیفیت و عکس‌ها</value>
+  </data>
+  <data name="NavLiveTracking.Text" xml:space="preserve">
+    <value>ردیابی زنده</value>
+  </data>
+  <data name="NavAisDiagnostics.Text" xml:space="preserve">
+    <value>تشخیص AIS</value>
+  </data>
+  <data name="NavGroupFinance.Text" xml:space="preserve">
+    <value>مالی</value>
+  </data>
+  <data name="NavGroupCustomers.Text" xml:space="preserve">
+    <value>مشتریان</value>
+  </data>
+  <data name="NavGroupSystem.Text" xml:space="preserve">
+    <value>سیستم</value>
+  </data>
+  <data name="NavSettings.Text" xml:space="preserve">
+    <value>تنظیمات و همگام‌سازی</value>
+  </data>
+  <data name="LanguageCardTitle.Text" xml:space="preserve">
+    <value>زبان و جهت</value>
+  </data>
+  <data name="LanguageCardDescription.Text" xml:space="preserve">
+    <value>زبان رابط مدیریت را انتخاب کنید. زبان‌های راست‌به‌چپ چیدمان را آینه می‌کنند.</value>
+  </data>
+  <data name="LanguageComboBox.Header" xml:space="preserve">
+    <value>زبان نمایش</value>
+  </data>
+  <data name="LanguageRestartHint.Text" xml:space="preserve">
+    <value>تغییرات زبان پس از راه‌اندازی مجدد اعمال می‌شوند. جهت چیدمان فوراً به‌روزرسانی می‌شود.</value>
+  </data>
+</root>

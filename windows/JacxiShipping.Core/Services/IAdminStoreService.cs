@@ -5,6 +5,12 @@ namespace JacxiShipping.WindowsApp.Services;
 public interface IAdminStoreService
 {
     CloudSessionConfig Session { get; }
+    string? LastPersistenceError { get; }
+    int PendingCloudOperationCount { get; }
+    int RejectedCloudOperationCount { get; }
+
+    /// <summary>Raised after a local mutation queues a web-equivalent cloud write.</summary>
+    event Action<CloudOperation>? CloudMutationRequested;
 
     IReadOnlyList<Shipment> GetShipments();
     IReadOnlyList<ContainerRecord> GetContainers();
@@ -94,6 +100,16 @@ public interface IAdminStoreService
 
     // Cloud Hydration, Persistence & Backup
     int MergeCloudPayload(CloudSyncPayload payload);
+    int ApplyCloudPayload(CloudSyncPayload payload);
+    IReadOnlyList<CloudOperation> GetPendingCloudOperations();
+    IReadOnlyList<CloudOperation> GetRejectedCloudOperations();
+    void CompleteCloudOperation(string operationId);
+    void FailCloudOperation(string operationId, bool drop, string message, int statusCode = 0);
+    void RetryRejectedCloudOperation(string operationId);
+    int RetryAllRejectedCloudOperations();
+    void DismissRejectedCloudOperation(string operationId);
+    string ExportRejectedCloudOperationsJson();
+    void ClearCloudSession();
     string ExportSnapshotJson();
     void ResetToDemoData();
     void SaveState();

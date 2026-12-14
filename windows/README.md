@@ -1,10 +1,10 @@
-# JACXI Shipping — Enterprise Admin Windows Suite (C# / WPF / .NET 10)
+# JACXI Shipping — Enterprise Admin Windows Suite (C# / WinUI 3 / .NET 10)
 
-The official **JACXI Shipping Windows Admin Desktop Application** built in **C# (.NET 10 / WPF)**, implementing **full feature parity** with the online JACXI Shipping Admin Dashboard (`src/app/dashboard/*`) and strictly following the **JACXI Design System** (`TEAM_DESIGN_SYSTEM_RULES.txt`).
+The official **JACXI Shipping Windows Admin Desktop Application** built in **C# (.NET 10 / WinUI 3)** on **Microsoft UI XAML**, implementing **full feature parity** with the online JACXI Shipping Admin Dashboard (`src/app/dashboard/*`) and strictly following the **JACXI Design System** (`TEAM_DESIGN_SYSTEM_RULES.txt`).
 
 ---
 
-## 🖥️ Complete Online Admin Parity (18 Modules)
+## 🖥️ Complete Online Admin Parity (27 Modules)
 
 ### 1. Main & Command Center
 - **Admin Dashboard**: 4 live KPI cards (Active Shipments, Active Containers, Pending Receivables, Collected Revenue), **Today's Work & Exception Queue** (overdue invoices, customs holds, pending gate passes), Container Utilization capacity bars, and Recent Shipments feed.
@@ -39,9 +39,30 @@ The official **JACXI Shipping Windows Admin Desktop Application** built in **C# 
 ## 💻 Building, Testing & Packaging
 
 ```bash
-# Run all 23 xUnit tests & compile Release build
+# Run the xUnit suite (127 tests) & compile Release build
 ./windows/build-and-test.sh
 
-# Publish Windows x64 executable & zip archive
+# Publish Windows x64 executable & zip archive (unpackaged)
 ./windows/publish.sh
 ```
+
+### MSIX / App Installer (signed distribution + in-app updates)
+
+```powershell
+# Local/dev: build, self-sign, trust the dev cert, and emit the App Installer feed
+./windows/pack-msix.ps1 -GenerateDevCertificate -TrustDevCertificate
+
+# Production: sign with the JACXI code-signing PFX
+$env:JACXI_PFX_PASSWORD = '<password>'
+./windows/pack-msix.ps1 -CertificatePath C:\secrets\jacxi-codesign.pfx -CertificatePassword $env:JACXI_PFX_PASSWORD
+```
+
+Artifacts land in `dist/release/`:
+- `JacxiShipping-Admin-<version>-x64.msix` (signed MSIX)
+- `JacxiShipping-Admin-<version>-x64.msix.sha256`
+- `JacxiShipping.appinstaller` (feed checked by **Settings → Check Updates → Install Update**)
+
+Publish all three files to the feed URL (default: the latest GitHub release assets). The app checks `JACXI_APPINSTALLER_URL` first, then `https://github.com/jacxishipping/jacxishipping/releases/latest/download/JacxiShipping.appinstaller`. App Installer handles install, update, and rollback of the MSIX.
+
+The MSIX is opt-in: normal developer builds stay unpackaged (`WindowsPackageType=None`). The package identity/version lives in `windows/JacxiShipping.WindowsApp/Package.appxmanifest`.
+

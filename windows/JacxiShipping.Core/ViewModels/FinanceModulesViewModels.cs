@@ -85,7 +85,9 @@ public class InvoicesViewModel : ViewModelBase
     private string _paymentAmount = string.Empty;
     private string _paymentMethod = "WIRE_TRANSFER";
     private string _statusFilter = "All";
+    private string _searchQuery = string.Empty;
     private string _statusMessage = string.Empty;
+    private string _paymentError = string.Empty;
 
     public ObservableCollection<UserInvoiceRecord> Invoices { get; } = new();
     public ObservableCollection<string> PaymentMethods { get; } = new() { "WIRE_TRANSFER", "BANK_TRANSFER", "CASH", "CREDIT_CARD", "ZELLE" };
@@ -95,25 +97,32 @@ public class InvoicesViewModel : ViewModelBase
         get => _selectedInvoice;
         set
         {
-            if (SetProperty(ref _selectedInvoice, value) && value != null)
+            if (SetProperty(ref _selectedInvoice, value))
             {
-                PaymentAmount = value.AmountRemaining.ToString("0.00");
+                PaymentError = string.Empty;
+                if (value != null)
+                    PaymentAmount = value.AmountRemaining.ToString("0.00");
             }
         }
     }
 
-    public string PaymentAmount { get => _paymentAmount; set => SetProperty(ref _paymentAmount, value); }
+    public string PaymentAmount { get => _paymentAmount; set { if (SetProperty(ref _paymentAmount, value)) PaymentError = string.Empty; } }
+    public string PaymentError { get => _paymentError; private set => SetProperty(ref _paymentError, value); }
     public string PaymentMethod { get => _paymentMethod; set => SetProperty(ref _paymentMethod, value); }
     public string StatusFilter { get => _statusFilter; set { if (SetProperty(ref _statusFilter, value)) Refresh(); } }
+    public string SearchQuery { get => _searchQuery; set { if (SetProperty(ref _searchQuery, value)) Refresh(); } }
     public string StatusMessage { get => _statusMessage; set => SetProperty(ref _statusMessage, value); }
 
     public RelayCommand FilterCommand { get; }
     public RelayCommand RecordPaymentCommand { get; }
     public RelayCommand MarkOverdueCommand { get; }
+    public RelayCommand RefreshCommand { get; }
 
     public InvoicesViewModel(IAdminStoreService store)
     {
         _store = store;
+
+        RefreshCommand = new RelayCommand(Refresh);
 
         FilterCommand = new RelayCommand(param =>
         {
@@ -125,14 +134,31 @@ public class InvoicesViewModel : ViewModelBase
             if (SelectedInvoice == null) return;
             if (!decimal.TryParse(PaymentAmount, out var amt) || amt <= 0)
             {
-                StatusMessage = "Enter a valid payment amount.";
+                PaymentError = "Enter a valid payment amount greater than zero.";
+                StatusMessage = PaymentError;
                 return;
             }
+            if (SelectedInvoice.AmountRemaining <= 0)
+            {
+                PaymentError = "This invoice is already fully paid.";
+                StatusMessage = $"{SelectedInvoice.InvoiceNumber} is already fully paid.";
+                return;
+            }
+            if (amt > SelectedInvoice.AmountRemaining)
+            {
+                PaymentError = $"Payment cannot exceed the remaining balance of {SelectedInvoice.AmountRemaining:C}.";
+                StatusMessage = PaymentError;
+                return;
+            }
+
+            PaymentError = string.Empty;
+
             var invId = SelectedInvoice.Id;
+            var applied = Math.Min(amt, SelectedInvoice.AmountRemaining);
             _store.RecordInvoicePayment(invId, amt, PaymentMethod);
             Refresh();
             SelectedInvoice = Invoices.FirstOrDefault(i => i.Id == invId) ?? Invoices.FirstOrDefault();
-            StatusMessage = $"Recorded ${amt:N2} payment on {SelectedInvoice?.InvoiceNumber} & updated Customer Ledger.";
+            StatusMessage = $"Recorded ${applied:N2} payment on {SelectedInvoice?.InvoiceNumber} & updated Customer Ledger.";
         });
 
         MarkOverdueCommand = new RelayCommand(() =>
@@ -151,14 +177,24 @@ public class InvoicesViewModel : ViewModelBase
 
     public void Refresh()
     {
-        var items = _store.GetInvoices().AsEnumerable();
-        if (StatusFilter != "All" && Enum.TryParse<UserInvoiceStatus>(StatusFilter, out var st))
+        RunGuarded(() =>
         {
-            items = items.Where(i => i.Status == st);
-        }
+            var items = _store.GetInvoices().AsEnumerable();
+            var q = (SearchQuery ?? string.Empty).Trim().ToLowerInvariant();
+            if (!string.IsNullOrEmpty(q))
+            {
+                items = items.Where(i =>
+                    i.InvoiceNumber.ToLowerInvariant().Contains(q) ||
+                    i.CustomerName.ToLowerInvariant().Contains(q));
+            }
+            if (StatusFilter != "All" && Enum.TryParse<UserInvoiceStatus>(StatusFilter, out var st))
+            {
+                items = items.Where(i => i.Status == st);
+            }
 
-        Invoices.Clear();
-        foreach (var inv in items) Invoices.Add(inv);
+            Invoices.Clear();
+            foreach (var inv in items) Invoices.Add(inv);
+        }, "Could not load invoices");
     }
 }
 

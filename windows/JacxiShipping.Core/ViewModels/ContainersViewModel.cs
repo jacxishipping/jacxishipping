@@ -64,12 +64,14 @@ public class ContainersViewModel : ViewModelBase
     public RelayCommand CreateContainerCommand { get; }
     public RelayCommand AdvanceLifecycleCommand { get; }
     public RelayCommand AssignShipmentCommand { get; }
+    public RelayCommand RefreshCommand { get; }
 
     public ContainersViewModel(IAdminStoreService store)
     {
         _store = store;
 
         ToggleCreateCommand = new RelayCommand(() => IsCreateOpen = !IsCreateOpen);
+        RefreshCommand = new RelayCommand(Refresh);
 
         CreateContainerCommand = new RelayCommand(() =>
         {
@@ -138,16 +140,19 @@ public class ContainersViewModel : ViewModelBase
 
     public void Refresh()
     {
-        var q = (SearchQuery ?? string.Empty).Trim().ToLowerInvariant();
-        var items = _store.GetContainers().Where(c =>
-            string.IsNullOrEmpty(q) ||
-            c.ContainerNumber.ToLowerInvariant().Contains(q) ||
-            c.VesselName.ToLowerInvariant().Contains(q) ||
-            c.DestinationPort.ToLowerInvariant().Contains(q));
+        RunGuarded(() =>
+        {
+            var q = (SearchQuery ?? string.Empty).Trim().ToLowerInvariant();
+            var items = _store.GetContainers().Where(c =>
+                string.IsNullOrEmpty(q) ||
+                c.ContainerNumber.ToLowerInvariant().Contains(q) ||
+                c.VesselName.ToLowerInvariant().Contains(q) ||
+                c.DestinationPort.ToLowerInvariant().Contains(q));
 
-        FilteredContainers.Clear();
-        foreach (var c in items) FilteredContainers.Add(c);
-        LoadSelectedContainerShipments();
+            FilteredContainers.Clear();
+            foreach (var c in items) FilteredContainers.Add(c);
+            LoadSelectedContainerShipments();
+        }, "Could not load containers");
     }
 
     private void LoadSelectedContainerShipments()

@@ -43,11 +43,49 @@ public static class RbacService
         }
     };
 
+    private static readonly Dictionary<string, string> TabPermissions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Dashboard"] = "dashboard:view",
+        ["Shipments"] = "shipments:view",
+        ["OperationsBoard"] = "shipments:view",
+        ["Containers"] = "containers:view",
+        ["Dispatches"] = "dispatches:manage",
+        ["Transits"] = "transits:manage",
+        ["GatePasses"] = "dispatches:manage",
+        ["Inspections"] = "documents:manage",
+        ["Tracking"] = "tracking:view",
+        ["TrackingDiagnostics"] = "tracking:view",
+        ["Finance"] = "finance:view",
+        ["Banking"] = "finance:manage",
+        ["Invoices"] = "invoices:view",
+        ["OfficeExpenses"] = "finance:manage",
+        ["CompanyLedgers"] = "finance:manage",
+        ["PriceComparison"] = "finance:view",
+        ["Customers"] = "customers:view",
+        ["PartnerPortals"] = "customers:manage",
+        ["Calculator"] = "shipments:view",
+        ["Documents"] = "documents:view",
+        ["Communications"] = "customers:manage",
+        ["AiCopilot"] = "ai:view",
+        ["McpServer"] = "ai:view",
+        ["CallAgent"] = "ai:view",
+        ["Profile"] = "dashboard:view",
+        ["Analytics"] = "analytics:view",
+        ["Settings"] = "users:manage"
+    };
+
     public static bool HasPermission(string? role, string permission)
     {
         var key = (role ?? "user").Trim().ToLowerInvariant();
         if (!RolePermissions.TryGetValue(key, out var perms))
             perms = RolePermissions["user"];
         return perms.Contains(permission);
+    }
+
+    public static bool CanAccessTab(string? role, string tab)
+    {
+        if (string.IsNullOrWhiteSpace(tab)) return false;
+        if (!TabPermissions.TryGetValue(tab.Trim(), out var permission)) return false;
+        return HasPermission(role, permission);
     }
 }

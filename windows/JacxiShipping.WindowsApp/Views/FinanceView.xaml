@@ -1,19 +1,17 @@
 <UserControl x:Class="JacxiShipping.WindowsApp.Views.FinanceView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:controls="clr-namespace:JacxiShipping.WindowsApp.Controls"
-             mc:Ignorable="d" d:DesignHeight="800" d:DesignWidth="1120">
+             xmlns:toolkit="using:CommunityToolkit.WinUI.UI.Controls" 
+             xmlns:controls="using:JacxiShipping.WindowsApp.Controls">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="32,24,32,32">
             <Grid Margin="0,0,0,20">
                 <StackPanel>
-                    <TextBlock Text="Finance &amp; Customer Ledgers" FontSize="24" FontWeight="Bold" />
+                    <TextBlock Text="Finance &amp; Customer Ledgers" FontSize="24" FontWeight="Bold" AutomationProperties.HeadingLevel="Level1" />
                     <TextBlock Text="Monitor receivables, customer running balances, and post debit/credit ledger entries." FontSize="13" Foreground="{StaticResource JacxiTextSecondaryBrush}" Margin="0,4,0,0" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding StatusMessage}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource JacxiSuccessBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <TextBlock Text="{Binding StatusMessage}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource JacxiSuccessBrush}" VerticalAlignment="Center" Margin="0,0,12,0" AutomationProperties.LiveSetting="Polite" />
                     <Button Content="Export Excel Ledger (.xlsx)" Style="{StaticResource JacxiOutlineButton}" Command="{Binding ExportLedgerExcelCommand}" />
                 </StackPanel>
             </Grid>
@@ -32,17 +30,17 @@
                     <Border Style="{StaticResource JacxiCardBorder}" Margin="0,0,0,18">
                         <StackPanel>
                             <TextBlock Text="CUSTOMER BALANCES (SELECT TO POST ENTRY)" FontSize="10" FontWeight="Bold" Foreground="{StaticResource JacxiTextSecondaryBrush}" Margin="0,0,0,10" />
-                            <DataGrid ItemsSource="{Binding CustomerBalances}" SelectedItem="{Binding SelectedCustomer, Mode=TwoWay}"
+                            <toolkit:DataGrid ItemsSource="{Binding CustomerBalances}" SelectedItem="{Binding SelectedCustomer, Mode=TwoWay}"
                                       AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" Height="220"
                                       GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource JacxiBorderBrush}"
                                       Background="{StaticResource JacxiPanelBrush}" BorderThickness="0"
-                                      ColumnHeaderStyle="{StaticResource JacxiDataGridColumnHeader}" RowStyle="{StaticResource JacxiDataGridRow}">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="CUSTOMER" Binding="{Binding Name}" Width="*" />
-                                    <DataGridTextColumn Header="STATUS" Binding="{Binding CollectionStatus}" Width="115" />
-                                    <DataGridTextColumn Header="BALANCE DUE" Binding="{Binding BalanceFormatted}" Width="105" />
-                                </DataGrid.Columns>
-                            </DataGrid>
+                                      ColumnHeaderStyle="{StaticResource JacxiDataGridColumnHeader}" RowStyle="{StaticResource JacxiDataGridRow}" AutomationProperties.Name="Customer balances">
+                                <toolkit:DataGrid.Columns>
+                                    <toolkit:DataGridTextColumn Header="CUSTOMER" Binding="{Binding Name}" Width="*" />
+                                    <toolkit:DataGridTextColumn Header="STATUS" Binding="{Binding CollectionStatus}" Width="115" />
+                                    <toolkit:DataGridTextColumn Header="BALANCE DUE" Binding="{Binding BalanceFormatted}" Width="105" />
+                                </toolkit:DataGrid.Columns>
+                            </toolkit:DataGrid>
                         </StackPanel>
                     </Border>
 
@@ -50,16 +48,16 @@
                     <Border Style="{StaticResource JacxiCardBorder}">
                         <StackPanel>
                             <TextBlock Text="POST MANUAL LEDGER ENTRY" FontSize="10" FontWeight="Bold" Foreground="{StaticResource JacxiGoldActiveBrush}" Margin="0,0,0,10" />
-                            <TextBlock Text="{Binding SelectedCustomer.Name, StringFormat='Account: {0}'}" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,10" />
+                            <TextBlock Text="{Binding SelectedCustomer.Name, Converter={StaticResource StringFormat}, ConverterParameter='Account: {0}'}" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,10" />
 
                             <TextBlock Text="Description" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,4" />
-                            <TextBox Style="{StaticResource JacxiTextBox}" Text="{Binding EntryDescription}" Height="36" Margin="0,0,0,10" />
+                            <TextBox Style="{StaticResource JacxiTextBox}" Text="{Binding EntryDescription}" Height="36" Margin="0,0,0,10" AutomationProperties.Name="Ledger entry description" />
 
                             <Grid Margin="0,0,0,12">
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" Margin="0,0,12,0">
                                     <TextBlock Text="Amount ($)" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,4" />
-                                    <TextBox Style="{StaticResource JacxiTextBox}" Text="{Binding EntryAmount}" Height="36" />
+                                    <TextBox Style="{StaticResource JacxiTextBox}" Text="{Binding EntryAmount}" Height="36" AutomationProperties.Name="Ledger entry amount" />
                                 </StackPanel>
                                 <CheckBox Grid.Column="1" Content="Credit (Payment Received)" IsChecked="{Binding IsCredit}" VerticalAlignment="Bottom" Margin="0,0,0,8" />
                             </Grid>
@@ -73,21 +71,22 @@
                 <Border Style="{StaticResource JacxiCardBorder}" Padding="0">
                     <StackPanel>
                         <TextBlock Text="GENERAL LEDGER ENTRIES" FontSize="11" FontWeight="Bold" Foreground="{StaticResource JacxiTextSecondaryBrush}" Margin="16,16,16,10" />
-                        <DataGrid ItemsSource="{Binding LedgerEntries}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                        <toolkit:DataGrid ItemsSource="{Binding LedgerEntries}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" MaxHeight="320"
                                   GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource JacxiBorderBrush}"
                                   Background="{StaticResource JacxiPanelBrush}" BorderThickness="0"
-                                  ColumnHeaderStyle="{StaticResource JacxiDataGridColumnHeader}" RowStyle="{StaticResource JacxiDataGridRow}">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="DATE" Binding="{Binding TransactionDate}" Width="95" />
-                                <DataGridTextColumn Header="ACCOUNT" Binding="{Binding CustomerName}" Width="140" />
-                                <DataGridTextColumn Header="DESCRIPTION" Binding="{Binding Description}" Width="*" />
-                                <DataGridTextColumn Header="AMOUNT" Binding="{Binding AmountFormatted}" Width="95" />
-                                <DataGridTextColumn Header="BALANCE" Binding="{Binding BalanceFormatted}" Width="95" />
-                            </DataGrid.Columns>
-                        </DataGrid>
+                                  ColumnHeaderStyle="{StaticResource JacxiDataGridColumnHeader}" RowStyle="{StaticResource JacxiDataGridRow}" AutomationProperties.Name="General ledger entries">
+                            <toolkit:DataGrid.Columns>
+                                <toolkit:DataGridTextColumn Header="DATE" Binding="{Binding TransactionDate}" Width="95" />
+                                <toolkit:DataGridTextColumn Header="ACCOUNT" Binding="{Binding CustomerName}" Width="140" />
+                                <toolkit:DataGridTextColumn Header="DESCRIPTION" Binding="{Binding Description}" Width="*" />
+                                <toolkit:DataGridTextColumn Header="AMOUNT" Binding="{Binding AmountFormatted}" Width="95" />
+                                <toolkit:DataGridTextColumn Header="BALANCE" Binding="{Binding BalanceFormatted}" Width="95" />
+                            </toolkit:DataGrid.Columns>
+                        </toolkit:DataGrid>
                     </StackPanel>
                 </Border>
             </controls:ResponsiveColumnsPanel>
         </StackPanel>
     </ScrollViewer>
 </UserControl>
+

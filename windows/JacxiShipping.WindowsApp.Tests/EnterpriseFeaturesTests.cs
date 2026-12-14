@@ -150,7 +150,8 @@ public class EnterpriseFeaturesTests
         vm.SyncContainerCommand.Execute(null);
 
         Assert.Equal(beforeDiag + 1, vm.Diagnostics.Count);
-        Assert.Contains("OK", vm.Diagnostics.First().SyncStatus);
+        Assert.Contains("SIMULATED", vm.Diagnostics.First().SyncStatus);
+        Assert.Equal(0, vm.Diagnostics.First().LatencyMs);
     }
 
     [Fact]

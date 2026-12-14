@@ -1,14 +1,12 @@
 <UserControl x:Class="JacxiShipping.WindowsApp.Views.OfficeExpensesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             mc:Ignorable="d" d:DesignHeight="800" d:DesignWidth="1120">
+             xmlns:toolkit="using:CommunityToolkit.WinUI.UI.Controls">
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="32,24,32,32">
             <Grid Margin="0,0,0,18">
                 <StackPanel>
-                    <TextBlock Text="Office Expenses &amp; Monthly Budgets" FontSize="24" FontWeight="Bold" />
+                    <TextBlock Text="Office Expenses &amp; Monthly Budgets" FontSize="24" FontWeight="Bold" AutomationProperties.HeadingLevel="Level1" />
                     <TextBlock Text="Track terminal rent, staff payroll, utilities, and monthly operating expense caps." FontSize="13" Foreground="{StaticResource JacxiTextSecondaryBrush}" Margin="0,4,0,0" />
                 </StackPanel>
                 <Border Background="{StaticResource JacxiGoldLightBrush}" BorderBrush="{StaticResource JacxiGoldBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,8" HorizontalAlignment="Right">
@@ -27,19 +25,19 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" Margin="0,0,10,0">
                         <TextBlock Text="Expense Title" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,4" />
-                        <TextBox Style="{StaticResource JacxiTextBox}" Text="{Binding NewTitle}" Height="36" />
+                        <TextBox Style="{StaticResource JacxiTextBox}" Text="{Binding NewTitle}" Height="36" AutomationProperties.Name="Expense title" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Margin="0,0,10,0">
                         <TextBlock Text="Category" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,4" />
-                        <ComboBox Style="{StaticResource JacxiComboBox}" ItemsSource="{Binding Categories}" SelectedItem="{Binding NewCategory}" Height="36" />
+                        <ComboBox Style="{StaticResource JacxiComboBox}" ItemsSource="{Binding Categories}" SelectedItem="{Binding NewCategory}" Height="36" AutomationProperties.Name="Expense category" />
                     </StackPanel>
                     <StackPanel Grid.Column="2" Margin="0,0,10,0">
                         <TextBlock Text="Amount ($)" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,4" />
-                        <TextBox Style="{StaticResource JacxiTextBox}" Text="{Binding NewAmount}" Height="36" />
+                        <TextBox Style="{StaticResource JacxiTextBox}" Text="{Binding NewAmount}" Height="36" AutomationProperties.Name="Expense amount" />
                     </StackPanel>
                     <StackPanel Grid.Column="3" Margin="0,0,10,0">
                         <TextBlock Text="Vendor" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,4" />
-                        <TextBox Style="{StaticResource JacxiTextBox}" Text="{Binding NewVendor}" Height="36" />
+                        <TextBox Style="{StaticResource JacxiTextBox}" Text="{Binding NewVendor}" Height="36" AutomationProperties.Name="Expense vendor" />
                     </StackPanel>
                     <Button Grid.Column="4" Content="+ Add Expense" Style="{StaticResource JacxiPrimaryButton}" Command="{Binding AddExpenseCommand}" VerticalAlignment="Bottom" Height="36" />
                 </Grid>
@@ -49,18 +47,18 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="1.5*" /><ColumnDefinition Width="1*" /></Grid.ColumnDefinitions>
 
                 <Border Grid.Column="0" Style="{StaticResource JacxiCardBorder}" Margin="0,0,20,0" Padding="0">
-                    <DataGrid ItemsSource="{Binding Expenses}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
+                    <toolkit:DataGrid ItemsSource="{Binding Expenses}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" MaxHeight="320"
                               GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource JacxiBorderBrush}"
                               Background="{StaticResource JacxiPanelBrush}" BorderThickness="0"
-                              ColumnHeaderStyle="{StaticResource JacxiDataGridColumnHeader}" RowStyle="{StaticResource JacxiDataGridRow}">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="DATE" Binding="{Binding ExpenseDate}" Width="95" />
-                            <DataGridTextColumn Header="EXPENSE TITLE" Binding="{Binding Title}" Width="*" />
-                            <DataGridTextColumn Header="CATEGORY" Binding="{Binding CategoryLabel}" Width="140" />
-                            <DataGridTextColumn Header="VENDOR" Binding="{Binding Vendor}" Width="130" />
-                            <DataGridTextColumn Header="AMOUNT" Binding="{Binding AmountFormatted}" Width="95" />
-                        </DataGrid.Columns>
-                    </DataGrid>
+                              ColumnHeaderStyle="{StaticResource JacxiDataGridColumnHeader}" RowStyle="{StaticResource JacxiDataGridRow}" AutomationProperties.Name="Office expenses">
+                        <toolkit:DataGrid.Columns>
+                            <toolkit:DataGridTextColumn Header="DATE" Binding="{Binding ExpenseDate}" Width="95" />
+                            <toolkit:DataGridTextColumn Header="EXPENSE TITLE" Binding="{Binding Title}" Width="*" />
+                            <toolkit:DataGridTextColumn Header="CATEGORY" Binding="{Binding CategoryLabel}" Width="140" />
+                            <toolkit:DataGridTextColumn Header="VENDOR" Binding="{Binding Vendor}" Width="130" />
+                            <toolkit:DataGridTextColumn Header="AMOUNT" Binding="{Binding AmountFormatted}" Width="95" />
+                        </toolkit:DataGrid.Columns>
+                    </toolkit:DataGrid>
                 </Border>
 
                 <!-- Budget Caps & Recurring Schedules -->
@@ -103,7 +101,7 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <TextBlock Text="{Binding StatusMessage}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource JacxiSuccessBrush}" Margin="0,8,0,0" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding StatusMessage}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource JacxiSuccessBrush}" Margin="0,8,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -111,3 +109,4 @@
         </StackPanel>
     </ScrollViewer>
 </UserControl>
+

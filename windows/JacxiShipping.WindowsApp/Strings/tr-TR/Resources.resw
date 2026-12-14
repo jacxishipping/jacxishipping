@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="NavDashboard.Text" xml:space="preserve">
+    <value>Kontrol Paneli</value>
+  </data>
+  <data name="NavGroupLogistics.Text" xml:space="preserve">
+    <value>LOJİSTİK</value>
+  </data>
+  <data name="NavShipments.Text" xml:space="preserve">
+    <value>Gönderiler</value>
+  </data>
+  <data name="NavOperationsBoard.Text" xml:space="preserve">
+    <value>Operasyon Panosu</value>
+  </data>
+  <data name="NavContainers.Text" xml:space="preserve">
+    <value>Konteynerler</value>
+  </data>
+  <data name="NavDispatches.Text" xml:space="preserve">
+    <value>Sevkiyatlar</value>
+  </data>
+  <data name="NavTransits.Text" xml:space="preserve">
+    <value>Transitler</value>
+  </data>
+  <data name="NavGatePasses.Text" xml:space="preserve">
+    <value>Kapı Geçişleri</value>
+  </data>
+  <data name="NavQualityPhotos.Text" xml:space="preserve">
+    <value>Kalite ve Fotoğraflar</value>
+  </data>
+  <data name="NavLiveTracking.Text" xml:space="preserve">
+    <value>Canlı Takip</value>
+  </data>
+  <data name="NavAisDiagnostics.Text" xml:space="preserve">
+    <value>AIS Teşhisi</value>
+  </data>
+  <data name="NavGroupFinance.Text" xml:space="preserve">
+    <value>FİNANS</value>
+  </data>
+  <data name="NavGroupCustomers.Text" xml:space="preserve">
+    <value>MÜŞTERİLER</value>
+  </data>
+  <data name="NavGroupSystem.Text" xml:space="preserve">
+    <value>SİSTEM</value>
+  </data>
+  <data name="NavSettings.Text" xml:space="preserve">
+    <value>Ayarlar ve Eşitleme</value>
+  </data>
+  <data name="LanguageCardTitle.Text" xml:space="preserve">
+    <value>DİL VE YÖN</value>
+  </data>
+  <data name="LanguageCardDescription.Text" xml:space="preserve">
+    <value>Yönetim arayüzü için dili seçin. Sağdan sola yazılan diller yerleşimi aynalar.</value>
+  </data>
+  <data name="LanguageComboBox.Header" xml:space="preserve">
+    <value>Görüntüleme dili</value>
+  </data>
+  <data name="LanguageRestartHint.Text" xml:space="preserve">
+    <value>Dil değişiklikleri yeniden başlatmadan sonra uygulanır. Yerleşim yönü hemen güncellenir.</value>
+  </data>
+</root>

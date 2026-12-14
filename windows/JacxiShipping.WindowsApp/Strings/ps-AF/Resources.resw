@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="NavDashboard.Text" xml:space="preserve">
+    <value>ډشبورډ</value>
+  </data>
+  <data name="NavGroupLogistics.Text" xml:space="preserve">
+    <value>لوژستیک</value>
+  </data>
+  <data name="NavShipments.Text" xml:space="preserve">
+    <value>لېږدونه</value>
+  </data>
+  <data name="NavOperationsBoard.Text" xml:space="preserve">
+    <value>د عملیاتو بورډ</value>
+  </data>
+  <data name="NavContainers.Text" xml:space="preserve">
+    <value>کانټینرونه</value>
+  </data>
+  <data name="NavDispatches.Text" xml:space="preserve">
+    <value>لیږنې</value>
+  </data>
+  <data name="NavTransits.Text" xml:space="preserve">
+    <value>ترانزیتونه</value>
+  </data>
+  <data name="NavGatePasses.Text" xml:space="preserve">
+    <value>د دروازې پاسونه</value>
+  </data>
+  <data name="NavQualityPhotos.Text" xml:space="preserve">
+    <value>کیفیت او عکسونه</value>
+  </data>
+  <data name="NavLiveTracking.Text" xml:space="preserve">
+    <value>ژوندی تعقیب</value>
+  </data>
+  <data name="NavAisDiagnostics.Text" xml:space="preserve">
+    <value>د AIS تشخیص</value>
+  </data>
+  <data name="NavGroupFinance.Text" xml:space="preserve">
+    <value>مالي</value>
+  </data>
+  <data name="NavGroupCustomers.Text" xml:space="preserve">
+    <value>پیرودونکي</value>
+  </data>
+  <data name="NavGroupSystem.Text" xml:space="preserve">
+    <value>سیسټم</value>
+  </data>
+  <data name="NavSettings.Text" xml:space="preserve">
+    <value>تنظیمات او همغږي</value>
+  </data>
+  <data name="LanguageCardTitle.Text" xml:space="preserve">
+    <value>ژبه او لوری</value>
+  </data>
+  <data name="LanguageCardDescription.Text" xml:space="preserve">
+    <value>د مدیریت د انټرفیس لپاره ژبه وټاکه. ښي‌لاسه-چپ‌لاسه ژبې د پوښ ترتیب بدلوي.</value>
+  </data>
+  <data name="LanguageComboBox.Header" xml:space="preserve">
+    <value>د ښودلو ژبه</value>
+  </data>
+  <data name="LanguageRestartHint.Text" xml:space="preserve">
+    <value>د ژبې بدلونونه د بیا پیل وروسته پلي کیږي. د پوښ لوری سمدلاسه تازه کیږي.</value>
+  </data>
+</root>

@@ -50,4 +50,63 @@ public class CloudSyncPayload
     public List<Shipment> Shipments { get; set; } = new();
     public List<ContainerRecord> Containers { get; set; } = new();
     public List<UserInvoiceRecord> Invoices { get; set; } = new();
+    public List<AdminUser> Users { get; set; } = new();
+    public List<DispatchRecord> Dispatches { get; set; } = new();
+    public List<TransitRecord> Transits { get; set; } = new();
+    public List<GatePassRequest> GatePasses { get; set; } = new();
+    public bool ShipmentsComplete { get; set; }
+    public bool ContainersComplete { get; set; }
+    public bool InvoicesComplete { get; set; }
+    public bool UsersComplete { get; set; }
+    public bool DispatchesComplete { get; set; }
+    public bool TransitsComplete { get; set; }
+    public bool GatePassesComplete { get; set; }
+    public int FailedRequests { get; set; }
+    /// <summary>True when the cloud rejected the bearer token while pulling.</summary>
+    public bool Unauthorized { get; set; }
+}
+
+/// <summary>
+/// A durable, queued write that mirrors an operation the web backend supports.
+/// Operations are stored in the encrypted local state so offline edits survive restart.
+/// </summary>
+public class CloudOperation
+{
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+    public string Method { get; set; } = "POST";
+    public string Path { get; set; } = string.Empty;
+    public string BodyJson { get; set; } = "{}";
+    public string Description { get; set; } = string.Empty;
+    public string EntityKey { get; set; } = string.Empty;
+    public string CreatedAt { get; set; } = DateTime.UtcNow.ToString("o");
+    public int Attempts { get; set; }
+    public string? LastError { get; set; }
+    public int LastStatusCode { get; set; }
+    public string? RejectedAt { get; set; }
+    /// <summary>Set when a later local edit overwrote an earlier queued value (PATCH coalescing).</summary>
+    public bool ConflictDetected { get; set; }
+    public string? ConflictDetail { get; set; }
+    /// <summary>The first queued body, kept when coalescing replaces it, so nothing is silently lost.</summary>
+    public string? FirstBodyJson { get; set; }
+    public int CoalescedEdits { get; set; }
+}
+
+public class CloudOperationResult
+{
+    public bool Success { get; set; }
+    public int StatusCode { get; set; }
+    public string Message { get; set; } = string.Empty;
+    public bool Unauthorized { get; set; }
+    public bool Retryable { get; set; }
+}
+
+public class CloudSyncStatus
+{
+    public bool IsConnected { get; set; }
+    public bool IsSyncing { get; set; }
+    public int PendingOperations { get; set; }
+    public int RejectedOperations { get; set; }
+    public string LastSyncAt { get; set; } = string.Empty;
+    public string? LastError { get; set; }
+    public string Message { get; set; } = "Local mode";
 }

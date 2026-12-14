@@ -8,6 +8,7 @@ namespace JacxiShipping.WindowsApp.ViewModels;
 public class ShipmentsViewModel : ViewModelBase
 {
     private readonly IAdminStoreService? _store;
+    private readonly ISavedFilterStore? _savedFilterStore;
     private readonly IShipmentService _shipmentService;
     private readonly IDocumentService _documentService;
     private string _searchQuery = string.Empty;
@@ -28,10 +29,21 @@ public class ShipmentsViewModel : ViewModelBase
     private string _newFreightPrice = "1950";
     private bool _newIsPurchaseAndShipping;
     private string _newPurchasePrice = "0";
+    private string _sortOption = "Newest booking";
+    private SavedFilter? _selectedSavedFilter;
+    private string _newSavedFilterName = string.Empty;
+    private string _vinError = string.Empty;
+    private string _customerNameError = string.Empty;
+    private string _freightPriceError = string.Empty;
 
     public ObservableCollection<Shipment> FilteredShipments { get; } = new();
     public ObservableCollection<ContainerRecord> AvailableContainers { get; } = new();
     public ObservableCollection<AdminUser> Customers { get; } = new();
+    public ObservableCollection<SavedFilter> SavedFilters { get; } = new();
+    public ObservableCollection<string> SortOptions { get; } = new()
+    {
+        "Newest booking", "Tracking A–Z", "Customer A–Z", "Total high–low"
+    };
 
     public string SearchQuery
     {
@@ -63,15 +75,44 @@ public class ShipmentsViewModel : ViewModelBase
         set => SetProperty(ref _isCreatePanelOpen, value);
     }
 
-    public string NewVin { get => _newVin; set => SetProperty(ref _newVin, value); }
+    public string SortOption
+    {
+        get => _sortOption;
+        set { if (SetProperty(ref _sortOption, value)) ApplyFilter(); }
+    }
+
+    public SavedFilter? SelectedSavedFilter
+    {
+        get => _selectedSavedFilter;
+        set
+        {
+            if (!SetProperty(ref _selectedSavedFilter, value) || value is null) return;
+            _searchQuery = value.SearchQuery;
+            OnPropertyChanged(nameof(SearchQuery));
+            _selectedFilter = value.StatusFilter;
+            OnPropertyChanged(nameof(SelectedFilter));
+            ApplyFilter();
+        }
+    }
+
+    public string NewSavedFilterName
+    {
+        get => _newSavedFilterName;
+        set => SetProperty(ref _newSavedFilterName, value);
+    }
+
+    public string NewVin { get => _newVin; set { if (SetProperty(ref _newVin, value)) VinError = string.Empty; } }
+    public string VinError { get => _vinError; private set => SetProperty(ref _vinError, value); }
     public string NewYear { get => _newYear; set => SetProperty(ref _newYear, value); }
     public string NewMake { get => _newMake; set => SetProperty(ref _newMake, value); }
     public string NewModel { get => _newModel; set => SetProperty(ref _newModel, value); }
     public string NewLotNumber { get => _newLotNumber; set => SetProperty(ref _newLotNumber, value); }
     public string NewAuctionYard { get => _newAuctionYard; set => SetProperty(ref _newAuctionYard, value); }
-    public string NewCustomerName { get => _newCustomerName; set => SetProperty(ref _newCustomerName, value); }
+    public string NewCustomerName { get => _newCustomerName; set { if (SetProperty(ref _newCustomerName, value)) CustomerNameError = string.Empty; } }
+    public string CustomerNameError { get => _customerNameError; private set => SetProperty(ref _customerNameError, value); }
     public string NewDestinationPort { get => _newDestinationPort; set => SetProperty(ref _newDestinationPort, value); }
-    public string NewFreightPrice { get => _newFreightPrice; set => SetProperty(ref _newFreightPrice, value); }
+    public string NewFreightPrice { get => _newFreightPrice; set { if (SetProperty(ref _newFreightPrice, value)) FreightPriceError = string.Empty; } }
+    public string FreightPriceError { get => _freightPriceError; private set => SetProperty(ref _freightPriceError, value); }
     public bool NewIsPurchaseAndShipping { get => _newIsPurchaseAndShipping; set => SetProperty(ref _newIsPurchaseAndShipping, value); }
     public string NewPurchasePrice { get => _newPurchasePrice; set => SetProperty(ref _newPurchasePrice, value); }
 
@@ -92,18 +133,22 @@ public class ShipmentsViewModel : ViewModelBase
     public RelayCommand ExportExcelCommand { get; }
     public RelayCommand ToggleCreatePanelCommand { get; }
     public RelayCommand SubmitNewShipmentCommand { get; }
+    public RelayCommand RefreshCommand { get; }
+    public RelayCommand SaveFilterCommand { get; }
+    public RelayCommand DeleteFilterCommand { get; }
 
     private readonly IPlatformInteractionService _platform;
     private readonly IJacxiCloudClient? _cloud;
 
     public ShipmentsViewModel(IShipmentService shipmentService, IDocumentService documentService)
-        : this(null, shipmentService, documentService, null, null)
+        : this(null, shipmentService, documentService, null, null, null)
     {
     }
 
-    public ShipmentsViewModel(IAdminStoreService? store, IShipmentService shipmentService, IDocumentService documentService, IPlatformInteractionService? platform = null, IJacxiCloudClient? cloud = null)
+    public ShipmentsViewModel(IAdminStoreService? store, IShipmentService shipmentService, IDocumentService documentService, IPlatformInteractionService? platform = null, IJacxiCloudClient? cloud = null, ISavedFilterStore? savedFilterStore = null)
     {
         _store = store;
+        _savedFilterStore = savedFilterStore;
         _shipmentService = shipmentService;
         _documentService = documentService;
         _platform = platform ?? new HeadlessPlatformInteractionService();
@@ -114,6 +159,41 @@ public class ShipmentsViewModel : ViewModelBase
         FilterCustomsCommand = new RelayCommand(() => SelectedFilter = "CustomsHold");
         FilterDeliveredCommand = new RelayCommand(() => SelectedFilter = "Delivered");
         FilterBookedCommand = new RelayCommand(() => SelectedFilter = "Booked");
+
+        SaveFilterCommand = new RelayCommand(() =>
+        {
+            var name = NewSavedFilterName.Trim();
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                StatusMessage = "Enter a name for the saved filter first.";
+                return;
+            }
+
+            var existing = SavedFilters.FirstOrDefault(f => f.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+            if (existing is null)
+            {
+                existing = new SavedFilter { Name = name };
+                SavedFilters.Add(existing);
+            }
+
+            existing.SearchQuery = SearchQuery;
+            existing.StatusFilter = SelectedFilter;
+            PersistSavedFilters();
+            NewSavedFilterName = string.Empty;
+            StatusMessage = $"Saved filter '{name}'.";
+        });
+
+        DeleteFilterCommand = new RelayCommand(() =>
+        {
+            if (SelectedSavedFilter is null) return;
+            if (!_platform.ConfirmAction("Delete Saved Filter", $"Delete the saved filter '{SelectedSavedFilter.Name}'?", "Delete", isDestructive: true))
+                return;
+            var name = SelectedSavedFilter.Name;
+            SavedFilters.Remove(SelectedSavedFilter);
+            SelectedSavedFilter = null;
+            PersistSavedFilters();
+            StatusMessage = $"Deleted saved filter '{name}'.";
+        });
 
         SelectShipmentCommand = new RelayCommand(param =>
         {
@@ -226,13 +306,19 @@ public class ShipmentsViewModel : ViewModelBase
         });
 
         ToggleCreatePanelCommand = new RelayCommand(() => IsCreatePanelOpen = !IsCreatePanelOpen);
+        RefreshCommand = new RelayCommand(ApplyFilter);
 
         SubmitNewShipmentCommand = new RelayCommand(() =>
         {
+            if (!ValidateNewShipment())
+            {
+                StatusMessage = "Fix the highlighted shipment fields.";
+                return;
+            }
+
             int.TryParse(NewYear, out var yr);
             if (yr < 1950) yr = 2024;
             decimal.TryParse(NewFreightPrice, out var freight);
-            if (freight <= 0) freight = 1600m;
             decimal.TryParse(NewPurchasePrice, out var purch);
 
             var customer = _store?.GetUsers().FirstOrDefault(u => u.Name.Equals(NewCustomerName, StringComparison.OrdinalIgnoreCase));
@@ -274,31 +360,83 @@ public class ShipmentsViewModel : ViewModelBase
             StatusMessage = $"Created shipment {shp.TrackingNumber} ({shp.Vehicle.FullDescription}).";
         });
 
+        if (_savedFilterStore is not null)
+        {
+            foreach (var filter in _savedFilterStore.Load()) SavedFilters.Add(filter);
+        }
+
         ApplyFilter();
         SelectedShipment = FilteredShipments.FirstOrDefault();
     }
 
     public void ApplyFilter()
     {
-        ShipmentStatus? status = _selectedFilter switch
+        RunGuarded(() =>
         {
-            "InTransit" => ShipmentStatus.InTransit,
-            "CustomsHold" => ShipmentStatus.CustomsHold,
-            "Delivered" => ShipmentStatus.Delivered,
-            "Booked" => ShipmentStatus.Booked,
-            _ => null
-        };
+            ShipmentStatus? status = _selectedFilter switch
+            {
+                "InTransit" => ShipmentStatus.InTransit,
+                "CustomsHold" => ShipmentStatus.CustomsHold,
+                "Delivered" => ShipmentStatus.Delivered,
+                "Booked" => ShipmentStatus.Booked,
+                _ => null
+            };
 
-        var items = _shipmentService.SearchShipments(SearchQuery, status);
-        FilteredShipments.Clear();
-        foreach (var item in items) FilteredShipments.Add(item);
+            IEnumerable<Shipment> items = _shipmentService.SearchShipments(SearchQuery, status);
+            items = _sortOption switch
+            {
+                "Tracking A–Z" => items.OrderBy(s => s.TrackingNumber, StringComparer.OrdinalIgnoreCase),
+                "Customer A–Z" => items.OrderBy(s => s.CustomerName, StringComparer.OrdinalIgnoreCase),
+                "Total high–low" => items.OrderByDescending(s => s.TotalCost),
+                _ => items.OrderByDescending(s => s.BookingDate, StringComparer.OrdinalIgnoreCase)
+            };
 
-        if (_store != null)
+            FilteredShipments.Clear();
+            foreach (var item in items) FilteredShipments.Add(item);
+
+            if (_store != null)
+            {
+                AvailableContainers.Clear();
+                foreach (var c in _store.GetContainers()) AvailableContainers.Add(c);
+                Customers.Clear();
+                foreach (var u in _store.GetUsers().Where(x => x.Role == "user")) Customers.Add(u);
+            }
+        }, "Could not load shipments");
+    }
+
+    private bool ValidateNewShipment()
+    {
+        var vin = (NewVin ?? string.Empty).Trim();
+        VinError = vin.Length == 0
+            ? string.Empty
+            : vin.Length != 17
+                ? "VIN must be exactly 17 characters, or leave it blank to auto-generate."
+                : vin.ToUpperInvariant().IndexOfAny(new[] { 'I', 'O', 'Q' }) >= 0
+                    ? "VIN cannot contain the letters I, O or Q."
+                    : string.Empty;
+
+        CustomerNameError = string.IsNullOrWhiteSpace(NewCustomerName)
+            ? "Customer name is required."
+            : string.Empty;
+
+        FreightPriceError = !decimal.TryParse(NewFreightPrice, out var freight) || freight <= 0
+            ? "Enter a shipping price greater than zero."
+            : string.Empty;
+
+        return string.IsNullOrEmpty(VinError)
+            && string.IsNullOrEmpty(CustomerNameError)
+            && string.IsNullOrEmpty(FreightPriceError);
+    }
+
+    private void PersistSavedFilters()
+    {
+        try
         {
-            AvailableContainers.Clear();
-            foreach (var c in _store.GetContainers()) AvailableContainers.Add(c);
-            Customers.Clear();
-            foreach (var u in _store.GetUsers().Where(x => x.Role == "user")) Customers.Add(u);
+            _savedFilterStore?.Save(SavedFilters);
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = $"Could not save filters: {ex.Message}";
         }
     }
 }

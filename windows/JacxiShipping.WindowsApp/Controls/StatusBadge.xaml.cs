@@ -1,17 +1,15 @@
-using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Media;
+using Microsoft.UI;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using JacxiShipping.WindowsApp.Models;
 
 namespace JacxiShipping.WindowsApp.Controls;
 
-public partial class StatusBadge : UserControl
+public sealed partial class StatusBadge : UserControl
 {
     public static readonly DependencyProperty StatusProperty =
-        DependencyProperty.Register(
-            nameof(Status),
-            typeof(ShipmentStatus),
-            typeof(StatusBadge),
+        DependencyProperty.Register(nameof(Status), typeof(ShipmentStatus), typeof(StatusBadge),
             new PropertyMetadata(ShipmentStatus.Booked, OnStatusChanged));
 
     public ShipmentStatus Status
@@ -28,62 +26,57 @@ public partial class StatusBadge : UserControl
 
     private static void OnStatusChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
-        if (d is StatusBadge badge)
-        {
-            badge.UpdateAppearance();
-        }
+        if (d is StatusBadge badge) badge.UpdateAppearance();
     }
 
     private void UpdateAppearance()
     {
-        Brush bgBrush;
-        Brush borderBrush;
-        Brush textBrush;
+        Brush bgBrush, borderBrush, textBrush;
         string label;
 
         switch (Status)
         {
             case ShipmentStatus.Delivered:
-                bgBrush = TryFindResource("JacxiSuccessBgBrush") as Brush ?? Brushes.Honeydew;
-                borderBrush = TryFindResource("JacxiSuccessBorderBrush") as Brush ?? Brushes.LightGreen;
-                textBrush = TryFindResource("JacxiSuccessBrush") as Brush ?? Brushes.Green;
+                bgBrush = Resource("JacxiSuccessBgBrush", Colors.Honeydew);
+                borderBrush = Resource("JacxiSuccessBorderBrush", Colors.LightGreen);
+                textBrush = Resource("JacxiSuccessBrush", Colors.Green);
                 label = "Delivered";
                 break;
             case ShipmentStatus.InTransit:
-                bgBrush = TryFindResource("JacxiInfoBgBrush") as Brush ?? Brushes.AliceBlue;
-                borderBrush = TryFindResource("JacxiInfoBorderBrush") as Brush ?? Brushes.LightBlue;
-                textBrush = TryFindResource("JacxiInfoBrush") as Brush ?? Brushes.DodgerBlue;
+                bgBrush = Resource("JacxiInfoBgBrush", Colors.AliceBlue);
+                borderBrush = Resource("JacxiInfoBorderBrush", Colors.LightBlue);
+                textBrush = Resource("JacxiInfoBrush", Colors.DodgerBlue);
                 label = "In Transit";
                 break;
             case ShipmentStatus.ContainerLoaded:
-                bgBrush = TryFindResource("JacxiInfoBgBrush") as Brush ?? Brushes.AliceBlue;
-                borderBrush = TryFindResource("JacxiInfoBorderBrush") as Brush ?? Brushes.LightBlue;
-                textBrush = TryFindResource("JacxiInfoBrush") as Brush ?? Brushes.DodgerBlue;
+                bgBrush = Resource("JacxiInfoBgBrush", Colors.AliceBlue);
+                borderBrush = Resource("JacxiInfoBorderBrush", Colors.LightBlue);
+                textBrush = Resource("JacxiInfoBrush", Colors.DodgerBlue);
                 label = "Container Loaded";
                 break;
             case ShipmentStatus.VehicleReceived:
-                bgBrush = TryFindResource("JacxiGoldLightBrush") as Brush ?? Brushes.LightYellow;
-                borderBrush = TryFindResource("JacxiGoldBorderBrush") as Brush ?? Brushes.Goldenrod;
-                textBrush = TryFindResource("JacxiGoldActiveBrush") as Brush ?? Brushes.DarkGoldenrod;
+                bgBrush = Resource("JacxiGoldLightBrush", Colors.LightYellow);
+                borderBrush = Resource("JacxiGoldBorderBrush", Colors.Goldenrod);
+                textBrush = Resource("JacxiGoldActiveBrush", Colors.DarkGoldenrod);
                 label = "Vehicle Received";
                 break;
             case ShipmentStatus.CustomsHold:
-                bgBrush = TryFindResource("JacxiWarningBgBrush") as Brush ?? Brushes.LemonChiffon;
-                borderBrush = TryFindResource("JacxiWarningBorderBrush") as Brush ?? Brushes.Gold;
-                textBrush = TryFindResource("JacxiWarningBrush") as Brush ?? Brushes.Orange;
+                bgBrush = Resource("JacxiWarningBgBrush", Colors.LemonChiffon);
+                borderBrush = Resource("JacxiWarningBorderBrush", Colors.Gold);
+                textBrush = Resource("JacxiWarningBrush", Colors.Orange);
                 label = "Customs Hold";
                 break;
             case ShipmentStatus.CustomsCleared:
-                bgBrush = TryFindResource("JacxiSuccessBgBrush") as Brush ?? Brushes.Honeydew;
-                borderBrush = TryFindResource("JacxiSuccessBorderBrush") as Brush ?? Brushes.LightGreen;
-                textBrush = TryFindResource("JacxiSuccessBrush") as Brush ?? Brushes.Green;
+                bgBrush = Resource("JacxiSuccessBgBrush", Colors.Honeydew);
+                borderBrush = Resource("JacxiSuccessBorderBrush", Colors.LightGreen);
+                textBrush = Resource("JacxiSuccessBrush", Colors.Green);
                 label = "Customs Cleared";
                 break;
             case ShipmentStatus.Booked:
             default:
-                bgBrush = TryFindResource("JacxiBorderSubtleBrush") as Brush ?? Brushes.LightGray;
-                borderBrush = TryFindResource("JacxiBorderBrush") as Brush ?? Brushes.Silver;
-                textBrush = TryFindResource("JacxiTextSecondaryBrush") as Brush ?? Brushes.Gray;
+                bgBrush = Resource("JacxiBorderSubtleBrush", Colors.LightGray);
+                borderBrush = Resource("JacxiBorderBrush", Colors.Silver);
+                textBrush = Resource("JacxiTextSecondaryBrush", Colors.Gray);
                 label = "Booked";
                 break;
         }
@@ -94,4 +87,10 @@ public partial class StatusBadge : UserControl
         StatusLabel.Foreground = textBrush;
         StatusLabel.Text = label;
     }
+
+    internal static Brush Resource(string key, Windows.UI.Color fallback)
+        => Application.Current.Resources.TryGetValue(key, out var res) && res is Brush brush
+            ? brush
+            : new SolidColorBrush(fallback);
 }
+

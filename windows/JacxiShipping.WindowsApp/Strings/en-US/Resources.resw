@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="NavDashboard.Text" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="NavGroupLogistics.Text" xml:space="preserve">
+    <value>LOGISTICS</value>
+  </data>
+  <data name="NavShipments.Text" xml:space="preserve">
+    <value>Shipments</value>
+  </data>
+  <data name="NavOperationsBoard.Text" xml:space="preserve">
+    <value>Operations Board</value>
+  </data>
+  <data name="NavContainers.Text" xml:space="preserve">
+    <value>Containers</value>
+  </data>
+  <data name="NavDispatches.Text" xml:space="preserve">
+    <value>Dispatches</value>
+  </data>
+  <data name="NavTransits.Text" xml:space="preserve">
+    <value>Transits</value>
+  </data>
+  <data name="NavGatePasses.Text" xml:space="preserve">
+    <value>Gate Passes</value>
+  </data>
+  <data name="NavQualityPhotos.Text" xml:space="preserve">
+    <value>Quality &amp; Photos</value>
+  </data>
+  <data name="NavLiveTracking.Text" xml:space="preserve">
+    <value>Live Tracking</value>
+  </data>
+  <data name="NavAisDiagnostics.Text" xml:space="preserve">
+    <value>AIS Diagnostics</value>
+  </data>
+  <data name="NavGroupFinance.Text" xml:space="preserve">
+    <value>FINANCE</value>
+  </data>
+  <data name="NavGroupCustomers.Text" xml:space="preserve">
+    <value>CUSTOMERS</value>
+  </data>
+  <data name="NavGroupSystem.Text" xml:space="preserve">
+    <value>SYSTEM</value>
+  </data>
+  <data name="NavSettings.Text" xml:space="preserve">
+    <value>Settings &amp; Sync</value>
+  </data>
+  <data name="LanguageCardTitle.Text" xml:space="preserve">
+    <value>LANGUAGE &amp; DIRECTION</value>
+  </data>
+  <data name="LanguageCardDescription.Text" xml:space="preserve">
+    <value>Choose the language for the admin interface. Right-to-left languages mirror the layout.</value>
+  </data>
+  <data name="LanguageComboBox.Header" xml:space="preserve">
+    <value>Display language</value>
+  </data>
+  <data name="LanguageRestartHint.Text" xml:space="preserve">
+    <value>Language changes apply after restart. Layout direction updates immediately.</value>
+  </data>
+</root>

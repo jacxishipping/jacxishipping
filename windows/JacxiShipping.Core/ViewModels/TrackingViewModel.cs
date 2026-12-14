@@ -8,7 +8,6 @@ public class TrackingViewModel : ViewModelBase
     private readonly IShipmentService _shipmentService;
     private string _searchNumber = "JCX-2601-88491";
     private Shipment? _trackedShipment;
-    private string _errorMessage = string.Empty;
 
     public string SearchNumber
     {
@@ -22,11 +21,6 @@ public class TrackingViewModel : ViewModelBase
         set => SetProperty(ref _trackedShipment, value);
     }
 
-    public string ErrorMessage
-    {
-        get => _errorMessage;
-        set => SetProperty(ref _errorMessage, value);
-    }
 
     public RelayCommand TrackCommand { get; }
     public RelayCommand QuickSearchCommand { get; }

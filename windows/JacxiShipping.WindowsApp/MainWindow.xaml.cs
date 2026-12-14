@@ -1,63 +1,58 @@
-using System.Windows;
-using System.Windows.Input;
+using System.Runtime.InteropServices;
 using JacxiShipping.WindowsApp.Services;
-using JacxiShipping.WindowsApp.ViewModels;
+using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media;
+using Windows.ApplicationModel.DataTransfer;
+using Windows.Graphics;
 
 namespace JacxiShipping.WindowsApp;
 
-public partial class MainWindow : Window
+public sealed partial class MainWindow : Window
 {
-    private bool _userToggledSidebar;
-
     public MainWindow()
     {
         InitializeComponent();
-        DataContext = new MainViewModel(new AdminStoreService(), new WpfPlatformInteractionService());
+        Title = "JACXI Shipping — Admin Suite";
+
+        var (width, height) = UiPreferences.WindowSize;
+        AppWindow.Resize(new SizeInt32(width, height));
+
+        // Only restore a position that is still reachable (a monitor may be gone).
+        if (UiPreferences.WindowPosition is { } position && IsOnScreen(position.X, position.Y, width, height))
+            AppWindow.Move(new PointInt32(position.X, position.Y));
+
+        if (Content is FrameworkElement root)
+        {
+            root.FlowDirection = LanguageRuntime.Current.IsRightToLeft
+                ? FlowDirection.RightToLeft
+                : FlowDirection.LeftToRight;
+            if (UiPreferences.DarkMode)
+                root.RequestedTheme = ElementTheme.Dark;
+        }
+
+        AppWindow.Closing += (sender, _) =>
+            UiPreferences.SaveWindowBounds(sender.Position.X, sender.Position.Y, sender.Size.Width, sender.Size.Height);
+
+        var icon = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "jacxi.ico");
+        if (System.IO.File.Exists(icon)) AppWindow.SetIcon(icon);
     }
 
-    private void MainWindow_SizeChanged(object sender, SizeChangedEventArgs e)
+    internal nint Handle => WinRT.Interop.WindowNative.GetWindowHandle(this);
+
+    private static bool IsOnScreen(int x, int y, int width, int height)
     {
-        if (DataContext is not MainViewModel vm) return;
-        if (_userToggledSidebar) return;
-
-        // Auto-collapse sidebar to sleek icon rail on compact widths (< 1160px)
-        vm.IsSidebarCollapsed = e.NewSize.Width < 1160;
-    }
-
-    private void GlobalSearchBox_KeyDown(object sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Enter && DataContext is MainViewModel vm)
+        try
         {
-            vm.GlobalSearchCommand.Execute(null);
-            e.Handled = true;
+            var work = DisplayArea.GetFromPoint(new PointInt32(x + 40, y + 40), DisplayAreaFallback.Primary).WorkArea;
+            return x < work.X + work.Width - 80 &&
+                   x + width > work.X + 80 &&
+                   y < work.Y + work.Height - 80 &&
+                   y + height > work.Y + 80;
         }
-    }
-
-    private void MainWindow_KeyDown(object sender, KeyEventArgs e)
-    {
-        if (DataContext is not MainViewModel vm) return;
-
-        if (e.Key == Key.F5)
+        catch
         {
-            vm.RefreshAllCommand.Execute(null);
-            e.Handled = true;
-        }
-        else if (e.Key == Key.K && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
-        {
-            GlobalSearchBox.Focus();
-            GlobalSearchBox.SelectAll();
-            e.Handled = true;
-        }
-        else if (e.Key == Key.B && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
-        {
-            _userToggledSidebar = true;
-            vm.ToggleSidebarCommand.Execute(null);
-            e.Handled = true;
-        }
-        else if (e.Key == Key.Escape)
-        {
-            vm.IsNotificationsOpen = false;
-            vm.IsCopilotDrawerOpen = false;
+            return false;
         }
     }
 }

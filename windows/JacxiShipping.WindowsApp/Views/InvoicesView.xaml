@@ -1,10 +1,9 @@
 <UserControl x:Class="JacxiShipping.WindowsApp.Views.InvoicesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:converters="clr-namespace:JacxiShipping.WindowsApp.Converters"
-             mc:Ignorable="d" d:DesignHeight="800" d:DesignWidth="1120">
+             xmlns:toolkit="using:CommunityToolkit.WinUI.UI.Controls" 
+             xmlns:controls="using:JacxiShipping.WindowsApp.Controls"
+             xmlns:converters="using:JacxiShipping.WindowsApp.Converters">
     <UserControl.Resources><converters:NullToVisibilityConverter x:Key="NullToVis" /></UserControl.Resources>
 
     <Grid Margin="32,24,32,32">
@@ -12,41 +11,64 @@
 
         <Grid Grid.Row="0" Margin="0,0,0,16">
             <StackPanel>
-                <TextBlock Text="Customer Invoices &amp; Collections" FontSize="24" FontWeight="Bold" />
+                <TextBlock Text="Customer Invoices &amp; Collections" FontSize="24" FontWeight="Bold" AutomationProperties.HeadingLevel="Level1" />
                 <TextBlock Text="Manage shipping &amp; vehicle purchase invoices, record partial or full payments, and track overdue accounts." FontSize="13" Foreground="{StaticResource JacxiTextSecondaryBrush}" Margin="0,4,0,0" />
             </StackPanel>
-            <TextBlock Text="{Binding StatusMessage}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource JacxiSuccessBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+            <TextBlock Text="{Binding StatusMessage}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource JacxiSuccessBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
         </Grid>
 
-        <!-- Filter Chips -->
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,16">
-            <Button Content="All" Style="{StaticResource JacxiOutlineButton}" Command="{Binding FilterCommand}" CommandParameter="All" Padding="12,6" Margin="0,0,8,0" />
-            <Button Content="Pending" Style="{StaticResource JacxiOutlineButton}" Command="{Binding FilterCommand}" CommandParameter="PENDING" Padding="12,6" Margin="0,0,8,0" />
-            <Button Content="Overdue" Style="{StaticResource JacxiOutlineButton}" Command="{Binding FilterCommand}" CommandParameter="OVERDUE" Padding="12,6" Margin="0,0,8,0" />
-            <Button Content="Partially Paid" Style="{StaticResource JacxiOutlineButton}" Command="{Binding FilterCommand}" CommandParameter="PARTIALLY_PAID" Padding="12,6" Margin="0,0,8,0" />
-            <Button Content="Paid" Style="{StaticResource JacxiOutlineButton}" Command="{Binding FilterCommand}" CommandParameter="PAID" Padding="12,6" />
-        </StackPanel>
+        <!-- Search & Filter Chips -->
+        <Grid Grid.Row="1" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBox Grid.Column="0"
+                     Style="{StaticResource JacxiTextBox}"
+                     Text="{Binding SearchQuery}"
+                     PlaceholderText="Search invoice # or customer..."
+                     Height="38"
+                     AutomationProperties.Name="Search invoices" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="16,0,0,0">
+            <Button Content="All" Style="{StaticResource JacxiOutlineButton}" Command="{Binding FilterCommand}" CommandParameter="All" AutomationProperties.Name="Show all invoices" Padding="12,6" Margin="0,0,8,0" />
+            <Button Content="Pending" Style="{StaticResource JacxiOutlineButton}" Command="{Binding FilterCommand}" CommandParameter="PENDING" AutomationProperties.Name="Show pending invoices" Padding="12,6" Margin="0,0,8,0" />
+            <Button Content="Overdue" Style="{StaticResource JacxiOutlineButton}" Command="{Binding FilterCommand}" CommandParameter="OVERDUE" AutomationProperties.Name="Show overdue invoices" Padding="12,6" Margin="0,0,8,0" />
+            <Button Content="Partially Paid" Style="{StaticResource JacxiOutlineButton}" Command="{Binding FilterCommand}" CommandParameter="PARTIALLY_PAID" AutomationProperties.Name="Show partially paid invoices" Padding="12,6" Margin="0,0,8,0" />
+            <Button Content="Paid" Style="{StaticResource JacxiOutlineButton}" Command="{Binding FilterCommand}" CommandParameter="PAID" AutomationProperties.Name="Show paid invoices" Padding="12,6" />
+            </StackPanel>
+        </Grid>
 
         <Grid Grid.Row="2">
             <Grid.ColumnDefinitions><ColumnDefinition Width="1.55*" /><ColumnDefinition Width="1.15*" /></Grid.ColumnDefinitions>
 
             <!-- Invoices DataGrid -->
-            <Border Grid.Column="0" Style="{StaticResource JacxiCardBorder}" Margin="0,0,20,0" Padding="0">
-                <DataGrid ItemsSource="{Binding Invoices}" SelectedItem="{Binding SelectedInvoice, Mode=TwoWay}"
+            <Grid Grid.Column="0" Margin="0,0,20,0">
+            <Border Style="{StaticResource JacxiCardBorder}" Padding="0">
+                <toolkit:DataGrid ItemsSource="{Binding Invoices}" SelectedItem="{Binding SelectedInvoice, Mode=TwoWay}"
                           AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column"
                           GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{StaticResource JacxiBorderBrush}"
                           Background="{StaticResource JacxiPanelBrush}" BorderThickness="0"
-                          ColumnHeaderStyle="{StaticResource JacxiDataGridColumnHeader}" RowStyle="{StaticResource JacxiDataGridRow}">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="INVOICE #" Binding="{Binding InvoiceNumber}" Width="130" />
-                        <DataGridTextColumn Header="CUSTOMER" Binding="{Binding CustomerName}" Width="*" />
-                        <DataGridTextColumn Header="DUE DATE" Binding="{Binding DueDate}" Width="95" />
-                        <DataGridTextColumn Header="STATUS" Binding="{Binding StatusLabel}" Width="115" />
-                        <DataGridTextColumn Header="TOTAL" Binding="{Binding TotalFormatted}" Width="95" />
-                        <DataGridTextColumn Header="REMAINING" Binding="{Binding AmountRemainingFormatted}" Width="95" />
-                    </DataGrid.Columns>
-                </DataGrid>
+                          ColumnHeaderStyle="{StaticResource JacxiDataGridColumnHeader}" RowStyle="{StaticResource JacxiDataGridRow}" CanUserSortColumns="True" AutomationProperties.Name="Customer invoices">
+                    <toolkit:DataGrid.Columns>
+                        <toolkit:DataGridTextColumn Header="INVOICE #" Binding="{Binding InvoiceNumber}" Width="130" />
+                        <toolkit:DataGridTextColumn Header="CUSTOMER" Binding="{Binding CustomerName}" Width="*" />
+                        <toolkit:DataGridTextColumn Header="DUE DATE" Binding="{Binding DueDate}" Width="95" />
+                        <toolkit:DataGridTextColumn Header="STATUS" Binding="{Binding StatusLabel}" Width="115" />
+                        <toolkit:DataGridTextColumn Header="TOTAL" Binding="{Binding TotalFormatted}" Width="95" />
+                        <toolkit:DataGridTextColumn Header="REMAINING" Binding="{Binding AmountRemainingFormatted}" Width="95" />
+                    </toolkit:DataGrid.Columns>
+                </toolkit:DataGrid>
             </Border>
+                <controls:StatePanel
+                    IsLoading="{Binding IsLoading}"
+                    IsEmpty="{Binding Invoices.Count, Converter={StaticResource ZeroToBool}}"
+                    ErrorMessage="{Binding ErrorMessage}"
+                    RetryCommand="{Binding RefreshCommand}"
+                    LoadingText="Loading invoices…"
+                    EmptyTitle="No invoices found"
+                    EmptyMessage="Try a different status filter."
+                    ErrorTitle="Invoices unavailable" />
+            </Grid>
 
             <!-- Invoice Inspector + Payment Recording -->
             <Border Grid.Column="1" Style="{StaticResource JacxiCardBorder}">
@@ -69,7 +91,7 @@
                                 <StackPanel HorizontalAlignment="Right">
                                     <TextBlock Text="TOTAL" FontSize="10" FontWeight="Bold" Foreground="{StaticResource JacxiTextSecondaryBrush}" HorizontalAlignment="Right" />
                                     <TextBlock Text="{Binding SelectedInvoice.TotalFormatted}" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right" />
-                                    <TextBlock Text="{Binding SelectedInvoice.AmountPaidFormatted, StringFormat='Paid: {0}'}" FontSize="11" Foreground="{StaticResource JacxiSuccessBrush}" HorizontalAlignment="Right" />
+                                    <TextBlock Text="{Binding SelectedInvoice.AmountPaidFormatted, Converter={StaticResource StringFormat}, ConverterParameter='Paid: {0}'}" FontSize="11" Foreground="{StaticResource JacxiSuccessBrush}" HorizontalAlignment="Right" />
                                 </StackPanel>
                             </Grid>
                         </Border>
@@ -86,18 +108,25 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
 
-                        <Separator Background="{StaticResource JacxiBorderBrush}" Margin="0,0,0,14" />
+                        <Border Height="1" Background="{StaticResource JacxiBorderBrush}" Margin="0,0,0,14" />
 
                         <TextBlock Text="RECORD PAYMENT" FontSize="10" FontWeight="Bold" Foreground="{StaticResource JacxiTextSecondaryBrush}" Margin="0,0,0,8" />
                         <Grid Margin="0,0,0,12">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Margin="0,0,8,0">
                                 <TextBlock Text="Amount ($)" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,4" />
-                                <TextBox Style="{StaticResource JacxiTextBox}" Text="{Binding PaymentAmount}" Height="36" />
+                                <TextBox Style="{StaticResource JacxiTextBox}" Text="{Binding PaymentAmount}" Height="36" AutomationProperties.Name="Payment amount" AutomationProperties.HelpText="{Binding PaymentError}" />
+                                <TextBlock Text="{Binding PaymentError}"
+                                           Foreground="{StaticResource JacxiErrorBrush}"
+                                           FontSize="11"
+                                           TextWrapping="Wrap"
+                                           Margin="0,3,0,0"
+                                           Visibility="{Binding PaymentError, Converter={StaticResource NonEmptyStringToVis}}"
+                                           AutomationProperties.LiveSetting="Assertive" />
                             </StackPanel>
                             <StackPanel Grid.Column="1" Margin="8,0,0,0">
                                 <TextBlock Text="Method" FontSize="11" FontWeight="SemiBold" Margin="0,0,0,4" />
-                                <ComboBox Style="{StaticResource JacxiComboBox}" ItemsSource="{Binding PaymentMethods}" SelectedItem="{Binding PaymentMethod}" Height="36" />
+                                <ComboBox Style="{StaticResource JacxiComboBox}" ItemsSource="{Binding PaymentMethods}" SelectedItem="{Binding PaymentMethod}" Height="36" AutomationProperties.Name="Payment method" />
                             </StackPanel>
                         </Grid>
 
@@ -109,3 +138,5 @@
         </Grid>
     </Grid>
 </UserControl>
+
+

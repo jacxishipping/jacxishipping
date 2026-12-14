@@ -1,12 +1,8 @@
 <UserControl x:Class="JacxiShipping.WindowsApp.Views.TrackingView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:controls="clr-namespace:JacxiShipping.WindowsApp.Controls"
-             xmlns:converters="clr-namespace:JacxiShipping.WindowsApp.Converters"
-             mc:Ignorable="d" 
-             d:DesignHeight="800" d:DesignWidth="1050">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
+             xmlns:controls="using:JacxiShipping.WindowsApp.Controls"
+             xmlns:converters="using:JacxiShipping.WindowsApp.Converters">
 
     <UserControl.Resources>
         <converters:NullToVisibilityConverter x:Key="NullToVis" />
@@ -20,7 +16,7 @@
                            FontFamily="{StaticResource JacxiFontFamily}"
                            FontSize="24"
                            FontWeight="Bold"
-                           Foreground="{StaticResource JacxiTextPrimaryBrush}" />
+                           Foreground="{StaticResource JacxiTextPrimaryBrush}" AutomationProperties.HeadingLevel="Level1" />
                 <TextBlock Text="Real-time multi-modal logistics milestone tracking across ocean vessels and border gates."
                            FontFamily="{StaticResource JacxiFontFamily}"
                            FontSize="13"
@@ -39,12 +35,12 @@
 
                         <TextBox Grid.Column="0"
                                  Style="{StaticResource JacxiTextBox}"
-                                 Text="{Binding SearchNumber, UpdateSourceTrigger=PropertyChanged}"
-                                 Tag="Enter tracking # (JCX-...) or 17-digit VIN..."
+                                 Text="{Binding SearchNumber}"
+                                 PlaceholderText="Enter tracking # (JCX-...) or 17-digit VIN..."
                                  Height="44"
                                  FontSize="14"
                                  VerticalContentAlignment="Center"
-                                 Margin="0,0,12,0" />
+                                 Margin="0,0,12,0" AutomationProperties.Name="Tracking number or VIN" />
 
                         <Button Grid.Column="1"
                                 Content="Track Shipment"
@@ -95,7 +91,7 @@
                                Foreground="{StaticResource JacxiErrorBrush}"
                                FontSize="12"
                                Margin="0,8,0,0"
-                               Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVis}}" />
+                               Visibility="{Binding ErrorMessage, Converter={StaticResource NullToVis}}" AutomationProperties.LiveSetting="Assertive" />
                 </StackPanel>
             </Border>
 
@@ -128,7 +124,7 @@
                                            FontSize="22"
                                            FontWeight="Bold"
                                            Foreground="{StaticResource JacxiTextPrimaryBrush}" />
-                                <TextBlock Text="{Binding TrackedShipment.ContainerNumber, StringFormat='Container #{0}'}"
+                                <TextBlock Text="{Binding TrackedShipment.ContainerNumber, Converter={StaticResource StringFormat}, ConverterParameter='Container #{0}'}"
                                            FontFamily="{StaticResource JacxiFontFamily}"
                                            FontSize="13"
                                            Foreground="{StaticResource JacxiTextSecondaryBrush}" />
@@ -163,7 +159,7 @@
                                                FontWeight="SemiBold"
                                                Foreground="{StaticResource JacxiTextPrimaryBrush}"
                                                Margin="0,4,0,0" />
-                                    <TextBlock Text="{Binding TrackedShipment.BookingDate, StringFormat='Departed {0}'}"
+                                    <TextBlock Text="{Binding TrackedShipment.BookingDate, Converter={StaticResource StringFormat}, ConverterParameter='Departed {0}'}"
                                                FontSize="11"
                                                Foreground="{StaticResource JacxiTextSecondaryBrush}" />
                                 </StackPanel>
@@ -194,7 +190,7 @@
                                                Foreground="{StaticResource JacxiTextPrimaryBrush}"
                                                HorizontalAlignment="Right"
                                                Margin="0,4,0,0" />
-                                    <TextBlock Text="{Binding TrackedShipment.EstimatedDelivery, StringFormat='Est. Arrival {0}'}"
+                                    <TextBlock Text="{Binding TrackedShipment.EstimatedDelivery, Converter={StaticResource StringFormat}, ConverterParameter='Est. Arrival {0}'}"
                                                FontSize="11"
                                                FontWeight="Bold"
                                                Foreground="{StaticResource JacxiGoldActiveBrush}"
@@ -214,7 +210,7 @@
                             <StackPanel Grid.Column="0">
                                 <TextBlock Text="VEHICLE / CARGO" FontSize="10" FontWeight="Bold" Foreground="{StaticResource JacxiTextSecondaryBrush}" />
                                 <TextBlock Text="{Binding TrackedShipment.Vehicle.FullDescription}" FontSize="13" FontWeight="SemiBold" Margin="0,2,0,0" />
-                                <TextBlock Text="{Binding TrackedShipment.Vehicle.Vin, StringFormat='VIN: {0}'}" FontSize="11" Foreground="{StaticResource JacxiTextSecondaryBrush}" />
+                                <TextBlock Text="{Binding TrackedShipment.Vehicle.Vin, Converter={StaticResource StringFormat}, ConverterParameter='VIN: {0}'}" FontSize="11" Foreground="{StaticResource JacxiTextSecondaryBrush}" />
                             </StackPanel>
 
                             <StackPanel Grid.Column="1">
@@ -226,7 +222,7 @@
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="AUCTION ORIGIN" FontSize="10" FontWeight="Bold" Foreground="{StaticResource JacxiTextSecondaryBrush}" />
                                 <TextBlock Text="{Binding TrackedShipment.Vehicle.AuctionYard}" FontSize="13" FontWeight="SemiBold" Margin="0,2,0,0" />
-                                <TextBlock Text="{Binding TrackedShipment.Vehicle.LotNumber, StringFormat='Lot #{0}'}" FontSize="11" Foreground="{StaticResource JacxiTextSecondaryBrush}" />
+                                <TextBlock Text="{Binding TrackedShipment.Vehicle.LotNumber, Converter={StaticResource StringFormat}, ConverterParameter='Lot #{0}'}" FontSize="11" Foreground="{StaticResource JacxiTextSecondaryBrush}" />
                             </StackPanel>
                         </Grid>
                     </Grid>
@@ -249,3 +245,4 @@
         </StackPanel>
     </ScrollViewer>
 </UserControl>
+

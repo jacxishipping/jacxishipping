@@ -124,6 +124,7 @@ public class TransitRecord
     public string EstimatedDelivery { get; set; } = DateTime.UtcNow.AddDays(12).ToString("yyyy-MM-dd");
     public string? ActualDelivery { get; set; }
     public string? DeliveryReceiverName { get; set; }
+    public string? ProofUrl { get; set; }
     public decimal Cost { get; set; }
     public int VehicleCount { get; set; }
     public string Notes { get; set; } = string.Empty;
@@ -290,6 +291,9 @@ public class CloudSessionConfig
     public string ServerUrl { get; set; } = "https://jacxishipping.com";
     public string? BearerToken { get; set; }
     public bool IsCloudConnected { get; set; }
+    /// <summary>When true the DPAPI-protected token may auto-unlock the suite on this device.</summary>
+    public bool RememberMe { get; set; }
+    public string SavedLoginEmail { get; set; } = string.Empty;
     public string LastSyncAt { get; set; } = "Local Mode (Instant)";
     public AdminUser CurrentAdmin { get; set; } = new()
     {

@@ -7,10 +7,16 @@ namespace JacxiShipping.WindowsApp.Tests;
 
 public class ViewModelTests
 {
+    private static AdminStoreService CreateIsolatedStore()
+    {
+        var tempFile = Path.Combine(Path.GetTempPath(), $"jacxi-vm-test-{Guid.NewGuid():N}.json");
+        return new AdminStoreService(tempFile);
+    }
+
     [Fact]
     public void MainViewModel_InitializesToDashboard()
     {
-        var mainVM = new MainViewModel();
+        var mainVM = new MainViewModel(CreateIsolatedStore());
 
         Assert.Equal("Dashboard", mainVM.CurrentTab);
         Assert.NotNull(mainVM.CurrentView);
@@ -20,7 +26,7 @@ public class ViewModelTests
     [Fact]
     public void MainViewModel_NavigateCommand_ChangesCurrentTabAndCurrentView()
     {
-        var mainVM = new MainViewModel();
+        var mainVM = new MainViewModel(CreateIsolatedStore());
 
         mainVM.NavigateCommand.Execute("Shipments");
         Assert.Equal("Shipments", mainVM.CurrentTab);

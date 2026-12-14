@@ -130,11 +130,14 @@ public class DocumentsViewModel : ViewModelBase
 
     public void LoadDocuments()
     {
-        Documents.Clear();
-        foreach (var doc in _documentService.GetAllDocuments())
+        RunGuarded(() =>
         {
-            Documents.Add(doc);
-        }
+            Documents.Clear();
+            foreach (var doc in _documentService.GetAllDocuments())
+            {
+                Documents.Add(doc);
+            }
+        }, "Could not load documents");
     }
 
     private Shipment? ResolveTargetShipment()

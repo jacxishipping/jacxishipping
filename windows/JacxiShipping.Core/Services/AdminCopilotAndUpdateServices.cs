@@ -1,4 +1,6 @@
+using System.Reflection;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Text.Json;
 using JacxiShipping.WindowsApp.Models;
 
@@ -110,28 +112,42 @@ public class AdminCopilotService : IAdminCopilotService
 
 public interface IAutoUpdateService
 {
-    Task<AppUpdateCheckResult> CheckForUpdatesAsync(string currentVersion = "3.0.0");
+    Task<AppUpdateCheckResult> CheckForUpdatesAsync(string? currentVersion = null);
+
+    /// <summary>
+    /// Returns a path or URL the shell can open to start the update, or null when unavailable.
+    /// </summary>
+    Task<string?> PrepareInstallerAsync(AppUpdateCheckResult update);
 }
 
 public class AutoUpdateService : IAutoUpdateService
 {
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(10) };
 
-    public async Task<AppUpdateCheckResult> CheckForUpdatesAsync(string currentVersion = "3.0.0")
+    public const string FallbackVersion = "3.1.0";
+
+    public static string GetCurrentVersion()
     {
+        var version = Assembly.GetEntryAssembly()?.GetName().Version;
+        if (version == null) return FallbackVersion;
+        return $"{version.Major}.{version.Minor}.{Math.Max(0, version.Build)}";
+    }
+
+    public async Task<AppUpdateCheckResult> CheckForUpdatesAsync(string? currentVersion = null)
+    {
+        currentVersion = string.IsNullOrWhiteSpace(currentVersion) ? GetCurrentVersion() : currentVersion.Trim();
         try
         {
             using var req = new HttpRequestMessage(HttpMethod.Get, "https://api.github.com/repos/jacxishipping/jacxishipping/releases/latest");
-            req.Headers.UserAgent.ParseAdd("JacxiShipping-WindowsAdmin/3.0");
+            req.Headers.UserAgent.ParseAdd($"JacxiShipping-WindowsAdmin/{currentVersion}");
             using var resp = await Http.SendAsync(req);
             if (!resp.IsSuccessStatusCode)
             {
                 return new AppUpdateCheckResult
                 {
                     CurrentVersion = currentVersion,
-                    LatestTag = $"v{currentVersion}-windows-admin",
                     UpdateAvailable = false,
-                    Message = $"Running latest verified build v{currentVersion}."
+                    Message = $"Could not check for updates: GitHub returned HTTP {(int)resp.StatusCode}."
                 };
             }
 
@@ -139,7 +155,17 @@ public class AutoUpdateService : IAutoUpdateService
             var tag = doc.RootElement.TryGetProperty("tag_name", out var t) ? t.GetString() ?? "" : "";
             var htmlUrl = doc.RootElement.TryGetProperty("html_url", out var u) ? u.GetString() ?? "" : "https://github.com/jacxishipping/jacxishipping/releases";
 
-            var isNewer = !string.IsNullOrWhiteSpace(tag) && !tag.Contains(currentVersion, StringComparison.OrdinalIgnoreCase);
+            if (string.IsNullOrWhiteSpace(tag))
+            {
+                return new AppUpdateCheckResult
+                {
+                    CurrentVersion = currentVersion,
+                    UpdateAvailable = false,
+                    Message = "Could not check for updates: the release feed returned no version tag."
+                };
+            }
+
+            var isNewer = IsNewerVersion(tag, currentVersion);
             return new AppUpdateCheckResult
             {
                 CurrentVersion = currentVersion,
@@ -151,15 +177,36 @@ public class AutoUpdateService : IAutoUpdateService
                     : $"Up to date (v{currentVersion})."
             };
         }
-        catch
+        catch (Exception ex)
         {
             return new AppUpdateCheckResult
             {
                 CurrentVersion = currentVersion,
-                LatestTag = $"v{currentVersion}-windows-admin",
                 UpdateAvailable = false,
-                Message = $"Running v{currentVersion} (Offline check skipped)."
+                Message = $"Update check unavailable (offline or GitHub unreachable): {ex.Message}"
             };
         }
+    }
+
+    public Task<string?> PrepareInstallerAsync(AppUpdateCheckResult update)
+        => Task.FromResult(string.IsNullOrWhiteSpace(update.ReleaseUrl) ? null : update.ReleaseUrl);
+    public static bool IsNewerVersion(string candidate, string current)
+    {
+        var candidateVersion = ParseVersion(candidate);
+        var currentVersion = ParseVersion(current);
+        if (candidateVersion == null || currentVersion == null)
+        {
+            var normalizedCandidate = (candidate ?? string.Empty).Trim().TrimStart('v', 'V');
+            var normalizedCurrent = (current ?? string.Empty).Trim().TrimStart('v', 'V');
+            return !string.Equals(normalizedCandidate, normalizedCurrent, StringComparison.OrdinalIgnoreCase);
+        }
+        return candidateVersion > currentVersion;
+    }
+
+    private static Version? ParseVersion(string raw)
+    {
+        var match = Regex.Match(raw ?? string.Empty, @"\d+(\.\d+)*");
+        if (!match.Success || !Version.TryParse(match.Value, out var version)) return null;
+        return new Version(version.Major, version.Minor, Math.Max(0, version.Build), Math.Max(0, version.Revision));
     }
 }

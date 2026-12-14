@@ -1,9 +1,9 @@
-using System.Windows;
-using System.Windows.Controls;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 
 namespace JacxiShipping.WindowsApp.Controls;
 
-public partial class StatsCard : UserControl
+public sealed partial class StatsCard : UserControl
 {
     public static readonly DependencyProperty TitleProperty =
         DependencyProperty.Register(nameof(Title), typeof(string), typeof(StatsCard),
