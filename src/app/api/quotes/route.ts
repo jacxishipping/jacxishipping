@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { auth } from '@/lib/auth';
 import { hasPermission } from '@/lib/rbac';
+import { verifyHumanToken } from '@/lib/human-verification';
 
 const createQuoteSchema = z.object({
   name: z.string().trim().min(2, 'Name must be at least 2 characters').max(120),
@@ -12,6 +13,7 @@ const createQuoteSchema = z.object({
   message: z.string().trim().min(3, 'Message is required').max(4000),
   // Silent anti-spam honeypot field — legitimate users never populate this
   website: z.string().optional(),
+  turnstileToken: z.string().max(4096).optional(),
 });
 
 export async function POST(request: NextRequest) {
@@ -27,12 +29,23 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { name, email, phone, message, website } = parsed.data;
+    const { name, email, phone, message, website, turnstileToken } = parsed.data;
 
     if (website && website.trim().length > 0) {
       return NextResponse.json(
         { message: 'Quote request submitted successfully' },
         { status: 201 }
+      );
+    }
+
+    const verification = await verifyHumanToken(
+      turnstileToken,
+      request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
+    );
+    if (!verification.ok) {
+      return NextResponse.json(
+        { message: 'Human verification failed. Please try again.' },
+        { status: 400 }
       );
     }
 

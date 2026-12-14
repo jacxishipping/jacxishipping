@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import HumanVerification from '@/components/ui/HumanVerification';
 import SectionDecor from '@/components/landing/SectionDecor';
 
 const quoteSchema = z.object({
@@ -36,6 +37,8 @@ const labelBaseClass = 'mb-1.5 block text-xs font-medium text-[var(--text-primar
 export default function QuoteFormSection() {
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [captchaKey, setCaptchaKey] = useState(0);
 
   const {
     register,
@@ -80,6 +83,7 @@ export default function QuoteFormSection() {
           email: data.email,
           phone: data.phone,
           website: data.website || '',
+          turnstileToken,
           message: [
             'Vehicle quote request',
             `Vehicle: ${data.vehicleYear} ${data.vehicleMake} ${data.vehicleModel}`,
@@ -99,6 +103,10 @@ export default function QuoteFormSection() {
       reset();
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'We could not send your request. Please try again.');
+    } finally {
+      // Turnstile tokens are single-use: remount for the next attempt.
+      setTurnstileToken('');
+      setCaptchaKey((key) => key + 1);
     }
   };
 
@@ -348,6 +356,8 @@ export default function QuoteFormSection() {
                     {submitError}
                   </p>
                 )}
+
+                <HumanVerification key={captchaKey} onToken={setTurnstileToken} className="flex justify-center" />
 
                 <button
                   type="submit"
