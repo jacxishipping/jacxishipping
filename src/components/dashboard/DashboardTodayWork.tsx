@@ -302,7 +302,7 @@ export default function DashboardTodayWork({
                 type="button"
                 onClick={() => setQueueFilter(option.id)}
                 aria-pressed={queueFilter === option.id}
-                className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                className={`rounded-full px-3 py-1.5 text-[11px] font-medium transition-colors ${
                   queueFilter === option.id
                     ? 'bg-[var(--text-primary)] text-[var(--panel)]'
                     : 'text-[var(--text-secondary)] hover:bg-[var(--background)] hover:text-[var(--text-primary)]'
@@ -332,7 +332,9 @@ export default function DashboardTodayWork({
                   {item.severityLabel}
                 </span>
                 <span className="w-10 shrink-0 text-right text-xs tabular-nums text-[var(--text-secondary)]">{item.ageDays}d</span>
-                <Button href={item.href} variant="ghost" size="sm">{queueOpenLabel(item)}</Button>
+                <Button href={item.href} variant="ghost" size="sm" className="max-md:!h-11 max-md:!px-4">
+                  {queueOpenLabel(item)}
+                </Button>
               </li>
             ))}
           </ul>

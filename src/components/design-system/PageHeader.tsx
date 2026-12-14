@@ -55,7 +55,7 @@ export default function PageHeader({ title, description, actions, showBreadcrumb
 				{/* 240px flex basis: the meta/action cluster wraps onto its own
 				    line instead of squeezing the title to zero width (which made
 				    "Containers" render one letter per line). */}
-				<div className="flex min-w-0 flex-[1_1_240px] flex-col gap-1">
+				<div className="flex min-w-0 flex-col gap-1 md:flex-[1_1_240px]">
 					<h1
 						className="text-[1.15rem] sm:text-[1.25rem] md:text-[1.4rem] font-semibold leading-[1.2] text-[var(--text-primary)]"
 						style={{ overflowWrap: 'break-word' }}
@@ -69,7 +69,7 @@ export default function PageHeader({ title, description, actions, showBreadcrumb
 					)}
 				</div>
 				{meta && meta.length > 0 && (
-					<div className="flex min-w-0 flex-wrap gap-1.5 md:justify-end">
+					<div className="flex w-full min-w-0 flex-nowrap gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] md:w-auto md:flex-wrap md:justify-end md:overflow-visible md:pb-0">
 						{meta.map((item) => {
 							const content = (
 								<>
@@ -90,7 +90,7 @@ export default function PageHeader({ title, description, actions, showBreadcrumb
 									)}
 								</>
 							);
-							const className = `!bg-[var(--background)] !border-[var(--border)] !rounded-[8px] shadow-none text-left ${
+							const className = `!bg-[var(--background)] !border-[var(--border)] !rounded-[8px] shadow-none text-left shrink-0 ${
 								isCompact ? 'min-w-0 px-2 py-0.5' : 'min-w-0 px-2.5 py-1'
 							} ${item.pressed ? '!border-[var(--accent-gold)]' : ''}`;
 							if (item.onClick) {
@@ -115,7 +115,7 @@ export default function PageHeader({ title, description, actions, showBreadcrumb
 					</div>
 				)}
 				{actions && (
-					<div className="flex w-full min-w-0 flex-wrap items-center gap-2 md:ml-auto md:w-auto md:justify-end">
+					<div className="flex w-full min-w-0 flex-nowrap items-center gap-2 overflow-x-auto [scrollbar-width:none] [&_a]:max-md:!h-11 [&_button]:max-md:!h-11 [&>div]:max-md:!flex-nowrap md:ml-auto md:w-auto md:flex-wrap md:justify-end md:overflow-visible">
 						{actions}
 					</div>
 				)}
