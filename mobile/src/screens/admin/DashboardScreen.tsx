@@ -11,6 +11,7 @@ import { AppTopBar } from '../../components/shared/AppTopBar';
 import { SectionHeader } from '../../components/shared/SectionHeader';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { ErrorState } from '../../components/shared/ErrorState';
+import { EmptyState } from '../../components/shared/EmptyState';
 import { ShipmentStatusColors } from '../../constants/colors';
 import { useAppTheme } from '../../hooks/useAppTheme';
 import { Typography } from '../../constants/typography';
@@ -32,9 +33,6 @@ const DashboardScreen: React.FC = () => {
     navigation.navigate('Home', { screen });
   };
 
-  if (isLoading) return <LoadingSpinner fullScreen />;
-  if (error) return <ErrorState message={(error as any).message} onRetry={refetch} />;
-
   const shipments = shipmentsData?.data || [];
   const activeShipments = shipments.filter(s =>
     !['DELIVERED', 'CANCELLED'].includes(s.status)
@@ -52,14 +50,20 @@ const DashboardScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
+      <View style={styles.topBarWrap}>
+        <AppTopBar section="Dashboard" detail={`Welcome back, ${user?.name ?? 'Admin'}`} />
+      </View>
+      {isLoading ? (
+        <LoadingSpinner fullScreen />
+      ) : error ? (
+        <ErrorState message={(error as any).message} onRetry={refetch} />
+      ) : (
       <ScrollView
         contentContainerStyle={styles.content}
         refreshControl={
           <RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.accent} />
         }
       >
-        <AppTopBar section="Dashboard" detail={`Welcome back, ${user?.name ?? 'Admin'}`} />
-
         {/* Page header – mirrors web DashboardHeader */}
         <SectionHeader
           title="Operations Overview"
@@ -131,27 +135,42 @@ const DashboardScreen: React.FC = () => {
         {/* Recent Shipments */}
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Recent Shipments</Text>
-          {shipments.slice(0, 5).map((shipment) => (
-            <ShipmentRow
-              key={shipment.id}
-              shipment={shipment}
-              onPress={() => navigation.navigate('ShipmentDetail', { id: shipment.id })}
+          {shipments.length === 0 ? (
+            <EmptyState
+              icon="shipments"
+              title="No shipments yet"
+              description="New shipments will appear here as they are created."
             />
-          ))}
-          <TouchableOpacity onPress={() => openTab('Shipments')} accessibilityRole="button">
+          ) : (
+            shipments.slice(0, 5).map((shipment) => (
+              <ShipmentRow
+                key={shipment.id}
+                shipment={shipment}
+                onPress={() => navigation.navigate('ShipmentDetail', { id: shipment.id })}
+              />
+            ))
+          )}
+          <TouchableOpacity
+            onPress={() => openTab('Shipments')}
+            accessibilityRole="button"
+            accessibilityLabel="View all shipments"
+            style={styles.viewAllButton}
+          >
             <View style={styles.viewAllWrap}>
-              <Text style={[styles.viewAll, { color: colors.accent }]}>View All</Text>
-              <AppIcon name="forward" size={16} color={colors.accent} />
+              <Text style={[styles.viewAll, { color: colors.accentText }]}>View All</Text>
+              <AppIcon name="forward" size={16} color={colors.accentText} />
             </View>
           </TouchableOpacity>
         </View>
       </ScrollView>
+      )}
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  topBarWrap: { paddingHorizontal: Spacing.base, paddingTop: Spacing.base },
   content: { padding: Spacing.base, paddingBottom: Spacing['4xl'] },
   kpiRow: { flexDirection: 'row', gap: Spacing.sm, marginBottom: Spacing.sm },
   quickActions: { flexDirection: 'row', gap: Spacing.sm, marginBottom: Spacing.xl },
@@ -167,6 +186,7 @@ const styles = StyleSheet.create({
   section: { marginTop: Spacing.base },
   sectionTitle: { fontSize: Typography.fontSize.lg, fontWeight: Typography.fontWeight.bold, marginBottom: Spacing.base },
   viewAllWrap: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Spacing.xs, marginTop: Spacing.base },
+  viewAllButton: { minHeight: 44, justifyContent: 'center' },
   viewAll: { fontSize: Typography.fontSize.base, fontWeight: Typography.fontWeight.medium, textAlign: 'center' },
 });
 

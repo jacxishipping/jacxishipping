@@ -31,6 +31,8 @@ export const Input: React.FC<InputProps> = ({
   const { colors } = useAppTheme();
   const [isFocused, setIsFocused] = useState(false);
   const [isSecure, setIsSecure] = useState(secureTextEntry);
+  const isDisabled = props.editable === false;
+  const isMultiline = Boolean(props.multiline);
 
   const borderColor = error
     ? colors.error
@@ -44,10 +46,12 @@ export const Input: React.FC<InputProps> = ({
       <View
         style={[
           styles.inputContainer,
+          isMultiline && styles.inputContainerMultiline,
           {
             backgroundColor: isFocused ? colors.panel : colors.surfaceMuted,
             borderColor,
             borderWidth: isFocused ? 2 : 1,
+            opacity: isDisabled ? 0.6 : 1,
           },
         ]}
       >
@@ -55,6 +59,7 @@ export const Input: React.FC<InputProps> = ({
         <TextInput
           accessibilityLabel={label ?? props.placeholder}
           accessibilityHint={error}
+          accessibilityState={{ disabled: isDisabled }}
           {...props}
           secureTextEntry={isSecure}
           onFocus={(e) => {
@@ -67,6 +72,7 @@ export const Input: React.FC<InputProps> = ({
           }}
           style={[
             styles.input,
+            isMultiline && styles.inputMultiline,
             {
               color: colors.textPrimary,
               flex: 1,
@@ -77,14 +83,15 @@ export const Input: React.FC<InputProps> = ({
         {secureTextEntry && (
           <TouchableOpacity
             onPress={() => setIsSecure(!isSecure)}
-            style={styles.rightIcon}
-            hitSlop={12}
+            style={styles.revealButton}
+            hitSlop={4}
             accessibilityRole="button"
             accessibilityLabel={isSecure ? 'Show password' : 'Hide password'}
+            accessibilityHint="Toggles whether your password is visible."
             accessibilityState={{ expanded: !isSecure }}
           >
-            <Text style={{ color: colors.textSecondary, fontSize: 12 }}>
-              {isSecure ? 'SHOW' : 'HIDE'}
+            <Text style={[styles.revealText, { color: colors.accentText }]}>
+              {isSecure ? 'Show' : 'Hide'}
             </Text>
           </TouchableOpacity>
         )}
@@ -92,7 +99,15 @@ export const Input: React.FC<InputProps> = ({
           <View style={styles.rightIcon}>{rightIcon}</View>
         )}
       </View>
-      {error && <Text style={[styles.error, { color: colors.error }]}>{error}</Text>}
+      {error && (
+        <Text
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+          style={[styles.error, { color: colors.errorDark }]}
+        >
+          {error}
+        </Text>
+      )}
     </View>
   );
 };
@@ -114,15 +129,35 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.md,
     minHeight: 50,
   },
+  inputContainerMultiline: {
+    alignItems: 'flex-start',
+    paddingVertical: Spacing.sm,
+  },
   input: {
     fontSize: Typography.fontSize.base,
     fontFamily: Typography.fontFamily.regular,
+  },
+  inputMultiline: {
+    minHeight: 72,
+    textAlignVertical: 'top',
+    paddingTop: Spacing.xs,
   },
   leftIcon: {
     marginRight: Spacing.sm,
   },
   rightIcon: {
     marginLeft: Spacing.sm,
+  },
+  revealButton: {
+    minWidth: 44,
+    minHeight: 44,
+    marginLeft: Spacing.xs,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  revealText: {
+    fontSize: Typography.fontSize.sm,
+    fontWeight: Typography.fontWeight.semibold,
   },
   error: {
     fontSize: Typography.fontSize.xs,

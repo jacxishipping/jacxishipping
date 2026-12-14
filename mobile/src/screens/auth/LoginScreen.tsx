@@ -102,8 +102,13 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
           )}
         />
 
-        <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('ForgotPassword')}>
-          <Text style={[styles.link, { color: colors.accent }]}>Forgot Password?</Text>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityHint="Opens the password recovery flow"
+          onPress={() => navigation.navigate('ForgotPassword')}
+          style={styles.forgotButton}
+        >
+          <Text style={[styles.link, { color: colors.accentText }]}>Forgot Password?</Text>
         </TouchableOpacity>
 
         <Button
@@ -139,12 +144,17 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
+  forgotButton: {
+    alignSelf: 'flex-end',
+    minHeight: 44,
+    justifyContent: 'center',
+    marginTop: -Spacing.sm,
+    marginBottom: Spacing.sm,
+  },
   link: {
     fontSize: Typography.fontSize.sm,
     fontWeight: Typography.fontWeight.medium,
     textAlign: 'right',
-    marginTop: -Spacing.sm,
-    marginBottom: Spacing.lg,
   },
   button: {
     marginTop: Spacing.lg,

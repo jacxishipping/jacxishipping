@@ -78,7 +78,7 @@ export const Button: React.FC<ButtonProps> = ({
       sm: {
         paddingVertical: Spacing.sm,
         paddingHorizontal: Spacing.base,
-        minHeight: 38,
+        minHeight: 44,
       },
       md: {
         paddingVertical: Spacing.md,
@@ -109,7 +109,7 @@ export const Button: React.FC<ButtonProps> = ({
         borderColor: colors.border,
       },
       danger: {
-        backgroundColor: colors.error,
+        backgroundColor: colors.errorLight,
         borderWidth: 1,
         borderColor: `${colors.error}66`,
       },
@@ -158,10 +158,10 @@ export const Button: React.FC<ButtonProps> = ({
         color: colors.textPrimary,
       },
       danger: {
-        color: colors.panel,
+        color: colors.errorDark,
       },
       ghost: {
-        color: colors.accent,
+        color: colors.accentText,
       },
     };
 

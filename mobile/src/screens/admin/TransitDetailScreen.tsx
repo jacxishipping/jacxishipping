@@ -164,6 +164,7 @@ const AddShipmentsModal: React.FC<AddShipmentsModalProps> = ({ visible, transitI
         title="Add Shipments"
         subtitle="Select released shipments to load onto this transit. Already-assigned shipments are not listed."
         showCloseButton={!submitting}
+        scrollable={false}
       >
         <View style={styles.addModalBody}>
           <View style={styles.selectRow}>

@@ -1,9 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, FlatList, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { AppTopBar } from '../../components/shared/AppTopBar';
-import { Card } from '../../components/ui/Card';
 import { DateField } from '../../components/ui/DateField';
 import { EmptyState } from '../../components/shared/EmptyState';
 import { ErrorState } from '../../components/shared/ErrorState';
@@ -13,6 +12,7 @@ import { ShipmentCard } from '../../components/shared/ShipmentCard';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
+import { Modal } from '../../components/ui/Modal';
 import { BorderRadius, Spacing } from '../../constants/spacing';
 import { MOBILE_LIST_PAGE_SIZE } from '../../constants/pagination';
 import { Typography } from '../../constants/typography';
@@ -280,7 +280,7 @@ const SearchScreen: React.FC = () => {
           ]}
           action={
             <View style={styles.headerActions}>
-              <Button title={showFilters ? 'Hide' : 'Filters'} size="sm" variant="secondary" onPress={() => setShowFilters((current) => !current)} />
+              <Button title={activeFiltersCount > 0 ? `Filters (${activeFiltersCount})` : 'Filters'} size="sm" variant="secondary" onPress={() => setShowFilters((current) => !current)} />
               {hasSearchInput ? <Button title="Clear" size="sm" variant="ghost" onPress={clearFilters} /> : null}
             </View>
           }
@@ -297,10 +297,13 @@ const SearchScreen: React.FC = () => {
           containerStyle={styles.search}
         />
 
-        {showFilters ? (
-          <Card style={styles.filtersCard}>
-            <Text style={[styles.filtersTitle, { color: colors.textPrimary }]}>Smart Filters</Text>
-            <Text style={[styles.filtersCaption, { color: colors.textSecondary }]}>Narrow results by shipment status, workflow stage, yard receipt, date range, and price band.</Text>
+        <Modal
+          visible={showFilters}
+          onClose={() => setShowFilters(false)}
+          title="Smart Filters"
+          subtitle="Narrow results by shipment status, workflow stage, yard receipt, date range, and price band."
+        >
+          <View style={styles.filtersBody}>
 
             <Text style={[styles.filterGroupLabel, { color: colors.textSecondary }]}>Status</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow}>
@@ -347,8 +350,12 @@ const SearchScreen: React.FC = () => {
                 containerStyle={styles.priceInput}
               />
             </View>
-          </Card>
-        ) : null}
+            <View style={styles.filterActions}>
+              <Button title="Clear All" variant="secondary" onPress={clearFilters} />
+              <Button title="Show Results" onPress={() => setShowFilters(false)} />
+            </View>
+          </View>
+        </Modal>
 
         {!hasSearchInput ? (
           <View style={[styles.helperCard, { backgroundColor: colors.panel, borderColor: colors.border }]}>
@@ -379,11 +386,20 @@ const SearchScreen: React.FC = () => {
           </View>
         ) : null}
 
-        {loading ? <LoadingSpinner /> : null}
+        {loading ? (
+          results.length > 0 ? (
+            <View style={styles.updatingRow} accessibilityLiveRegion="polite">
+              <ActivityIndicator size="small" color={colors.accent} />
+              <Text style={[styles.updatingText, { color: colors.textSecondary }]}>Updating results…</Text>
+            </View>
+          ) : (
+            <LoadingSpinner />
+          )
+        ) : null}
 
         {!loading && error && results.length === 0 ? <ErrorState message={error} onRetry={retry} /> : null}
 
-        {!loading && (!error || results.length > 0) ? (
+        {(!loading || results.length > 0) && (!error || results.length > 0) ? (
           <FlatList
             style={styles.resultsList}
             data={results}
@@ -437,18 +453,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: Spacing.xs,
   },
-  filtersCard: {
-    marginBottom: Spacing.base,
+  filtersBody: {
+    gap: Spacing.xs,
   },
-  filtersTitle: {
-    fontSize: Typography.fontSize.base,
-    fontWeight: Typography.fontWeight.bold,
-    marginBottom: Spacing.xs,
+  filterActions: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+    marginTop: Spacing.base,
   },
-  filtersCaption: {
+  updatingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    paddingVertical: Spacing.sm,
+  },
+  updatingText: {
     fontSize: Typography.fontSize.sm,
-    lineHeight: 20,
-    marginBottom: Spacing.base,
   },
   filterGroupLabel: {
     fontSize: Typography.fontSize.xs,

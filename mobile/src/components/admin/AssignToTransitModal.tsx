@@ -80,6 +80,7 @@ export const AssignToTransitModal: React.FC<AssignToTransitModalProps> = ({
       title="Assign to Transit"
       subtitle="Choose an open transit for this released shipment. The release token is filled in automatically."
       showCloseButton={!assigning}
+      scrollable={false}
     >
       <View style={styles.container}>
         <ScrollView style={styles.list} contentContainerStyle={styles.listContent} keyboardShouldPersistTaps="handled">

@@ -25,8 +25,11 @@ export const DetailTabs: React.FC<DetailTabsProps> = ({ tabs, activeTab, onChang
           const selected = tab.key === activeTab;
 
           return (
-            <TouchableOpacity accessibilityRole="button"
+            <TouchableOpacity
               key={tab.key}
+              accessibilityRole="tab"
+              accessibilityLabel={tab.label}
+              accessibilityState={{ selected }}
               activeOpacity={0.85}
               onPress={() => onChange(tab.key)}
               style={[
@@ -37,7 +40,7 @@ export const DetailTabs: React.FC<DetailTabsProps> = ({ tabs, activeTab, onChang
                 },
               ]}
             >
-              <Text style={[styles.label, { color: selected ? colors.accent : colors.textPrimary }]}>{tab.label}</Text>
+              <Text style={[styles.label, { color: selected ? colors.accentText : colors.textPrimary }]}>{tab.label}</Text>
             </TouchableOpacity>
           );
         })}
@@ -69,6 +72,8 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.full,
     paddingHorizontal: Spacing.base,
     paddingVertical: Spacing.sm,
+    minHeight: 44,
+    justifyContent: 'center',
   },
   label: {
     fontSize: Typography.fontSize.sm,

@@ -3,6 +3,7 @@ export const Colors = {
     accent: '#D4AF37',
     accentLight: '#E5C158',
     accentDark: '#B89230',
+    accentText: '#7A5B00',
     accentContrast: '#111111',
     accentSoft: 'rgba(212, 175, 55, 0.14)',
     
@@ -14,7 +15,7 @@ export const Colors = {
     
     textPrimary: '#1C1C1E',
     textSecondary: '#5F6368',
-    textTertiary: '#9CA3AF',
+    textTertiary: '#6B7280',
     
     success: '#10B981',
     successLight: '#D1FAE5',
@@ -37,6 +38,7 @@ export const Colors = {
     accent: '#D4AF37',
     accentLight: '#E5C158',
     accentDark: '#B89230',
+    accentText: '#E5C158',
     accentContrast: '#111111',
     accentSoft: 'rgba(212, 175, 55, 0.18)',
     
@@ -48,7 +50,7 @@ export const Colors = {
     
     textPrimary: '#E5E5E5',
     textSecondary: '#A0A0A0',
-    textTertiary: '#737373',
+    textTertiary: '#A3A3A3',
     
     success: '#10B981',
     successLight: '#064E3B',

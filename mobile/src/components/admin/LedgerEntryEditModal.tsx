@@ -99,6 +99,7 @@ export const LedgerEntryEditModal: React.FC<LedgerEntryEditModalProps> = ({ visi
       title="Edit Ledger Entry"
       subtitle="Updates the company ledger transaction. Amount and type changes recalculate balances on the server."
       showCloseButton={!saving}
+      scrollable={false}
     >
       <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
         <Input label="Description *" value={description} onChangeText={setDescription} placeholder="What this entry covers" />

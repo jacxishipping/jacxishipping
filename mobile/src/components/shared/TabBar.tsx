@@ -50,11 +50,12 @@ export const TabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, naviga
         return (
           <TouchableOpacity
             key={route.key}
-            accessibilityRole="button"
-            accessibilityState={isFocused ? { selected: true } : {}}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: isFocused }}
             accessibilityLabel={options.tabBarAccessibilityLabel ?? (typeof label === 'string' ? label : route.name)}
             testID={options.tabBarTestID}
             onPress={onPress}
+            activeOpacity={0.7}
             style={styles.tab}
           >
             <View
@@ -84,7 +85,7 @@ export const TabBar: React.FC<BottomTabBarProps> = ({ state, descriptors, naviga
               <Text
                 numberOfLines={1}
                 adjustsFontSizeToFit
-                style={[styles.label, { color: isFocused ? colors.accent : colors.textSecondary }, state.routes.length > 4 && styles.labelCondensed]}
+                style={[styles.label, { color: isFocused ? colors.accentText : colors.textSecondary }, state.routes.length > 4 && styles.labelCondensed]}
               >
                 {typeof label === 'string' ? label : ''}
               </Text>

@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Text, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Typography } from '../../constants/typography';
 import { Spacing, BorderRadius } from '../../constants/spacing';
 import Animated, {
@@ -7,47 +7,49 @@ import Animated, {
   SlideOutUp,
 } from 'react-native-reanimated';
 import { useAppTheme } from '../../hooks/useAppTheme';
+import { AppIcon, AppIconName } from '../shared/AppIcon';
 
 interface ToastProps {
   message: string;
   type?: 'success' | 'error' | 'info' | 'warning';
   visible: boolean;
+  /** Milliseconds before auto-dismiss. Errors persist by default. */
   duration?: number;
   onHide?: () => void;
 }
+
+const TYPE_LABELS: Record<NonNullable<ToastProps['type']>, string> = {
+  success: 'Success',
+  error: 'Error',
+  warning: 'Warning',
+  info: 'Info',
+};
 
 export const Toast: React.FC<ToastProps> = ({
   message,
   type = 'info',
   visible,
-  duration = 3000,
+  duration,
   onHide,
 }) => {
   const { colors } = useAppTheme();
+  const resolvedDuration = duration ?? (type === 'error' ? 0 : 3000);
 
   useEffect(() => {
-    if (visible && duration > 0) {
+    if (visible && resolvedDuration > 0) {
       const timer = setTimeout(() => {
         onHide?.();
-      }, duration);
+      }, resolvedDuration);
       return () => clearTimeout(timer);
     }
-  }, [visible, duration, onHide]);
+  }, [visible, resolvedDuration, onHide]);
 
-  const getBackgroundColor = () => {
-    switch (type) {
-      case 'success':
-        return colors.success;
-      case 'error':
-        return colors.error;
-      case 'warning':
-        return colors.warning;
-      case 'info':
-        return colors.info;
-      default:
-        return colors.panel;
-    }
-  };
+  const tone = {
+    success: { color: colors.successDark, background: colors.successLight, icon: 'check' as AppIconName },
+    error: { color: colors.errorDark, background: colors.errorLight, icon: 'alert' as AppIconName },
+    warning: { color: colors.warningDark, background: colors.warningLight, icon: 'alert' as AppIconName },
+    info: { color: colors.infoDark, background: colors.infoLight, icon: 'notifications' as AppIconName },
+  }[type];
 
   if (!visible) return null;
 
@@ -56,16 +58,32 @@ export const Toast: React.FC<ToastProps> = ({
       entering={SlideInDown.duration(300).springify()}
       exiting={SlideOutUp.duration(200)}
       accessibilityRole="alert"
-      accessibilityLiveRegion="polite"
+      accessibilityLiveRegion={type === 'error' ? 'assertive' : 'polite'}
+      accessibilityLabel={`${TYPE_LABELS[type]}: ${message}`}
       style={[
         styles.container,
         {
-          backgroundColor: getBackgroundColor(),
+          backgroundColor: colors.panel,
+          borderColor: colors.border,
           shadowColor: colors.shadow,
         },
       ]}
     >
-      <Text style={[styles.message, { color: colors.accentContrast }]}>{message}</Text>
+      <View style={[styles.iconBadge, { backgroundColor: tone.background }]}>
+        <AppIcon name={tone.icon} size={18} color={tone.color} />
+      </View>
+      <Text style={[styles.message, { color: colors.textPrimary }]}>{message}</Text>
+      {onHide ? (
+        <Pressable
+          onPress={onHide}
+          accessibilityRole="button"
+          accessibilityLabel="Dismiss notification"
+          hitSlop={4}
+          style={({ pressed }) => [styles.dismiss, pressed && styles.dismissPressed]}
+        >
+          <AppIcon name="close" size={18} color={colors.textSecondary} />
+        </Pressable>
+      ) : null}
     </Animated.View>
   );
 };
@@ -76,21 +94,44 @@ const styles = StyleSheet.create({
     top: 60,
     left: Spacing.base,
     right: Spacing.base,
-    padding: Spacing.base,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    paddingVertical: Spacing.sm,
+    paddingLeft: Spacing.sm,
+    paddingRight: Spacing.xs,
     borderRadius: BorderRadius.lg,
+    borderWidth: 1,
     zIndex: 1000,
-    shadowColor: '#000',
     shadowOffset: {
       width: 0,
-      height: 2,
+      height: 4,
     },
     shadowOpacity: 0.25,
-    shadowRadius: 4,
+    shadowRadius: 8,
     elevation: 5,
   },
+  iconBadge: {
+    width: 32,
+    height: 32,
+    borderRadius: BorderRadius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   message: {
+    flex: 1,
     fontSize: Typography.fontSize.base,
     fontWeight: Typography.fontWeight.medium,
-    textAlign: 'center',
+    lineHeight: 22,
+  },
+  dismiss: {
+    width: 44,
+    height: 44,
+    borderRadius: BorderRadius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dismissPressed: {
+    opacity: 0.6,
   },
 });

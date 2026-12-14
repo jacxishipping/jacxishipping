@@ -47,6 +47,8 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, type = 'generi
 
   return (
     <View
+      accessible
+      accessibilityLabel={`${getStatusLabel()} status`}
       style={[
         styles.badge,
         {
@@ -59,7 +61,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({ status, type = 'generi
       <Text
         style={[
           styles.label,
-          { color },
+          { color: colors.textPrimary },
         ]}
       >
         {getStatusLabel()}

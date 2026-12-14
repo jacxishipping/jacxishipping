@@ -255,7 +255,7 @@ export const AppTopBar: React.FC<AppTopBarProps> = ({
         </View>
       </View>
 
-      <Modal visible={menuVisible} onClose={() => setMenuVisible(false)} title="Quick Menu">
+      <Modal visible={menuVisible} onClose={() => setMenuVisible(false)} title="Quick Menu" scrollable={false}>
         <ScrollView contentContainerStyle={styles.menuContent}>
           <View style={[styles.menuIdentity, { backgroundColor: colors.surfaceMuted, borderColor: colors.border }]}> 
             <Text style={[styles.menuTitle, { color: colors.textPrimary }]}>
@@ -413,6 +413,10 @@ const styles = StyleSheet.create({
   },
   avatarButton: {
     borderRadius: BorderRadius.full,
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   menuContent: {
     gap: Spacing.base,
@@ -450,6 +454,8 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.sm,
     paddingHorizontal: Spacing.base,
     alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 44,
   },
   themeChipContent: {
     flexDirection: 'row',

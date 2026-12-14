@@ -20,6 +20,9 @@ interface CardProps {
   elevation?: 'flat' | 'card' | 'elevated';
   /** Add a 3px left accent border (gold) — mirrors web StatsCard default variant */
   accentBorder?: boolean;
+  /** Accessible name for pressable cards. */
+  accessibilityLabel?: string;
+  accessibilityHint?: string;
 }
 
 export const Card: React.FC<CardProps> = ({
@@ -29,6 +32,8 @@ export const Card: React.FC<CardProps> = ({
   onPress,
   elevation = 'card',
   accentBorder = false,
+  accessibilityLabel,
+  accessibilityHint,
 }) => {
   const { colors, isDark } = useAppTheme();
   const scale = useSharedValue(1);
@@ -88,6 +93,9 @@ export const Card: React.FC<CardProps> = ({
         onPressOut={handlePressOut}
         style={[animatedStyle, cardStyle, style]}
         activeOpacity={0.9}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        accessibilityHint={accessibilityHint}
       >
         {children}
       </AnimatedTouchable>

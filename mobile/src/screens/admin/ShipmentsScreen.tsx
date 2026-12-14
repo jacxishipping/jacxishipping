@@ -7,6 +7,7 @@ import { LoadingSpinner } from '../../components/ui/LoadingSpinner';
 import { ErrorState } from '../../components/shared/ErrorState';
 import { EmptyState } from '../../components/shared/EmptyState';
 import { AppTopBar } from '../../components/shared/AppTopBar';
+import { AppIcon } from '../../components/shared/AppIcon';
 import { ListPaginationFooter } from '../../components/shared/ListPaginationFooter';
 import { SectionHeader } from '../../components/shared/SectionHeader';
 import { ShipmentCard } from '../../components/shared/ShipmentCard';
@@ -63,9 +64,14 @@ const ShipmentsScreen: React.FC = () => {
         />
 
         <Input
+          accessibilityLabel="Search shipments"
           placeholder="Search by VIN, vehicle, or customer…"
           value={search}
           onChangeText={setSearch}
+          leftIcon={<AppIcon name="search" size={18} color={colors.textTertiary} />}
+          returnKeyType="search"
+          autoCapitalize="none"
+          autoCorrect={false}
           containerStyle={styles.search}
         />
 
@@ -85,7 +91,19 @@ const ShipmentsScreen: React.FC = () => {
             )}
             keyExtractor={(item) => item.id}
             contentContainerStyle={styles.list}
-            ListEmptyComponent={<EmptyState icon="shipments" title="No Shipments Found" />}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+            ListEmptyComponent={
+              <EmptyState
+                icon="shipments"
+                title={search.trim() ? 'No matching shipments' : 'No shipments yet'}
+                description={
+                  search.trim()
+                    ? 'Try a different VIN, vehicle, or customer, or clear the search.'
+                    : 'Shipments will appear here once they are created.'
+                }
+              />
+            }
             ListFooterComponent={
               shipments.length > 0 ? (
                 <ListPaginationFooter

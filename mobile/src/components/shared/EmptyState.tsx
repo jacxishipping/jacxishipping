@@ -9,12 +9,15 @@ interface EmptyStateProps {
   icon?: AppIconName | string;
   title: string;
   description?: string;
+  /** Optional call to action rendered below the copy. */
+  action?: React.ReactNode;
 }
 
 export const EmptyState: React.FC<EmptyStateProps> = ({
   icon = 'shipments',
   title,
   description,
+  action,
 }) => {
   const { colors } = useAppTheme();
   const semanticIcon = typeof icon === 'string' && isAppIconName(icon) ? icon : null;
@@ -32,6 +35,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       {description && (
         <Text style={[styles.description, { color: colors.textSecondary }]}>{description}</Text>
       )}
+      {action ? <View style={styles.action}>{action}</View> : null}
     </View>
   );
 };
@@ -65,5 +69,8 @@ const styles = StyleSheet.create({
   description: {
     fontSize: Typography.fontSize.base,
     textAlign: 'center',
+  },
+  action: {
+    marginTop: Spacing.lg,
   },
 });

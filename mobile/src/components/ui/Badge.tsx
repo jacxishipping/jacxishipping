@@ -17,13 +17,13 @@ export const Badge: React.FC<BadgeProps> = ({ label, variant = 'default', size =
   const getVariantColor = () => {
     switch (variant) {
       case 'success':
-        return colors.success;
+        return colors.successDark;
       case 'warning':
-        return colors.warning;
+        return colors.warningDark;
       case 'error':
-        return colors.error;
+        return colors.errorDark;
       case 'info':
-        return colors.info;
+        return colors.infoDark;
       default:
         return colors.textSecondary;
     }

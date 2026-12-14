@@ -56,7 +56,7 @@ export const Avatar: React.FC<AvatarProps> = ({ name, imageUrl, size = 40 }) => 
             styles.initials,
             {
               fontSize: size * 0.4,
-              color: colors.textPrimary,
+              color: colors.accentContrast,
             },
           ]}
         >

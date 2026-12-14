@@ -33,31 +33,29 @@ const DashboardScreen: React.FC = () => {
     navigation.navigate('Home', { screen });
   };
 
-  if (isLoading) {
-    return <LoadingSpinner fullScreen />;
-  }
-
-  if (error) {
-    return <ErrorState message={(error as any).message} onRetry={refetch} />;
-  }
-
   const shipments = shipmentsData?.data || [];
   const activeCount = shipmentsData?.total || 0;
-  const deliveredCount = shipments.filter((shipment) => shipment.status === 'DELIVERED').length;
+  const atPortCount = shipments.filter((shipment) => shipment.status === 'AT_PORT').length;
   const inTransitCount = shipments.filter((shipment) =>
     ['IN_TRANSIT', 'IN_TRANSIT_TO_DESTINATION', 'AT_PORT'].includes(shipment.status)
   ).length;
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
+      <View style={styles.topBarWrap}>
+        <AppTopBar section="Dashboard" detail="Your shipments, invoices, and next actions" />
+      </View>
+      {isLoading ? (
+        <LoadingSpinner fullScreen />
+      ) : error ? (
+        <ErrorState message={(error as any).message} onRetry={refetch} />
+      ) : (
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         refreshControl={
           <RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.accent} />
         }
       >
-        <AppTopBar section="Dashboard" detail="Your shipments, invoices, and next actions" />
-
         <View style={styles.header}>
           <View>
             <Text style={[styles.greeting, { color: colors.textSecondary }]}>Welcome back,</Text>
@@ -67,7 +65,7 @@ const DashboardScreen: React.FC = () => {
 
         <Card style={styles.statsCard}>
           <Text style={[styles.statsLabel, { color: colors.textSecondary }]}>Active Shipments</Text>
-          <Text style={[styles.statsValue, { color: colors.accent }]}>{activeCount}</Text>
+          <Text style={[styles.statsValue, { color: colors.accentText }]}>{activeCount}</Text>
           <View style={styles.statsRow}>
             <View style={styles.statItem}>
               <Text style={[styles.statValue, { color: colors.textPrimary }]}>{inTransitCount}</Text>
@@ -75,8 +73,8 @@ const DashboardScreen: React.FC = () => {
             </View>
             <View style={[styles.statDivider, { backgroundColor: colors.border }]} />
             <View style={styles.statItem}>
-              <Text style={[styles.statValue, { color: colors.textPrimary }]}>{deliveredCount}</Text>
-              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>Delivered in view</Text>
+              <Text style={[styles.statValue, { color: colors.textPrimary }]}>{atPortCount}</Text>
+              <Text style={[styles.statLabel, { color: colors.textSecondary }]}>At port</Text>
             </View>
           </View>
         </Card>
@@ -88,7 +86,9 @@ const DashboardScreen: React.FC = () => {
             accessibilityRole="button"
             accessibilityLabel="Track shipment"
           >
-            <AppIcon name="tracking" size={28} color={colors.accent} />
+            <View style={styles.actionIcon}>
+              <AppIcon name="tracking" size={28} color={colors.accent} />
+            </View>
             <Text style={[styles.actionLabel, { color: colors.textPrimary }]}>Track</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -97,7 +97,9 @@ const DashboardScreen: React.FC = () => {
             accessibilityRole="button"
             accessibilityLabel="Open invoices"
           >
-            <AppIcon name="invoices" size={28} color={colors.accent} />
+            <View style={styles.actionIcon}>
+              <AppIcon name="invoices" size={28} color={colors.accent} />
+            </View>
             <Text style={[styles.actionLabel, { color: colors.textPrimary }]}>Invoices</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -106,7 +108,9 @@ const DashboardScreen: React.FC = () => {
             accessibilityRole="button"
             accessibilityLabel="Open containers"
           >
-            <AppIcon name="containers" size={28} color={colors.accent} />
+            <View style={styles.actionIcon}>
+              <AppIcon name="containers" size={28} color={colors.accent} />
+            </View>
             <Text style={[styles.actionLabel, { color: colors.textPrimary }]}>Containers</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -115,7 +119,9 @@ const DashboardScreen: React.FC = () => {
             accessibilityRole="button"
             accessibilityLabel="Open documents"
           >
-            <AppIcon name="documents" size={28} color={colors.accent} />
+            <View style={styles.actionIcon}>
+              <AppIcon name="documents" size={28} color={colors.accent} />
+            </View>
             <Text style={[styles.actionLabel, { color: colors.textPrimary }]}>Documents</Text>
           </TouchableOpacity>
         </View>
@@ -123,8 +129,14 @@ const DashboardScreen: React.FC = () => {
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Recent Shipments</Text>
-            <TouchableOpacity onPress={() => openTab('Shipments')} accessibilityRole="button">
-              <Text style={[styles.sectionLink, { color: colors.accent }]}>View All</Text>
+            <TouchableOpacity
+              onPress={() => openTab('Shipments')}
+              accessibilityRole="button"
+              accessibilityLabel="View all shipments"
+              hitSlop={4}
+              style={styles.sectionLinkButton}
+            >
+              <Text style={[styles.sectionLink, { color: colors.accentText }]}>View All</Text>
             </TouchableOpacity>
           </View>
 
@@ -145,6 +157,7 @@ const DashboardScreen: React.FC = () => {
           )}
         </View>
       </ScrollView>
+      )}
     </SafeAreaView>
   );
 };
@@ -155,6 +168,10 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     padding: Spacing.base,
+  },
+  topBarWrap: {
+    paddingHorizontal: Spacing.base,
+    paddingTop: Spacing.base,
   },
   header: {
     marginBottom: Spacing.xl,
@@ -226,6 +243,10 @@ const styles = StyleSheet.create({
   sectionLink: {
     fontSize: Typography.fontSize.sm,
     fontWeight: Typography.fontWeight.medium,
+  },
+  sectionLinkButton: {
+    minHeight: 44,
+    justifyContent: 'center',
   },
 });
 

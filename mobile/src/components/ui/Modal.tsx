@@ -1,13 +1,16 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   Modal as RNModal,
   View,
   Text,
+  ScrollView,
   TouchableOpacity,
   StyleSheet,
   Dimensions,
   KeyboardAvoidingView,
   Platform,
+  AccessibilityInfo,
+  findNodeHandle,
 } from 'react-native';
 import { Typography } from '../../constants/typography';
 import { Spacing, BorderRadius } from '../../constants/spacing';
@@ -27,6 +30,8 @@ interface ModalProps {
   subtitle?: string;
   children: React.ReactNode;
   showCloseButton?: boolean;
+  /** Wrap the body in a ScrollView. Disable when the content already scrolls. */
+  scrollable?: boolean;
 }
 
 export const Modal: React.FC<ModalProps> = ({
@@ -36,8 +41,24 @@ export const Modal: React.FC<ModalProps> = ({
   subtitle,
   children,
   showCloseButton = true,
+  scrollable = true,
 }) => {
   const { colors, colorScheme } = useAppTheme();
+  const contentRef = useRef<View>(null);
+
+  useEffect(() => {
+    if (!visible) return;
+
+    // Move accessibility focus into the dialog once the slide-in settles.
+    const timer = setTimeout(() => {
+      const node = findNodeHandle(contentRef.current);
+      if (node) {
+        AccessibilityInfo.setAccessibilityFocus?.(node);
+      }
+    }, 350);
+
+    return () => clearTimeout(timer);
+  }, [visible]);
 
   return (
     <RNModal
@@ -58,9 +79,12 @@ export const Modal: React.FC<ModalProps> = ({
           keyboardVerticalOffset={Platform.OS === 'ios' ? 12 : 0}
         >
           <Animated.View
+            ref={contentRef}
             entering={SlideInDown.duration(300).springify()}
             exiting={SlideOutDown.duration(200)}
             accessibilityViewIsModal
+            accessibilityLabel={title ? `${title} dialog` : 'Dialog'}
+            onAccessibilityEscape={onClose}
             style={[
               styles.modalContent,
               {
@@ -95,7 +119,18 @@ export const Modal: React.FC<ModalProps> = ({
                 )}
               </View>
             )}
-            <View style={styles.body}>{children}</View>
+            {scrollable ? (
+              <ScrollView
+                style={styles.bodyScroll}
+                contentContainerStyle={styles.body}
+                keyboardShouldPersistTaps="handled"
+                keyboardDismissMode="on-drag"
+              >
+                {children}
+              </ScrollView>
+            ) : (
+              <View style={styles.body}>{children}</View>
+            )}
           </Animated.View>
         </KeyboardAvoidingView>
       </Animated.View>
@@ -174,5 +209,9 @@ const styles = StyleSheet.create({
   body: {
     padding: Spacing.base,
     paddingTop: Spacing.sm,
+    paddingBottom: Spacing.xl,
+  },
+  bodyScroll: {
+    flexShrink: 1,
   },
 });

@@ -145,6 +145,7 @@ export const ExpenseEditModal: React.FC<ExpenseEditModalProps> = ({ visible, kin
       title={`Edit ${entityLabel(kind)} Expense`}
       subtitle={subtitle}
       showCloseButton={!saving}
+      scrollable={false}
     >
       <ScrollView contentContainerStyle={styles.form} keyboardShouldPersistTaps="handled">
         {kind === 'dispatch' && expense ? (
