@@ -8,7 +8,7 @@ import { createInvoiceWithUniqueNumber, recalculateInvoiceTotal } from '@/lib/sh
 import { roundToCents, sumCents } from '@/lib/financial/money';
 import { createInvoiceAuditLogs } from '@/lib/entity-audit-history';
 import { recalculateUserLedgerBalances } from '@/lib/user-ledger';
-import { shouldPostInvoiceLineToLedger } from '@/lib/invoice-ledger-sync';
+import { shouldPostInvoiceLineToLedger, syncInvoiceAdjustmentLedgerEntries } from '@/lib/invoice-ledger-sync';
 
 const manualInvoiceLineItemSchema = z.object({
   description: z.string().min(1),
@@ -26,8 +26,8 @@ const manualInvoiceSchema = z.object({
   dueDate: z.string().nullable().optional(),
   notes: z.string().nullable().optional(),
   internalNotes: z.string().nullable().optional(),
-  discount: z.number().min(0).default(0),
-  tax: z.number().min(0).default(0),
+  discount: z.number().finite().min(0).default(0),
+  tax: z.number().finite().min(0).default(0),
   status: z.enum(['DRAFT', 'PENDING']).default('DRAFT'),
   lineItems: z.array(manualInvoiceLineItemSchema).default([]),
 });
@@ -256,6 +256,15 @@ export async function POST(req: NextRequest) {
           });
         }
       }
+
+      // Line items post gross, so the discount/tax adjustments are posted
+      // separately to keep the ledger equal to the invoice total.
+      await syncInvoiceAdjustmentLedgerEntries(
+        tx,
+        { id: created.id, invoiceNumber: created.invoiceNumber, userId: validated.userId, notes: validated.notes ?? null },
+        { discount, tax },
+        actorId,
+      );
 
       await recalculateUserLedgerBalances(tx, validated.userId);
       return created;

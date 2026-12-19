@@ -48,6 +48,11 @@ function NewInvoicePageContent() {
 	const [customers, setCustomers] = useState<CustomerOption[]>([]);
 	const [dueDate, setDueDate] = useState('');
 	const [notes, setNotes] = useState('');
+	const [discountInput, setDiscountInput] = useState('');
+	const [taxInput, setTaxInput] = useState('');
+	const [discountPercentInput, setDiscountPercentInput] = useState('');
+	const discountValue = Math.max(0, Number(discountInput) || 0);
+	const taxValue = Math.max(0, Number(taxInput) || 0);
 	const [containerLoading, setLoading] = useState(true);
 	const [isCreating, setIsCreating] = useState(false);
 
@@ -127,6 +132,8 @@ function NewInvoicePageContent() {
 		[selectedShipments],
 	);
 
+	const grandTotal = Math.max(0, selectedTotal - discountValue + taxValue);
+
 	const handleCreateInvoice = async () => {
 		const userId = selectedShipments[0]?.user?.id || selectedUserId;
 		if (!userId) {
@@ -172,6 +179,12 @@ function NewInvoicePageContent() {
 				return;
 			}
 
+			if (selectedTotal - discountValue + taxValue < 0) {
+				toast.error('Discount cannot exceed the invoice subtotal');
+				setIsCreating(false);
+				return;
+			}
+
 			const response = await fetch('/api/invoices', {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
@@ -181,6 +194,8 @@ function NewInvoicePageContent() {
 					dueDate: dueDate || null,
 					notes: notes || null,
 					status: 'DRAFT',
+					discount: discountValue,
+					tax: taxValue,
 					lineItems,
 				}),
 			});
@@ -366,6 +381,42 @@ function NewInvoicePageContent() {
 							<div className="flex justify-between text-sm">
 								<span className="text-[var(--text-secondary)]">Invoice Subtotal:</span>
 								<span className="font-semibold text-[var(--text-primary)]">${selectedTotal.toFixed(2)}</span>
+							</div>
+							<div className="grid gap-3 sm:grid-cols-3">
+								<FormField
+									label="Discount ($)"
+									type="number"
+									value={discountInput}
+									onChange={(event) => setDiscountInput(event.target.value)}
+									inputProps={{ min: 0, step: '0.01' }}
+									leftIcon="$"
+								/>
+								<FormField
+									label="Tax ($)"
+									type="number"
+									value={taxInput}
+									onChange={(event) => setTaxInput(event.target.value)}
+									inputProps={{ min: 0, step: '0.01' }}
+									leftIcon="$"
+								/>
+								<FormField
+									label="Discount (%)"
+									type="number"
+									value={discountPercentInput}
+									onChange={(event) => {
+										const value = event.target.value;
+										setDiscountPercentInput(value);
+										const percent = Math.min(100, Math.max(0, Number(value) || 0));
+										setDiscountInput(
+											percent > 0 ? (Math.round(selectedTotal * percent) / 100).toFixed(2) : ''
+										);
+									}}
+									inputProps={{ min: 0, max: 100, step: '1' }}
+								/>
+							</div>
+							<div className="flex justify-between border-t border-[var(--border)] pt-3 text-sm font-semibold text-[var(--text-primary)]">
+								<span>Grand total:</span>
+								<span className="tabular-nums">${grandTotal.toFixed(2)}</span>
 							</div>
 							<p className="text-xs text-[var(--text-secondary)]">
 								Only shipping service and insurance amounts are invoiced here. Container expense allocation

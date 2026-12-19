@@ -17,7 +17,7 @@ import {
 } from '@/lib/billing/shipment-charges';
 import { invoiceTransitionError, reconcileInvoicePaymentFields } from '@/lib/billing/invoice-status';
 import { recalculateInvoiceTotal } from '@/lib/shipment-invoice';
-import { invoiceLineItemMatchesLedgerEntry, normalizeInvoiceExpenseDescription } from '@/lib/invoice-ledger-sync';
+import { invoiceLineItemMatchesLedgerEntry, normalizeInvoiceExpenseDescription, syncInvoiceAdjustmentLedgerEntries } from '@/lib/invoice-ledger-sync';
 import { roundToCents, withinOneCent } from '@/lib/financial/money';
 
 async function syncInvoiceLineItemLedgerEntries(
@@ -729,6 +729,8 @@ export async function GET(
  * PATCH /api/invoices/[id]
  * Update an invoice (admin only)
  */
+class InvoiceTotalError extends Error {}
+
 export async function PATCH(
   req: NextRequest,
   props: { params: Promise<{ id: string }> }
@@ -774,8 +776,8 @@ export async function PATCH(
       paymentReference: z.string().nullable().optional(),
       notes: z.string().nullable().optional(),
       internalNotes: z.string().nullable().optional(),
-      discount: z.number().min(0).optional(),
-      tax: z.number().min(0).optional(),
+      discount: z.number().finite().min(0).optional(),
+      tax: z.number().finite().min(0).optional(),
       lineItems: z.array(lineItemOperationSchema).optional(),
     });
 
@@ -965,6 +967,9 @@ export async function PATCH(
       const discount = invoiceUpdateData.discount ?? currentInvoice.discount;
       const tax = invoiceUpdateData.tax ?? currentInvoice.tax;
       total = roundToCents(recalculateInvoiceTotal(subtotal, discount, tax));
+      if (total < 0) {
+        throw new InvoiceTotalError('Invoice total cannot be negative');
+      }
 
       // For partial-payment tracking: compute how much of this invoice has been paid.
       let amountPaid = currentInvoice.amountPaid ?? 0;
@@ -1018,6 +1023,14 @@ export async function PATCH(
           },
         },
       });
+
+      await syncInvoiceAdjustmentLedgerEntries(
+        tx,
+        { id: updatedInvoice.id, invoiceNumber: updatedInvoice.invoiceNumber, userId: updatedInvoice.userId, notes: updatedInvoice.notes },
+        { discount: updatedInvoice.discount ?? 0, tax: updatedInvoice.tax ?? 0 },
+        actorId,
+      );
+      await recalculateUserLedgerBalances(tx, updatedInvoice.userId);
 
       // When marking as VOID or CANCELLED: release charges so they can be disputed or re-invoiced.
       if (
@@ -1275,6 +1288,12 @@ export async function PATCH(
         performedBy: actorId,
         metadata: {
           updatedFields: updatedFieldNames,
+          ...(validatedData.discount !== undefined && validatedData.discount !== currentInvoice.discount
+            ? { discount: { from: currentInvoice.discount, to: validatedData.discount } }
+            : {}),
+          ...(validatedData.tax !== undefined && validatedData.tax !== currentInvoice.tax
+            ? { tax: { from: currentInvoice.tax, to: validatedData.tax } }
+            : {}),
         },
       });
     }
@@ -1338,6 +1357,10 @@ export async function PATCH(
         { error: 'Invalid request data', details: error.issues },
         { status: 400 }
       );
+    }
+
+    if (error instanceof InvoiceTotalError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
     }
 
     return NextResponse.json(
