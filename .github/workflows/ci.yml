@@ -9,7 +9,7 @@ on:
 jobs:
   quality:
     name: Lint, typecheck, test
-    runs-on: ubuntu-latest
+    runs-on: runcloud-standard-4
 
     services:
       postgres:
