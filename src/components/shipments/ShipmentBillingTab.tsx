@@ -212,12 +212,7 @@ function formatLabel(value: string) {
 }
 
 function formatChargeCode(value: string) {
-  const friendlyChargeCodes: Record<string, string> = {
-    PRICE_LIST_DISPATCH: 'Dispatch portion from price list',
-    PRICE_LIST_SHIPPING: 'Shipping portion from price list',
-  };
-
-  return friendlyChargeCodes[value] || formatLabel(value);
+  return formatLabel(value);
 }
 
 function isContainerScopedInvoice(invoice: ShipmentChargeInvoice, shipmentId: string) {

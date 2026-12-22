@@ -7,7 +7,7 @@ import { Drawer, Button, StatsCard } from '@/components/design-system';
 import { formatMoney as formatCurrency } from '@/lib/format';
 import { printCompanyPriceList, printTransitPriceList } from '@/lib/price-list-print';
 import {
-  normalizeShippingRateConfig,
+  normalizeStaticShippingRateConfig,
   US_STATES,
   type AuctionRateEntry,
   type ShippingRateCalculatorConfig,
@@ -84,7 +84,7 @@ export default function CompanyPriceListDrawer({
       .then((data) => {
         if (!isMounted) return;
         if (data.company) {
-          setFetchedConfig(data.company.priceListConfig ? normalizeShippingRateConfig(data.company.priceListConfig) : null);
+          setFetchedConfig(data.company.priceListConfig ? normalizeStaticShippingRateConfig(data.company.priceListConfig) : null);
           setFetchedPriceLists(data.company.priceLists || []);
         }
       })
@@ -141,10 +141,10 @@ export default function CompanyPriceListDrawer({
 
   const effectiveConfig = useMemo(() => {
     if (currentVersion?.config) {
-      return normalizeShippingRateConfig(currentVersion.config);
+      return normalizeStaticShippingRateConfig(currentVersion.config);
     }
-    if (initialConfig) return normalizeShippingRateConfig(initialConfig);
-    if (fetchedConfig) return normalizeShippingRateConfig(fetchedConfig);
+    if (initialConfig) return normalizeStaticShippingRateConfig(initialConfig);
+    if (fetchedConfig) return normalizeStaticShippingRateConfig(fetchedConfig);
     return null;
   }, [currentVersion, initialConfig, fetchedConfig]);
 

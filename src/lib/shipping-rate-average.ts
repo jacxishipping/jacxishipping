@@ -1,7 +1,7 @@
 import {
   type AuctionRateEntry,
   type ShippingRateCalculatorConfig,
-  normalizeShippingRateConfig,
+  normalizeStaticShippingRateConfig,
 } from '@/lib/shipping-rate-calculator';
 
 export type CompanyRateEstimateSource = {
@@ -115,7 +115,7 @@ export function buildAverageCompanyRateEstimate(
   const exactCompanyRates: ExactCompanyLocationRate[] = [];
 
   for (const source of sources) {
-    const config = normalizeShippingRateConfig(source.config);
+    const config = normalizeStaticShippingRateConfig(source.config);
     const auctionRates = getStateAuctionRates(config, normalizedState);
     const laneAuctionRates = getLaneAuctionRates(auctionRates, options);
     const laneAverage = average(laneAuctionRates.map((rate: AuctionRateEntry) => rate.total));

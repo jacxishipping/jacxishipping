@@ -3,7 +3,7 @@ import { Prisma } from '@prisma/client';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { hasPermission } from '@/lib/rbac';
-import { normalizeShippingRateConfig } from '@/lib/shipping-rate-calculator';
+import { normalizeStaticShippingRateConfig } from '@/lib/shipping-rate-calculator';
 import { isTransitPriceList } from '@/lib/price-list-corridors';
 import { createSystemAuditLog } from '@/lib/system-audit';
 
@@ -72,7 +72,7 @@ export async function POST(
       };
     } else {
       // Activating Ocean leg: update ocean rates, preserve existing transit leg config
-      const newOceanConfig = normalizeShippingRateConfig(priceList.config);
+      const newOceanConfig = normalizeStaticShippingRateConfig(priceList.config);
       updatedCompanyConfig = {
         ...newOceanConfig,
         ...(currentCompanyConfig.transit ? { transit: currentCompanyConfig.transit } : {}),

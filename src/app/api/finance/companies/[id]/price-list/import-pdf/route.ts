@@ -12,7 +12,7 @@ import { createTokenRouterChatCompletion, isTokenRouterConfigured } from '@/lib/
 import {
   type AuctionRateEntry,
   buildStateRatesFromAuctionRates,
-  normalizeShippingRateConfig,
+  normalizeStaticShippingRateConfig,
   parseShippingRatesFromText,
   US_STATES,
 } from '@/lib/shipping-rate-calculator';
@@ -475,7 +475,7 @@ export async function POST(
       return NextResponse.json({ error: 'Price list file must be 8MB or smaller' }, { status: 400 });
     }
 
-    const existingConfig = normalizeShippingRateConfig(company.priceListConfig);
+    const existingConfig = normalizeStaticShippingRateConfig(company.priceListConfig);
     const fileBuffer = Buffer.from(await file.arrayBuffer());
     const extracted = await extractPriceListFromFile(file, fileBuffer);
     if (!extracted) {
@@ -579,7 +579,7 @@ export async function POST(
       if (parsedTransitRates.terms) configData.terms = parsedTransitRates.terms;
     }
 
-    const config = normalizeShippingRateConfig(configData);
+    const config = normalizeStaticShippingRateConfig(configData);
 
     const preview = {
       fileName: file.name,
@@ -727,7 +727,7 @@ export async function POST(
     return NextResponse.json({
       company: updatedCompany,
       priceList,
-      config: normalizeShippingRateConfig(updatedCompany.priceListConfig),
+      config: normalizeStaticShippingRateConfig(updatedCompany.priceListConfig),
       preview,
       importedRates: finalImportedRates,
       importedCount: Object.keys(finalImportedRates).length,

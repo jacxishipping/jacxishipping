@@ -793,15 +793,8 @@ describe('workflow route integration', () => {
     assert.equal(state.dispatchEvents.length, 1);
     assert.equal(state.containerAuditLogs.length, 1);
     assert.equal(state.shipmentAuditLogs.length, 1);
-    assert.equal(state.shipments.s1.price, 1200);
-    assert.equal(state.shipmentCharges.length, 2);
-    assert.deepEqual(
-      state.shipmentCharges.map((charge) => [charge.chargeCode, charge.totalAmount]),
-      [
-        ['PRICE_LIST_DISPATCH', 360],
-        ['PRICE_LIST_SHIPPING', 840],
-      ],
-    );
+    assert.equal(state.shipments.s1.price, null);
+    assert.equal(state.shipmentCharges.length, 0);
   });
 
   it('supports split handoff across multiple containers with separate audit records', async () => {

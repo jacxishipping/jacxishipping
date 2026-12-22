@@ -11,6 +11,8 @@ import {
   sortComparisonRows,
   type CompanyPriceSnapshot,
 } from './company-price-comparison.ts';
+import { normalizeStaticShippingRateConfig } from './shipping-rate-calculator.ts';
+import { buildContainerPriceListSummary } from './container-price-list-summary.ts';
 import {
   buildSideBySideRows,
   buildSideBySideSummary,
@@ -47,6 +49,40 @@ const companies: CompanyPriceSnapshot[] = [
 ];
 
 describe('company price comparison', () => {
+  it('summarizes container shipment lane matches without creating charges', () => {
+    const summary = buildContainerPriceListSummary({
+      companyId: 'shipping-1',
+      companyName: 'Alpha Shipping',
+      priceListName: 'Alpha Static List',
+      config: {
+        stateRates: { CA: 1300, TX: 1200 },
+        auctionRates: [
+          { stateCode: 'CA', branch: 'Los Angeles', city: 'Los Angeles', total: 1250 },
+          { stateCode: 'TX', branch: 'Dallas', city: 'Dallas', total: 1150 },
+        ],
+      },
+      shipments: [
+        { id: 'shipment-1', vehicleYear: 2024, vehicleMake: 'Toyota', vehicleModel: 'Camry', vehicleVIN: 'VIN-1', auctionName: 'Copart Los Angeles', purchaseLocation: 'Los Angeles, CA' },
+        { id: 'shipment-2', vehicleYear: 2023, vehicleMake: 'Ford', vehicleModel: 'F-150', vehicleVIN: 'VIN-2', auctionName: 'Dallas Auction', purchaseLocation: 'Dallas, TX' },
+        { id: 'shipment-3', vehicleYear: 2022, vehicleMake: 'Honda', vehicleModel: 'Civic', vehicleVIN: null, auctionName: null, purchaseLocation: null },
+      ],
+    });
+
+    assert.equal(summary.matchedShipmentCount, 2);
+    assert.equal(summary.unmatchedShipmentCount, 1);
+    assert.equal(summary.referenceTotal, 2400);
+    assert.deepEqual(summary.shipments.map((shipment) => shipment.matchType), ['lane', 'lane']);
+  });
+
+  it('keeps static company coverage limited to explicitly configured states', () => {
+    const config = normalizeStaticShippingRateConfig({
+      stateRates: { CA: 1300 },
+      auctionRates: [],
+    });
+
+    assert.deepEqual(config.stateRates, { CA: 1300 });
+  });
+
   it('builds state comparison rows with spread', () => {
     const rows = buildStateComparisonRows(companies);
 

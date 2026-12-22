@@ -148,6 +148,74 @@ export function normalizeShippingRateConfig(value: unknown): ShippingRateCalcula
   };
 }
 
+export function normalizeStaticShippingRateConfig(value: unknown): ShippingRateCalculatorConfig {
+  const raw = value && typeof value === 'object' && !Array.isArray(value)
+    ? value as Partial<ShippingRateCalculatorConfig>
+    : {};
+
+  const stateRates: Record<string, number> = {};
+  if (raw.stateRates && typeof raw.stateRates === 'object' && !Array.isArray(raw.stateRates)) {
+    for (const [code, rate] of Object.entries(raw.stateRates)) {
+      const normalizedCode = code.toUpperCase();
+      const parsedRate = toPositiveNumber(rate, 0);
+      if (stateCodes.has(normalizedCode) && parsedRate > 0) {
+        stateRates[normalizedCode] = parsedRate;
+      }
+    }
+  }
+
+  const auctionRates = Array.isArray(raw.auctionRates)
+    ? raw.auctionRates
+      .map((item) => {
+        const stateCode = String(item?.stateCode ?? '').trim().toUpperCase();
+        const branch = String(item?.branch ?? '').trim();
+        const city = String(item?.city ?? '').trim();
+        const total = toPositiveNumber(item?.total, 0);
+
+        return {
+          stateCode,
+          branch,
+          city,
+          total,
+          loadingPoint: typeof item?.loadingPoint === 'string' ? item.loadingPoint.trim() : null,
+          source: ['column', 'flexible', 'ai', 'manual', 'imported'].includes(String(item?.source ?? ''))
+            ? item.source as AuctionRateEntry['source']
+            : null,
+          confidence: ['high', 'medium', 'low'].includes(String(item?.confidence ?? ''))
+            ? item.confidence as AuctionRateEntry['confidence']
+            : null,
+          sourceNote: typeof item?.sourceNote === 'string' ? item.sourceNote.trim() : null,
+        };
+      })
+      .filter((item) => stateCodes.has(item.stateCode) && item.total > 0 && (item.branch || item.city))
+    : [];
+
+  const vehicleTypes = Array.isArray(raw.vehicleTypes) && raw.vehicleTypes.length
+    ? raw.vehicleTypes
+      .map((item) => ({
+        id: String(item?.id ?? '').trim(),
+        label: String(item?.label ?? '').trim(),
+        multiplier: toPositiveNumber(item?.multiplier, 1),
+      }))
+      .filter((item) => item.id && item.label)
+    : DEFAULT_SHIPPING_RATE_CONFIG.vehicleTypes;
+
+  return {
+    destinationLabel: typeof raw.destinationLabel === 'string' && raw.destinationLabel.trim()
+      ? raw.destinationLabel.trim()
+      : '',
+    currency: typeof raw.currency === 'string' && raw.currency.trim()
+      ? raw.currency.trim().toUpperCase()
+      : 'USD',
+    fallbackRate: 0,
+    stateRates,
+    auctionRates,
+    vehicleTypes,
+    updatedFromPdfName: typeof raw.updatedFromPdfName === 'string' ? raw.updatedFromPdfName : null,
+    updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : null,
+  };
+}
+
 function resolveStateCode(value: string) {
   const trimmed = value.trim();
   const upper = trimmed.toUpperCase();

@@ -12,6 +12,7 @@ import {
     US_STATES,
     type ShippingRateCalculatorConfig,
     normalizeShippingRateConfig,
+    normalizeStaticShippingRateConfig,
 } from '@/lib/shipping-rate-calculator';
 
 type TransitConfig = {
@@ -88,7 +89,7 @@ export default function ShipmentCalculator() {
     const selectedCompany = companies.find((company) => company.id === companyId);
     const activeCompanyPriceList = selectedCompany?.priceLists?.[0];
     const effectiveConfig = companyId
-        ? normalizeShippingRateConfig(selectedCompany?.priceListConfig)
+        ? normalizeStaticShippingRateConfig(selectedCompany?.priceListConfig)
         : defaultConfig;
     const currentQuoteKey = `${companyId}|${origin}`;
     const visibleEstimatedCost = quoteKey === currentQuoteKey ? estimatedCost : null;
@@ -150,7 +151,7 @@ export default function ShipmentCalculator() {
         const list: CalculatorAuctionRate[] = [];
         for (const comp of companies) {
             const activeList = comp.priceLists?.[0];
-            const compConfig = normalizeShippingRateConfig(activeList?.config || comp.priceListConfig);
+            const compConfig = normalizeStaticShippingRateConfig(activeList?.config || comp.priceListConfig);
             const matching = compConfig.auctionRates.filter((r) => r.stateCode === origin);
             for (const r of matching) {
                 list.push({

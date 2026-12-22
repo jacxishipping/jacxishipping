@@ -1387,15 +1387,10 @@ function ShipmentDetailPageContent() {
   const photoCount = (shipment.vehiclePhotos?.length || 0) + arrivalPhotos.length;
   const documentCount = shipment.documents?.length || 0;
   const damageCount = shipment.containerDamages?.length || 0;
-  const priceListDispatchPosted = Boolean(shipment.priceListPricingSnapshot?.posted?.dispatch?.chargeId);
-  const priceListShippingPosted = Boolean(shipment.priceListPricingSnapshot?.posted?.shipping?.chargeId);
   const priceListMatched = typeof shipment.priceListPricingSnapshot?.totalPrice === 'number' && shipment.priceListPricingSnapshot.totalPrice > 0;
-  const priceListFullyPosted = priceListDispatchPosted && priceListShippingPosted;
-  const priceListHeaderStatus = priceListFullyPosted ? 'Posted' : priceListMatched ? 'Matched' : 'Needs Setup';
-  const priceListHeaderDetail = priceListFullyPosted
-    ? 'Dispatch and shipping posted'
-    : priceListMatched
-    ? `${formatMoney(shipment.priceListPricingSnapshot?.totalPrice || 0)} matched`
+  const priceListHeaderStatus = priceListMatched ? 'Static Match' : 'Needs Setup';
+  const priceListHeaderDetail = priceListMatched
+    ? `${formatMoney(shipment.priceListPricingSnapshot?.totalPrice || 0)} reference only`
     : 'No active match yet';
   const shipmentTabs: Array<{ index: number; label: string; count?: number; attention?: boolean }> = [
     { index: 0, label: 'Overview' },

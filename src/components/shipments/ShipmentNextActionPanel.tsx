@@ -37,14 +37,6 @@ type ActionState = {
   };
 };
 
-function hasPriceListDispatchPosted(shipment: Shipment) {
-  return Boolean(shipment.priceListPricingSnapshot?.posted?.dispatch?.chargeId);
-}
-
-function hasPriceListShippingPosted(shipment: Shipment) {
-  return Boolean(shipment.priceListPricingSnapshot?.posted?.shipping?.chargeId);
-}
-
 function getNextActionState({
   shipment,
   canAssignDispatch,
@@ -85,9 +77,7 @@ function getNextActionState({
     return {
       title: 'Assign dispatch',
       description: 'This shipment is on hand and ready to enter the origin movement stage.',
-      helper: hasPriceListDispatchPosted(shipment)
-        ? 'Dispatch price-list charge has already posted.'
-        : 'Dispatch price-list charge can post after dispatch handoff when pricing is matched.',
+      helper: 'Company price lists are reference information only.',
       tone: 'ready',
       icon: <Truck className="h-5 w-5" />,
       primary: { label: 'Assign Dispatch', onClick: onAssignDispatch },
@@ -99,9 +89,7 @@ function getNextActionState({
     return {
       title: 'Move to container handoff',
       description: 'The shipment is in dispatch. Hand it off to the shipping container when the origin leg is ready.',
-      helper: hasPriceListShippingPosted(shipment)
-        ? 'Shipping price-list charge has posted.'
-        : 'Container assignment posts the shipping portion when a matching company price list exists.',
+      helper: 'Price list matches do not create charges.',
       tone: 'waiting',
       icon: <Ship className="h-5 w-5" />,
       primary: {
@@ -144,9 +132,7 @@ function getNextActionState({
     return {
       title: 'Track container progress',
       description: 'The shipment is in the shipping stage. Keep container milestones and ETA current.',
-      helper: hasPriceListShippingPosted(shipment)
-        ? 'Shipping price-list charge is already available in billing.'
-        : 'Check Financials if the shipping price-list charge has not posted.',
+      helper: 'Price lists remain available as static reference data.',
       tone: 'waiting',
       icon: <Ship className="h-5 w-5" />,
       primary: {

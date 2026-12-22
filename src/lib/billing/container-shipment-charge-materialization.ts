@@ -128,9 +128,7 @@ export async function materializeContainerShipmentCharges(
       await voidShipmentChargeSource(tx, 'SHIPMENT', purchaseSourceId);
     }
 
-    if (shipment.priceListPricingSnapshot) {
-      await voidShipmentChargeSource(tx, 'SHIPMENT', serviceSourceId);
-    } else if ((shipment.price || 0) > 0) {
+    if ((shipment.price || 0) > 0) {
       await upsertShipmentSystemCharge(tx, {
         shipmentId: shipment.id,
         userId: shipment.userId,

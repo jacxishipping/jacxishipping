@@ -11,7 +11,7 @@ import PermissionRoute from "@/components/auth/PermissionRoute";
 import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
 import { Breadcrumbs, Button, FormField, IconButton, PageHeader, Select, StatsCard, TableSkeleton, Tooltip, toast, Modal, BareSelect } from '@/components/design-system';
 import { DataTable, Column } from '@/components/ui/DataTable';
-import { normalizeShippingRateConfig, type AuctionRateEntry, type ShippingRateCalculatorConfig } from '@/lib/shipping-rate-calculator';
+import { normalizeStaticShippingRateConfig, type AuctionRateEntry, type ShippingRateCalculatorConfig } from '@/lib/shipping-rate-calculator';
 import CompanyPriceListDrawer from '@/components/finance/CompanyPriceListDrawer';
 import CarrierSettlementModal from '@/components/finance/CarrierSettlementModal';
 import { printCompanyPriceList, printTransitPriceList } from '@/lib/price-list-print';
@@ -506,13 +506,13 @@ function CompanyLedgerDetailPageContent() {
   const priceListVersionComparison = useMemo(() => {
     if (!company || !priceListVersionReview) return null;
     return buildPriceListVersionComparison(
-      normalizeShippingRateConfig(company.priceListConfig),
-      normalizeShippingRateConfig(priceListVersionReview.config),
+      normalizeStaticShippingRateConfig(company.priceListConfig),
+      normalizeStaticShippingRateConfig(priceListVersionReview.config),
     );
   }, [company, priceListVersionReview]);
 
   const { inlineMatchedRates, totalInlineMatches } = useMemo(() => {
-    const activeConfig = normalizeShippingRateConfig(activePriceList?.config || company?.priceListConfig);
+    const activeConfig = normalizeStaticShippingRateConfig(activePriceList?.config || company?.priceListConfig);
     const rates = activeConfig.auctionRates || [];
     const q = inlineRateSearch.trim().toLowerCase();
     if (!q) {
@@ -535,7 +535,7 @@ function CompanyLedgerDetailPageContent() {
 
   const handlePrintActivePriceList = () => {
     if (!company) return;
-    const config = normalizeShippingRateConfig(activeOceanPriceList?.config || company.priceListConfig);
+    const config = normalizeStaticShippingRateConfig(activeOceanPriceList?.config || company.priceListConfig);
     printCompanyPriceList({
       companyName: company.name,
       companyType: companyTypeLabel,
@@ -602,7 +602,7 @@ function CompanyLedgerDetailPageContent() {
       return;
     }
 
-    const config = normalizeShippingRateConfig(list.config || company.priceListConfig);
+    const config = normalizeStaticShippingRateConfig(list.config || company.priceListConfig);
     printCompanyPriceList({
       companyName: company.name,
       companyType: companyTypeLabel,
@@ -2417,7 +2417,7 @@ function CompanyLedgerDetailPageContent() {
                         icon={<Printer className="w-3.5 h-3.5" />}
                         onClick={() => {
                           if (!company) return;
-                          const config = normalizeShippingRateConfig(activeOceanPriceList?.config || company.priceListConfig);
+                          const config = normalizeStaticShippingRateConfig(activeOceanPriceList?.config || company.priceListConfig);
                           const q = priceListSearch.trim().toLowerCase();
                           const filtered = q
                             ? config.auctionRates.filter((row) =>

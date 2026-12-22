@@ -3,7 +3,7 @@ import { CompanyType, Prisma } from '@prisma/client';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db';
 import { hasPermission } from '@/lib/rbac';
-import { normalizeShippingRateConfig } from '@/lib/shipping-rate-calculator';
+import { normalizeStaticShippingRateConfig } from '@/lib/shipping-rate-calculator';
 
 export const dynamic = 'force-dynamic';
 
@@ -87,7 +87,7 @@ export async function GET(request: NextRequest) {
     });
 
     const payload = companies.map((company) => {
-      const config = normalizeShippingRateConfig(company.priceListConfig);
+      const config = normalizeStaticShippingRateConfig(company.priceListConfig);
       const activePriceList = company.priceLists[0] ?? null;
       const hasPriceList = company._count.priceLists > 0 || Boolean(config.updatedFromPdfName);
 

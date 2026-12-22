@@ -5,7 +5,7 @@ import { Suspense, useState, useEffect, useCallback } from 'react';
 import { JXBox, JXChip } from '@/components/design-system/JxCompat';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
-import { Activity, AlertTriangle, ArrowLeft, Compass, Copy, DollarSign, Download, Eye, FileDown, FileText, Layers, MapPin, Package, Pencil, Plus, Printer, QrCode, RefreshCw, Search, ShieldCheck, Ship, Trash2, TrendingUp } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowLeft, CheckCircle2, Compass, Copy, DollarSign, Download, Eye, FileDown, FileText, Layers, MapPin, Package, Pencil, Plus, Printer, QrCode, RefreshCw, Search, ShieldCheck, Ship, Trash2, TrendingUp } from 'lucide-react';
 import QRCode from 'react-qr-code';
 import { formatMoney as formatCurrency } from '@/lib/format';
 import { DashboardSurface, DashboardPanel, DashboardGrid } from '@/components/dashboard/DashboardSurface';
@@ -32,9 +32,12 @@ import { openUniversalShipmentExport } from '@/components/shipments/UniversalShi
 
 interface Shipment {
 	id: string;
+	vehicleYear: number | null;
 	vehicleMake: string | null;
 	vehicleModel: string | null;
 	vehicleVIN: string | null;
+	auctionName?: string | null;
+	purchaseLocation?: string | null;
 	status: string;
 	price?: number | null;
 	insuranceValue?: number | null;
@@ -137,6 +140,28 @@ interface AuditLogEntry {
     metadata?: Record<string, unknown>;
 }
 
+interface ContainerPriceListMatch {
+	shipmentId: string;
+	vehicleLabel: string;
+	stateCode: string | null;
+	laneLabel: string;
+	referencePrice: number;
+	matchType: 'lane' | 'state';
+}
+
+interface ContainerPriceListSummary {
+	companyId: string | null;
+	companyName: string | null;
+	priceListName: string | null;
+	stateRateCount: number;
+	laneRateCount: number;
+	totalShipmentCount: number;
+	matchedShipmentCount: number;
+	unmatchedShipmentCount: number;
+	referenceTotal: number;
+	shipments: ContainerPriceListMatch[];
+}
+
 /** Row from /api/shipments?status=ON_HAND&unassigned=true, as rendered in
  *  the assign-shipments picker (the picker only reads these fields). */
 interface AvailableShipment {
@@ -187,6 +212,7 @@ interface Container {
 	documents: Document[];
 	trackingEvents: TrackingEvent[];
     auditLogs: AuditLogEntry[];
+    priceListSummary?: ContainerPriceListSummary;
 	totals: {
 		expenses: number;
 		invoices: number;
@@ -213,6 +239,7 @@ const statusConfig: Record<string, { label: string; color: 'success' | 'warning'
 const containerTabSlugs = [
 	'overview',
 	'shipments',
+	'price-list',
 	'expenses',
 	'damages',
 	'invoices',
@@ -1093,6 +1120,23 @@ function ContainerDetailPageContent() {
 						>
 						  {`Shipments (${container.shipments.length})`}
 						</Button>
+						{isAdmin && (
+						<Button
+						  key={"price-list"}
+						  type="button"
+						  role="tab"
+						  aria-selected={activeTab === "price-list"}
+						  variant="ghost"
+						  size="sm"
+						  onClick={() => { const newValue = "price-list"; setActiveTab(newValue);
+							const nextParams = new URLSearchParams(searchParams.toString());
+							nextParams.set('tab', newValue);
+							router.replace(`?${nextParams.toString()}`, { scroll: false }); }}
+						  className={`shrink-0 whitespace-nowrap !h-auto !rounded-none !border-b-2 !px-3 !py-2.5 !text-sm font-medium transition-colors ${activeTab === "price-list" ? '!border-[var(--accent-gold)] !text-[var(--accent-gold-text)]' : '!border-transparent !text-[var(--text-secondary)] hover:!text-[var(--text-primary)]'}`}
+						>
+						  Price List
+						</Button>
+						)}
 						{canViewExpenses && (
 						<Button
 						  key={"expenses"}
@@ -1603,6 +1647,59 @@ function ContainerDetailPageContent() {
 										}
 									/>
 								</div>
+							)}
+						</DashboardPanel>
+					)}
+
+					{/* Price List Tab */}
+					{activeTab === 'price-list' && (
+						<DashboardPanel
+							title="Container Price List Summary"
+							description="Read-only lane matches for shipments in this container. No charges or invoice lines are created."
+						>
+							{!container.priceListSummary?.companyName ? (
+								<EmptyState
+									icon={<DollarSign className="w-12 h-12" />}
+									title="No Shipping Company Price List"
+									description="Assign a shipping company with an active static price list to compare these container shipments."
+								/>
+							) : (
+								<JXBox padding="none" border={false} style={{ backgroundColor: 'transparent', borderRadius: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
+									<JXBox padding="none" border={false} style={{ backgroundColor: 'transparent', borderRadius: 0, display: 'grid', gap: '12px' }} className="grid-cols-2 lg:grid-cols-5">
+										<StatsCard title="Shipping Company" value={container.priceListSummary.companyName} icon={<Ship className="w-5 h-5" />} />
+										<StatsCard title="Price List" value={container.priceListSummary.priceListName || 'Company Config'} icon={<FileText className="w-5 h-5" />} />
+										<StatsCard title="Matched Shipments" value={`${container.priceListSummary.matchedShipmentCount}/${container.priceListSummary.totalShipmentCount}`} icon={<CheckCircle2 className="w-5 h-5" />} />
+										<StatsCard title="Lane / State Coverage" value={`${container.priceListSummary.laneRateCount} / ${container.priceListSummary.stateRateCount}`} icon={<MapPin className="w-5 h-5" />} />
+										<StatsCard title="Reference Total" value={formatCurrency(container.priceListSummary.referenceTotal)} icon={<DollarSign className="w-5 h-5" />} />
+									</JXBox>
+
+									{container.priceListSummary.shipments.length === 0 ? (
+										<EmptyState
+											icon={<Search className="w-12 h-12" />}
+											title="No Shipment Matches"
+											description="No shipment purchase location or auction lane matches an explicit state or lane in this static price list."
+										/>
+									) : (
+										<DataTable
+											data={container.priceListSummary.shipments}
+											keyField="shipmentId"
+											showToolbar={false}
+											showFooter={false}
+											zebraStripes={false}
+											enableColumnVisibility={false}
+											stickyHeader={false}
+											borderless
+											onRowClick={(match) => router.push(`/dashboard/shipments/${match.shipmentId}`)}
+											columns={[
+												{ key: 'vehicleLabel', header: 'Vehicle', isRowHeader: true, render: (_, match) => <span className="text-sm font-semibold text-[var(--text-primary)]">{match.vehicleLabel}</span> },
+												{ key: 'stateCode', header: 'State', render: (_, match) => <span className="text-sm text-[var(--text-secondary)]">{match.stateCode || 'N/A'}</span> },
+												{ key: 'laneLabel', header: 'Matched Lane', render: (_, match) => <span className="text-sm text-[var(--text-primary)]">{match.laneLabel}</span> },
+												{ key: 'matchType', header: 'Match', render: (_, match) => <span className="text-xs font-bold uppercase text-[var(--text-secondary)]">{match.matchType}</span> },
+												{ key: 'referencePrice', header: 'Reference Rate', align: 'right', render: (_, match) => <span className="font-semibold text-[var(--accent-gold-text)]">{formatCurrency(match.referencePrice)}</span> },
+											]}
+										/>
+									)}
+								</JXBox>
 							)}
 						</DashboardPanel>
 					)}

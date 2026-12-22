@@ -5,6 +5,7 @@ import { routeDeps } from '@/lib/route-deps';
 import { z } from 'zod';
 import { sendShipmentWorkflowNotifications } from '@/lib/workflow-notifications';
 import { ensureWorkflowMoveAllowed, isClosedStageOverrideAllowed } from '@/lib/workflow-access';
+import { buildContainerPriceListSummary } from '@/lib/container-price-list-summary';
 
 // Schema for updating container
 const updateContainerSchema = z.object({
@@ -73,10 +74,34 @@ export async function GET(
             id: true,
             name: true,
             code: true,
+            priceListConfig: true,
+            priceLists: {
+              where: { isActive: true },
+              orderBy: { createdAt: 'desc' },
+              take: 1,
+              select: {
+                id: true,
+                name: true,
+                config: true,
+              },
+            },
           },
         },
         shipments: {
-          include: {
+          select: {
+            id: true,
+            userId: true,
+            vehicleYear: true,
+            vehicleMake: true,
+            vehicleModel: true,
+            vehicleVIN: true,
+            auctionName: true,
+            purchaseLocation: true,
+            status: true,
+            price: true,
+            insuranceValue: true,
+            paymentMode: true,
+            paymentStatus: true,
             user: {
               select: {
                 id: true,
@@ -143,6 +168,18 @@ export async function GET(
 
     // Role-based access control
     const canReadAllContainers = routeDeps.hasPermission(session.user?.role, 'containers:read_all');
+    const fullContainerShipments = container.shipments;
+    const activePriceList = container.company?.priceLists?.[0] || null;
+
+    if (canReadAllContainers) {
+      (container as any).priceListSummary = buildContainerPriceListSummary({
+        companyId: container.company?.id || null,
+        companyName: container.company?.name || null,
+        priceListName: activePriceList?.name || null,
+        config: activePriceList?.config || container.company?.priceListConfig || {},
+        shipments: fullContainerShipments,
+      });
+    }
 
     if (!canReadAllContainers) {
       // Check if user has any shipments in this container

@@ -42,6 +42,9 @@ describe('price list print HTML generator', () => {
     assert.ok(html.includes('State: AL'));
     assert.ok(html.includes('window.print()'));
     assert.ok(html.includes('@media print'));
+    assert.ok(html.includes('class="clean-document"'));
+    assert.ok(!html.includes('corridor-grid'));
+    assert.ok(!html.includes('toolbar'));
   });
 
   it('handles empty rates gracefully without errors', () => {

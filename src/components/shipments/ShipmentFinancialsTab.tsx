@@ -329,8 +329,6 @@ export default function ShipmentFinancialsTab({
 
   // Price List snapshot details
   const priceListCurrency = priceListSnapshot?.currency || 'USD';
-  const priceListDispatchPosted = Boolean(priceListSnapshot?.posted?.dispatch?.chargeId);
-  const priceListShippingPosted = Boolean(priceListSnapshot?.posted?.shipping?.chargeId);
   const hasPriceListPricing = typeof priceListSnapshot?.totalPrice === 'number' && priceListSnapshot.totalPrice > 0;
   const hasPriceListCompany = Boolean(priceListSnapshot?.companyName || shipment.container?.shippingLine);
   const hasPriceListLaneInput = Boolean(
@@ -358,16 +356,6 @@ export default function ShipmentFinancialsTab({
       detail: hasPriceListPricing
         ? `${formatSnapshotMoney(priceListSnapshot?.totalPrice, priceListCurrency)} from ${priceListSnapshot?.priceListName || 'active price list'}`
         : 'Upload/activate a company price list that contains this lane.',
-    },
-    {
-      label: 'Dispatch charge',
-      done: priceListDispatchPosted,
-      detail: priceListDispatchPosted ? 'Posted to billing.' : 'Posts at dispatch handoff when pricing is matched.',
-    },
-    {
-      label: 'Shipping charge',
-      done: priceListShippingPosted,
-      detail: priceListShippingPosted ? 'Posted to billing.' : 'Posts when the shipment is assigned to a container.',
     },
   ];
 
@@ -504,7 +492,7 @@ export default function ShipmentFinancialsTab({
                   <ReceiptText className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-semibold uppercase text-[var(--text-secondary)]">Price List Automation</h3>
+                  <h3 className="text-sm font-semibold uppercase text-[var(--text-secondary)]">Price List Reference</h3>
                   {hasPriceListPricing ? (
                     <p className="mt-1 text-sm text-[var(--text-primary)]">
                       Using {priceListSnapshot?.companyName || 'the shipping company'} price list
@@ -517,29 +505,22 @@ export default function ShipmentFinancialsTab({
                   )}
                   <p className="mt-1 text-xs text-[var(--text-secondary)]">
                     {hasPriceListPricing
-                      ? `Matched lane: ${formatPriceListLane(priceListSnapshot)}. Dispatch and shipping are posted from this same company price list.`
-                      : 'Assign the shipment to a container with a shipping company that has an active price list, or add the shipping company before dispatch.'}
+                      ? `Matched lane: ${formatPriceListLane(priceListSnapshot)}. This is reference data and does not create a charge.`
+                      : 'Assign the shipment to a container with a shipping company that has an active price list, or add the shipping company for reference.'}
                   </p>
                 </div>
               </div>
 
               {hasPriceListPricing ? (
-                <span
-                  className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide',
-                    priceListDispatchPosted && priceListShippingPosted
-                      ? 'border-[rgba(var(--success-rgb), 0.34)] bg-[rgba(var(--success-rgb), 0.12)] text-[var(--success-dark)]'
-                      : 'border-[rgba(var(--warning-rgb), 0.32)] bg-[rgba(var(--warning-rgb), 0.12)] text-[var(--warning-dark)]'
-                  )}
-                >
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  {priceListDispatchPosted && priceListShippingPosted ? 'Fully Posted' : 'Partially Posted'}
+                  Reference Only
                 </span>
               ) : null}
             </div>
 
             {hasPriceListPricing && (
-              <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+              <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-1">
                 <div className="rounded-lg border border-[var(--border)] bg-[var(--panel)] p-3">
                   <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Full Price</p>
                   <p className="mt-1 text-lg font-semibold text-[var(--text-primary)]">
@@ -549,20 +530,6 @@ export default function ShipmentFinancialsTab({
                     {priceListSnapshot?.sourceFileName || 'Active company price list'}
                     {priceListCalculatedAt ? ` · ${priceListCalculatedAt}` : ''}
                   </p>
-                </div>
-                <div className="rounded-lg border border-[var(--border)] bg-[var(--panel)] p-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Dispatch Portion</p>
-                  <p className="mt-1 text-lg font-semibold text-[var(--text-primary)]">
-                    {formatSnapshotMoney(priceListSnapshot?.dispatchAmount, priceListCurrency)}
-                  </p>
-                  <p className="mt-1 text-[11px] text-[var(--text-secondary)]">{priceListDispatchPosted ? 'Posted to billing' : 'Waiting for dispatch handoff'}</p>
-                </div>
-                <div className="rounded-lg border border-[var(--border)] bg-[var(--panel)] p-3">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">Shipping Portion</p>
-                  <p className="mt-1 text-lg font-semibold text-[var(--text-primary)]">
-                    {formatSnapshotMoney(priceListSnapshot?.shippingAmount, priceListCurrency)}
-                  </p>
-                  <p className="mt-1 text-[11px] text-[var(--text-secondary)]">{priceListShippingPosted ? 'Posted to billing' : 'Waiting for container assignment'}</p>
                 </div>
               </div>
             )}
