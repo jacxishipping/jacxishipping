@@ -4,6 +4,7 @@ import {
   getLandingEstimatorPrefill,
   recommendLandingCorridor,
 } from './RouteFinderSection';
+import { LANDING_DESTINATIONS } from '@/lib/landing-data';
 
 describe('landing route recommendations', () => {
   it('recommends Mersin for Herat', () => {
@@ -47,5 +48,11 @@ describe('landing route recommendations', () => {
       destinationProvince: 'Unknown Province',
       vehicleClass: 'Van / Cargo',
     });
+    for (const destination of LANDING_DESTINATIONS) {
+      assert.equal(
+        getLandingEstimatorPrefill(destination.province, 'Sedan').destinationProvince,
+        destination.province,
+      );
+    }
   });
 });

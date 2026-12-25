@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import SectionDecor from '@/components/landing/SectionDecor';
+import { getLandingEstimatorDisplay } from '@/lib/landing-estimator-display';
 
 const origins = [
   { id: 'ca-east', name: 'East Coast (NY / NJ / PA)', stateCode: 'NJ' },
@@ -123,6 +124,9 @@ export default function PublicRateCalculatorSection() {
     customDestinationProvince !== null || currentOriginRate === null
       ? null
       : (currentOriginRate + dest.price) * vType.multiplier;
+  const estimatorDisplay = getLandingEstimatorDisplay(
+    customDestinationProvince !== null,
+  );
 
   const handleRequestQuote = () => {
     window.dispatchEvent(
@@ -274,25 +278,34 @@ export default function PublicRateCalculatorSection() {
               <div className="flex items-center justify-between gap-4">
                 <dt className="text-[var(--text-secondary)]">Origin transport</dt>
                 <dd className="font-medium text-[var(--text-primary)] tabular-nums">
-                  {currentOriginRate === null ? 'Custom quote' : `$${(currentOriginRate * vType.multiplier).toLocaleString()}`}
+                  {estimatorDisplay.originTransport ??
+                    (currentOriginRate === null
+                      ? 'Custom quote'
+                      : `$${(currentOriginRate * vType.multiplier).toLocaleString()}`)}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-4">
                 <dt className="text-[var(--text-secondary)]">Ocean & export transit</dt>
                 <dd className="font-medium text-[var(--text-primary)] tabular-nums">
-                  {currentOriginRate === null ? 'Included in firm quote' : `$${(dest.price * vType.multiplier).toLocaleString()}`}
+                  {estimatorDisplay.oceanAndExport ??
+                    (currentOriginRate === null
+                      ? 'Included in firm quote'
+                      : `$${(dest.price * vType.multiplier).toLocaleString()}`)}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-4">
                 <dt className="text-[var(--text-secondary)]">Est. transit</dt>
-                <dd className="font-medium text-[var(--text-primary)] tabular-nums">{dest.time}</dd>
+                <dd className="font-medium text-[var(--text-primary)] tabular-nums">
+                  {estimatorDisplay.transit ?? dest.time}
+                </dd>
               </div>
             </dl>
 
             <p className="mt-5 text-xs leading-relaxed text-[var(--text-secondary)]" role="status">
+              {estimatorDisplay.status}
               {rateStatus === 'loading' && 'Checking current origin pricing…'}
-              {rateStatus === 'available' && 'Based on active origin pricing; destination transit is an estimate.'}
-              {rateStatus === 'unavailable' && 'This corridor is priced directly by dispatch. Click below to pre-fill your quote.'}
+              {!estimatorDisplay.status && rateStatus === 'available' && 'Based on active origin pricing; destination transit is an estimate.'}
+              {!estimatorDisplay.status && rateStatus === 'unavailable' && 'This corridor is priced directly by dispatch. Click below to pre-fill your quote.'}
             </p>
 
             <button
