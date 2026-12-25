@@ -95,6 +95,13 @@ export const LANDING_STATS: readonly LandingStat[] = [
   { value: 'USA + Canada', label: 'Origin coverage', href: '/#route' },
 ] as const;
 
+const APPROVED_LANDING_STATS = [
+  { value: '34', label: 'Afghan provinces listed', href: '/#route' },
+  { value: '2', label: 'Shipping corridors', href: '/#route' },
+  { value: '30–45', label: 'Days typical transit range', href: '/#process' },
+  { value: 'USA + Canada', label: 'Origin coverage', href: '/#route' },
+] as const satisfies readonly LandingStat[];
+
 const INVENTED_LIVE_ONLY_LANDING_COPY = [
   'live',
   'today',
@@ -131,10 +138,15 @@ export function getInventedLandingCopyTerms(copy: string): string[] {
 }
 
 export function getInventedLandingStatIssues(stats: readonly LandingStat[]): string[] {
-  const volumeLabel = /\b(?:vehicles shipped|shipments completed)\b/i;
-  const countValue = /^\s*\d[\d,]*(?:\.\d+)?(?:[KMB]\+?|\+)\s*$/i;
-
   return stats
-    .filter((stat) => volumeLabel.test(stat.label) && countValue.test(stat.value))
-    .map((stat) => `Unsafe invented vehicle count: "${stat.value}" ${stat.label}`);
+    .filter(
+      (stat) =>
+        !APPROVED_LANDING_STATS.some(
+          (approved) =>
+            approved.value === stat.value &&
+            approved.label === stat.label &&
+            approved.href === stat.href,
+        ),
+    )
+    .map((stat) => `Unsafe landing stat: "${stat.value}" ${stat.label}`);
 }

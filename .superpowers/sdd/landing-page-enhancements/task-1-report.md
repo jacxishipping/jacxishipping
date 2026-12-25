@@ -62,3 +62,14 @@ Completed on branch `feature/landing-page-enhancements`.
 - Green output: 9 tests, 9 passed, 0 failed.
 - Lint command: `npx eslint src/lib/landing-data.ts src/lib/landing-data.test.ts`
 - Lint output: passed with no output.
+
+### Task 1 Review Finding 3 Round 3 Fix Evidence
+
+- Change: Replaced pattern-based vehicle-volume detection with an exact entry allowlist containing only the four approved landing stats.
+- Tests: Added canonical-data acceptance and rejection coverage for `99K+ / Vehicles shipped`, `99 / Vehicles delivered`, and `99 / Cars shipped`.
+- Red command: `npx tsx --test src/lib/landing-data.test.ts`
+- Red output: 10 tests, 9 passed, 1 failed because only the `99K+ / Vehicles shipped` pattern was rejected.
+- Green command: `npx tsx --test src/lib/landing-data.test.ts`
+- Green output: 10 tests, 10 passed, 0 failed.
+- Lint command: `npx eslint src/lib/landing-data.ts src/lib/landing-data.test.ts`
+- Lint output: passed with no output.

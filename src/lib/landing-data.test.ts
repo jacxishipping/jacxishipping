@@ -143,14 +143,22 @@ describe('landing page static data', () => {
     );
   });
 
-  it('detects invented vehicle volume across count and label variants', () => {
+  it('allows only the canonical landing stats', () => {
     assert.deepEqual(getInventedLandingStatIssues(LANDING_STATS), []);
+  });
 
+  it('rejects invented landing stats without relying on count syntax', () => {
     assert.deepEqual(
       getInventedLandingStatIssues([
         { value: '99K+', label: 'Vehicles shipped', href: '/#route' },
+        { value: '99', label: 'Vehicles delivered', href: '/#route' },
+        { value: '99', label: 'Cars shipped', href: '/#route' },
       ]),
-      ['Unsafe invented vehicle count: "99K+" Vehicles shipped'],
+      [
+        'Unsafe landing stat: "99K+" Vehicles shipped',
+        'Unsafe landing stat: "99" Vehicles delivered',
+        'Unsafe landing stat: "99" Cars shipped',
+      ],
     );
   });
 });
