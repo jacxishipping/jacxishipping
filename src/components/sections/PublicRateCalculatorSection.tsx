@@ -28,6 +28,7 @@ export default function PublicRateCalculatorSection() {
   const [origin, setOrigin] = useState(origins[0]);
   const [dest, setDest] = useState(destinations[0]);
   const [vType, setVType] = useState(vehicleTypes[1]);
+  const [customDestinationProvince, setCustomDestinationProvince] = useState<string | null>(null);
 
   // Corridors without an origin state are priced directly by dispatch, so no
   // rate lookup runs for them. The fetch state is tagged with the origin it
@@ -87,7 +88,12 @@ export default function PublicRateCalculatorSection() {
         const matchingDestination = destinations.find(
           (item) => item.province === detail.destinationProvince,
         );
-        if (matchingDestination) setDest(matchingDestination);
+        if (matchingDestination) {
+          setDest(matchingDestination);
+          setCustomDestinationProvince(null);
+        } else {
+          setCustomDestinationProvince(detail.destinationProvince);
+        }
       }
 
       if (detail.vehicleClass) {
@@ -113,7 +119,10 @@ export default function PublicRateCalculatorSection() {
       ? rateFetch.rate
       : null;
 
-  const basePrice = currentOriginRate === null ? null : (currentOriginRate + dest.price) * vType.multiplier;
+  const basePrice =
+    customDestinationProvince !== null || currentOriginRate === null
+      ? null
+      : (currentOriginRate + dest.price) * vType.multiplier;
 
   const handleRequestQuote = () => {
     window.dispatchEvent(
@@ -183,7 +192,10 @@ export default function PublicRateCalculatorSection() {
                     <button
                       key={d.id}
                       type="button"
-                      onClick={() => setDest(d)}
+                      onClick={() => {
+                        setDest(d);
+                        setCustomDestinationProvince(null);
+                      }}
                       aria-pressed={selected}
                       className={`flex min-h-[46px] items-center justify-between gap-2 rounded-lg border px-4 py-2.5 text-left text-sm font-medium transition-colors ${
                         selected
@@ -233,6 +245,11 @@ export default function PublicRateCalculatorSection() {
           </div>
 
           <div className="rounded-2xl border border-[var(--border)] bg-[var(--background)] p-6 sm:p-7">
+            {customDestinationProvince && (
+              <p className="mb-4 rounded-lg border border-[var(--border)] bg-[var(--panel)] px-3 py-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                {customDestinationProvince} requires dispatch verification. No lane price is invented for this province.
+              </p>
+            )}
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               Estimated subtotal
             </p>

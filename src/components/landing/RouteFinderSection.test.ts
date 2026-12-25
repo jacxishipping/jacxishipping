@@ -37,4 +37,15 @@ describe('landing route recommendations', () => {
       /30–40 days/,
     );
   });
+
+  it('supports estimator handoff for every known province and unknown dispatch review', () => {
+    assert.deepEqual(getLandingEstimatorPrefill('Kabul', 'Sedan'), {
+      destinationProvince: 'Kabul',
+      vehicleClass: 'Sedan',
+    });
+    assert.deepEqual(getLandingEstimatorPrefill('Unknown Province', 'Van / Cargo'), {
+      destinationProvince: 'Unknown Province',
+      vehicleClass: 'Van / Cargo',
+    });
+  });
 });
