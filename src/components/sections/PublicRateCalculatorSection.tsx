@@ -3,7 +3,10 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import SectionDecor from '@/components/landing/SectionDecor';
-import { getLandingEstimatorDisplay } from '@/lib/landing-estimator-display';
+import {
+  getLandingEstimatorDisplay,
+  getSelectedEstimatorDestinationId,
+} from '@/lib/landing-estimator-display';
 
 const origins = [
   { id: 'ca-east', name: 'East Coast (NY / NJ / PA)', stateCode: 'NJ' },
@@ -191,7 +194,8 @@ export default function PublicRateCalculatorSection() {
               </p>
               <div className="grid gap-2.5 sm:grid-cols-2">
                 {destinations.map((d) => {
-                  const selected = dest.id === d.id;
+                  const selected =
+                    getSelectedEstimatorDestinationId(customDestinationProvince, dest.id) === d.id;
                   return (
                     <button
                       key={d.id}

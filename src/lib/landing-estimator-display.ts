@@ -24,3 +24,10 @@ export function getLandingEstimatorDisplay(
     status: 'This province is priced directly by dispatch. No route subtotal was invented.',
   };
 }
+
+export function getSelectedEstimatorDestinationId(
+  customDestinationProvince: string | null,
+  matchedDestinationId: string,
+): string | null {
+  return customDestinationProvince === null ? matchedDestinationId : null;
+}

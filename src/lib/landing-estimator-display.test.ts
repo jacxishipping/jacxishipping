@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { getLandingEstimatorDisplay } from './landing-estimator-display';
+import {
+  getLandingEstimatorDisplay,
+  getSelectedEstimatorDestinationId,
+} from './landing-estimator-display';
 
 describe('landing estimator display', () => {
   it('uses dispatch-review labels for a custom province', () => {
@@ -22,5 +25,10 @@ describe('landing estimator display', () => {
         status: null,
       },
     );
+  });
+
+  it('clears fallback destination selection for a custom province', () => {
+    assert.equal(getSelectedEstimatorDestinationId('Badakhshan', 'kbl'), null);
+    assert.equal(getSelectedEstimatorDestinationId(null, 'kbl'), 'kbl');
   });
 });
