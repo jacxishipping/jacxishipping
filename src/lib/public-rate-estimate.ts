@@ -17,6 +17,10 @@ export interface PublicRateEstimateState {
 export function derivePublicRateEstimateState(
   input: PublicRateEstimateInput,
 ): PublicRateEstimateState {
+  if (input.selectedOriginState === null) {
+    return { status: 'unavailable', basePrice: null };
+  }
+
   if (
     input.fetchOriginState !== input.selectedOriginState
   ) {

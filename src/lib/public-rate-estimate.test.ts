@@ -62,4 +62,18 @@ describe('public rate estimate state', () => {
       { status: 'available', basePrice: 8100 },
     );
   });
+
+  it('uses unavailable for an origin without a two-letter state code', () => {
+    assert.deepEqual(
+      derivePublicRateEstimateState({
+        fetchOriginState: 'NJ',
+        selectedOriginState: null,
+        fetchStatus: 'loading',
+        averageBaseRate: null,
+        destinationPrice: 4500,
+        vehicleMultiplier: 1,
+      }),
+      { status: 'unavailable', basePrice: null },
+    );
+  });
 });
