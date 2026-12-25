@@ -17,6 +17,18 @@ export interface LandingCorridorRecommendation {
   summary: string;
 }
 
+export interface LandingEstimatorPrefill {
+  destinationProvince: string;
+  vehicleClass: string;
+}
+
+export function getLandingEstimatorPrefill(
+  destinationProvince: string,
+  vehicleClass: string,
+): LandingEstimatorPrefill {
+  return { destinationProvince, vehicleClass };
+}
+
 export function recommendLandingCorridor(
   destinationProvince: string,
   vehicleClass: string,
@@ -39,15 +51,10 @@ export function recommendLandingCorridor(
     };
   }
 
-  const vehicleNote =
-    vehicleClass === 'Sedan'
-      ? 'Sedan capacity is commonly available on both routes.'
-      : `${vehicleClass} sizing may affect available space and the firm quote.`;
-
   return {
     corridorId: corridor.id,
     title: corridor.name,
-    summary: `Typical planning range: ${corridor.transitRange}. ${vehicleNote}`,
+    summary: `Typical planning range: ${destination.transitRange}. Vehicle class: ${vehicleClass}. Final capacity and timing require dispatch verification.`,
   };
 }
 
@@ -72,6 +79,11 @@ export default function RouteFinderSection() {
   };
 
   const openCalculator = () => {
+    window.dispatchEvent(
+      new CustomEvent('jacxi:prefill-estimator', {
+        detail: getLandingEstimatorPrefill(province, vehicleClass),
+      }),
+    );
     document.getElementById('calculator')?.scrollIntoView({ behavior: 'smooth' });
   };
 

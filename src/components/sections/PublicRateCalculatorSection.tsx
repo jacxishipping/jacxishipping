@@ -75,6 +75,34 @@ export default function PublicRateCalculatorSection() {
     };
   }, [origin.stateCode]);
 
+  useEffect(() => {
+    const handleEstimatorPrefill = (event: Event) => {
+      const detail = (event as CustomEvent<{
+        destinationProvince?: string;
+        vehicleClass?: string;
+      }>).detail;
+      if (!detail) return;
+
+      if (detail.destinationProvince) {
+        const matchingDestination = destinations.find(
+          (item) => item.province === detail.destinationProvince,
+        );
+        if (matchingDestination) setDest(matchingDestination);
+      }
+
+      if (detail.vehicleClass) {
+        const matchingVehicle = vehicleTypes.find(
+          (item) => item.name === detail.vehicleClass,
+        );
+        if (matchingVehicle) setVType(matchingVehicle);
+      }
+    };
+
+    window.addEventListener('jacxi:prefill-estimator', handleEstimatorPrefill);
+    return () =>
+      window.removeEventListener('jacxi:prefill-estimator', handleEstimatorPrefill);
+  }, []);
+
   const rateStatus = origin.stateCode
     ? rateFetch.originState === origin.stateCode
       ? rateFetch.status

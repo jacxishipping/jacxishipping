@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { recommendLandingCorridor } from './RouteFinderSection';
+import {
+  getLandingEstimatorPrefill,
+  recommendLandingCorridor,
+} from './RouteFinderSection';
 
 describe('landing route recommendations', () => {
   it('recommends Mersin for Herat', () => {
@@ -19,5 +22,19 @@ describe('landing route recommendations', () => {
     const recommendation = recommendLandingCorridor('Unknown Province', 'Sedan');
     assert.equal(recommendation.corridorId, null);
     assert.match(recommendation.title, /Dispatch review/i);
+  });
+
+  it('creates estimator prefill only from the selected province and vehicle class', () => {
+    assert.deepEqual(getLandingEstimatorPrefill('Kandahar', 'SUV / Truck'), {
+      destinationProvince: 'Kandahar',
+      vehicleClass: 'SUV / Truck',
+    });
+  });
+
+  it('uses destination-specific timing in the recommendation', () => {
+    assert.match(
+      recommendLandingCorridor('Kandahar', 'Sedan').summary,
+      /30–40 days/,
+    );
   });
 });
