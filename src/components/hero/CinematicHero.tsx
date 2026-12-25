@@ -8,6 +8,7 @@ import { SiteMark } from '@/components/brand/SiteLogo';
 import { detectDeviceCapabilities } from '@/engine/performance/DeviceCapabilities';
 import HeroRidge from '@/components/landing/HeroRidge';
 import { createCinematicEngine, type CinematicEngineHandle } from '@/engine/CinematicEngine';
+import { getHeroAssetUrl, HERO_ACT_RANGES } from '@/lib/hero-config';
 
 interface ActCopy {
   id: number;
@@ -33,20 +34,14 @@ const ACTS: ActCopy[] = [
   {
     id: 3,
     eyebrow: 'The network',
-    title: 'Connected beyond borders.',
-    body: 'A global network. One seamless shipping experience.',
+    title: 'One connected global network.',
+    body: 'Origin, ocean freight and destination move as one.',
   },
   {
     id: 4,
-    eyebrow: 'The reformation',
-    title: 'Structure from motion.',
-    body: 'Particles reorganise into the shape of a living logistics network.',
-  },
-  {
-    id: 5,
-    eyebrow: 'Reassembled',
-    title: 'Your vehicle. Our global network.',
-    body: 'International vehicle shipping, connected from origin to destination.',
+    eyebrow: 'Your vehicle',
+    title: 'Connected from origin to destination.',
+    body: 'International vehicle shipping, with every movement accounted for.',
     cta: true,
   },
 ];
@@ -94,6 +89,13 @@ export default function CinematicHero() {
     let cleanupScroll: (() => void) | null = null;
 
     const capabilities = detectDeviceCapabilities();
+    const heroAssetUrl = getHeroAssetUrl(capabilities.isMobile);
+    const assetPreload = document.createElement('link');
+    assetPreload.rel = 'preload';
+    assetPreload.as = 'fetch';
+    assetPreload.href = heroAssetUrl;
+    assetPreload.crossOrigin = 'anonymous';
+    document.head.appendChild(assetPreload);
 
 
 
@@ -123,14 +125,9 @@ export default function CinematicHero() {
       });
 
       timeline.to(state, { progress: 1, duration: 1, ease: 'none' }, 0);
-      timeline.to(state, { dissolve: 1, duration: 0.22, ease: 'power2.inOut' }, 0.13);
-      timeline.to(state, { orbit: 0.75, duration: 0.22, ease: 'sine.inOut' }, 0.34);
-      timeline.to(state, { formation: 1, duration: 0.24, ease: 'power3.inOut' }, 0.56);
-      timeline.to(state, { formationB: 1, duration: 0.1, ease: 'power2.inOut' }, 0.7);
-      timeline.to(state, { formationC: 1, duration: 0.07, ease: 'power2.inOut' }, 0.73);
-      // The vessel is never reassembled: the film settles into the network
-      // formation and holds there.
-      timeline.to(state, { formationB: 0, formationC: 0, duration: 0.12, ease: 'power2.inOut' }, 0.83);
+      timeline.to(state, { dissolve: 1, duration: 0.20, ease: 'power2.inOut' }, 0.14);
+      timeline.to(state, { orbit: 0.65, duration: 0.18, ease: 'sine.inOut' }, 0.32);
+      timeline.to(state, { formation: 1, duration: 0.28, ease: 'power3.inOut' }, 0.48);
 
       const progressBar = wrapper.querySelector<HTMLElement>('[data-progress]');
       if (progressBar) {
@@ -143,13 +140,7 @@ export default function CinematicHero() {
       if (hint) timeline.to(hint, { opacity: 0, duration: 0.04, ease: 'none' }, 0.04);
 
       const acts = [...wrapper.querySelectorAll<HTMLElement>('[data-act]')];
-      const ranges = [
-        [0, 0.12],
-        [0.15, 0.33],
-        [0.36, 0.54],
-        [0.57, 0.8],
-        [0.84, 1],
-      ];
+      const ranges = HERO_ACT_RANGES;
       acts.forEach((element, index) => {
         const [start, end] = ranges[index] ?? [0, 1];
         if (index > 0) {
@@ -217,6 +208,12 @@ export default function CinematicHero() {
           onContextLost: () => {
             if (!cancelled) setPhase('fallback');
           },
+          onMetrics: (metrics) => {
+            if (cancelled) return;
+            wrapper.dataset.heroFps = String(metrics.fps);
+            wrapper.dataset.heroModelLoadMs = String(metrics.modelLoadMs);
+            wrapper.dataset.heroResolutionScale = String(metrics.resolutionScale);
+          },
         });
         if (cancelled) {
           engine.dispose();
@@ -280,6 +277,7 @@ export default function CinematicHero() {
       wrapper.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('deviceorientation', onDeviceOrientation);
       cleanupScroll?.();
+      assetPreload.remove();
       engine?.dispose();
     };
   }, []);
@@ -289,8 +287,6 @@ export default function CinematicHero() {
       ref={wrapperRef}
       className="relative h-[100svh] min-h-[560px] w-full overflow-hidden bg-[var(--background)] text-[var(--text-primary)]"
     >
-      <link rel="preload" href="/models/jacxi-vessel-hq.glb" as="fetch" media="(min-width: 821px)" crossOrigin="anonymous" />
-      <link rel="preload" href="/models/jacxi-vessel.glb" as="fetch" media="(max-width: 820px)" crossOrigin="anonymous" />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_82%,rgba(255,176,103,0.18),transparent_62%),linear-gradient(180deg,var(--background)_18%,rgba(var(--accent-gold-rgb),0.10))]" />
 
       <canvas
@@ -305,13 +301,18 @@ export default function CinematicHero() {
         className={`absolute inset-0 bg-cover bg-center transition-opacity duration-700 ${
           phase === 'ready' ? 'opacity-0' : 'opacity-100'
         }`}
-        style={{ backgroundImage: "url('/images/jacxi-vessel-preview.png')" }}
+        style={{
+          backgroundImage: "url('/images/jacxi-vessel-preview.png')",
+          filter: 'brightness(.92) contrast(1.12) saturate(.92)',
+        }}
         aria-hidden="true"
       >
         {phase === 'fallback' && (
           <div className="absolute inset-0 bg-gradient-to-t from-[var(--background)] via-[var(--background)]/60 to-[var(--background)]/25" />
         )}
       </div>
+
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-[5] w-[58%] bg-gradient-to-r from-[var(--background)] via-[var(--background)]/78 to-transparent sm:w-[52%]" />
 
       {phase !== 'ready' && (
         <HeroRidge className="pointer-events-none absolute inset-x-0 bottom-0 h-[140px] w-full opacity-50" />
@@ -329,8 +330,8 @@ export default function CinematicHero() {
                 data-act={act.id}
                 className={
                   index === 0
-                    ? 'will-change-transform'
-                    : 'absolute inset-0 flex items-center will-change-transform'
+                    ? 'will-change-transform before:pointer-events-none before:absolute before:-inset-x-8 before:-inset-y-6 before:-z-10 before:rounded-[2rem] before:bg-[linear-gradient(90deg,rgba(var(--background-rgb),0.88),rgba(var(--background-rgb),0.56),transparent)] before:blur-[1px]'
+                    : 'absolute inset-0 flex items-center will-change-transform before:pointer-events-none before:absolute before:-inset-x-8 before:-inset-y-6 before:-z-10 before:rounded-[2rem] before:bg-[linear-gradient(90deg,rgba(var(--background-rgb),0.86),rgba(var(--background-rgb),0.48),transparent)]'
                 }
                 style={{ opacity: index === 0 ? 1 : 0, pointerEvents: index === 0 ? 'auto' : 'none' }}
               >

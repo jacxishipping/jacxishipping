@@ -8,7 +8,7 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { BokehPass } from 'three/examples/jsm/postprocessing/BokehPass.js';
 import { CameraController } from '@/engine/camera/CameraController';
 import { ParticleSystem } from '@/engine/particles/ParticleSystem';
-import { buildNetworkTargets, buildTextTargets, buildWaveTargets } from '@/engine/particles/ParticleTargets';
+import { buildNetworkTargets, buildWaveTargets } from '@/engine/particles/ParticleTargets';
 import type { DeviceCapabilities } from '@/engine/performance/DeviceCapabilities';
 import { loadVessel } from '@/engine/vessel/VesselLoader';
 import { sampleVessel } from '@/engine/vessel/VesselSampler';
@@ -20,10 +20,6 @@ export interface CinematicState {
   dissolve: number;
   /** Particle cloud -> network formation, 0..1. */
   formation: number;
-  /** Network formation -> wave formation, 0..1. */
-  formationB: number;
-  /** Wave formation -> brand wordmark, 0..1. */
-  formationC: number;
   /** 0 cargo colours, 1 brand gold, 2 route gradient. */
   colorMode: number;
   /** Orbital expansion inside the cloud, 0..1. */
@@ -38,10 +34,19 @@ export interface CinematicEngineOptions {
   capabilities: DeviceCapabilities;
   onLoadProgress?: (ratio: number) => void;
   onContextLost?: () => void;
+  onMetrics?: (metrics: CinematicHeroMetrics) => void;
+}
+
+export interface CinematicHeroMetrics {
+  fps: number;
+  modelLoadMs: number;
+  contextLost: boolean;
+  resolutionScale: number;
 }
 
 export interface CinematicEngineHandle {
   state: CinematicState;
+  getMetrics: () => CinematicHeroMetrics;
   setPointer: (clientX: number, clientY: number, active: boolean) => void;
   triggerImpulse: (clientX: number, clientY: number) => void;
   orbitBy: (deltaX: number, deltaY: number) => void;
@@ -176,7 +181,7 @@ export async function createCinematicEngine(
   renderer.setPixelRatio(Math.min(capabilities.devicePixelRatio, 1.75));
   renderer.setSize(canvas.clientWidth || 1, canvas.clientHeight || 1, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 0.92;
   renderer.shadowMap.enabled = !capabilities.isMobile;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -211,7 +216,7 @@ export async function createCinematicEngine(
 
   const bloomPass = new UnrealBloomPass(
     new THREE.Vector2(canvas.clientWidth || 1, canvas.clientHeight || 1),
-    capabilities.isMobile ? 0.18 : 0.28,
+    capabilities.isMobile ? 0.14 : 0.20,
     0.5,
     0.9
   );
@@ -243,10 +248,13 @@ export async function createCinematicEngine(
   fill.position.set(-120, 60, 220);
   scene.add(hemi, key, rim, fill);
 
+  const modelLoadStart = performance.now();
+  let modelLoadMs = 0;
   const vessel = await loadVessel(
     capabilities.isMobile ? '/models/jacxi-vessel.glb' : '/models/jacxi-vessel-hq.glb',
     { onProgress: options.onLoadProgress }
   );
+  modelLoadMs = Math.round(performance.now() - modelLoadStart);
   scene.add(vessel.group);
 
   vessel.group.traverse((object) => {
@@ -382,8 +390,7 @@ export async function createCinematicEngine(
   const targetRadius = Math.max(vessel.size.x * 0.62, 120);
   const targets = buildNetworkTargets(surface.count, targetRadius, vessel.center);
   const targetsB = buildWaveTargets(surface.count, targetRadius, vessel.center);
-  const targetsC = buildTextTargets(surface.count, targetRadius, vessel.center);
-  const particles = new ParticleSystem(surface, targets, targetsB, targetsC, {
+  const particles = new ParticleSystem(surface, targets, targetsB, {
     pixelRatio: renderer.getPixelRatio(),
   });
   scene.add(particles.points);
@@ -393,8 +400,6 @@ export async function createCinematicEngine(
     progress: 0,
     dissolve: 0,
     formation: 0,
-    formationB: 0,
-    formationC: 0,
     colorMode: 0,
     orbit: 0,
     velocity: 0,
@@ -426,8 +431,6 @@ export async function createCinematicEngine(
     vessel.group.visible = solid > 0.01;
     particles.uniforms.uDissolve.value = state.dissolve;
     particles.uniforms.uFormation.value = state.formation;
-    particles.uniforms.uFormationB.value = state.formationB;
-    particles.uniforms.uFormationC.value = state.formationC;
     particles.uniforms.uColorMode.value = state.colorMode;
     particles.uniforms.uOrbit.value = state.orbit;
     particles.uniforms.uVelocity.value = state.velocity;
@@ -439,6 +442,8 @@ export async function createCinematicEngine(
   let resolutionScale = capabilities.devicePixelRatio;
   let fpsElapsed = 0;
   let fpsFrames = 0;
+  let averageFps = 60;
+  let contextLost = false;
   const applyResolution = () => {
     renderer.setPixelRatio(resolutionScale);
     composer.setPixelRatio(resolutionScale);
@@ -457,8 +462,15 @@ export async function createCinematicEngine(
     fpsFrames += 1;
     if (fpsElapsed > 2) {
       const fps = fpsFrames / fpsElapsed;
+      averageFps = fps;
       fpsElapsed = 0;
       fpsFrames = 0;
+      options.onMetrics?.({
+        fps: Math.round(fps),
+        modelLoadMs,
+        contextLost,
+        resolutionScale,
+      });
       if (fps < 45 && resolutionScale > 1) {
         resolutionScale = Math.max(1, resolutionScale - 0.25);
         applyResolution();
@@ -522,6 +534,7 @@ export async function createCinematicEngine(
 
   const onContextLost = (event: Event) => {
     event.preventDefault();
+    contextLost = true;
     cancelAnimationFrame(frame);
     options.onContextLost?.();
   };
@@ -543,6 +556,12 @@ export async function createCinematicEngine(
 
   return {
     state,
+    getMetrics: () => ({
+      fps: Math.round(averageFps),
+      modelLoadMs,
+      contextLost,
+      resolutionScale,
+    }),
     orbitBy: (deltaX, deltaY) => {
       if (state.progress < 0.15) cameraController.orbitBy(deltaX, deltaY);
     },

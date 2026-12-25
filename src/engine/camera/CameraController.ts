@@ -11,12 +11,12 @@ interface CameraKeyframe {
 // particle universe, pull back for the reformation and settle on the final
 // three-quarter hero framing.
 const KEYFRAMES: CameraKeyframe[] = [
-  { at: 0.0, position: [238, 94, 205], lookAt: [0, 16, 0], fov: 38 },
-  { at: 0.15, position: [184, 60, 151], lookAt: [0, 17, 0], fov: 36 },
+  { at: 0.0, position: [238, 94, 205], lookAt: [-38, 16, 0], fov: 38 },
+  { at: 0.15, position: [184, 60, 151], lookAt: [-22, 17, 0], fov: 36 },
   { at: 0.35, position: [126, 45, 109], lookAt: [0, 19, 0], fov: 40 },
   { at: 0.55, position: [68, 25, 85], lookAt: [0, 21, 0], fov: 46 },
-  { at: 0.8, position: [148, 56, 121], lookAt: [0, 19, 0], fov: 40 },
-  { at: 1.0, position: [179, 50, 138], lookAt: [0, 16, 0], fov: 34 },
+  { at: 0.8, position: [148, 56, 121], lookAt: [18, 19, 0], fov: 40 },
+  { at: 1.0, position: [179, 50, 138], lookAt: [32, 16, 0], fov: 34 },
 ];
 
 const smoothstep = (t: number) => t * t * (3 - 2 * t);

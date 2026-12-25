@@ -2,8 +2,6 @@ export const particleVertexShader = /* glsl */ `
 uniform float uTime;
 uniform float uDissolve;
 uniform float uFormation;
-uniform float uFormationB;
-uniform float uFormationC;
 uniform float uColorMode;
 uniform float uOrbit;
 uniform float uSize;
@@ -16,7 +14,6 @@ uniform float uMouseStrength;
 
 attribute vec3 aTarget;
 attribute vec3 aTargetB;
-attribute vec3 aTargetC;
 attribute vec3 aColor;
 attribute vec3 aNormal;
 attribute float aHeight;
@@ -56,8 +53,7 @@ void main() {
   );
 
   vec3 cloud = mix(origin, orbital + drift, localDissolve);
-  vec3 formation = mix(aTarget, aTargetB, uFormationB);
-  formation = mix(formation, aTargetC, uFormationC);
+  vec3 formation = mix(aTarget, aTargetB, uFormation);
   vec3 pos = mix(cloud, formation, uFormation);
   // Fast scrolling gives the cloud a directional trail.
   pos.y -= uVelocity * (6.0 + aSeed * 10.0) * localDissolve;
