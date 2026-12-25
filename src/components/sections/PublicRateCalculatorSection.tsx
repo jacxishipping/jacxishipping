@@ -8,6 +8,7 @@ import {
   getQuotePrefillProvince,
   getSelectedEstimatorDestinationId,
 } from '@/lib/landing-estimator-display';
+import { derivePublicRateEstimateState } from '@/lib/public-rate-estimate';
 
 const origins = [
   { id: 'ca-east', name: 'East Coast (NY / NJ / PA)', stateCode: 'NJ' },
@@ -114,20 +115,23 @@ export default function PublicRateCalculatorSection() {
       window.removeEventListener('jacxi:prefill-estimator', handleEstimatorPrefill);
   }, []);
 
-  const rateStatus = origin.stateCode
-    ? rateFetch.originState === origin.stateCode
-      ? rateFetch.status
-      : 'loading'
-    : 'unavailable';
   const currentOriginRate =
     rateFetch.originState === origin.stateCode && rateFetch.status === 'available'
       ? rateFetch.rate
       : null;
-
+  const estimateState = derivePublicRateEstimateState({
+    fetchOriginState: rateFetch.originState,
+    selectedOriginState: origin.stateCode,
+    fetchStatus: origin.stateCode ? rateFetch.status : 'unavailable',
+    averageBaseRate: currentOriginRate,
+    destinationPrice: dest.price,
+    vehicleMultiplier: vType.multiplier,
+  });
+  const rateStatus = customDestinationProvince
+    ? 'unavailable'
+    : estimateState.status;
   const basePrice =
-    customDestinationProvince !== null || currentOriginRate === null
-      ? null
-      : (currentOriginRate + dest.price) * vType.multiplier;
+    customDestinationProvince === null ? estimateState.basePrice : null;
   const estimatorDisplay = getLandingEstimatorDisplay(
     customDestinationProvince !== null,
   );

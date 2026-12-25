@@ -59,26 +59,32 @@ export async function GET(request: NextRequest) {
       { city, branch, loadingPoint },
     );
 
-    return NextResponse.json({
-      estimate: {
-        originState: estimate.originState,
-        matchLevel: estimate.matchLevel,
-        averageBaseRate: estimate.averageBaseRate,
-        companyCount: estimate.companyCount,
-        matchedAuctionRows: estimate.matchedAuctionRows,
+    return NextResponse.json(
+      {
+        estimate: {
+          originState: estimate.originState,
+          matchLevel: estimate.matchLevel,
+          averageBaseRate: estimate.averageBaseRate,
+          companyCount: estimate.companyCount,
+          matchedAuctionRows: estimate.matchedAuctionRows,
+        },
       },
-    });
+      { headers: { 'Cache-Control': 'no-store' } },
+    );
   } catch (error) {
     console.error('Error building public shipping rate estimate:', error);
     // Return graceful empty estimate so client calculator falls back smoothly
-    return NextResponse.json({
-      estimate: {
-        originState: originState.toUpperCase(),
-        matchLevel: 'none',
-        averageBaseRate: null,
-        companyCount: 0,
-        matchedAuctionRows: 0,
+    return NextResponse.json(
+      {
+        estimate: {
+          originState: originState.toUpperCase(),
+          matchLevel: 'none',
+          averageBaseRate: null,
+          companyCount: 0,
+          matchedAuctionRows: 0,
+        },
       },
-    });
+      { headers: { 'Cache-Control': 'no-store' } },
+    );
   }
 }
