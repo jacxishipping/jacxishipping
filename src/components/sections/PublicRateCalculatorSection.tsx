@@ -5,6 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import SectionDecor from '@/components/landing/SectionDecor';
 import {
   getLandingEstimatorDisplay,
+  getQuotePrefillProvince,
   getSelectedEstimatorDestinationId,
 } from '@/lib/landing-estimator-display';
 
@@ -136,7 +137,10 @@ export default function PublicRateCalculatorSection() {
       new CustomEvent('jacxi:prefill-quote', {
         detail: {
           pickupLocation: origin.name,
-          destinationProvince: dest.province,
+          destinationProvince: getQuotePrefillProvince(
+            customDestinationProvince,
+            dest.province,
+          ),
           vehicleClass: vType.name,
         },
       }),

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   getLandingEstimatorDisplay,
+  getQuotePrefillProvince,
   getSelectedEstimatorDestinationId,
 } from './landing-estimator-display';
 
@@ -30,5 +31,10 @@ describe('landing estimator display', () => {
   it('clears fallback destination selection for a custom province', () => {
     assert.equal(getSelectedEstimatorDestinationId('Badakhshan', 'kbl'), null);
     assert.equal(getSelectedEstimatorDestinationId(null, 'kbl'), 'kbl');
+  });
+
+  it('prefills the custom province instead of fallback destination data', () => {
+    assert.equal(getQuotePrefillProvince('Badakhshan', 'Kabul'), 'Badakhshan');
+    assert.equal(getQuotePrefillProvince(null, 'Kabul'), 'Kabul');
   });
 });

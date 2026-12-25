@@ -31,3 +31,10 @@ export function getSelectedEstimatorDestinationId(
 ): string | null {
   return customDestinationProvince === null ? matchedDestinationId : null;
 }
+
+export function getQuotePrefillProvince(
+  customDestinationProvince: string | null,
+  matchedDestinationProvince: string,
+): string {
+  return customDestinationProvince ?? matchedDestinationProvince;
+}
