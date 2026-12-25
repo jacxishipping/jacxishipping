@@ -3,27 +3,9 @@ import { ArrowRight, Clock, MapPin, Ship, Container } from 'lucide-react';
 import SectionHeading from '@/components/landing/SectionHeading';
 import SectionDecor from '@/components/landing/SectionDecor';
 import Reveal from '@/components/landing/Reveal';
+import { LANDING_CORRIDORS } from '@/lib/landing-data';
 
-const corridors = [
-  {
-    id: 'mersin',
-    name: 'Mersin corridor',
-    icon: Ship,
-    transit: '35–45 days',
-    ports: 'Mersin, Turkey → Islam Qala / Herat',
-    bestFor: 'Herat, Kabul and the northern provinces',
-    notes: 'Mediterranean sailing, then controlled overland transit. Strong choice when departure schedules line up.',
-  },
-  {
-    id: 'uae',
-    name: 'UAE corridor',
-    icon: Container,
-    transit: '30–40 days',
-    ports: 'Jebel Ali, UAE → Islam Qala / Herat',
-    bestFor: 'Kabul, Kandahar and the southern provinces',
-    notes: 'Gulf transshipment with frequent consolidation. Usually the fastest option for southern and eastern delivery.',
-  },
-];
+const corridorIcons = { mersin: Ship, uae: Container } as const;
 
 
 export default function CorridorCompare() {
@@ -50,8 +32,8 @@ export default function CorridorCompare() {
         </Reveal>
 
         <div className="mt-10 grid gap-5 lg:grid-cols-2">
-          {corridors.map((corridor, index) => {
-            const Icon = corridor.icon;
+          {LANDING_CORRIDORS.map((corridor, index) => {
+            const Icon = corridorIcons[corridor.id];
             return (
               <Reveal key={corridor.id} delay={index * 90}>
                 <div className="group h-full rounded-2xl border border-[var(--border)] bg-[var(--background)] p-6 transition-[transform,border-color] duration-300 ease-out hover:-translate-y-1 hover:border-[rgba(var(--accent-gold-rgb),0.45)] sm:p-7">
@@ -66,7 +48,7 @@ export default function CorridorCompare() {
                     </div>
                     <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--panel)] px-2.5 py-1 text-xs font-medium tabular-nums text-[var(--text-secondary)]">
                       <Clock className="h-3 w-3 text-[var(--accent-gold-text)]" aria-hidden="true" />
-                      {corridor.transit}
+                      Typical {corridor.transitRange}
                     </span>
                   </div>
 
@@ -75,7 +57,7 @@ export default function CorridorCompare() {
                       <dt className="flex items-center gap-1.5 text-[var(--text-secondary)]">
                         <MapPin className="h-3.5 w-3.5" aria-hidden="true" /> Port pair
                       </dt>
-                      <dd className="max-w-[62%] text-right font-medium text-[var(--text-primary)]">{corridor.ports}</dd>
+                      <dd className="max-w-[62%] text-right font-medium text-[var(--text-primary)]">{corridor.originPorts}</dd>
                     </div>
                     <div className="flex items-start justify-between gap-4 py-2.5">
                       <dt className="text-[var(--text-secondary)]">Best for</dt>
@@ -92,7 +74,7 @@ export default function CorridorCompare() {
 
         <Reveal delay={120}>
           <p className="mt-6 text-xs text-[var(--text-secondary)]">
-            Transit windows are typical ranges, not guarantees - customs clearance and final province affect the total.
+            Transit windows are typical ranges, not guarantees - clearance and final province affect the total.
           </p>
         </Reveal>
       </div>

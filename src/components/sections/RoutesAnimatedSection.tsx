@@ -1,30 +1,8 @@
 import { Clock, Container, Ship } from 'lucide-react';
+import { LANDING_CORRIDORS, LANDING_DESTINATIONS } from '@/lib/landing-data';
 
-const corridors = [
-  {
-    name: 'Mersin, Turkey Route',
-    duration: '35–45 days',
-    summary: 'Ocean container sailing to Mersin port followed by controlled overland transit into Herat and onward Afghan provinces.',
-    icon: Ship,
-  },
-  {
-    name: 'UAE Route',
-    duration: '30–40 days',
-    summary: 'Container shipping through UAE hubs with fast onward dispatch and customs coordination into Afghanistan.',
-    icon: Container,
-  },
-];
-
-const hubs = [
-  'Herat',
-  'Kabul',
-  'Kandahar',
-  'Mazar-i-Sharif',
-  'Jalalabad',
-  'Kunduz',
-  'Ghazni',
-  'Khost',
-];
+const corridorIcons = { mersin: Ship, uae: Container } as const;
+const hubs = [...new Set(LANDING_DESTINATIONS.flatMap((destination) => destination.cities))];
 
 const nodes = [
   { id: 'canada', x: 250, y: 168, label: 'Canada' },
@@ -61,11 +39,11 @@ export default function RoutesAnimatedSection() {
             </p>
 
             <div className="mt-8 space-y-3">
-              {corridors.map((corridor) => {
-                const Icon = corridor.icon;
+              {LANDING_CORRIDORS.map((corridor) => {
+                const Icon = corridorIcons[corridor.id];
                 return (
                   <div
-                    key={corridor.name}
+                    key={corridor.id}
                     className="rounded-xl border border-[var(--border)] bg-[var(--panel)] p-5"
                   >
                     <div className="flex items-center justify-between gap-3">
@@ -77,11 +55,11 @@ export default function RoutesAnimatedSection() {
                       </div>
                       <span className="inline-flex items-center gap-1 rounded-full bg-[var(--background)] border border-[var(--border)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)] tabular-nums shrink-0">
                         <Clock className="h-3 w-3 text-[var(--accent-gold-text)]" aria-hidden="true" />
-                        {corridor.duration}
+                        Typical {corridor.transitRange}
                       </span>
                     </div>
                     <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-                      {corridor.summary}
+                      {corridor.notes}
                     </p>
                   </div>
                 );

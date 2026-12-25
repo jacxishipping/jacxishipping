@@ -1,13 +1,7 @@
 import Link from 'next/link';
 import Reveal from '@/components/landing/Reveal';
 import SectionDecor from '@/components/landing/SectionDecor';
-
-const stats = [
-  { value: '12K+', label: 'Vehicles shipped', href: '/#route' },
-  { value: '34', label: 'Afghan provinces covered', href: '/#route' },
-  { value: '2', label: 'Shipping corridors', href: '/#route' },
-  { value: '30–45', label: 'Days average transit', href: '/#process' },
-];
+import { LANDING_STATS } from '@/lib/landing-data';
 
 export default function StatStrip() {
   return (
@@ -17,7 +11,7 @@ export default function StatStrip() {
     >
       <SectionDecor variant="grid" className="right-0 top-0 h-44 w-44 opacity-30" />
       <ul className="relative z-10 mx-auto grid max-w-6xl grid-cols-2 px-4 sm:px-6 lg:grid-cols-4 lg:px-8">
-        {stats.map((stat, index) => (
+        {LANDING_STATS.map((stat, index) => (
           <li
             key={stat.label}
             className={`border-[var(--border)] ${index % 2 === 1 ? 'border-l' : ''} ${
