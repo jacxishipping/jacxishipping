@@ -11,6 +11,7 @@ import {
   validateQuoteStep,
   type QuoteFormData,
 } from '@/lib/quote-form-schema';
+import { trackEvent } from '@/lib/analytics';
 
 export interface QuotePrefillDetail {
   pickupLocation?: string;
@@ -57,12 +58,18 @@ export default function QuoteFormSection() {
   const nextStep = async () => {
     if (step === 1) {
       const valid = await trigger(['vehicleYear', 'vehicleMake', 'vehicleModel']);
-      if (valid) setStep(2);
+      if (valid) {
+        trackEvent('quote_form_step', { step: 2 });
+        setStep(2);
+      }
       return;
     }
     if (step === 2) {
       const valid = await trigger(['pickupLocation', 'destinationProvince']);
-      if (valid) setStep(3);
+      if (valid) {
+        trackEvent('quote_form_step', { step: 3 });
+        setStep(3);
+      }
     }
   };
 
@@ -71,6 +78,7 @@ export default function QuoteFormSection() {
     if (!stepResult.success) return;
     try {
       setSubmitError('');
+      trackEvent('quote_form_submit', { destinationProvince: data.destinationProvince });
       const response = await fetch('/api/quotes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

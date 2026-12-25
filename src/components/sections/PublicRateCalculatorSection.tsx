@@ -9,6 +9,7 @@ import {
   getSelectedEstimatorDestinationId,
 } from '@/lib/landing-estimator-display';
 import { derivePublicRateEstimateState } from '@/lib/public-rate-estimate';
+import { trackEvent } from '@/lib/analytics';
 
 const origins = [
   { id: 'ca-east', name: 'East Coast (NY / NJ / PA)', stateCode: 'NJ' },
@@ -137,6 +138,12 @@ export default function PublicRateCalculatorSection() {
   );
 
   const handleRequestQuote = () => {
+    trackEvent('calculator_quote_request', {
+      origin: origin.name,
+      destination: getQuotePrefillProvince(customDestinationProvince, dest.province),
+      vehicleClass: vType.name,
+      estimateAvailable: basePrice !== null,
+    });
     window.dispatchEvent(
       new CustomEvent('jacxi:prefill-quote', {
         detail: {

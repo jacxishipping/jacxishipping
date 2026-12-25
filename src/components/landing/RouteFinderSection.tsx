@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, CircleHelp } from 'lucide-react';
 import Reveal from '@/components/landing/Reveal';
 import SectionHeading from '@/components/landing/SectionHeading';
+import { trackEvent } from '@/lib/analytics';
 import {
   getLandingDestinationByProvince,
   LANDING_CORRIDORS,
@@ -64,6 +65,14 @@ export default function RouteFinderSection() {
   const [province, setProvince] = useState('Herat');
   const [vehicleClass, setVehicleClass] = useState<(typeof vehicleClasses)[number]>('Sedan');
   const recommendation = recommendLandingCorridor(province, vehicleClass);
+
+  useEffect(() => {
+    trackEvent('route_finder_selection', {
+      province,
+      vehicleClass,
+      corridor: recommendation.corridorId || 'dispatch-review',
+    });
+  }, [province, vehicleClass, recommendation.corridorId]);
 
   const prefillQuote = () => {
     window.dispatchEvent(
