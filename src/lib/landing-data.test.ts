@@ -5,6 +5,7 @@ import {
   LANDING_DESTINATIONS,
   LANDING_STATS,
   getInventedLandingCopyTerms,
+  getInventedLandingStatIssues,
   getLandingDestinationByProvince,
   isLandingDataLive,
 } from './landing-data.ts';
@@ -139,6 +140,17 @@ describe('landing page static data', () => {
     assert.deepEqual(
       getInventedLandingCopyTerms(inventedTerms.join(' | ')),
       inventedTerms,
+    );
+  });
+
+  it('detects invented vehicle volume across count and label variants', () => {
+    assert.deepEqual(getInventedLandingStatIssues(LANDING_STATS), []);
+
+    assert.deepEqual(
+      getInventedLandingStatIssues([
+        { value: '99K+', label: 'Vehicles shipped', href: '/#route' },
+      ]),
+      ['Unsafe invented vehicle count: "99K+" Vehicles shipped'],
     );
   });
 });

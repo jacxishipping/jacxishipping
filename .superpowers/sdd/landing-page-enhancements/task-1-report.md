@@ -52,3 +52,13 @@ Completed on branch `feature/landing-page-enhancements`.
 ### Follow-up Concerns
 
 - Static province and corridor assignments remain planning data, not live or guaranteed route data.
+
+### Task 1 Review Finding 3 Fix Evidence
+
+- Change: Added `getInventedLandingStatIssues` and strengthened the stat test to verify safe current stats return `[]` and reject a hypothetical `99K+` / `Vehicles shipped` count. The guard now recognizes both `vehicles shipped` and `shipments completed` labels with compact counts such as `99K+` or trailing-plus count values.
+- Red command: `npx tsx --test src/lib/landing-data.test.ts`
+- Red output: 8 passed, 1 failed; `getInventedLandingStatIssues is not a function`.
+- Green command: `npx tsx --test src/lib/landing-data.test.ts`
+- Green output: 9 tests, 9 passed, 0 failed.
+- Lint command: `npx eslint src/lib/landing-data.ts src/lib/landing-data.test.ts`
+- Lint output: passed with no output.

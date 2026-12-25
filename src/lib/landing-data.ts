@@ -129,3 +129,12 @@ export function getInventedLandingCopyTerms(copy: string): string[] {
     return new RegExp(`\\b${escapedTerm}\\b`, 'i').test(copy);
   });
 }
+
+export function getInventedLandingStatIssues(stats: readonly LandingStat[]): string[] {
+  const volumeLabel = /\b(?:vehicles shipped|shipments completed)\b/i;
+  const countValue = /^\s*\d[\d,]*(?:\.\d+)?(?:[KMB]\+?|\+)\s*$/i;
+
+  return stats
+    .filter((stat) => volumeLabel.test(stat.label) && countValue.test(stat.value))
+    .map((stat) => `Unsafe invented vehicle count: "${stat.value}" ${stat.label}`);
+}
