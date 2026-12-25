@@ -3,6 +3,8 @@ import Header from '@/components/sections/Header';
 import Footer from '@/components/sections/Footer';
 import CinematicHero from '@/components/hero/CinematicHero';
 import StatStrip from '@/components/landing/StatStrip';
+import ConversionBridge from '@/components/landing/ConversionBridge';
+import RouteFinderSection from '@/components/landing/RouteFinderSection';
 import LiveLaneSection from '@/components/landing/LiveLaneSection';
 import ShowcaseTabs from '@/components/landing/ShowcaseTabs';
 import PartnerMarquee from '@/components/landing/PartnerMarquee';
@@ -91,14 +93,16 @@ export default function Home() {
         <CinematicHero />
         <SectionBridge label="The journey continues" />
         <StatStrip />
+        <ConversionBridge />
         <LiveLaneSection />
+        <RouteFinderSection />
+        <Reveal variant="fade">
+          <CorridorCompare />
+        </Reveal>
         <ShowcaseTabs />
         <PartnerMarquee />
         <Reveal variant="fade">
           <RoutesAnimatedSection />
-        </Reveal>
-        <Reveal variant="fade">
-          <CorridorCompare />
         </Reveal>
         <Reveal variant="fade">
           <ServicesPreviewSection />

@@ -1,0 +1,156 @@
+'use client';
+
+import { useState } from 'react';
+import { ArrowRight, CircleHelp } from 'lucide-react';
+import Reveal from '@/components/landing/Reveal';
+import SectionHeading from '@/components/landing/SectionHeading';
+import {
+  getLandingDestinationByProvince,
+  LANDING_CORRIDORS,
+  LANDING_DESTINATIONS,
+  type LandingCorridor,
+} from '@/lib/landing-data';
+
+export interface LandingCorridorRecommendation {
+  corridorId: LandingCorridor['id'] | null;
+  title: string;
+  summary: string;
+}
+
+export function recommendLandingCorridor(
+  destinationProvince: string,
+  vehicleClass: string,
+): LandingCorridorRecommendation {
+  const destination = getLandingDestinationByProvince(destinationProvince);
+  if (!destination) {
+    return {
+      corridorId: null,
+      title: 'Dispatch review recommended',
+      summary: 'No corridor is guessed for this province. Request a quote for dispatch verification.',
+    };
+  }
+
+  const corridor = LANDING_CORRIDORS.find((item) => item.id === destination.primaryCorridor);
+  if (!corridor) {
+    return {
+      corridorId: null,
+      title: 'Dispatch review recommended',
+      summary: 'No corridor is guessed for this destination. Request a quote for dispatch verification.',
+    };
+  }
+
+  const vehicleNote =
+    vehicleClass === 'Sedan'
+      ? 'Sedan capacity is commonly available on both routes.'
+      : `${vehicleClass} sizing may affect available space and the firm quote.`;
+
+  return {
+    corridorId: corridor.id,
+    title: corridor.name,
+    summary: `Typical planning range: ${corridor.transitRange}. ${vehicleNote}`,
+  };
+}
+
+const vehicleClasses = ['Sedan', 'SUV / Truck', 'Van / Cargo'] as const;
+
+export default function RouteFinderSection() {
+  const [province, setProvince] = useState('Herat');
+  const [vehicleClass, setVehicleClass] = useState<(typeof vehicleClasses)[number]>('Sedan');
+  const recommendation = recommendLandingCorridor(province, vehicleClass);
+
+  const prefillQuote = () => {
+    window.dispatchEvent(
+      new CustomEvent('jacxi:prefill-quote', {
+        detail: {
+          pickupLocation: '',
+          destinationProvince: province,
+          vehicleClass,
+        },
+      }),
+    );
+    document.getElementById('quote')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const openCalculator = () => {
+    document.getElementById('calculator')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  return (
+    <section id="route-finder" className="border-t border-[var(--border)] bg-[var(--panel)] py-20 sm:py-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <Reveal>
+          <SectionHeading
+            eyebrow="Lane finder"
+            title="Find the most practical starting corridor."
+            description="Choose a destination and vehicle class for a planning recommendation. Dispatch confirms the final lane."
+          />
+        </Reveal>
+
+        <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_0.75fr]">
+          <Reveal>
+            <div className="grid gap-4 rounded-2xl border border-[var(--border)] bg-[var(--background)] p-5 sm:grid-cols-2 sm:p-6">
+              <label className="text-sm font-medium text-[var(--text-primary)]">
+                Destination province
+                <select
+                  value={province}
+                  onChange={(event) => setProvince(event.target.value)}
+                  className="mt-2 min-h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--panel)] px-3 text-sm text-[var(--text-primary)]"
+                >
+                  {LANDING_DESTINATIONS.map((destination) => (
+                    <option key={destination.province} value={destination.province}>
+                      {destination.province}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="text-sm font-medium text-[var(--text-primary)]">
+                Vehicle class
+                <select
+                  value={vehicleClass}
+                  onChange={(event) =>
+                    setVehicleClass(event.target.value as (typeof vehicleClasses)[number])
+                  }
+                  className="mt-2 min-h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--panel)] px-3 text-sm text-[var(--text-primary)]"
+                >
+                  {vehicleClasses.map((vehicle) => (
+                    <option key={vehicle} value={vehicle}>
+                      {vehicle}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </Reveal>
+
+          <Reveal delay={80}>
+            <div className="flex h-full flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-5 sm:p-6" role="status" aria-live="polite">
+              <div>
+                <CircleHelp className="h-5 w-5 text-[var(--accent-gold-text)]" aria-hidden="true" />
+                <h3 className="mt-3 text-xl font-semibold text-[var(--text-primary)]">{recommendation.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">{recommendation.summary}</p>
+              </div>
+              <div className="mt-6 grid gap-2 sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={openCalculator}
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[var(--border)] px-4 text-sm font-semibold text-[var(--text-primary)]"
+                >
+                  Open estimator
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={prefillQuote}
+                  className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--text-primary)] px-4 text-sm font-semibold text-[var(--panel)]"
+                >
+                  Prefill a quote
+                </button>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
