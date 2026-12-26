@@ -16,7 +16,45 @@
     "title": "Reliable Vehicle Shipping from USA & Canada to Afghanistan",
     "subtitle": "Professional, secure, and affordable vehicle transportation services",
     "cta": "Get Free Quote",
-    "track": "Track Shipment"
+    "track": "Track Shipment",
+    "cinematic": {
+      "acts": {
+        "1": {
+          "step": "Overview",
+          "eyebrow": "USA & Canada to Afghanistan",
+          "title": "Ship your vehicle from North America to Afghanistan.",
+          "body": "Container and RoRo vehicle shipping via Mersin or the UAE, with customs clearance and delivery to all 34 Afghan provinces."
+        },
+        "2": {
+          "step": "Export",
+          "eyebrow": "Pickup & export",
+          "title": "Collected from auctions and dealerships across North America.",
+          "body": "Condition photos, export paperwork, and secured container loading handled from origin yard to departure port."
+        },
+        "3": {
+          "step": "Corridors",
+          "eyebrow": "Mersin & UAE corridors",
+          "title": "Two proven ocean routes built for reliability.",
+          "body": "Sail through Mersin, Turkey or Jebel Ali, UAE on typical 30–45 day transit schedules matched to your destination province."
+        },
+        "4": {
+          "step": "Delivery",
+          "eyebrow": "Customs & handover",
+          "title": "Cleared at the border. Delivered to your province.",
+          "body": "Coordinated border clearance through Islam Qala and Herat, with onward delivery to Kabul, Kandahar, Mazar-i-Sharif, and beyond."
+        }
+      },
+      "quoteCta": "Get a shipping quote",
+      "trackPlaceholder": "Container # or VIN",
+      "trackAriaLabel": "Container number or VIN",
+      "trackButton": "Track",
+      "skipToRates": "Jump to rates",
+      "actsNavLabel": "Hero story steps",
+      "hintDesktop": "Drag to inspect · Scroll to explore",
+      "hintMobile": "Tap steps to explore",
+      "hintLoading": "Loading 3D vessel",
+      "hintFallback": "USA & Canada → Afghanistan · 34 provinces"
+    }
   },
   "services": {
     "title": "Our Services",

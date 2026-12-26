@@ -5,8 +5,11 @@ import Link from 'next/link';
 import { ArrowRight, MapPin, MessageCircle } from 'lucide-react';
 import { trackEvent } from '@/lib/analytics';
 
+const PUBLIC_WHATSAPP_DIGITS =
+  (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '93704117413').replace(/[^\d]/g, '') || '93704117413';
+
 const WHATSAPP_URL =
-  'https://wa.me/93704117413?text=' +
+  `https://wa.me/${PUBLIC_WHATSAPP_DIGITS}?text=` +
   encodeURIComponent('Hello JACXI, I would like a quote for vehicle shipping to Afghanistan.');
 
 /**
@@ -19,7 +22,10 @@ export default function StickyCtaBar() {
   useEffect(() => {
     const update = () => {
       const quote = document.getElementById('quote');
-      const heroEnd = window.innerHeight * 6.2; // hero viewport + 520% pin
+      const heroAfter = document.getElementById('hero-after');
+      const heroEnd = heroAfter
+        ? heroAfter.getBoundingClientRect().top + window.scrollY
+        : window.innerHeight * 1.2;
       const quoteTop = quote ? quote.getBoundingClientRect().top + window.scrollY : Number.POSITIVE_INFINITY;
       setVisible(window.scrollY > heroEnd && window.scrollY < quoteTop - window.innerHeight * 0.4);
     };

@@ -1,83 +1,137 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { ArrowDown, ArrowRight, MapPin, Play } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { ArrowDown, ArrowRight, Move, Search } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
-import { SiteMark } from '@/components/brand/SiteLogo';
 import { detectDeviceCapabilities } from '@/engine/performance/DeviceCapabilities';
 import HeroRidge from '@/components/landing/HeroRidge';
 import { createCinematicEngine, type CinematicEngineHandle } from '@/engine/CinematicEngine';
-import { getHeroAssetUrl, HERO_ACT_RANGES } from '@/lib/hero-config';
+import { trackEvent } from '@/lib/analytics';
+import {
+  getHeroActIndexForProgress,
+  getHeroActTargetProgress,
+  getHeroAssetUrl,
+  HERO_ACT_RANGES,
+  HERO_PIN_DISTANCE_PERCENT,
+} from '@/lib/hero-config';
 
-interface ActCopy {
-  id: number;
-  eyebrow: string;
-  title: string;
-  body: string;
-  cta?: boolean;
+interface ActDefinition {
+  id: 1 | 2 | 3 | 4;
+  stepFallback: string;
+  eyebrowFallback: string;
+  titleFallback: string;
+  bodyFallback: string;
 }
 
-const ACTS: ActCopy[] = [
+const ACTS: readonly ActDefinition[] = [
   {
     id: 1,
-    eyebrow: 'JACXI Shipping',
-    title: 'Global vehicle logistics.',
-    body: 'Moving the world. One vehicle at a time.',
+    stepFallback: 'Overview',
+    eyebrowFallback: 'USA & Canada to Afghanistan',
+    titleFallback: 'Ship your vehicle from North America to Afghanistan.',
+    bodyFallback:
+      'Container and RoRo vehicle shipping via Mersin or the UAE, with customs clearance and delivery to all 34 Afghan provinces.',
   },
   {
     id: 2,
-    eyebrow: 'The transformation',
-    title: 'Every detail, accounted for.',
-    body: 'Hull, decks, cargo and bridge dissolve into a stream of data.',
+    stepFallback: 'Export',
+    eyebrowFallback: 'Pickup & export',
+    titleFallback: 'Collected from auctions and dealerships across North America.',
+    bodyFallback:
+      'Condition photos, export paperwork, and secured container loading handled from origin yard to departure port.',
   },
   {
     id: 3,
-    eyebrow: 'The network',
-    title: 'One connected global network.',
-    body: 'Origin, ocean freight and destination move as one.',
+    stepFallback: 'Corridors',
+    eyebrowFallback: 'Mersin & UAE corridors',
+    titleFallback: 'Two proven ocean routes built for reliability.',
+    bodyFallback:
+      'Sail through Mersin, Turkey or Jebel Ali, UAE on typical 30–45 day transit schedules matched to your destination province.',
   },
   {
     id: 4,
-    eyebrow: 'Your vehicle',
-    title: 'Connected from origin to destination.',
-    body: 'International vehicle shipping, with every movement accounted for.',
-    cta: true,
+    stepFallback: 'Delivery',
+    eyebrowFallback: 'Customs & handover',
+    titleFallback: 'Cleared at the border. Delivered to your province.',
+    bodyFallback:
+      'Coordinated border clearance through Islam Qala and Herat, with onward delivery to Kabul, Kandahar, Mazar-i-Sharif, and beyond.',
   },
-];
+] as const;
 
-function LoadingExperience({ ratio }: { ratio: number }) {
-  const percent = Math.round(ratio * 100);
-  return (
-    <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-6 bg-[var(--background)] text-[var(--text-primary)]">
-      <div className="flex items-center gap-3">
-        <SiteMark size={34} className="h-9 w-9" />
-        <span className="text-lg font-semibold tracking-[0.18em]">JACXI SHIPPING</span>
-      </div>
-      <div className="h-px w-56 overflow-hidden bg-[var(--border)]">
-        <div
-          className="h-full bg-[var(--accent-gold)] transition-[width] duration-300 ease-out"
-          style={{ width: `${Math.max(8, percent)}%` }}
-        />
-      </div>
-      <p className="font-mono text-[10px] uppercase tracking-[0.3em] text-[var(--text-secondary)]">
-        Preparing the vessel {percent > 0 ? `${percent}%` : ''}
-      </p>
-    </div>
-  );
-}
+const MOBILE_ACT_STATES = [
+  { progress: 0, dissolve: 0, orbit: 0, formation: 0 },
+  { progress: 0.31, dissolve: 0.9, orbit: 0.1, formation: 0 },
+  { progress: 0.62, dissolve: 1, orbit: 0.65, formation: 0.55 },
+  { progress: 0.96, dissolve: 1, orbit: 0.65, formation: 1 },
+] as const;
 
 export default function CinematicHero() {
+  const { t } = useTranslation();
+  const router = useRouter();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const engineRef = useRef<CinematicEngineHandle | null>(null);
+  const scrollTriggerRef = useRef<{ start: number; end: number } | null>(null);
+  const gsapRef = useRef<typeof import('gsap').gsap | null>(null);
+  const activeActRef = useRef(0);
+
   const [phase, setPhase] = useState<'loading' | 'ready' | 'fallback'>('loading');
   const [loadRatio, setLoadRatio] = useState(0);
+  const [activeAct, setActiveAct] = useState(0);
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const [isScrollPinned, setIsScrollPinned] = useState(false);
+  const [trackingQuery, setTrackingQuery] = useState('');
 
+  const jumpToSection = useCallback((sectionId: string, action: string) => {
+    trackEvent('cta_click', { surface: 'hero', action });
+    // Instant scroll avoids ScrollTrigger pin cancellation on animated scrolls.
+    document.getElementById(sectionId)?.scrollIntoView({ block: 'start', behavior: 'auto' });
+  }, []);
 
-  const scrollToQuote = () => {
-    // Instant, not smooth: the pinned ScrollTrigger cancels animated scrolls.
-    document.getElementById('quote')?.scrollIntoView({ block: 'start' });
+  const handleTrackSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const container = trackingQuery.trim();
+    trackEvent('cta_click', { surface: 'hero', action: container ? 'track_inline_query' : 'track_inline_open' });
+    if (!container) {
+      router.push('/tracking');
+      return;
+    }
+    const params = new URLSearchParams({ container });
+    router.push(`/tracking?${params.toString()}`);
   };
+
+  const selectAct = useCallback((actIndex: number) => {
+    const clamped = Math.max(0, Math.min(ACTS.length - 1, actIndex));
+    activeActRef.current = clamped;
+    setActiveAct(clamped);
+
+    const trigger = scrollTriggerRef.current;
+    if (trigger) {
+      const targetProgress = getHeroActTargetProgress(clamped);
+      const top = trigger.start + targetProgress * (trigger.end - trigger.start);
+      window.scrollTo({ top, behavior: 'auto' });
+      return;
+    }
+
+    const engine = engineRef.current;
+    const preset = MOBILE_ACT_STATES[clamped];
+    if (engine && preset) {
+      const gsap = gsapRef.current;
+      if (gsap) {
+        gsap.to(engine.state, {
+          ...preset,
+          duration: 0.9,
+          ease: 'power2.inOut',
+          overwrite: true,
+        });
+      } else {
+        Object.assign(engine.state, preset);
+      }
+    }
+  }, []);
 
   useEffect(() => {
     const wrapper = wrapperRef.current;
@@ -87,8 +141,11 @@ export default function CinematicHero() {
     let cancelled = false;
     let engine: CinematicEngineHandle | null = null;
     let cleanupScroll: (() => void) | null = null;
+    let rafId = 0;
 
     const capabilities = detectDeviceCapabilities();
+    setIsMobileViewport(capabilities.isMobile);
+
     const heroAssetUrl = getHeroAssetUrl(capabilities.isMobile);
     const assetPreload = document.createElement('link');
     assetPreload.rel = 'preload';
@@ -97,58 +154,85 @@ export default function CinematicHero() {
     assetPreload.crossOrigin = 'anonymous';
     document.head.appendChild(assetPreload);
 
-
-
     const setupScroll = async () => {
       const { gsap } = await import('gsap');
+      gsapRef.current = gsap;
+      if (cancelled || !engine) return;
+
+      // Mobile touch devices keep native scrolling unlocked and drive acts via the step controls.
+      if (capabilities.isMobile) {
+        const requestedAct = Number(new URLSearchParams(window.location.search).get('act'));
+        if (Number.isFinite(requestedAct) && requestedAct >= 1 && requestedAct <= ACTS.length) {
+          const initialIndex = requestedAct - 1;
+          activeActRef.current = initialIndex;
+          setActiveAct(initialIndex);
+          Object.assign(engine.state, MOBILE_ACT_STATES[initialIndex]);
+        } else if (activeActRef.current > 0) {
+          Object.assign(engine.state, MOBILE_ACT_STATES[activeActRef.current]);
+        }
+        return;
+      }
+
       const { ScrollTrigger } = await import('gsap/ScrollTrigger');
       gsap.registerPlugin(ScrollTrigger);
       if (cancelled || !engine) return;
+
+      const acts = [...wrapper.querySelectorAll<HTMLElement>('[data-act]')];
+      acts.forEach((element, index) => {
+        gsap.set(element, {
+          opacity: index === 0 ? 1 : 0,
+          y: index === 0 ? 0 : 18,
+          pointerEvents: index === 0 ? 'auto' : 'none',
+        });
+      });
 
       const state = engine.state;
       const timeline = gsap.timeline({
         scrollTrigger: {
           trigger: wrapper,
           start: 'top top',
-          end: '+=520%',
-          scrub: 0.9,
+          end: `+=${HERO_PIN_DISTANCE_PERCENT}%`,
+          scrub: 0.85,
           pin: true,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             if (!engine) return;
-            // Fast flicks give the particle cloud a directional trail.
             engine.state.velocity = Math.max(-1.2, Math.min(1.2, self.getVelocity() / 9000));
-
+            const nextAct = getHeroActIndexForProgress(self.progress);
+            if (nextAct !== activeActRef.current) {
+              activeActRef.current = nextAct;
+              setActiveAct(nextAct);
+            }
           },
         },
       });
 
       timeline.to(state, { progress: 1, duration: 1, ease: 'none' }, 0);
-      timeline.to(state, { dissolve: 1, duration: 0.20, ease: 'power2.inOut' }, 0.14);
+      timeline.to(state, { dissolve: 1, duration: 0.2, ease: 'power2.inOut' }, 0.14);
       timeline.to(state, { orbit: 0.65, duration: 0.18, ease: 'sine.inOut' }, 0.32);
       timeline.to(state, { formation: 1, duration: 0.28, ease: 'power3.inOut' }, 0.48);
 
       const progressBar = wrapper.querySelector<HTMLElement>('[data-progress]');
       if (progressBar) {
-        // The Tailwind scale utility uses the `scale` property, which GSAP's
-        // transform cannot override, so seed the start value with GSAP.
         gsap.set(progressBar, { scaleX: 0 });
         timeline.to(progressBar, { scaleX: 1, duration: 1, ease: 'none' }, 0);
       }
-      const hint = wrapper.querySelector<HTMLElement>('[data-scroll-hint]');
-      if (hint) timeline.to(hint, { opacity: 0, duration: 0.04, ease: 'none' }, 0.04);
 
-      const acts = [...wrapper.querySelectorAll<HTMLElement>('[data-act]')];
+      const hint = wrapper.querySelector<HTMLElement>('[data-scroll-hint]');
+      if (hint) {
+        timeline.to(hint, { opacity: 0, duration: 0.05, ease: 'none' }, 0.06);
+      }
+
       const ranges = HERO_ACT_RANGES;
       acts.forEach((element, index) => {
         const [start, end] = ranges[index] ?? [0, 1];
         if (index > 0) {
-          timeline.to(element, { opacity: 1, y: 0, duration: 0.03, ease: 'power2.out' }, start);
+          timeline.to(element, { opacity: 1, y: 0, duration: 0.035, ease: 'power2.out' }, start);
           timeline.set(element, { pointerEvents: 'auto' }, start);
         }
         if (index < acts.length - 1) {
-          timeline.to(element, { opacity: 0, y: -18, duration: 0.03, ease: 'power2.in' }, end - 0.02);
+          timeline.to(element, { opacity: 0, y: -16, duration: 0.035, ease: 'power2.in' }, end - 0.02);
           timeline.set(element, { pointerEvents: 'none' }, end);
         }
       });
@@ -159,17 +243,24 @@ export default function CinematicHero() {
 
       const trigger = timeline.scrollTrigger;
       if (trigger) {
+        scrollTriggerRef.current = trigger;
+        setIsScrollPinned(true);
 
-        // Deep link into a specific act: /?act=3. Runs after load so the
-        // router's own scroll restoration cannot pull it back to the top.
         const requestedAct = Number(new URLSearchParams(window.location.search).get('act'));
-        if (Number.isFinite(requestedAct) && requestedAct >= 1 && requestedAct <= ACTS.length) {
-          const scrollToAct = () => {
+        const initialActIndex =
+          Number.isFinite(requestedAct) && requestedAct >= 1 && requestedAct <= ACTS.length
+            ? requestedAct - 1
+            : activeActRef.current;
+
+        if (initialActIndex > 0) {
+          const scrollToInitialAct = () => {
+            const targetProgress = getHeroActTargetProgress(initialActIndex);
             window.scrollTo({
-              top: trigger.start + ((requestedAct - 1) / (ACTS.length - 1)) * (trigger.end - trigger.start),
+              top: trigger.start + targetProgress * (trigger.end - trigger.start),
+              behavior: 'auto',
             });
           };
-          const runDeepLink = () => window.setTimeout(scrollToAct, 1500);
+          const runDeepLink = () => window.setTimeout(scrollToInitialAct, 400);
           if (document.readyState === 'complete') {
             runDeepLink();
           } else {
@@ -179,16 +270,16 @@ export default function CinematicHero() {
       }
 
       cleanupScroll = () => {
+        scrollTriggerRef.current = null;
+        setIsScrollPinned(false);
         timeline.scrollTrigger?.kill();
         timeline.kill();
       };
     };
 
-    void (async () => {
+    const startEngine = async () => {
       const deviceMemory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
       const cores = navigator.hardwareConcurrency ?? 4;
-      // Cores alone are a poor signal (a 2-core laptop can still have a GPU);
-      // only downgrade low-memory devices, or weak mobile ones.
       const lowPower = deviceMemory <= 2 || (capabilities.isMobile && cores <= 2);
       if (!capabilities.webgl2 || capabilities.reducedMotion || lowPower) {
         setPhase('fallback');
@@ -196,10 +287,6 @@ export default function CinematicHero() {
       }
 
       try {
-        // Let the poster/HTML paint before paying for WebGL setup.
-        await new Promise((resolve) => window.setTimeout(resolve, 180));
-        if (cancelled) return;
-
         engine = await createCinematicEngine(canvas, {
           capabilities,
           onLoadProgress: (ratio) => {
@@ -219,13 +306,19 @@ export default function CinematicHero() {
           engine.dispose();
           return;
         }
+        engineRef.current = engine;
         setPhase('ready');
         await setupScroll();
       } catch (error) {
         console.error('Cinematic hero failed to initialise:', error);
         if (!cancelled) setPhase('fallback');
       }
-    })();
+    };
+
+    // Let the first HTML + priority poster paint commit before WebGL setup.
+    rafId = window.requestAnimationFrame(() => {
+      void startEngine();
+    });
 
     let dragging = false;
     let dragX = 0;
@@ -253,9 +346,10 @@ export default function CinematicHero() {
       );
     };
     window.addEventListener('deviceorientation', onDeviceOrientation);
+
     const onPointerDown = (event: PointerEvent) => {
       const target = event.target as HTMLElement;
-      if (target.closest('button, a, input, select, textarea, [data-scrubber], [role="tab"]')) return;
+      if (target.closest('button, a, form, input, select, textarea, [data-scrubber], [role="tab"]')) return;
       dragging = true;
       dragX = event.clientX;
       dragY = event.clientY;
@@ -264,6 +358,7 @@ export default function CinematicHero() {
     const onPointerUp = () => {
       dragging = false;
     };
+
     wrapper.addEventListener('pointermove', onPointerMove);
     wrapper.addEventListener('pointerleave', onPointerLeave);
     wrapper.addEventListener('pointerdown', onPointerDown);
@@ -271,6 +366,7 @@ export default function CinematicHero() {
 
     return () => {
       cancelled = true;
+      window.cancelAnimationFrame(rafId);
       wrapper.removeEventListener('pointermove', onPointerMove);
       wrapper.removeEventListener('pointerleave', onPointerLeave);
       wrapper.removeEventListener('pointerdown', onPointerDown);
@@ -278,16 +374,30 @@ export default function CinematicHero() {
       window.removeEventListener('deviceorientation', onDeviceOrientation);
       cleanupScroll?.();
       assetPreload.remove();
+      engineRef.current = null;
       engine?.dispose();
     };
   }, []);
 
+  const loadPercent = Math.round(loadRatio * 100);
+  const progressFraction =
+    phase === 'loading'
+      ? Math.max(0.06, loadRatio)
+      : (activeAct + 1) / ACTS.length;
+
   return (
-    <div
+    <section
       ref={wrapperRef}
-      className="relative h-[100svh] min-h-[560px] w-full overflow-hidden bg-[var(--background)] text-[var(--text-primary)]"
+      data-hero-root
+      aria-label={t('hero.cinematic.acts.1.eyebrow', 'USA & Canada to Afghanistan')}
+      className={`relative h-[100svh] min-h-[600px] w-full overflow-hidden bg-[var(--background)] text-[var(--text-primary)] ${
+        phase === 'ready' ? 'cursor-grab active:cursor-grabbing' : ''
+      }`}
     >
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_82%,rgba(255,176,103,0.18),transparent_62%),linear-gradient(180deg,var(--background)_18%,rgba(var(--accent-gold-rgb),0.10))]" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_60%_at_50%_82%,rgba(255,176,103,0.16),transparent_62%),linear-gradient(180deg,var(--background)_16%,rgba(var(--accent-gold-rgb),0.08))]"
+      />
 
       <canvas
         ref={canvasRef}
@@ -297,130 +407,199 @@ export default function CinematicHero() {
         }`}
       />
 
+      {/* Immediate LCP poster: visible on first paint and cross-faded out once WebGL is ready */}
       <div
-        className={`absolute inset-0 bg-cover bg-center transition-opacity duration-700 ${
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 transition-opacity duration-700 ${
           phase === 'ready' ? 'opacity-0' : 'opacity-100'
         }`}
-        style={{
-          backgroundImage: "url('/images/jacxi-vessel-preview.png')",
-          filter: 'brightness(.92) contrast(1.12) saturate(.92)',
-        }}
-        aria-hidden="true"
       >
-        {phase === 'fallback' && (
-          <div className="absolute inset-0 bg-gradient-to-t from-[var(--background)] via-[var(--background)]/60 to-[var(--background)]/25" />
-        )}
+        <Image
+          src="/images/jacxi-vessel-preview.png"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center brightness-[0.94] contrast-[1.08] saturate-[0.94]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[var(--background)] via-[var(--background)]/45 to-[var(--background)]/20" />
       </div>
 
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-[5] w-[58%] bg-gradient-to-r from-[var(--background)] via-[var(--background)]/78 to-transparent sm:w-[52%]" />
+      {/* Directional scrim on the reading side (flips automatically in RTL) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 start-0 z-[5] w-full bg-gradient-to-r from-[var(--background)]/95 via-[var(--background)]/82 to-[var(--background)]/35 rtl:bg-gradient-to-l sm:w-[60%] sm:from-[var(--background)] sm:via-[var(--background)]/85 sm:to-transparent"
+      />
 
       {phase !== 'ready' && (
-        <HeroRidge className="pointer-events-none absolute inset-x-0 bottom-0 h-[140px] w-full opacity-50" />
+        <HeroRidge className="pointer-events-none absolute inset-x-0 bottom-0 h-[140px] w-full opacity-45" />
       )}
 
-      {phase === 'loading' && <LoadingExperience ratio={loadRatio} />}
-
-
-      <div className="relative z-10 flex h-full flex-col">
+      <div className="relative z-10 flex h-full flex-col pt-16">
         <div className="mx-auto flex w-full max-w-6xl flex-1 items-center px-4 sm:px-6 lg:px-8">
-          <div className="relative w-full max-w-xl">
-            {ACTS.map((act, index) => (
-              <div
-                key={act.id}
-                data-act={act.id}
-                className={
-                  index === 0
-                    ? 'will-change-transform before:pointer-events-none before:absolute before:-inset-x-8 before:-inset-y-6 before:-z-10 before:rounded-[2rem] before:bg-[linear-gradient(90deg,rgba(var(--background-rgb),0.88),rgba(var(--background-rgb),0.56),transparent)] before:blur-[1px]'
-                    : 'absolute inset-0 flex items-center will-change-transform before:pointer-events-none before:absolute before:-inset-x-8 before:-inset-y-6 before:-z-10 before:rounded-[2rem] before:bg-[linear-gradient(90deg,rgba(var(--background-rgb),0.86),rgba(var(--background-rgb),0.48),transparent)]'
-                }
-                style={{ opacity: index === 0 ? 1 : 0, pointerEvents: index === 0 ? 'auto' : 'none' }}
-              >
-                <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.24em] text-[var(--accent-gold-text)]">
-                  <span className="h-px w-6 bg-[var(--accent-gold)]" aria-hidden="true" />
-                  {act.eyebrow}
-                </p>
-                <h1 className="mt-4 text-4xl font-semibold leading-[1.02] tracking-[-0.04em] sm:text-5xl lg:text-6xl">
-                  {act.title}
-                </h1>
-                <p className="mt-4 max-w-md text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-                  {act.body}
-                </p>
-                {index === 0 && phase === 'fallback' && (
-                  <details className="mt-6 max-w-md text-sm text-[var(--text-secondary)]">
-                    <summary className="cursor-pointer font-semibold text-[var(--text-primary)]">
-                      Read the five-act story
-                    </summary>
-                    <ol className="mt-3 space-y-3">
-                      {ACTS.map((storyAct) => (
-                        <li key={storyAct.id}>
-                          <span className="font-semibold text-[var(--text-primary)]">{storyAct.title}</span>{' '}
-                          {storyAct.body}
-                        </li>
-                      ))}
-                    </ol>
-                  </details>
-                )}
-                {act.cta && (
-                  <a
-                    href="#quote"
-                    onClick={(event) => {
-                      event.preventDefault();
-                      scrollToQuote();
-                    }}
-                    className="group relative z-20 mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-[var(--accent-gold)] px-6 text-sm font-semibold text-[var(--accent-gold-foreground)] transition-opacity duration-300 hover:opacity-90"
-                  >
-                    Get a shipping quote
-                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
-                  </a>
-                )}
-              </div>
-            ))}
+          <div className="grid w-full max-w-xl">
+            {ACTS.map((act, index) => {
+              const isCurrent = activeAct === index;
+              const eyebrow = t(`hero.cinematic.acts.${act.id}.eyebrow`, act.eyebrowFallback);
+              const title = t(`hero.cinematic.acts.${act.id}.title`, act.titleFallback);
+              const body = t(`hero.cinematic.acts.${act.id}.body`, act.bodyFallback);
+              const HeadingTag = index === 0 ? 'h1' : 'h2';
+
+              return (
+                <div
+                  key={act.id}
+                  data-act={act.id}
+                  aria-hidden={!isCurrent}
+                  className={`relative col-start-1 row-start-1 flex flex-col justify-center will-change-transform ${
+                    isScrollPinned
+                      ? ''
+                      : isCurrent
+                        ? 'pointer-events-auto translate-y-0 opacity-100 transition-all duration-300'
+                        : 'pointer-events-none translate-y-3 opacity-0 transition-all duration-300'
+                  }`}
+                >
+                  <p className="flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent-gold-text)]">
+                    <span className="h-px w-6 shrink-0 bg-[var(--accent-gold)]" aria-hidden="true" />
+                    <span>{eyebrow}</span>
+                  </p>
+                  <HeadingTag className="mt-4 text-3xl font-semibold leading-[1.06] tracking-[-0.035em] text-[var(--text-primary)] sm:text-5xl lg:text-[3.5rem]">
+                    {title}
+                  </HeadingTag>
+                  <p className="mt-4 max-w-lg text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+                    {body}
+                  </p>
+                </div>
+              );
+            })}
           </div>
         </div>
 
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 pb-8 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href="/tracking"
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-[var(--accent-gold)] px-5 text-sm font-semibold text-[var(--accent-gold-foreground)] transition-opacity duration-300 hover:opacity-90"
-            >
-              <MapPin className="h-4 w-4" aria-hidden="true" />
-              Track your shipment
-            </Link>
-            <a
-              href="#quote"
-              onClick={(event) => {
-                event.preventDefault();
-                scrollToQuote();
-              }}
-              className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--border)] px-5 text-sm font-semibold text-[var(--text-primary)] transition-colors duration-300 hover:border-[var(--text-primary)] hover:bg-[var(--panel)]"
-            >
-              Get a quote
-            </a>
-          </div>
+        {/* Bottom action bar: Quote CTA + inline Container/VIN tracker + Act scrubber */}
+        <div className="mx-auto w-full max-w-6xl px-4 pb-6 sm:px-6 sm:pb-8 lg:px-8">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+              <a
+                href="#quote"
+                onClick={(event) => {
+                  event.preventDefault();
+                  jumpToSection('quote', 'quote');
+                }}
+                className="group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--accent-gold)] px-6 text-sm font-semibold text-[var(--accent-gold-foreground)] transition-opacity duration-200 hover:opacity-90"
+              >
+                <span>{t('hero.cinematic.quoteCta', 'Get a shipping quote')}</span>
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </a>
 
-          <div className="flex items-center gap-3">
-            <div data-scroll-hint className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--text-secondary)]">
-            {phase === 'ready' ? (
-              <>
-                <Play className="h-3 w-3" aria-hidden="true" />
-                Scroll to transform
-                <ArrowDown className="h-3 w-3 animate-bounce" aria-hidden="true" />
-              </>
-            ) : (
-              <span>JACXI Shipping · North America → Afghanistan</span>
-            )}
+              <form
+                onSubmit={handleTrackSubmit}
+                className="flex min-h-[52px] w-full items-center rounded-full border border-[var(--border)] bg-[var(--panel)]/90 ps-3.5 pe-1 backdrop-blur-md transition-colors focus-within:border-[var(--text-primary)] focus-within:ring-2 focus-within:ring-[#D4AF37]/30 sm:h-11 sm:min-h-0 sm:w-[290px]"
+              >
+                <Search className="h-4 w-4 shrink-0 text-[var(--text-secondary)]" aria-hidden="true" />
+                <input
+                  type="text"
+                  value={trackingQuery}
+                  onChange={(event) => setTrackingQuery(event.target.value)}
+                  placeholder={t('hero.cinematic.trackPlaceholder', 'Container # or VIN')}
+                  aria-label={t('hero.cinematic.trackAriaLabel', 'Container number or VIN')}
+                  className="w-full min-w-0 bg-transparent px-2.5 text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-secondary)]/80"
+                />
+                <button
+                  type="submit"
+                  className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[var(--text-primary)] px-4 text-xs font-semibold text-[var(--panel)] transition-opacity hover:opacity-90 sm:h-9 sm:px-3.5"
+                >
+                  {t('hero.cinematic.trackButton', 'Track')}
+                </button>
+              </form>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 lg:flex-col lg:items-end lg:gap-2">
+              <nav
+                data-scrubber
+                aria-label={t('hero.cinematic.actsNavLabel', 'Hero story steps')}
+                className="flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--panel)]/85 p-1 backdrop-blur-md"
+              >
+                {ACTS.map((act, index) => {
+                  const isActive = activeAct === index;
+                  const stepLabel = t(`hero.cinematic.acts.${act.id}.step`, act.stepFallback);
+                  return (
+                    <button
+                      key={act.id}
+                      type="button"
+                      onClick={() => selectAct(index)}
+                      aria-current={isActive ? 'step' : undefined}
+                      className={`inline-flex h-11 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors sm:h-8 ${
+                        isActive
+                          ? 'bg-[var(--text-primary)] text-[var(--panel)]'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                      }`}
+                    >
+                      <span className="font-mono text-[10px] opacity-75">0{act.id}</span>
+                      <span className="hidden sm:inline">{stepLabel}</span>
+                    </button>
+                  );
+                })}
+              </nav>
+
+              <div className="flex items-center gap-3 text-[11px] font-medium text-[var(--text-secondary)]">
+                <div data-scroll-hint className="flex items-center gap-1.5">
+                  {phase === 'loading' ? (
+                    <>
+                      <span
+                        className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--accent-gold)]"
+                        aria-hidden="true"
+                      />
+                      <span>
+                        {t('hero.cinematic.hintLoading', 'Loading 3D vessel')}
+                        {loadPercent > 0 ? ` · ${loadPercent}%` : ''}
+                      </span>
+                    </>
+                  ) : phase === 'ready' ? (
+                    isMobileViewport ? (
+                      <span>{t('hero.cinematic.hintMobile', 'Tap steps to explore')}</span>
+                    ) : (
+                      <>
+                        <Move className="h-3 w-3 text-[var(--accent-gold-text)]" aria-hidden="true" />
+                        <span>{t('hero.cinematic.hintDesktop', 'Drag to inspect · Scroll to explore')}</span>
+                      </>
+                    )
+                  ) : (
+                    <span>{t('hero.cinematic.hintFallback', 'USA & Canada → Afghanistan · 34 provinces')}</span>
+                  )}
+                </div>
+
+                <span className="h-3 w-px bg-[var(--border)]" aria-hidden="true" />
+
+                <a
+                  href="#calculator"
+                  onClick={(event) => {
+                    event.preventDefault();
+                    jumpToSection('calculator', 'skip_to_rates');
+                  }}
+                  className="inline-flex items-center gap-1 font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--accent-gold-text)]"
+                >
+                  <span>{t('hero.cinematic.skipToRates', 'Jump to rates')}</span>
+                  <ArrowDown className="h-3 w-3" aria-hidden="true" />
+                </a>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
+      {/* Bottom hairline progress bar (reflects model load, scroll scrub, or active step) */}
       <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-px bg-[var(--border)]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-0.5 bg-[var(--border)]"
         aria-hidden="true"
       >
-        <div data-progress className="h-full w-full origin-left bg-[var(--accent-gold)]" />
+        <div
+          data-progress
+          className="h-full w-full origin-left bg-[var(--accent-gold)] transition-transform duration-300 ease-out rtl:origin-right"
+          style={isScrollPinned ? undefined : { transform: `scaleX(${progressFraction})` }}
+        />
       </div>
-    </div>
+    </section>
   );
 }

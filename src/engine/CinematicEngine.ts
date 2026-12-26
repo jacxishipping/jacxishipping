@@ -55,13 +55,14 @@ export interface CinematicEngineHandle {
   dispose: () => void;
 }
 
-// Filmic finish: fine grain + vignette, applied after tone mapping.
+// Filmic finish: fine grain + theme-aware vignette, applied after tone mapping.
 const FilmShader = {
   uniforms: {
     tDiffuse: { value: null as THREE.Texture | null },
     uTime: { value: 0 },
     uGrain: { value: 0.045 },
     uVignette: { value: 1.05 },
+    uIsLight: { value: 0 },
   },
   vertexShader: /* glsl */ `
     varying vec2 vUv;
@@ -75,6 +76,7 @@ const FilmShader = {
     uniform float uTime;
     uniform float uGrain;
     uniform float uVignette;
+    uniform float uIsLight;
     varying vec2 vUv;
 
     float rand(vec2 co) {
@@ -83,13 +85,21 @@ const FilmShader = {
 
     void main() {
       vec4 color = texture2D(tDiffuse, vUv);
-      float grain = (rand(vUv * vec2(1920.0, 1080.0) + uTime) - 0.5) * uGrain;
+      float grainScale = mix(1.0, 0.35, uIsLight);
+      float grain = (rand(vUv * vec2(1920.0, 1080.0) + uTime) - 0.5) * uGrain * grainScale;
       float vignette = smoothstep(0.85, 0.25, length(vUv - 0.5) * uVignette);
-      color.rgb = (color.rgb + grain) * mix(0.6, 1.0, vignette);
+      float edgeFloor = mix(0.6, 0.96, uIsLight);
+      color.rgb = (color.rgb + grain) * mix(edgeFloor, 1.0, vignette);
       gl_FragColor = color;
     }
   `,
 };
+
+function isLightDocumentTheme(): boolean {
+  if (typeof document === 'undefined') return false;
+  const root = document.documentElement;
+  return !root.classList.contains('dark') && root.getAttribute('data-theme') !== 'dark';
+}
 
 /** Reads a design-system token so the 3D stage follows the app theme. */
 function readDesignToken(name: string, fallback: string): string {
@@ -172,6 +182,7 @@ export async function createCinematicEngine(
   const backgroundToken = readDesignToken('--background', '#09090B');
   const goldToken = readDesignToken('--accent-gold', '#D4AF37');
 
+  const initialLightTheme = isLightDocumentTheme();
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: !capabilities.isMobile,
@@ -181,7 +192,7 @@ export async function createCinematicEngine(
   renderer.setPixelRatio(Math.min(capabilities.devicePixelRatio, 1.75));
   renderer.setSize(canvas.clientWidth || 1, canvas.clientHeight || 1, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.92;
+  renderer.toneMappingExposure = initialLightTheme ? 1.04 : 0.92;
   renderer.shadowMap.enabled = !capabilities.isMobile;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -216,13 +227,20 @@ export async function createCinematicEngine(
 
   const bloomPass = new UnrealBloomPass(
     new THREE.Vector2(canvas.clientWidth || 1, canvas.clientHeight || 1),
-    capabilities.isMobile ? 0.14 : 0.20,
+    initialLightTheme
+      ? capabilities.isMobile
+        ? 0.08
+        : 0.12
+      : capabilities.isMobile
+        ? 0.14
+        : 0.20,
     0.5,
     0.9
   );
   composer.addPass(bloomPass);
   composer.addPass(new OutputPass());
   const filmPass = new ShaderPass(FilmShader);
+  filmPass.uniforms.uIsLight.value = initialLightTheme ? 1 : 0;
   composer.addPass(filmPass);
 
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -309,10 +327,22 @@ export async function createCinematicEngine(
 
   // Follow the design-token theme without rebuilding the scene.
   const applyThemeColors = () => {
-    const background = readDesignToken('--background', '#09090B');
+    const lightTheme = isLightDocumentTheme();
+    const background = readDesignToken('--background', lightTheme ? '#F9FAFB' : '#09090B');
     const gold = readDesignToken('--accent-gold', '#D4AF37');
-    if (scene.fog instanceof THREE.FogExp2) scene.fog.color.set(background);
+    if (scene.fog instanceof THREE.FogExp2) {
+      scene.fog.color.set(background).lerp(new THREE.Color(gold), 0.08);
+    }
     (sea.material as THREE.MeshStandardMaterial).color.set(gold);
+    filmPass.uniforms.uIsLight.value = lightTheme ? 1 : 0;
+    renderer.toneMappingExposure = lightTheme ? 1.04 : 0.92;
+    bloomPass.strength = lightTheme
+      ? capabilities.isMobile
+        ? 0.08
+        : 0.12
+      : capabilities.isMobile
+        ? 0.14
+        : 0.20;
   };
   const themeObserver = new MutationObserver(applyThemeColors);
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] });

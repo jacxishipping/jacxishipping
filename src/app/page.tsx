@@ -53,7 +53,9 @@ export default function Home() {
       <Header />
       <main id="main-content">
         <CinematicHero />
-        <SectionBridge label="The journey continues" />
+        <div id="hero-after">
+          <SectionBridge label="The journey continues" />
+        </div>
         <StatStrip />
         <ConversionBridge />
         <LiveLaneSection />
