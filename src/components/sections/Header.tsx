@@ -95,7 +95,7 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: { isAut
               id="public-language"
               value={i18n.language}
               onChange={(e) => i18n.changeLanguage(e.target.value)}
-              className="hidden sm:block rounded-md border border-[var(--border)] bg-[var(--panel)] px-2 py-1 text-xs font-medium text-[var(--text-secondary)]"
+              className="hidden sm:block h-9 rounded-full border border-[var(--border)] bg-[var(--panel)]/85 px-3 text-xs font-medium text-[var(--text-secondary)] backdrop-blur-md transition-colors hover:border-[rgba(var(--accent-gold-rgb),0.45)]"
             >
               {LANGUAGES.map((lang) => (
                 <option key={lang.code} value={lang.code}>{lang.label}</option>
@@ -107,7 +107,7 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: { isAut
               onClick={toggleTheme}
               aria-label={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} theme`}
               title={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} theme`}
-              className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--panel)] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+              className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--panel)]/85 text-[var(--text-secondary)] backdrop-blur-md transition-colors hover:border-[rgba(var(--accent-gold-rgb),0.45)] hover:text-[var(--text-primary)]"
             >
               {resolvedTheme === 'dark' ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
             </button>
@@ -121,7 +121,7 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: { isAut
 
             <Link
               href="/#quote"
-              className="hidden sm:inline-flex h-9 items-center justify-center rounded-lg bg-[var(--text-primary)] px-4 text-sm font-medium text-[var(--panel)] transition-colors hover:bg-[var(--text-primary)]/90"
+              className="hidden sm:inline-flex h-9 items-center justify-center rounded-full bg-[var(--accent-gold)] px-4 text-sm font-semibold text-[var(--accent-gold-foreground)] transition-opacity hover:opacity-90"
             >
               {t('hero.cta', 'Get a quote')}
             </Link>
@@ -132,7 +132,7 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: { isAut
               aria-label="Open navigation menu"
               aria-expanded={isMobileMenuOpen}
               aria-controls="mobile-nav-drawer"
-              className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] transition-colors hover:bg-[var(--background)]"
+              className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--panel)]/85 text-[var(--text-primary)] backdrop-blur-md transition-colors hover:bg-[var(--background)]"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -185,14 +185,14 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: { isAut
               <Link
                 href="/#quote"
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="flex h-12 items-center justify-center rounded-lg bg-[var(--text-primary)] text-sm font-medium text-[var(--panel)] transition-colors hover:bg-[var(--text-primary)]/90"
+                className="flex h-12 items-center justify-center rounded-full bg-[var(--accent-gold)] text-sm font-semibold text-[var(--accent-gold-foreground)] transition-opacity hover:opacity-90"
               >
                 {t('hero.cta', 'Get a free quote')}
               </Link>
               <Link
                 href={isAuthenticated ? '/dashboard' : '/auth/signin'}
                 onClick={() => setIsMobileMenuOpen(false)}
-                className="flex h-12 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--panel)] text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--background)]"
+                className="flex h-12 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--panel)] text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--background)]"
               >
                 {isAuthenticated ? t('navigation.dashboard', 'Go to Dashboard') : t('auth.signIn', 'Sign in')}
               </Link>
@@ -200,7 +200,7 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: { isAut
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="flex h-12 items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--panel)] text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--background)]"
+                className="flex h-12 items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--panel)] text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--background)]"
               >
                 {resolvedTheme === 'dark' ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
                 {resolvedTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}

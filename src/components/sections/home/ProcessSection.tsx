@@ -1,7 +1,8 @@
 'use client';
 
 import { useTranslation } from 'react-i18next';
-import SectionDecor from '@/components/landing/SectionDecor';
+import LandingAtmosphere from '@/components/landing/LandingAtmosphere';
+import SectionHeading from '@/components/landing/SectionHeading';
 
 const steps = [
   {
@@ -50,36 +51,37 @@ export default function ProcessSection() {
   return (
     <section
       id="process"
-      className="relative overflow-hidden border-t border-[var(--border)] bg-[var(--background)] py-20 sm:py-24 scroll-mt-16"
+      className="relative overflow-hidden border-b border-[var(--border)] bg-[var(--background)] py-20 sm:py-24 scroll-mt-16"
     >
-      <SectionDecor variant="contour" className="-end-10 top-6 h-64 w-64 opacity-35" />
-      <SectionDecor variant="arc" className="bottom-0 start-0 h-56 w-56 opacity-30" />
+      <LandingAtmosphere position="bottom-center" />
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">
-            {t('landing.process.eyebrow', 'How it works')}
-          </p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-4xl">
-            {t('landing.process.title', 'Five steps from pickup to handover.')}
-          </h2>
-        </div>
+        <SectionHeading
+          eyebrow={t('landing.process.eyebrow', 'How it works')}
+          title={t('landing.process.title', 'Five steps from pickup to handover.')}
+        />
 
-        <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+        <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
           {steps.map((step) => (
             <li
               key={step.number}
-              className="flex flex-col rounded-xl border border-[var(--border)] bg-[var(--panel)] p-5"
+              className="group flex flex-col rounded-3xl border border-[var(--border)] bg-[var(--panel)]/85 p-5 backdrop-blur-md transition-colors duration-300 hover:border-[rgba(var(--accent-gold-rgb),0.45)]"
             >
-              <span className="text-xs font-semibold tracking-wider text-[var(--accent-gold-text)] tabular-nums">
-                {step.number}
-              </span>
-              <h3 className="mt-3 text-base font-semibold text-[var(--text-primary)]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex h-7 items-center rounded-full border border-[var(--border)] bg-[var(--background)] px-2.5 font-mono text-[10px] font-semibold tracking-[0.16em] text-[var(--accent-gold-text)] tabular-nums">
+                  {step.number}
+                </span>
+                <span
+                  className="h-px flex-1 bg-gradient-to-r from-[var(--accent-gold)]/45 to-transparent rtl:bg-gradient-to-l"
+                  aria-hidden="true"
+                />
+              </div>
+              <h3 className="mt-4 text-base font-semibold tracking-tight text-[var(--text-primary)]">
                 {t(`landing.process.steps.${step.id}.title`, step.titleFallback)}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
                 {t(`landing.process.steps.${step.id}.description`, step.descriptionFallback)}
               </p>
-              <p className="mt-auto border-t border-[var(--border)] pt-3 text-xs font-medium text-[var(--text-primary)]">
+              <p className="mt-auto border-t border-[var(--border)] pt-3.5 text-xs font-semibold text-[var(--accent-gold-text)]">
                 {t(`landing.process.steps.${step.id}.checkpoint`, step.checkpointFallback)}
               </p>
             </li>

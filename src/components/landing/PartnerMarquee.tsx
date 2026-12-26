@@ -36,11 +36,12 @@ export default function PartnerMarquee() {
   return (
     <section
       aria-label="Ports and delivery hubs in the JACXI network"
-      className="overflow-hidden border-y border-[var(--border)] bg-[var(--panel)] py-4"
+      className="overflow-hidden border-b border-[var(--border)] bg-[var(--panel)]/75 py-4 backdrop-blur-md"
     >
       <div className="flex items-center gap-6">
-        <p className="shrink-0 ps-4 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--text-secondary)] sm:ps-6">
-          {t('landing.marquee.label', 'Moving through')}
+        <p className="flex shrink-0 items-center gap-2 ps-4 text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--accent-gold-text)] sm:ps-6">
+          <span className="h-px w-4 bg-[var(--accent-gold)]" aria-hidden="true" />
+          <span>{t('landing.marquee.label', 'Moving through')}</span>
         </p>
         <div
           dir="ltr"

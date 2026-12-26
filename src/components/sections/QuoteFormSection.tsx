@@ -6,7 +6,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft, ArrowRight, CheckCircle2, Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import HumanVerification from '@/components/ui/HumanVerification';
-import SectionDecor from '@/components/landing/SectionDecor';
+import LandingAtmosphere from '@/components/landing/LandingAtmosphere';
+import SectionHeading from '@/components/landing/SectionHeading';
 import {
   quoteSchema,
   validateQuoteStep,
@@ -21,8 +22,9 @@ export interface QuotePrefillDetail {
 }
 
 const inputBaseClass =
-  'w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3.5 py-2.5 text-base text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)]/65 focus:border-[var(--text-primary)] focus:bg-[var(--panel)] focus:ring-2 focus:ring-[#D4AF37]/25';
-const labelBaseClass = 'mb-1.5 block text-xs font-medium text-[var(--text-primary)]';
+  'w-full rounded-xl border border-[var(--border)] bg-[var(--background)]/90 px-4 py-2.5 text-base text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-secondary)]/65 focus:border-[var(--accent-gold)] focus:bg-[var(--panel)] focus:ring-2 focus:ring-[#D4AF37]/25';
+const labelBaseClass =
+  'mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--text-secondary)]';
 
 export default function QuoteFormSection() {
   const { t } = useTranslation();
@@ -148,30 +150,24 @@ export default function QuoteFormSection() {
   return (
     <section
       id="quote"
-      className="relative overflow-hidden border-t border-[var(--border)] bg-[var(--panel)] py-20 sm:py-24 scroll-mt-16"
+      className="relative overflow-hidden border-b border-[var(--border)] bg-[var(--background)] py-20 sm:py-24 scroll-mt-16"
     >
-      <SectionDecor variant="grid" className="end-0 top-0 h-64 w-64 opacity-30" />
+      <LandingAtmosphere position="top-end" />
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">
-              {t('landing.quoteForm.eyebrow', 'Request a quote')}
-            </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-4xl">
-              {t('landing.quoteForm.title', 'Get a firm lane quote.')}
-            </h2>
-            <p className="mt-4 text-base leading-relaxed text-[var(--text-secondary)]">
-              {t(
-                'landing.quoteForm.description',
-                'Share your vehicle and route in three short steps. Dispatch reviews the lane and replies with firm pricing.',
-              )}
-            </p>
-          </div>
+          <SectionHeading
+            eyebrow={t('landing.quoteForm.eyebrow', 'Request a quote')}
+            title={t('landing.quoteForm.title', 'Get a firm lane quote.')}
+            description={t(
+              'landing.quoteForm.description',
+              'Share your vehicle and route in three short steps. Dispatch reviews the lane and replies with firm pricing.',
+            )}
+          />
 
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-5 sm:p-8">
+          <div className="rounded-3xl border border-[rgba(var(--accent-gold-rgb),0.3)] bg-[var(--panel)]/85 p-6 backdrop-blur-md sm:p-8">
             {submitted ? (
               <div className="py-10 text-center" role="status" aria-live="polite">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--success-dark)]">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-[rgba(var(--accent-gold-rgb),0.4)] bg-[var(--background)] text-[var(--success-dark)]">
                   <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
                 </div>
                 <h3 className="mt-4 text-xl font-semibold text-[var(--text-primary)]">
@@ -183,27 +179,40 @@ export default function QuoteFormSection() {
                 <button
                   type="button"
                   onClick={() => setSubmitted(false)}
-                  className="mt-6 inline-flex h-11 items-center justify-center rounded-lg border border-[var(--border)] px-5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--background)]"
+                  className="mt-6 inline-flex h-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] px-6 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[rgba(var(--accent-gold-rgb),0.5)]"
                 >
                   {t('landing.quoteForm.requestAnother', 'Request another quote')}
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleFormSubmit} noValidate className="space-y-5">
+              <form onSubmit={handleFormSubmit} noValidate className="space-y-6">
                 <input {...register('website')} type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-                <div className="grid grid-cols-3 gap-2" aria-label={`Step ${step} of 3`}>
-                  {[1, 2, 3].map((item) => (
-                    <div
+
+                {/* Hero-matched pill step indicator */}
+                <div
+                  className="inline-flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--background)]/85 p-1"
+                  aria-label={`Step ${step} of 3`}
+                >
+                  {([1, 2, 3] as const).map((item) => (
+                    <span
                       key={item}
-                      className={`h-1 rounded-full ${item <= step ? 'bg-[var(--accent-gold)]' : 'bg-[var(--border)]'}`}
-                    />
+                      className={`inline-flex h-7 items-center gap-1.5 rounded-full px-3 font-mono text-[11px] font-semibold transition-colors ${
+                        item === step
+                          ? 'bg-[var(--text-primary)] text-[var(--panel)]'
+                          : item < step
+                            ? 'text-[var(--accent-gold-text)]'
+                            : 'text-[var(--text-secondary)]'
+                      }`}
+                    >
+                      0{item}
+                    </span>
                   ))}
                 </div>
 
                 {prefillSummary && (
                   <div
                     role="status"
-                    className="flex items-start gap-2.5 rounded-lg border border-[rgba(var(--accent-gold-rgb),0.4)] bg-[rgba(var(--accent-gold-rgb),0.08)] px-3.5 py-2.5 text-xs font-medium text-[var(--text-primary)]"
+                    className="flex items-start gap-2.5 rounded-2xl border border-[rgba(var(--accent-gold-rgb),0.4)] bg-[rgba(var(--accent-gold-rgb),0.08)] px-4 py-2.5 text-xs font-medium text-[var(--text-primary)]"
                   >
                     <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-gold-text)]" aria-hidden="true" />
                     <span>
@@ -217,7 +226,7 @@ export default function QuoteFormSection() {
 
                 {step === 1 && (
                   <div className="space-y-4">
-                    <h3 className="text-lg font-semibold text-[var(--text-primary)]">
+                    <h3 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
                       {t('landing.quoteForm.step1Title', '1. Vehicle details')}
                     </h3>
                     <div className="grid gap-4 sm:grid-cols-3">
@@ -244,7 +253,7 @@ export default function QuoteFormSection() {
 
                 {step === 2 && (
                   <div className="space-y-4">
-                    <h3 className="text-lg font-semibold text-[var(--text-primary)]">
+                    <h3 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
                       {t('landing.quoteForm.step2Title', '2. Origin and destination')}
                     </h3>
                     <div className="grid gap-4 sm:grid-cols-2">
@@ -264,7 +273,7 @@ export default function QuoteFormSection() {
 
                 {step === 3 && (
                   <div className="space-y-4">
-                    <h3 className="text-lg font-semibold text-[var(--text-primary)]">
+                    <h3 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
                       {t('landing.quoteForm.step3Title', '3. Contact details')}
                     </h3>
                     <div className="grid gap-4 sm:grid-cols-2">
@@ -328,12 +337,12 @@ export default function QuoteFormSection() {
                 )}
 
                 {submitError && <p className="text-sm text-[var(--error)]" role="alert">{submitError}</p>}
-                <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center justify-between gap-3 pt-1">
                   {step > 1 ? (
                     <button
                       type="button"
                       onClick={() => setStep((step - 1) as 1 | 2)}
-                      className="inline-flex h-11 items-center gap-2 rounded-lg border border-[var(--border)] px-4 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--background)]"
+                      className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--background)] px-5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[rgba(var(--accent-gold-rgb),0.5)]"
                     >
                       <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
                       {t('landing.quoteForm.back', 'Back')}
@@ -344,21 +353,29 @@ export default function QuoteFormSection() {
                   {step < 3 ? (
                     <button
                       type="submit"
-                      className="inline-flex h-11 items-center gap-2 rounded-lg bg-[var(--text-primary)] px-5 text-sm font-medium text-[var(--panel)] transition-opacity hover:opacity-90"
+                      className="group inline-flex h-11 items-center gap-2 rounded-full bg-[var(--accent-gold)] px-6 text-sm font-semibold text-[var(--accent-gold-foreground)] transition-opacity hover:opacity-90"
                     >
                       {t('landing.quoteForm.continue', 'Continue')}
-                      <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                      <ArrowRight
+                        className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                        aria-hidden="true"
+                      />
                     </button>
                   ) : (
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="inline-flex h-11 items-center gap-2 rounded-lg bg-[var(--text-primary)] px-5 text-sm font-medium text-[var(--panel)] transition-opacity hover:opacity-90 disabled:opacity-50"
+                      className="group inline-flex h-11 items-center gap-2 rounded-full bg-[var(--accent-gold)] px-6 text-sm font-semibold text-[var(--accent-gold-foreground)] transition-opacity hover:opacity-90 disabled:opacity-50"
                     >
                       {isSubmitting
                         ? t('landing.quoteForm.sending', 'Sending request…')
                         : t('landing.quoteForm.submit', 'Request firm quote')}
-                      {!isSubmitting && <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />}
+                      {!isSubmitting && (
+                        <ArrowRight
+                          className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                          aria-hidden="true"
+                        />
+                      )}
                     </button>
                   )}
                 </div>

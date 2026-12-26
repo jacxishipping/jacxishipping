@@ -2,7 +2,8 @@
 
 import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import SectionDecor from '@/components/landing/SectionDecor';
+import LandingAtmosphere from '@/components/landing/LandingAtmosphere';
+import SectionHeading from '@/components/landing/SectionHeading';
 
 const faqs = [
   {
@@ -43,35 +44,31 @@ export default function FAQSection() {
   return (
     <section
       id="faq"
-      className="relative overflow-hidden border-t border-[var(--border)] bg-[var(--panel)] py-20 sm:py-24 scroll-mt-16"
+      className="relative overflow-hidden border-b border-[var(--border)] bg-[var(--background)] py-20 sm:py-24 scroll-mt-16"
     >
-      <SectionDecor variant="contour" className="-start-12 bottom-0 h-72 w-72 opacity-35" />
+      <LandingAtmosphere position="top-start" />
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[0.42fr_0.58fr] lg:items-start">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">
-              {t('landing.faq.eyebrow', 'FAQ')}
-            </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-4xl">
-              {t('landing.faq.title', 'Common questions.')}
-            </h2>
-            <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
-              {t(
-                'landing.faq.description',
-                'Clear answers before you ship from North America to Afghanistan.',
-              )}
-            </p>
-          </div>
+          <SectionHeading
+            eyebrow={t('landing.faq.eyebrow', 'FAQ')}
+            title={t('landing.faq.title', 'Common questions.')}
+            description={t(
+              'landing.faq.description',
+              'Clear answers before you ship from North America to Afghanistan.',
+            )}
+          />
 
-          <div className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
+          <div className="divide-y divide-[var(--border)] rounded-3xl border border-[var(--border)] bg-[var(--panel)]/85 px-6 backdrop-blur-md">
             {faqs.map((faq, index) => (
               <details key={faq.id} className="group py-5" open={index === 0}>
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-start text-base font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--accent-gold-text)]">
                   <span>{t(`landing.faq.items.${faq.id}.q`, faq.questionFallback)}</span>
-                  <ChevronDown
-                    className="h-4 w-4 shrink-0 text-[var(--text-secondary)] transition-transform duration-200 group-open:rotate-180"
-                    aria-hidden="true"
-                  />
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--text-secondary)] transition-colors group-open:border-[rgba(var(--accent-gold-rgb),0.45)] group-open:text-[var(--accent-gold-text)]">
+                    <ChevronDown
+                      className="h-3.5 w-3.5 transition-transform duration-200 group-open:rotate-180"
+                      aria-hidden="true"
+                    />
+                  </span>
                 </summary>
                 <p className="mt-3 pe-8 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
                   {t(`landing.faq.items.${faq.id}.a`, faq.answerFallback)}

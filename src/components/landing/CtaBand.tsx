@@ -12,10 +12,12 @@ export default function CtaBand() {
     <section className="relative overflow-hidden border-t border-[#24344F] bg-[#15243B]">
       <SectionDecor variant="rings" className="-end-10 -top-20 h-80 w-80 text-[#D4AF37] opacity-25" />
       <SectionDecor variant="grid" className="-bottom-16 start-0 h-64 w-64 text-[#D4AF37] opacity-20" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_75%_85%,rgba(255,176,103,0.18),transparent_65%)]" />
       <div className="relative z-10 mx-auto flex max-w-6xl flex-col gap-8 px-4 py-16 sm:px-6 sm:py-20 lg:flex-row lg:items-end lg:justify-between lg:px-8">
         <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#E2C265]">
-            {t('landing.ctaBand.eyebrow', 'Ready when you are')}
+          <p className="flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E2C265]">
+            <span className="h-px w-6 shrink-0 bg-[#D4AF37]" aria-hidden="true" />
+            <span>{t('landing.ctaBand.eyebrow', 'Ready when you are')}</span>
           </p>
           <h2 className="mt-3 text-3xl font-semibold tracking-[-0.035em] text-white sm:text-4xl lg:text-[2.75rem] lg:leading-[1.05]">
             {t('landing.ctaBand.title', 'Ship your next vehicle with a team that answers.')}

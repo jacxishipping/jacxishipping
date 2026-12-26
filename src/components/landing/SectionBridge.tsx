@@ -8,7 +8,7 @@ interface SectionBridgeProps {
 }
 
 /**
- * Quiet transition between the pinned cinematic hero and the normal page flow.
+ * Quiet transition between the pinned cinematic hero and the editorial landing flow.
  */
 export default function SectionBridge({
   label = 'The journey continues',
@@ -19,13 +19,14 @@ export default function SectionBridge({
   return (
     <div
       aria-hidden="true"
-      className="flex flex-col items-center justify-center gap-2.5 border-b border-[var(--border)] bg-[var(--panel)] py-7"
+      className="relative flex flex-col items-center justify-center gap-2.5 overflow-hidden border-b border-[var(--border)] bg-[var(--background)] py-7"
     >
-      <span className="h-7 w-px bg-gradient-to-b from-transparent to-[var(--accent-gold)]" />
-      <span className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-[0.22em] text-[var(--text-secondary)]">
-        <span className="h-1 w-1 rotate-45 bg-[var(--accent-gold)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_40%_90%_at_50%_0%,rgba(var(--accent-gold-rgb),0.10),transparent_70%)]" />
+      <span className="relative h-7 w-px bg-gradient-to-b from-[var(--accent-gold)] to-transparent" />
+      <span className="relative flex items-center gap-2.5 text-[10px] font-semibold uppercase tracking-[0.24em] text-[var(--accent-gold-text)]">
+        <span className="h-px w-5 bg-[var(--accent-gold)]/70" />
         {t(labelKey, label)}
-        <span className="h-1 w-1 rotate-45 bg-[var(--accent-gold)]" />
+        <span className="h-px w-5 bg-[var(--accent-gold)]/70" />
       </span>
     </div>
   );

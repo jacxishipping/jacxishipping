@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { ArrowRight, Car, ShieldCheck, Ship, Warehouse } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import SectionDecor from '@/components/landing/SectionDecor';
+import LandingAtmosphere from '@/components/landing/LandingAtmosphere';
+import SectionHeading from '@/components/landing/SectionHeading';
 
 const services = [
   {
@@ -39,41 +40,43 @@ export default function ServicesPreviewSection() {
   const { t } = useTranslation();
 
   return (
-    <section className="relative overflow-hidden border-t border-[var(--border)] bg-[var(--panel)] py-20 sm:py-24">
-      <SectionDecor variant="grid" className="end-0 top-0 h-56 w-56 opacity-30" />
-      <SectionDecor variant="plus" className="bottom-6 start-0 h-24 w-56 opacity-25" />
+    <section className="relative overflow-hidden border-b border-[var(--border)] bg-[var(--background)] py-20 sm:py-24">
+      <LandingAtmosphere position="top-start" />
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">
-              {t('landing.servicesPreview.eyebrow', 'Capabilities')}
-            </p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-4xl">
-              {t('landing.servicesPreview.title', 'End-to-end vehicle logistics.')}
-            </h2>
-          </div>
+        <SectionHeading
+          eyebrow={t('landing.servicesPreview.eyebrow', 'Capabilities')}
+          title={t('landing.servicesPreview.title', 'End-to-end vehicle logistics.')}
+          action={
+            <Link
+              href="/services"
+              className="group inline-flex h-10 w-fit items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--panel)]/85 px-4 text-sm font-medium text-[var(--text-primary)] backdrop-blur-md transition-colors hover:border-[rgba(var(--accent-gold-rgb),0.5)] hover:text-[var(--accent-gold-text)]"
+            >
+              <span>{t('landing.servicesPreview.viewAll', 'View all services')}</span>
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                aria-hidden="true"
+              />
+            </Link>
+          }
+        />
 
-          <Link
-            href="/services"
-            className="inline-flex min-h-6 w-fit items-center gap-1.5 text-sm font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--accent-gold-text)]"
-          >
-            <span>{t('landing.servicesPreview.viewAll', 'View all services')}</span>
-            <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
-          </Link>
-        </div>
-
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {services.map((service) => {
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {services.map((service, index) => {
             const Icon = service.icon;
             return (
               <div
                 key={service.key}
-                className="flex flex-col rounded-xl border border-[var(--border)] bg-[var(--background)]/60 p-6 transition-colors hover:border-[#D4AF37]/60 hover:bg-[var(--panel)]"
+                className="group flex flex-col rounded-3xl border border-[var(--border)] bg-[var(--panel)]/85 p-6 backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-[rgba(var(--accent-gold-rgb),0.45)]"
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)]">
-                  <Icon className="h-5 w-5" aria-hidden="true" />
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--accent-gold-text)] transition-colors group-hover:border-[rgba(var(--accent-gold-rgb),0.45)]">
+                    <Icon className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <span className="font-mono text-[10px] font-semibold tracking-[0.2em] text-[var(--text-secondary)]">
+                    0{index + 1}
+                  </span>
                 </div>
-                <h3 className="mt-5 text-base font-semibold text-[var(--text-primary)]">
+                <h3 className="mt-6 text-base font-semibold tracking-tight text-[var(--text-primary)]">
                   {t(`landing.servicesPreview.items.${service.key}.title`, service.titleFallback)}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">

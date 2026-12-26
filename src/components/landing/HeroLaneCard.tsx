@@ -78,13 +78,13 @@ export default function HeroLaneCard() {
   ];
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--panel)] shadow-[var(--shadow-overlay)]">
-      <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-3">
+    <div className="overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--panel)]/85 shadow-[var(--shadow-overlay)] backdrop-blur-md">
+      <div className="flex items-center justify-between gap-3 border-b border-[var(--border)] px-5 py-3.5">
         <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
           <span className="h-2 w-2 rounded-full bg-[var(--accent-gold)]" aria-hidden="true" />
           <span>{t('landing.trackingPreview.sampleHeader', 'Sample tracking view')}</span>
         </div>
-        <span className="rounded-full border border-[var(--border)] bg-[var(--background)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--text-secondary)]">
+        <span className="rounded-full border border-[var(--border)] bg-[var(--background)]/80 px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
           {t('landing.trackingPreview.sampleBadge', 'Illustrative example')}
         </span>
       </div>
@@ -92,11 +92,11 @@ export default function HeroLaneCard() {
       <div className="group relative overflow-hidden bg-[var(--background)]">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-80 [background-image:radial-gradient(circle_at_1px_1px,var(--border)_1px,transparent_0)] [background-size:18px_18px]"
+          className="pointer-events-none absolute inset-0 opacity-75 [background-image:radial-gradient(circle_at_1px_1px,var(--border)_1px,transparent_0)] [background-size:18px_18px]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(var(--accent-gold-rgb),0.16),transparent_62%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,rgba(255,176,103,0.16),transparent_62%)]"
         />
 
         <svg
@@ -171,11 +171,11 @@ export default function HeroLaneCard() {
           ))}
         </svg>
 
-        <div className="absolute start-4 top-4 flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--panel)]/90 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--text-secondary)] backdrop-blur">
+        <div className="absolute start-4 top-4 flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--panel)]/85 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)] backdrop-blur-md">
           {t('landing.trackingPreview.corridorPill', 'Mersin corridor')}
         </div>
 
-        <div className="absolute bottom-3 start-4 flex items-center gap-3 text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--text-secondary)]">
+        <div className="absolute bottom-3 start-4 flex items-center gap-3 text-[9px] font-semibold uppercase tracking-[0.14em] text-[var(--text-secondary)]">
           <span className="flex items-center gap-1.5">
             <span className="h-px w-4 bg-[var(--accent-gold)]" aria-hidden="true" />
             {t('landing.trackingPreview.legendOcean', 'Ocean')}
@@ -186,12 +186,12 @@ export default function HeroLaneCard() {
           </span>
         </div>
 
-        <div className="absolute bottom-3 end-4 rounded-full border border-[var(--border)] bg-[var(--panel)]/90 px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-[var(--text-secondary)] backdrop-blur">
+        <div className="absolute bottom-3 end-4 rounded-full border border-[var(--border)] bg-[var(--panel)]/85 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-[var(--text-secondary)] backdrop-blur-md">
           {t('landing.trackingPreview.sampleDistance', 'Typical 35–45 days')}
         </div>
       </div>
 
-      <div className="border-t border-[var(--border)] px-4 py-4">
+      <div className="border-t border-[var(--border)] px-5 py-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-[var(--text-primary)]">
@@ -201,7 +201,7 @@ export default function HeroLaneCard() {
               {t('landing.trackingPreview.sampleRoute', 'Los Angeles → Mersin → Herat')}
             </p>
           </div>
-          <span className="shrink-0 rounded-full border border-[rgba(var(--accent-gold-rgb),0.4)] bg-[rgba(var(--accent-gold-rgb),0.12)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--accent-gold-text)]">
+          <span className="shrink-0 rounded-full border border-[rgba(var(--accent-gold-rgb),0.45)] bg-[rgba(var(--accent-gold-rgb),0.12)] px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">
             {t('landing.trackingPreview.sampleStatus', 'Sample stage')}
           </span>
         </div>
@@ -209,9 +209,9 @@ export default function HeroLaneCard() {
         <div className="mt-4">
           <div className="flex items-center justify-between text-[11px] font-medium text-[var(--text-secondary)]">
             <span>{t('landing.trackingPreview.journeyProgress', 'Typical milestone progress')}</span>
-            <span className="tabular-nums text-[var(--text-primary)]">3 / 5</span>
+            <span className="font-mono tabular-nums text-[var(--text-primary)]">3 / 5</span>
           </div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--border)]">
+          <div className="mt-2 h-1 overflow-hidden rounded-full bg-[var(--border)]">
             <div
               className="motion-scale-x h-full rounded-full bg-[var(--accent-gold)]"
               style={{ width: '60%' }}
@@ -236,8 +236,8 @@ export default function HeroLaneCard() {
         </div>
       </div>
 
-      <div className="border-t border-[var(--border)] bg-[var(--background)] px-4 py-3">
-        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[var(--text-secondary)]">
+      <div className="border-t border-[var(--border)] bg-[var(--background)]/75 px-5 py-3.5">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--text-secondary)]">
           {t('landing.trackingPreview.feedLabel', 'Example milestone updates')}
         </p>
         <div

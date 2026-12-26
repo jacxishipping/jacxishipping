@@ -29,9 +29,13 @@ export default function Footer() {
 
   return (
     <footer
-      className="border-t border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)]"
+      className="relative overflow-hidden border-t border-[var(--border)] bg-[var(--background)] text-[var(--text-primary)]"
       aria-labelledby="footer-heading"
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[rgba(var(--accent-gold-rgb),0.45)] to-transparent"
+      />
       <h2 id="footer-heading" className="sr-only">Footer</h2>
 
       <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">

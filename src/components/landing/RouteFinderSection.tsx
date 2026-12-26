@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowRight, CircleHelp } from 'lucide-react';
+import { ArrowRight, Compass } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import LandingAtmosphere from '@/components/landing/LandingAtmosphere';
 import Reveal from '@/components/landing/Reveal';
 import SectionHeading from '@/components/landing/SectionHeading';
 import { trackEvent } from '@/lib/analytics';
@@ -112,8 +113,12 @@ export default function RouteFinderSection() {
   };
 
   return (
-    <section id="route-finder" className="border-t border-[var(--border)] bg-[var(--panel)] py-20 sm:py-24">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <section
+      id="route-finder"
+      className="relative overflow-hidden border-b border-[var(--border)] bg-[var(--background)] py-20 sm:py-24"
+    >
+      <LandingAtmosphere position="top-start" />
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <SectionHeading
             eyebrow={t('landing.routeFinder.eyebrow', 'Lane finder')}
@@ -125,15 +130,15 @@ export default function RouteFinderSection() {
           />
         </Reveal>
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_0.75fr]">
+        <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_0.85fr]">
           <Reveal>
-            <div className="grid gap-4 rounded-2xl border border-[var(--border)] bg-[var(--background)] p-5 sm:grid-cols-2 sm:p-6">
-              <label className="text-sm font-medium text-[var(--text-primary)]">
-                {t('landing.routeFinder.provinceLabel', 'Destination province')}
+            <div className="grid h-full gap-5 rounded-3xl border border-[var(--border)] bg-[var(--panel)]/85 p-6 backdrop-blur-md sm:grid-cols-2 sm:p-7">
+              <label className="flex flex-col justify-center text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
+                <span>{t('landing.routeFinder.provinceLabel', 'Destination province')}</span>
                 <select
                   value={province}
                   onChange={(event) => setProvince(event.target.value)}
-                  className="mt-2 min-h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--panel)] px-3 text-sm text-[var(--text-primary)]"
+                  className="mt-3 h-12 w-full rounded-full border border-[var(--border)] bg-[var(--background)]/90 px-4 text-sm font-medium text-[var(--text-primary)] outline-none transition-colors focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[#D4AF37]/25"
                 >
                   {LANDING_DESTINATIONS.map((item) => (
                     <option key={item.province} value={item.province}>
@@ -143,14 +148,14 @@ export default function RouteFinderSection() {
                 </select>
               </label>
 
-              <label className="text-sm font-medium text-[var(--text-primary)]">
-                {t('landing.routeFinder.vehicleLabel', 'Vehicle class')}
+              <label className="flex flex-col justify-center text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
+                <span>{t('landing.routeFinder.vehicleLabel', 'Vehicle class')}</span>
                 <select
                   value={vehicleClass}
                   onChange={(event) =>
                     setVehicleClass(event.target.value as (typeof vehicleClasses)[number])
                   }
-                  className="mt-2 min-h-11 w-full rounded-lg border border-[var(--border)] bg-[var(--panel)] px-3 text-sm text-[var(--text-primary)]"
+                  className="mt-3 h-12 w-full rounded-full border border-[var(--border)] bg-[var(--background)]/90 px-4 text-sm font-medium text-[var(--text-primary)] outline-none transition-colors focus:border-[var(--accent-gold)] focus:ring-2 focus:ring-[#D4AF37]/25"
                 >
                   {vehicleClasses.map((vehicle) => (
                     <option key={vehicle} value={vehicle}>
@@ -164,30 +169,37 @@ export default function RouteFinderSection() {
 
           <Reveal delay={80}>
             <div
-              className="flex h-full flex-col justify-between rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-5 sm:p-6"
+              className="flex h-full flex-col justify-between rounded-3xl border border-[rgba(var(--accent-gold-rgb),0.35)] bg-[var(--panel)]/90 p-6 backdrop-blur-md sm:p-7"
               role="status"
               aria-live="polite"
             >
               <div>
-                <CircleHelp className="h-5 w-5 text-[var(--accent-gold-text)]" aria-hidden="true" />
-                <h3 className="mt-3 text-xl font-semibold text-[var(--text-primary)]">{displayTitle}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">{displaySummary}</p>
+                <div className="flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent-gold-text)]">
+                  <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>{province}</span>
+                </div>
+                <h3 className="mt-3 text-2xl font-semibold tracking-[-0.03em] text-[var(--text-primary)]">
+                  {displayTitle}
+                </h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                  {displaySummary}
+                </p>
               </div>
-              <div className="mt-6 grid gap-2 sm:grid-cols-2">
+              <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
                 <button
                   type="button"
-                  onClick={openCalculator}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[var(--border)] px-4 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--background)]"
+                  onClick={prefillQuote}
+                  className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--accent-gold)] px-5 text-sm font-semibold text-[var(--accent-gold-foreground)] transition-opacity duration-200 hover:opacity-90"
                 >
-                  <span>{t('landing.routeFinder.openEstimator', 'Open estimator')}</span>
+                  <span>{t('landing.routeFinder.prefillQuote', 'Prefill a quote')}</span>
                   <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
-                  onClick={prefillQuote}
-                  className="inline-flex min-h-11 items-center justify-center rounded-lg bg-[var(--text-primary)] px-4 text-sm font-semibold text-[var(--panel)] transition-opacity hover:opacity-90"
+                  onClick={openCalculator}
+                  className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--background)]/80 px-5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[rgba(var(--accent-gold-rgb),0.5)] hover:bg-[var(--panel)]"
                 >
-                  {t('landing.routeFinder.prefillQuote', 'Prefill a quote')}
+                  <span>{t('landing.routeFinder.openEstimator', 'Open estimator')}</span>
                 </button>
               </div>
             </div>

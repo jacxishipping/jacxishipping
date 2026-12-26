@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import SectionDecor from '@/components/landing/SectionDecor';
+import LandingAtmosphere from '@/components/landing/LandingAtmosphere';
+import SectionHeading from '@/components/landing/SectionHeading';
 import {
   getLandingEstimatorDisplay,
   getQuotePrefillProvince,
@@ -47,7 +48,7 @@ const destinations = [
   },
   {
     id: 'mez',
-    fallbackName: 'Mazar-i-Sharif (Balkh) via Mersin',
+    fallbackName: 'Mazar-i-Sharif via Mersin',
     province: 'Balkh',
     aliases: ['balkh', 'mazar-i-sharif'],
     price: 4600,
@@ -188,28 +189,25 @@ export default function PublicRateCalculatorSection() {
   };
 
   return (
-    <section id="calculator" className="relative overflow-hidden border-t border-[var(--border)] bg-[var(--panel)] py-20 sm:py-24 scroll-mt-16">
-      <SectionDecor variant="plus" className="end-0 top-0 h-28 w-64 opacity-30" />
+    <section
+      id="calculator"
+      className="relative overflow-hidden border-b border-[var(--border)] bg-[var(--background)] py-20 sm:py-24 scroll-mt-16"
+    >
+      <LandingAtmosphere position="top-end" />
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">
-            {t('landing.calculator.eyebrow', 'Rate estimator')}
-          </p>
-          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-4xl">
-            {t('landing.calculator.title', 'Instant lane pricing.')}
-          </h2>
-          <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
-            {t(
-              'landing.calculator.description',
-              'Estimates use active origin rate tables where available. Request a firm quote to lock exact pickup and vehicle details.',
-            )}
-          </p>
-        </div>
+        <SectionHeading
+          eyebrow={t('landing.calculator.eyebrow', 'Rate estimator')}
+          title={t('landing.calculator.title', 'Instant lane pricing.')}
+          description={t(
+            'landing.calculator.description',
+            'Estimates use active origin rate tables where available. Request a firm quote to lock exact pickup and vehicle details.',
+          )}
+        />
 
         <div className="mt-10 grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-start">
-          <div className="space-y-7">
+          <div className="space-y-7 rounded-3xl border border-[var(--border)] bg-[var(--panel)]/85 p-6 backdrop-blur-md sm:p-7">
             <div>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-secondary)]">
                 {t('landing.calculator.stepOrigin', '1. Origin zone')}
               </p>
               <div className="grid gap-2.5 sm:grid-cols-2">
@@ -221,10 +219,10 @@ export default function PublicRateCalculatorSection() {
                       type="button"
                       onClick={() => setOrigin(o)}
                       aria-pressed={selected}
-                      className={`flex min-h-[46px] items-center rounded-lg border px-4 py-2.5 text-start text-sm font-medium transition-colors ${
+                      className={`flex min-h-[46px] items-center rounded-full border px-4 py-2.5 text-start text-sm font-medium transition-colors ${
                         selected
                           ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--panel)]'
-                          : 'border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] hover:border-[var(--text-primary)]/30 hover:bg-[var(--background)]'
+                          : 'border-[var(--border)] bg-[var(--background)]/80 text-[var(--text-primary)] hover:border-[rgba(var(--accent-gold-rgb),0.45)] hover:bg-[var(--panel)]'
                       }`}
                     >
                       {t(`landing.calculator.origins.${o.id}`, o.fallbackName)}
@@ -235,7 +233,7 @@ export default function PublicRateCalculatorSection() {
             </div>
 
             <div>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-secondary)]">
                 {t('landing.calculator.stepDestination', '2. Destination route')}
               </p>
               <div className="grid gap-2.5 sm:grid-cols-2">
@@ -251,15 +249,15 @@ export default function PublicRateCalculatorSection() {
                         setCustomDestinationProvince(null);
                       }}
                       aria-pressed={selected}
-                      className={`flex min-h-[46px] items-center justify-between gap-2 rounded-lg border px-4 py-2.5 text-start text-sm font-medium transition-colors ${
+                      className={`flex min-h-[46px] items-center justify-between gap-2 rounded-full border px-4 py-2.5 text-start text-sm font-medium transition-colors ${
                         selected
                           ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--panel)]'
-                          : 'border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] hover:border-[var(--text-primary)]/30 hover:bg-[var(--background)]'
+                          : 'border-[var(--border)] bg-[var(--background)]/80 text-[var(--text-primary)] hover:border-[rgba(var(--accent-gold-rgb),0.45)] hover:bg-[var(--panel)]'
                       }`}
                     >
-                      <span>{t(`landing.calculator.destinations.${d.id}`, d.fallbackName)}</span>
+                      <span className="truncate">{t(`landing.calculator.destinations.${d.id}`, d.fallbackName)}</span>
                       <span
-                        className={`shrink-0 text-xs tabular-nums ${
+                        className={`shrink-0 font-mono text-xs tabular-nums ${
                           selected ? 'text-[var(--panel)]/75' : 'text-[var(--text-secondary)]'
                         }`}
                       >
@@ -272,10 +270,10 @@ export default function PublicRateCalculatorSection() {
             </div>
 
             <div>
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-secondary)]">
                 {t('landing.calculator.stepVehicle', '3. Vehicle class')}
               </p>
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-3 gap-1.5 rounded-full border border-[var(--border)] bg-[var(--background)]/85 p-1">
                 {vehicleTypes.map((v) => {
                   const selected = vType.id === v.id;
                   return (
@@ -284,10 +282,10 @@ export default function PublicRateCalculatorSection() {
                       type="button"
                       onClick={() => setVType(v)}
                       aria-pressed={selected}
-                      className={`flex min-h-[44px] items-center justify-center rounded-lg border px-3 py-2 text-center text-sm font-medium transition-colors ${
+                      className={`flex min-h-[40px] items-center justify-center rounded-full px-3 py-2 text-center text-xs font-semibold transition-colors sm:text-sm ${
                         selected
-                          ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--panel)]'
-                          : 'border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] hover:border-[var(--text-primary)]/30 hover:bg-[var(--background)]'
+                          ? 'bg-[var(--text-primary)] text-[var(--panel)]'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                       }`}
                     >
                       {v.name}
@@ -298,23 +296,23 @@ export default function PublicRateCalculatorSection() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--background)] p-6 sm:p-7">
+          <div className="rounded-3xl border border-[rgba(var(--accent-gold-rgb),0.35)] bg-[var(--panel)]/90 p-6 backdrop-blur-md sm:p-7">
             {customDestinationProvince && (
-              <p className="mb-4 rounded-lg border border-[var(--border)] bg-[var(--panel)] px-3 py-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+              <p className="mb-4 rounded-2xl border border-[var(--border)] bg-[var(--background)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
                 {t('landing.calculator.customProvinceNotice', {
                   province: customDestinationProvince,
                   defaultValue: `${customDestinationProvince} requires dispatch verification. No lane price is invented for this province.`,
                 })}
               </p>
             )}
-            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent-gold-text)]">
               {t('landing.calculator.estimatedSubtotal', 'Estimated subtotal')}
             </p>
 
             <div className="mt-3 flex items-baseline text-[var(--text-primary)]" role="status">
               {rateStatus === 'loading' ? (
                 <span
-                  className="inline-block h-11 w-40 animate-pulse rounded-lg bg-[var(--border)]"
+                  className="inline-block h-11 w-40 animate-pulse rounded-full bg-[var(--border)]"
                   role="progressbar"
                   aria-label={t('landing.calculator.checkingPricing', 'Checking current origin pricing…')}
                 />
@@ -323,7 +321,7 @@ export default function PublicRateCalculatorSection() {
                   {t('landing.calculator.priceOnRequest', 'Price on request')}
                 </span>
               ) : (
-                <span className="text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">
+                <span className="text-4xl font-semibold tracking-[-0.03em] tabular-nums sm:text-5xl">
                   ${basePrice.toLocaleString()}
                 </span>
               )}
@@ -383,10 +381,13 @@ export default function PublicRateCalculatorSection() {
             <button
               type="button"
               onClick={handleRequestQuote}
-              className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[var(--text-primary)] px-5 text-sm font-medium text-[var(--panel)] transition-opacity hover:opacity-90"
+              className="group mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--accent-gold)] px-6 text-sm font-semibold text-[var(--accent-gold-foreground)] transition-opacity duration-200 hover:opacity-90"
             >
               <span>{t('landing.calculator.requestExactQuote', 'Request exact quote')}</span>
-              <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+              <ArrowRight
+                className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                aria-hidden="true"
+              />
             </button>
           </div>
         </div>
