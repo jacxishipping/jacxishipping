@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { SiteMark } from '@/components/brand/SiteLogo';
+import { usePublicSession } from '@/hooks/usePublicSession';
 import { useTheme } from '@/hooks/useTheme';
 
 const navigation = [
@@ -25,24 +26,9 @@ const LANGUAGES = [
 export default function Header({ isAuthenticated: isAuthenticatedProp }: { isAuthenticated?: boolean }) {
   const { t, i18n } = useTranslation();
   const { resolvedTheme, toggleTheme } = useTheme();
-  const [clientAuthenticated, setClientAuthenticated] = useState(false);
-  const isAuthenticated = isAuthenticatedProp ?? clientAuthenticated;
+  const isAuthenticated = usePublicSession(isAuthenticatedProp);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  useEffect(() => {
-    if (isAuthenticatedProp !== undefined) return;
-    const controller = new AbortController();
-    fetch('/api/auth/session', { signal: controller.signal })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data?.user) setClientAuthenticated(true);
-      })
-      .catch(() => {
-        // Ignore session lookup errors on public pages
-      });
-    return () => controller.abort();
-  }, [isAuthenticatedProp]);
 
   useEffect(() => {
     const handleScroll = () => {

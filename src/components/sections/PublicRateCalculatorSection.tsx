@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import SectionDecor from '@/components/landing/SectionDecor';
 import {
   getLandingEstimatorDisplay,
@@ -12,35 +13,61 @@ import { derivePublicRateEstimateState } from '@/lib/public-rate-estimate';
 import { trackEvent } from '@/lib/analytics';
 
 const origins = [
-  { id: 'ca-east', name: 'East Coast (NY / NJ / PA)', stateCode: 'NJ' },
-  { id: 'ca-west', name: 'West Coast (CA / WA)', stateCode: 'CA' },
-  { id: 'canada', name: 'Canada (Toronto / Montreal)', stateCode: null },
-  { id: 'tx', name: 'South (TX / FL)', stateCode: 'TX' },
-];
+  { id: 'us-east', fallbackName: 'East Coast (NY / NJ / PA)', stateCode: 'NJ' },
+  { id: 'us-west', fallbackName: 'West Coast (CA / WA)', stateCode: 'CA' },
+  { id: 'canada', fallbackName: 'Canada (Toronto / Montreal)', stateCode: null },
+  { id: 'us-south', fallbackName: 'South (TX / FL)', stateCode: 'TX' },
+] as const;
 
+// Canonical corridor alignment matching src/lib/landing-data.ts
 const destinations = [
-  { id: 'kbl', name: 'Kabul via Mersin', province: 'Kabul', price: 4500, time: '35–45d' },
-  { id: 'hrt', name: 'Herat via UAE', province: 'Herat', price: 4200, time: '30–40d' },
-  { id: 'kdh', name: 'Kandahar via UAE', province: 'Kandahar', price: 4400, time: '30–42d' },
-  { id: 'mez', name: 'Mazar-i-Sharif via Mersin', province: 'Mazar-i-Sharif', price: 4600, time: '38–48d' },
-];
+  {
+    id: 'hrt',
+    fallbackName: 'Herat via Mersin',
+    province: 'Herat',
+    aliases: ['herat'],
+    price: 4200,
+    time: '35–45d',
+  },
+  {
+    id: 'kbl',
+    fallbackName: 'Kabul via UAE',
+    province: 'Kabul',
+    aliases: ['kabul'],
+    price: 4500,
+    time: '30–40d',
+  },
+  {
+    id: 'kdh',
+    fallbackName: 'Kandahar via UAE',
+    province: 'Kandahar',
+    aliases: ['kandahar'],
+    price: 4400,
+    time: '30–40d',
+  },
+  {
+    id: 'mez',
+    fallbackName: 'Mazar-i-Sharif (Balkh) via Mersin',
+    province: 'Balkh',
+    aliases: ['balkh', 'mazar-i-sharif'],
+    price: 4600,
+    time: '35–45d',
+  },
+] as const;
 
 const vehicleTypes = [
   { id: 'sedan', name: 'Sedan', multiplier: 1 },
   { id: 'suv', name: 'SUV / Truck', multiplier: 1.25 },
   { id: 'van', name: 'Van / Cargo', multiplier: 1.5 },
-];
+] as const;
 
 export default function PublicRateCalculatorSection() {
-  const [origin, setOrigin] = useState(origins[0]);
-  const [dest, setDest] = useState(destinations[0]);
-  const [vType, setVType] = useState(vehicleTypes[1]);
+  const { t } = useTranslation();
+  const [origin, setOrigin] = useState<(typeof origins)[number]>(origins[0]);
+  const [dest, setDest] = useState<(typeof destinations)[number]>(destinations[0]);
+  const [vType, setVType] = useState<(typeof vehicleTypes)[number]>(vehicleTypes[1]);
   const [customDestinationProvince, setCustomDestinationProvince] = useState<string | null>(null);
 
-  // Corridors without an origin state are priced directly by dispatch, so no
-  // rate lookup runs for them. The fetch state is tagged with the origin it
-  // belongs to and the displayed status is derived: a result for another
-  // origin reads as "loading", so switching origins never shows a stale rate.
   const [rateFetch, setRateFetch] = useState<{
     originState: string | null;
     rate: number | null;
@@ -54,8 +81,6 @@ export default function PublicRateCalculatorSection() {
     const controller = new AbortController();
     const timeout = setTimeout(() => {
       controller.abort();
-      // Yield first so the abort/unavailable update is not applied
-      // synchronously from within the effect's timeout callback.
       queueMicrotask(() =>
         setRateFetch({ originState: stateCode, rate: null, status: 'unavailable' })
       );
@@ -92,8 +117,11 @@ export default function PublicRateCalculatorSection() {
       if (!detail) return;
 
       if (detail.destinationProvince) {
+        const normalized = detail.destinationProvince.trim().toLowerCase();
         const matchingDestination = destinations.find(
-          (item) => item.province === detail.destinationProvince,
+          (item) =>
+            item.province.toLowerCase() === normalized ||
+            item.aliases.some((alias) => alias === normalized),
         );
         if (matchingDestination) {
           setDest(matchingDestination);
@@ -137,21 +165,21 @@ export default function PublicRateCalculatorSection() {
     customDestinationProvince !== null,
   );
 
+  const selectedOriginLabel = t(`landing.calculator.origins.${origin.id}`, origin.fallbackName);
+
   const handleRequestQuote = () => {
+    const targetProvince = getQuotePrefillProvince(customDestinationProvince, dest.province);
     trackEvent('calculator_quote_request', {
-      origin: origin.name,
-      destination: getQuotePrefillProvince(customDestinationProvince, dest.province),
+      origin: origin.fallbackName,
+      destination: targetProvince,
       vehicleClass: vType.name,
       estimateAvailable: basePrice !== null,
     });
     window.dispatchEvent(
       new CustomEvent('jacxi:prefill-quote', {
         detail: {
-          pickupLocation: origin.name,
-          destinationProvince: getQuotePrefillProvince(
-            customDestinationProvince,
-            dest.province,
-          ),
+          pickupLocation: selectedOriginLabel,
+          destinationProvince: targetProvince,
           vehicleClass: vType.name,
         },
       }),
@@ -161,17 +189,20 @@ export default function PublicRateCalculatorSection() {
 
   return (
     <section id="calculator" className="relative overflow-hidden border-t border-[var(--border)] bg-[var(--panel)] py-20 sm:py-24 scroll-mt-16">
-      <SectionDecor variant="plus" className="right-0 top-0 h-28 w-64 opacity-30" />
+      <SectionDecor variant="plus" className="end-0 top-0 h-28 w-64 opacity-30" />
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">
-            Rate estimator
+            {t('landing.calculator.eyebrow', 'Rate estimator')}
           </p>
           <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-4xl">
-            Instant lane pricing.
+            {t('landing.calculator.title', 'Instant lane pricing.')}
           </h2>
           <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
-            Estimates use active origin rate tables where available. Request a firm quote to lock exact pickup and vehicle details.
+            {t(
+              'landing.calculator.description',
+              'Estimates use active origin rate tables where available. Request a firm quote to lock exact pickup and vehicle details.',
+            )}
           </p>
         </div>
 
@@ -179,7 +210,7 @@ export default function PublicRateCalculatorSection() {
           <div className="space-y-7">
             <div>
               <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                1. Origin zone
+                {t('landing.calculator.stepOrigin', '1. Origin zone')}
               </p>
               <div className="grid gap-2.5 sm:grid-cols-2">
                 {origins.map((o) => {
@@ -190,13 +221,13 @@ export default function PublicRateCalculatorSection() {
                       type="button"
                       onClick={() => setOrigin(o)}
                       aria-pressed={selected}
-                      className={`flex min-h-[46px] items-center rounded-lg border px-4 py-2.5 text-left text-sm font-medium transition-colors ${
+                      className={`flex min-h-[46px] items-center rounded-lg border px-4 py-2.5 text-start text-sm font-medium transition-colors ${
                         selected
                           ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--panel)]'
                           : 'border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] hover:border-[var(--text-primary)]/30 hover:bg-[var(--background)]'
                       }`}
                     >
-                      {o.name}
+                      {t(`landing.calculator.origins.${o.id}`, o.fallbackName)}
                     </button>
                   );
                 })}
@@ -205,7 +236,7 @@ export default function PublicRateCalculatorSection() {
 
             <div>
               <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                2. Destination route
+                {t('landing.calculator.stepDestination', '2. Destination route')}
               </p>
               <div className="grid gap-2.5 sm:grid-cols-2">
                 {destinations.map((d) => {
@@ -220,16 +251,16 @@ export default function PublicRateCalculatorSection() {
                         setCustomDestinationProvince(null);
                       }}
                       aria-pressed={selected}
-                      className={`flex min-h-[46px] items-center justify-between gap-2 rounded-lg border px-4 py-2.5 text-left text-sm font-medium transition-colors ${
+                      className={`flex min-h-[46px] items-center justify-between gap-2 rounded-lg border px-4 py-2.5 text-start text-sm font-medium transition-colors ${
                         selected
                           ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--panel)]'
                           : 'border-[var(--border)] bg-[var(--panel)] text-[var(--text-primary)] hover:border-[var(--text-primary)]/30 hover:bg-[var(--background)]'
                       }`}
                     >
-                      <span>{d.name}</span>
+                      <span>{t(`landing.calculator.destinations.${d.id}`, d.fallbackName)}</span>
                       <span
-                        className={`text-xs tabular-nums ${
-                          selected ? 'text-white/75' : 'text-[var(--text-secondary)]'
+                        className={`shrink-0 text-xs tabular-nums ${
+                          selected ? 'text-[var(--panel)]/75' : 'text-[var(--text-secondary)]'
                         }`}
                       >
                         {d.time}
@@ -242,7 +273,7 @@ export default function PublicRateCalculatorSection() {
 
             <div>
               <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                3. Vehicle class
+                {t('landing.calculator.stepVehicle', '3. Vehicle class')}
               </p>
               <div className="grid grid-cols-3 gap-2.5">
                 {vehicleTypes.map((v) => {
@@ -270,11 +301,14 @@ export default function PublicRateCalculatorSection() {
           <div className="rounded-2xl border border-[var(--border)] bg-[var(--background)] p-6 sm:p-7">
             {customDestinationProvince && (
               <p className="mb-4 rounded-lg border border-[var(--border)] bg-[var(--panel)] px-3 py-2 text-xs leading-relaxed text-[var(--text-secondary)]">
-                {customDestinationProvince} requires dispatch verification. No lane price is invented for this province.
+                {t('landing.calculator.customProvinceNotice', {
+                  province: customDestinationProvince,
+                  defaultValue: `${customDestinationProvince} requires dispatch verification. No lane price is invented for this province.`,
+                })}
               </p>
             )}
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-              Estimated subtotal
+              {t('landing.calculator.estimatedSubtotal', 'Estimated subtotal')}
             </p>
 
             <div className="mt-3 flex items-baseline text-[var(--text-primary)]" role="status">
@@ -282,10 +316,12 @@ export default function PublicRateCalculatorSection() {
                 <span
                   className="inline-block h-11 w-40 animate-pulse rounded-lg bg-[var(--border)]"
                   role="progressbar"
-                  aria-label="Checking current origin pricing"
+                  aria-label={t('landing.calculator.checkingPricing', 'Checking current origin pricing…')}
                 />
               ) : basePrice === null ? (
-                <span className="text-3xl font-semibold tracking-tight">Price on request</span>
+                <span className="text-3xl font-semibold tracking-tight">
+                  {t('landing.calculator.priceOnRequest', 'Price on request')}
+                </span>
               ) : (
                 <span className="text-4xl font-semibold tracking-tight tabular-nums sm:text-5xl">
                   ${basePrice.toLocaleString()}
@@ -295,25 +331,31 @@ export default function PublicRateCalculatorSection() {
 
             <dl className="mt-6 space-y-3 border-t border-[var(--border)] pt-5 text-sm">
               <div className="flex items-center justify-between gap-4">
-                <dt className="text-[var(--text-secondary)]">Origin transport</dt>
+                <dt className="text-[var(--text-secondary)]">
+                  {t('landing.calculator.originTransport', 'Origin transport')}
+                </dt>
                 <dd className="font-medium text-[var(--text-primary)] tabular-nums">
                   {estimatorDisplay.originTransport ??
                     (currentOriginRate === null
-                      ? 'Custom quote'
+                      ? t('landing.calculator.customQuote', 'Custom quote')
                       : `$${(currentOriginRate * vType.multiplier).toLocaleString()}`)}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <dt className="text-[var(--text-secondary)]">Ocean & export transit</dt>
+                <dt className="text-[var(--text-secondary)]">
+                  {t('landing.calculator.oceanAndExport', 'Ocean & export transit')}
+                </dt>
                 <dd className="font-medium text-[var(--text-primary)] tabular-nums">
                   {estimatorDisplay.oceanAndExport ??
                     (currentOriginRate === null
-                      ? 'Included in firm quote'
+                      ? t('landing.calculator.includedInFirmQuote', 'Included in firm quote')
                       : `$${(dest.price * vType.multiplier).toLocaleString()}`)}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <dt className="text-[var(--text-secondary)]">Est. transit</dt>
+                <dt className="text-[var(--text-secondary)]">
+                  {t('landing.calculator.estTransit', 'Est. transit')}
+                </dt>
                 <dd className="font-medium text-[var(--text-primary)] tabular-nums">
                   {estimatorDisplay.transit ?? dest.time}
                 </dd>
@@ -322,18 +364,29 @@ export default function PublicRateCalculatorSection() {
 
             <p className="mt-5 text-xs leading-relaxed text-[var(--text-secondary)]" role="status">
               {estimatorDisplay.status}
-              {rateStatus === 'loading' && 'Checking current origin pricing…'}
-              {!estimatorDisplay.status && rateStatus === 'available' && 'Based on active origin pricing; destination transit is an estimate.'}
-              {!estimatorDisplay.status && rateStatus === 'unavailable' && 'This corridor is priced directly by dispatch. Click below to pre-fill your quote.'}
+              {rateStatus === 'loading' &&
+                t('landing.calculator.checkingPricing', 'Checking current origin pricing…')}
+              {!estimatorDisplay.status &&
+                rateStatus === 'available' &&
+                t(
+                  'landing.calculator.availableNote',
+                  'Based on active origin pricing; destination transit is an estimate.',
+                )}
+              {!estimatorDisplay.status &&
+                rateStatus === 'unavailable' &&
+                t(
+                  'landing.calculator.unavailableNote',
+                  'This corridor is priced directly by dispatch. Click below to pre-fill your quote.',
+                )}
             </p>
 
             <button
               type="button"
               onClick={handleRequestQuote}
-              className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[var(--text-primary)] px-5 text-sm font-medium text-[var(--panel)] transition-colors hover:bg-[var(--text-primary)]"
+              className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[var(--text-primary)] px-5 text-sm font-medium text-[var(--panel)] transition-opacity hover:opacity-90"
             >
-              <span>Request exact quote</span>
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              <span>{t('landing.calculator.requestExactQuote', 'Request exact quote')}</span>
+              <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
             </button>
           </div>
         </div>

@@ -3,14 +3,11 @@ import Header from '@/components/sections/Header';
 import Footer from '@/components/sections/Footer';
 import CinematicHero from '@/components/hero/CinematicHero';
 import StatStrip from '@/components/landing/StatStrip';
-import ConversionBridge from '@/components/landing/ConversionBridge';
 import RouteFinderSection from '@/components/landing/RouteFinderSection';
 import LiveLaneSection from '@/components/landing/LiveLaneSection';
-import ShowcaseTabs from '@/components/landing/ShowcaseTabs';
 import PartnerMarquee from '@/components/landing/PartnerMarquee';
 import CtaBand from '@/components/landing/CtaBand';
 import Reveal from '@/components/landing/Reveal';
-import CorridorCompare from '@/components/landing/CorridorCompare';
 import StickyCtaBar from '@/components/landing/StickyCtaBar';
 import SectionBridge from '@/components/landing/SectionBridge';
 import AboutMiniSection from '@/components/sections/AboutMiniSection';
@@ -21,7 +18,6 @@ import ProcessSection from '@/components/sections/home/ProcessSection';
 import PublicRateCalculatorSection from '@/components/sections/PublicRateCalculatorSection';
 import RoutesAnimatedSection from '@/components/sections/RoutesAnimatedSection';
 import ServicesPreviewSection from '@/components/sections/home/ServicesPreviewSection';
-import TestimonialsSection from '@/components/sections/home/TestimonialsSection';
 import { buildLandingStructuredData } from '@/lib/landing-structured-data';
 
 export const metadata: Metadata = {
@@ -54,20 +50,15 @@ export default function Home() {
       <main id="main-content">
         <CinematicHero />
         <div id="hero-after">
-          <SectionBridge label="The journey continues" />
+          <SectionBridge label="The journey continues" labelKey="landing.bridgeJourney" />
         </div>
         <StatStrip />
-        <ConversionBridge />
         <LiveLaneSection />
         <RouteFinderSection />
         <Reveal variant="fade">
-          <CorridorCompare />
-        </Reveal>
-        <ShowcaseTabs />
-        <PartnerMarquee />
-        <Reveal variant="fade">
           <RoutesAnimatedSection />
         </Reveal>
+        <PartnerMarquee />
         <Reveal variant="fade">
           <ServicesPreviewSection />
         </Reveal>
@@ -76,9 +67,6 @@ export default function Home() {
         </Reveal>
         <Reveal variant="fade">
           <PublicRateCalculatorSection />
-        </Reveal>
-        <Reveal variant="fade">
-          <TestimonialsSection />
         </Reveal>
         <Reveal variant="fade">
           <AboutMiniSection />
@@ -92,7 +80,6 @@ export default function Home() {
         <Reveal variant="fade">
           <ContactSection />
         </Reveal>
-        <SectionBridge label="Ready when you are" />
         <Reveal variant="fade">
           <CtaBand />
         </Reveal>

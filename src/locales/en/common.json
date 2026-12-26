@@ -181,5 +181,293 @@
     "readMore": "Read More",
     "learnMore": "Learn More",
     "language": "Language"
+  },
+  "landing": {
+    "bridgeJourney": "The journey continues",
+    "stats": {
+      "provinces": "Afghan provinces listed",
+      "corridors": "Shipping corridors",
+      "transitRange": "Days typical transit range",
+      "originCoverage": "Origin coverage",
+      "originValue": "USA + Canada"
+    },
+    "trackingPreview": {
+      "eyebrow": "Shipment tracking",
+      "title": "Follow every milestone from pickup to handover.",
+      "body": "Each stage is recorded in our portal and public lookup so you always know where your vehicle stands and what happens next.",
+      "prompt": "Already shipping with JACXI? Look up your container or VIN.",
+      "placeholder": "Container # or VIN (e.g., UETU6059142)",
+      "trackCta": "Track",
+      "sampleHeader": "Sample tracking view",
+      "sampleBadge": "Illustrative example",
+      "corridorPill": "Mersin corridor",
+      "legendOcean": "Ocean",
+      "legendOverland": "Overland",
+      "sampleDistance": "Typical 35–45 days",
+      "sampleVehicle": "Example · 2019 Toyota Hilux",
+      "sampleRoute": "Los Angeles → Mersin → Herat",
+      "sampleStatus": "Sample stage",
+      "journeyProgress": "Typical milestone progress",
+      "milestones": {
+        "pickup": "Pickup",
+        "port": "Port",
+        "ocean": "Ocean",
+        "customs": "Customs",
+        "handover": "Handover"
+      },
+      "feedLabel": "Example milestone updates",
+      "feed": {
+        "1": "Vehicle inspected and photographed at origin yard",
+        "2": "Container loaded and ocean sailing confirmed via Mersin",
+        "3": "Border customs documentation filed for Herat entry",
+        "4": "Onward delivery scheduled to destination province"
+      }
+    },
+    "routeFinder": {
+      "eyebrow": "Lane finder",
+      "title": "Find the most practical starting corridor.",
+      "description": "Choose a destination province and vehicle class for a planning recommendation. Dispatch confirms the final lane.",
+      "provinceLabel": "Destination province",
+      "vehicleLabel": "Vehicle class",
+      "openEstimator": "Open estimator",
+      "prefillQuote": "Prefill a quote",
+      "dispatchReviewTitle": "Dispatch review recommended",
+      "dispatchReviewSummary": "No corridor is guessed for this province. Request a quote for dispatch verification.",
+      "summaryTemplate": "Typical planning range: {{transitRange}}. Vehicle class: {{vehicleClass}}. Final capacity and timing require dispatch verification."
+    },
+    "routes": {
+      "eyebrow": "Shipping corridors",
+      "title": "Two direct routes into Afghanistan.",
+      "description": "We coordinate pickups from across the USA and Canada and route each shipment through Mersin or UAE based on schedule, lane cost, and destination province.",
+      "portPair": "Port pair",
+      "bestFor": "Best for",
+      "typicalPrefix": "Typical",
+      "disclaimer": "Transit windows are typical planning ranges, not guarantees — customs clearance and final province affect total time.",
+      "deliveryHubs": "Primary hubs",
+      "allProvincesSuffix": "and all 34 Afghan provinces",
+      "corridors": {
+        "mersin": {
+          "name": "Mersin corridor",
+          "bestFor": "Herat, northern and western provinces",
+          "notes": "Mediterranean sailing into Mersin, Turkey, followed by controlled overland transit into Herat and northern Afghanistan."
+        },
+        "uae": {
+          "name": "UAE corridor",
+          "bestFor": "Kabul, Kandahar, southern and eastern provinces",
+          "notes": "Gulf transshipment via Jebel Ali, UAE with consolidation options suited for Kabul, southern, and eastern delivery."
+        }
+      }
+    },
+    "marquee": {
+      "label": "Moving through"
+    },
+    "servicesPreview": {
+      "eyebrow": "Capabilities",
+      "title": "End-to-end vehicle logistics.",
+      "viewAll": "View all services",
+      "items": {
+        "sourcing": {
+          "title": "Vehicle sourcing & pickup",
+          "description": "Auction acquisition support, inland towing, and port intake from across the USA and Canada."
+        },
+        "ocean": {
+          "title": "Ocean freight & RoRo",
+          "description": "Confirmed container space and scheduled sailings via Mersin or the UAE."
+        },
+        "customs": {
+          "title": "Customs clearance",
+          "description": "Export title verification, bill of lading preparation, and Afghanistan import clearance."
+        },
+        "staging": {
+          "title": "Secure port staging",
+          "description": "Protected yard inspection, photo documentation, and vehicle consolidation prior to loading."
+        }
+      }
+    },
+    "process": {
+      "eyebrow": "How it works",
+      "title": "Five steps from pickup to handover.",
+      "steps": {
+        "1": {
+          "title": "Lane quote",
+          "description": "Share pickup city, vehicle details, and destination province for firm corridor pricing.",
+          "checkpoint": "Confirmed lane rate"
+        },
+        "2": {
+          "title": "Pickup & title check",
+          "description": "Vehicle is collected, photographed, inspected, and cleared for export documentation.",
+          "checkpoint": "VIN & title verified"
+        },
+        "3": {
+          "title": "Container loading",
+          "description": "Export port handoff, container loading, and bill of lading issuance.",
+          "checkpoint": "Container & BOL"
+        },
+        "4": {
+          "title": "Corridor transit",
+          "description": "Ocean and overland movement routed via Mersin (Turkey) or UAE.",
+          "checkpoint": "Milestone updates"
+        },
+        "5": {
+          "title": "Customs & delivery",
+          "description": "Import clearance in Afghanistan and final handover in Herat or your province.",
+          "checkpoint": "Final-mile release"
+        }
+      }
+    },
+    "calculator": {
+      "eyebrow": "Rate estimator",
+      "title": "Instant lane pricing.",
+      "description": "Estimates use active origin rate tables where available. Request a firm quote to lock exact pickup and vehicle details.",
+      "stepOrigin": "1. Origin zone",
+      "stepDestination": "2. Destination route",
+      "stepVehicle": "3. Vehicle class",
+      "customProvinceNotice": "{{province}} requires dispatch verification. No lane price is invented for this province.",
+      "estimatedSubtotal": "Estimated subtotal",
+      "priceOnRequest": "Price on request",
+      "originTransport": "Origin transport",
+      "oceanAndExport": "Ocean & export transit",
+      "estTransit": "Est. transit",
+      "customQuote": "Custom quote",
+      "includedInFirmQuote": "Included in firm quote",
+      "checkingPricing": "Checking current origin pricing…",
+      "availableNote": "Based on active origin pricing; destination transit is an estimate.",
+      "unavailableNote": "This corridor is priced directly by dispatch. Click below to pre-fill your quote.",
+      "requestExactQuote": "Request exact quote",
+      "origins": {
+        "us-east": "East Coast (NY / NJ / PA)",
+        "us-west": "West Coast (CA / WA)",
+        "canada": "Canada (Toronto / Montreal)",
+        "us-south": "South (TX / FL)"
+      },
+      "destinations": {
+        "hrt": "Herat via Mersin",
+        "kbl": "Kabul via UAE",
+        "kdh": "Kandahar via UAE",
+        "mez": "Mazar-i-Sharif (Balkh) via Mersin"
+      }
+    },
+    "aboutPortal": {
+      "eyebrow": "About JACXI & Portal",
+      "title": "Dedicated to North America–Afghanistan vehicle shipping.",
+      "body": "JACXI Shipping focuses on North America to Afghanistan vehicle logistics. Every shipment is backed by documented intake, direct corridor coordination, itemized dispatch quotes, and a web customer portal — no separate app required.",
+      "openPortal": "Open customer portal",
+      "publicLookup": "Public container lookup",
+      "highlights": {
+        "tracking": {
+          "title": "Milestone tracking & lookup",
+          "description": "Follow container milestones across pickup, port loading, transit, customs, and handover — in your portal or via public lookup."
+        },
+        "documents": {
+          "title": "Invoices, photos & documents",
+          "description": "Review bills of lading, origin inspection photos, itemized balances, and payment receipts in one browser portal."
+        },
+        "alerts": {
+          "title": "Milestone notifications",
+          "description": "Automatic status alerts when container handoffs, customs clearances, or deliveries post."
+        }
+      }
+    },
+    "faq": {
+      "eyebrow": "FAQ",
+      "title": "Common questions.",
+      "description": "Clear answers before you ship from North America to Afghanistan.",
+      "items": {
+        "1": {
+          "q": "Which route does JACXI use for Afghanistan vehicle shipping?",
+          "a": "JACXI coordinates vehicle shipping from across the USA and Canada to Afghanistan using one of two route options: through Mersin, Turkey or through the UAE. Our team handles final customs and delivery inside Afghanistan."
+        },
+        "2": {
+          "q": "Can you deliver outside Herat or Kabul?",
+          "a": "Yes. Herat is a primary hub, and we coordinate delivery across all 34 Afghan provinces including Kabul, Kandahar, Mazar-i-Sharif, Jalalabad, and Kunduz."
+        },
+        "3": {
+          "q": "What details are needed for an accurate quote?",
+          "a": "Vehicle year, make, model, pickup location, destination province, title or auction details, and running condition help us confirm the most accurate corridor and price."
+        },
+        "4": {
+          "q": "Does the quote form create a shipment or charge my account?",
+          "a": "No. Submitting the public quote form only sends an inquiry to our dispatch team so we can price your lane. It does not open a shipment record, create an invoice, or charge your account."
+        },
+        "5": {
+          "q": "Can I track a shipment after it is active?",
+          "a": "Yes. You can look up any active container on our public tracking page, and registered clients receive milestone updates and documents in the customer portal."
+        }
+      }
+    },
+    "quoteForm": {
+      "eyebrow": "Request a quote",
+      "title": "Get a firm lane quote.",
+      "description": "Share your vehicle and route in three short steps. Dispatch reviews the lane and replies with firm pricing.",
+      "prefillBanner": "Route prefilled for Step 2: {{summary}}",
+      "receivedTitle": "Quote request received.",
+      "receivedBody": "Dispatch will review your lane and contact you.",
+      "requestAnother": "Request another quote",
+      "step1Title": "1. Vehicle details",
+      "step2Title": "2. Origin and destination",
+      "step3Title": "3. Contact details",
+      "vehicleYear": "Vehicle year",
+      "vehicleMake": "Make",
+      "vehicleModel": "Model",
+      "pickupLocation": "Origin (City / State)",
+      "destinationProvince": "Destination province",
+      "fullName": "Full name",
+      "email": "Email address",
+      "phone": "Phone or WhatsApp",
+      "additionalNotes": "Additional details (optional)",
+      "additionalNotesPlaceholder": "Auction lot #, VIN, running condition, or timing notes",
+      "back": "Back",
+      "continue": "Continue",
+      "sending": "Sending request…",
+      "submit": "Request firm quote"
+    },
+    "contact": {
+      "eyebrow": "Direct contact",
+      "title": "Speak with a shipping coordinator.",
+      "whatsapp": "Chat on WhatsApp",
+      "openDashboard": "Open dashboard",
+      "customerPortal": "Customer portal",
+      "phone": "Phone",
+      "email": "Email",
+      "emailHint": "Responses within one business day",
+      "office": "Herat office",
+      "officeLine1": "Herat Customs Department",
+      "officeLine2": "Herat, Afghanistan"
+    },
+    "ctaBand": {
+      "eyebrow": "Ready when you are",
+      "title": "Ship your next vehicle with a team that answers.",
+      "body": "Firm lane pricing, export paperwork, customs clearance, and delivery across all 34 provinces of Afghanistan.",
+      "quote": "Get a free quote",
+      "track": "Track a shipment"
+    },
+    "sticky": {
+      "copy": "Ready to move a vehicle? Firm lane pricing in one business day.",
+      "quote": "Get a quote",
+      "track": "Track",
+      "whatsappAria": "Chat with JACXI on WhatsApp"
+    },
+    "footer": {
+      "tagline": "Vehicle logistics from the USA and Canada to Afghanistan via Mersin and UAE corridors.",
+      "solutions": "Solutions",
+      "support": "Support",
+      "company": "Company",
+      "legal": "Legal",
+      "links": {
+        "services": "All shipping services",
+        "estimator": "Rate estimator",
+        "tracking": "Container tracking",
+        "routes": "Shipping corridors",
+        "faq": "FAQ",
+        "contact": "Contact us",
+        "quote": "Get a quote",
+        "portal": "Customer portal",
+        "about": "About JACXI",
+        "process": "How it works",
+        "privacy": "Privacy policy"
+      },
+      "rights": "All rights reserved.",
+      "operations": "Herat Customs Department · USA & Canada Export Operations"
+    }
   }
 }

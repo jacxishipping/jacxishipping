@@ -1,50 +1,66 @@
+'use client';
+
+import { useTranslation } from 'react-i18next';
 import SectionDecor from '@/components/landing/SectionDecor';
 
 const steps = [
   {
+    id: '1',
     number: '01',
-    title: 'Lane quote',
-    description: 'Share pickup city, vehicle details, and destination province for firm corridor pricing.',
-    checkpoint: 'Confirmed lane rate',
+    titleFallback: 'Lane quote',
+    descriptionFallback:
+      'Share pickup city, vehicle details, and destination province for firm corridor pricing.',
+    checkpointFallback: 'Confirmed lane rate',
   },
   {
+    id: '2',
     number: '02',
-    title: 'Pickup & title check',
-    description: 'Vehicle is collected, photographed, inspected, and cleared for export documentation.',
-    checkpoint: 'VIN & title verified',
+    titleFallback: 'Pickup & title check',
+    descriptionFallback:
+      'Vehicle is collected, photographed, inspected, and cleared for export documentation.',
+    checkpointFallback: 'VIN & title verified',
   },
   {
+    id: '3',
     number: '03',
-    title: 'Container loading',
-    description: 'Export port handoff, container loading, and bill of lading issuance.',
-    checkpoint: 'Container & BOL',
+    titleFallback: 'Container loading',
+    descriptionFallback: 'Export port handoff, container loading, and bill of lading issuance.',
+    checkpointFallback: 'Container & BOL',
   },
   {
+    id: '4',
     number: '04',
-    title: 'Corridor transit',
-    description: 'Ocean and overland movement routed via Mersin (Turkey) or UAE.',
-    checkpoint: 'Live milestone updates',
+    titleFallback: 'Corridor transit',
+    descriptionFallback: 'Ocean and overland movement routed via Mersin (Turkey) or UAE.',
+    checkpointFallback: 'Milestone updates',
   },
   {
+    id: '5',
     number: '05',
-    title: 'Customs & delivery',
-    description: 'Import clearance in Afghanistan and final handover in Herat or your province.',
-    checkpoint: 'Final-mile release',
+    titleFallback: 'Customs & delivery',
+    descriptionFallback:
+      'Import clearance in Afghanistan and final handover in Herat or your province.',
+    checkpointFallback: 'Final-mile release',
   },
-];
+] as const;
 
 export default function ProcessSection() {
+  const { t } = useTranslation();
+
   return (
-    <section id="process" className="relative overflow-hidden border-t border-[var(--border)] bg-[var(--background)] py-20 sm:py-24 scroll-mt-16">
-      <SectionDecor variant="contour" className="-right-10 top-6 h-64 w-64 opacity-35" />
-      <SectionDecor variant="arc" className="bottom-0 left-0 h-56 w-56 opacity-30" />
+    <section
+      id="process"
+      className="relative overflow-hidden border-t border-[var(--border)] bg-[var(--background)] py-20 sm:py-24 scroll-mt-16"
+    >
+      <SectionDecor variant="contour" className="-end-10 top-6 h-64 w-64 opacity-35" />
+      <SectionDecor variant="arc" className="bottom-0 start-0 h-56 w-56 opacity-30" />
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">
-            How it works
+            {t('landing.process.eyebrow', 'How it works')}
           </p>
           <h2 className="mt-3 text-3xl font-semibold tracking-[-0.025em] text-[var(--text-primary)] sm:text-4xl">
-            Five steps from pickup to handover.
+            {t('landing.process.title', 'Five steps from pickup to handover.')}
           </h2>
         </div>
 
@@ -58,13 +74,13 @@ export default function ProcessSection() {
                 {step.number}
               </span>
               <h3 className="mt-3 text-base font-semibold text-[var(--text-primary)]">
-                {step.title}
+                {t(`landing.process.steps.${step.id}.title`, step.titleFallback)}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                {step.description}
+                {t(`landing.process.steps.${step.id}.description`, step.descriptionFallback)}
               </p>
               <p className="mt-auto border-t border-[var(--border)] pt-3 text-xs font-medium text-[var(--text-primary)]">
-                {step.checkpoint}
+                {t(`landing.process.steps.${step.id}.checkpoint`, step.checkpointFallback)}
               </p>
             </li>
           ))}

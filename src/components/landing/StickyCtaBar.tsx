@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, MapPin, MessageCircle } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { trackEvent } from '@/lib/analytics';
 
 const PUBLIC_WHATSAPP_DIGITS =
@@ -14,9 +15,10 @@ const WHATSAPP_URL =
 
 /**
  * Appears after the cinematic hero and retires once the quote form is close,
- * so the long landing page always keeps a conversion path in reach.
+ * so the landing page always keeps a conversion path in reach.
  */
 export default function StickyCtaBar() {
+  const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -48,7 +50,7 @@ export default function StickyCtaBar() {
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
         <p className="hidden text-xs font-medium text-[var(--text-secondary)] sm:block">
-          Ready to move a vehicle? Firm lane pricing in one business day.
+          {t('landing.sticky.copy', 'Ready to move a vehicle? Firm lane pricing in one business day.')}
         </p>
         <div className="flex flex-1 items-center gap-2 sm:flex-none">
           <Link
@@ -56,8 +58,11 @@ export default function StickyCtaBar() {
             onClick={() => trackEvent('cta_click', { surface: 'sticky', action: 'quote' })}
             className="group inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--accent-gold)] px-5 text-sm font-semibold text-[var(--accent-gold-foreground)] transition-opacity duration-300 hover:opacity-90 sm:flex-none"
           >
-            Get a quote
-            <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
+            <span>{t('landing.sticky.quote', 'Get a quote')}</span>
+            <ArrowRight
+              className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+              aria-hidden="true"
+            />
           </Link>
           <Link
             href="/tracking"
@@ -65,14 +70,14 @@ export default function StickyCtaBar() {
             className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-[var(--border)] px-4 text-sm font-semibold text-[var(--text-primary)] transition-colors duration-300 hover:bg-[var(--background)]"
           >
             <MapPin className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Track</span>
+            <span className="hidden sm:inline">{t('landing.sticky.track', 'Track')}</span>
           </Link>
           <a
             href={WHATSAPP_URL}
             onClick={() => trackEvent('cta_click', { surface: 'sticky', action: 'whatsapp' })}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Chat with JACXI on WhatsApp"
+            aria-label={t('landing.sticky.whatsappAria', 'Chat with JACXI on WhatsApp')}
             className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-secondary)] transition-colors duration-300 hover:text-[var(--text-primary)]"
           >
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
