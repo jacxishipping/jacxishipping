@@ -33,7 +33,7 @@ export default function CtaBand() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <Link
             href="/#quote"
-            className="group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#D4AF37] px-6 text-sm font-semibold text-[#15243B] transition-colors duration-300 hover:bg-[#E2C265] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2C265] focus-visible:ring-offset-2 focus-visible:ring-offset-[#15243B]"
+            className="btn-gold-sheen group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#D4AF37] px-6 text-sm font-semibold text-[#15243B] hover:bg-[#E2C265] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E2C265] focus-visible:ring-offset-2 focus-visible:ring-offset-[#15243B]"
           >
             <span>{t('landing.ctaBand.quote', 'Get a free quote')}</span>
             <ArrowRight

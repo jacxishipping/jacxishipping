@@ -1,5 +1,7 @@
 'use client';
 
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import LandingAtmosphere from '@/components/landing/LandingAtmosphere';
@@ -40,6 +42,7 @@ const faqs = [
 
 export default function FAQSection() {
   const { t } = useTranslation();
+  const [openId, setOpenId] = useState<string | null>('1');
 
   return (
     <section
@@ -59,22 +62,53 @@ export default function FAQSection() {
           />
 
           <div className="divide-y divide-[var(--border)] rounded-3xl border border-[var(--border)] bg-[var(--panel)]/85 px-6 backdrop-blur-md">
-            {faqs.map((faq, index) => (
-              <details key={faq.id} className="group py-5" open={index === 0}>
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-start text-base font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--accent-gold-text)]">
-                  <span>{t(`landing.faq.items.${faq.id}.q`, faq.questionFallback)}</span>
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--text-secondary)] transition-colors group-open:border-[rgba(var(--accent-gold-rgb),0.45)] group-open:text-[var(--accent-gold-text)]">
-                    <ChevronDown
-                      className="h-3.5 w-3.5 transition-transform duration-200 group-open:rotate-180"
-                      aria-hidden="true"
-                    />
-                  </span>
-                </summary>
-                <p className="mt-3 pe-8 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-                  {t(`landing.faq.items.${faq.id}.a`, faq.answerFallback)}
-                </p>
-              </details>
-            ))}
+            {faqs.map((faq) => {
+              const isOpen = openId === faq.id;
+              const panelId = `faq-panel-${faq.id}`;
+              return (
+                <div key={faq.id} className="py-5">
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => setOpenId(isOpen ? null : faq.id)}
+                    className="group flex w-full items-center justify-between gap-4 text-start text-base font-medium text-[var(--text-primary)] transition-colors hover:text-[var(--accent-gold-text)]"
+                  >
+                    <span>{t(`landing.faq.items.${faq.id}.q`, faq.questionFallback)}</span>
+                    <span
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border bg-[var(--background)] transition-all duration-200 ${
+                        isOpen
+                          ? 'border-[rgba(var(--accent-gold-rgb),0.55)] text-[var(--accent-gold-text)]'
+                          : 'border-[var(--border)] text-[var(--text-secondary)] group-hover:border-[rgba(var(--accent-gold-rgb),0.4)]'
+                      }`}
+                    >
+                      <ChevronDown
+                        className={`h-3.5 w-3.5 transition-transform duration-300 ease-out ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        id={panelId}
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <p className="pt-3 pe-8 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+                          {t(`landing.faq.items.${faq.id}.a`, faq.answerFallback)}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

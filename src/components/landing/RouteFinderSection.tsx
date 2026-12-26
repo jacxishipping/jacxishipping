@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Compass } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import LandingAtmosphere from '@/components/landing/LandingAtmosphere';
 import Reveal from '@/components/landing/Reveal';
 import SectionHeading from '@/components/landing/SectionHeading';
+import SpotlightCard from '@/components/landing/SpotlightCard';
 import { trackEvent } from '@/lib/analytics';
 import {
   getLandingDestinationByProvince,
@@ -168,41 +170,62 @@ export default function RouteFinderSection() {
           </Reveal>
 
           <Reveal delay={80}>
-            <div
-              className="flex h-full flex-col justify-between rounded-3xl border border-[rgba(var(--accent-gold-rgb),0.35)] bg-[var(--panel)]/90 p-6 backdrop-blur-md sm:p-7"
+            <SpotlightCard
+              className="card-interactive flex h-full flex-col justify-between rounded-3xl border border-[rgba(var(--accent-gold-rgb),0.35)] bg-[var(--panel)]/90 p-6 backdrop-blur-md sm:p-7"
               role="status"
               aria-live="polite"
             >
               <div>
                 <div className="flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--accent-gold-text)]">
-                  <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <motion.span
+                    key={province}
+                    initial={{ rotate: -45, opacity: 0.6 }}
+                    animate={{ rotate: 0, opacity: 1 }}
+                    transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+                    className="inline-flex"
+                  >
+                    <Compass className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  </motion.span>
                   <span>{province}</span>
                 </div>
-                <h3 className="mt-3 text-2xl font-semibold tracking-[-0.03em] text-[var(--text-primary)]">
-                  {displayTitle}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                  {displaySummary}
-                </p>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={`${province}-${vehicleClass}`}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <h3 className="mt-3 text-2xl font-semibold tracking-[-0.03em] text-[var(--text-primary)]">
+                      {displayTitle}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                      {displaySummary}
+                    </p>
+                  </motion.div>
+                </AnimatePresence>
               </div>
               <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
                 <button
                   type="button"
                   onClick={prefillQuote}
-                  className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--accent-gold)] px-5 text-sm font-semibold text-[var(--accent-gold-foreground)] transition-opacity duration-200 hover:opacity-90"
+                  className="btn-gold-sheen group inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--accent-gold)] px-5 text-sm font-semibold text-[var(--accent-gold-foreground)]"
                 >
                   <span>{t('landing.routeFinder.prefillQuote', 'Prefill a quote')}</span>
-                  <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                    aria-hidden="true"
+                  />
                 </button>
                 <button
                   type="button"
                   onClick={openCalculator}
-                  className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--background)]/80 px-5 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[rgba(var(--accent-gold-rgb),0.5)] hover:bg-[var(--panel)]"
+                  className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full border border-[var(--border)] bg-[var(--background)]/80 px-5 text-sm font-semibold text-[var(--text-primary)] transition-all duration-200 hover:border-[rgba(var(--accent-gold-rgb),0.5)] hover:bg-[var(--panel)] active:scale-[0.98]"
                 >
                   <span>{t('landing.routeFinder.openEstimator', 'Open estimator')}</span>
                 </button>
               </div>
-            </div>
+            </SpotlightCard>
           </Reveal>
         </div>
       </div>

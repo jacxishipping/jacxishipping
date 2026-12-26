@@ -5,6 +5,7 @@ import { ArrowRight, Bell, MapPin, Receipt } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import LandingAtmosphere from '@/components/landing/LandingAtmosphere';
 import SectionHeading from '@/components/landing/SectionHeading';
+import SpotlightCard from '@/components/landing/SpotlightCard';
 
 const portalHighlights = [
   {
@@ -59,7 +60,7 @@ export default function AboutMiniSection() {
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 href="/auth/signin"
-                className="group inline-flex h-11 items-center gap-2 rounded-full bg-[var(--accent-gold)] px-6 text-sm font-semibold text-[var(--accent-gold-foreground)] transition-opacity duration-200 hover:opacity-90"
+                className="btn-gold-sheen group inline-flex h-11 items-center gap-2 rounded-full bg-[var(--accent-gold)] px-6 text-sm font-semibold text-[var(--accent-gold-foreground)]"
               >
                 <span>{t('landing.aboutPortal.openPortal', 'Open customer portal')}</span>
                 <ArrowRight
@@ -69,19 +70,22 @@ export default function AboutMiniSection() {
               </Link>
               <Link
                 href="/tracking"
-                className="inline-flex h-11 items-center rounded-full border border-[var(--border)] bg-[var(--panel)]/85 px-5 text-sm font-semibold text-[var(--text-primary)] backdrop-blur-md transition-colors hover:border-[rgba(var(--accent-gold-rgb),0.5)] hover:bg-[var(--panel)]"
+                className="inline-flex h-11 items-center rounded-full border border-[var(--border)] bg-[var(--panel)]/85 px-5 text-sm font-semibold text-[var(--text-primary)] backdrop-blur-md transition-all duration-200 hover:border-[rgba(var(--accent-gold-rgb),0.5)] hover:bg-[var(--panel)] active:scale-[0.98]"
               >
                 {t('landing.aboutPortal.publicLookup', 'Public container lookup')}
               </Link>
             </div>
           </div>
 
-          <div className="divide-y divide-[var(--border)] rounded-3xl border border-[var(--border)] bg-[var(--panel)]/85 backdrop-blur-md">
+          <SpotlightCard className="divide-y divide-[var(--border)] rounded-3xl border border-[var(--border)] bg-[var(--panel)]/85 backdrop-blur-md">
             {portalHighlights.map((item) => {
               const Icon = item.icon;
               return (
-                <div key={item.key} className="flex items-start gap-4 p-5 sm:p-6">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--accent-gold-text)]">
+                <div
+                  key={item.key}
+                  className="group flex items-start gap-4 p-5 transition-colors duration-200 hover:bg-[var(--panel)] sm:p-6"
+                >
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--accent-gold-text)] transition-all duration-300 group-hover:scale-110 group-hover:border-[rgba(var(--accent-gold-rgb),0.5)]">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </div>
                   <div>
@@ -98,7 +102,7 @@ export default function AboutMiniSection() {
                 </div>
               );
             })}
-          </div>
+          </SpotlightCard>
         </div>
       </div>
     </section>

@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { ArrowRight, Car, ShieldCheck, Ship, Warehouse } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import LandingAtmosphere from '@/components/landing/LandingAtmosphere';
+import Reveal from '@/components/landing/Reveal';
 import SectionHeading from '@/components/landing/SectionHeading';
+import SpotlightCard from '@/components/landing/SpotlightCard';
 
 const services = [
   {
@@ -64,28 +66,27 @@ export default function ServicesPreviewSection() {
           {services.map((service, index) => {
             const Icon = service.icon;
             return (
-              <div
-                key={service.key}
-                className="group flex flex-col rounded-3xl border border-[var(--border)] bg-[var(--panel)]/85 p-6 backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-[rgba(var(--accent-gold-rgb),0.45)]"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--accent-gold-text)] transition-colors group-hover:border-[rgba(var(--accent-gold-rgb),0.45)]">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
+              <Reveal key={service.key} delay={index * 70} className="h-full">
+                <SpotlightCard className="card-interactive group flex h-full flex-col rounded-3xl border border-[var(--border)] bg-[var(--panel)]/85 p-6 backdrop-blur-md">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--accent-gold-text)] transition-all duration-300 group-hover:scale-110 group-hover:-rotate-3 group-hover:border-[rgba(var(--accent-gold-rgb),0.5)]">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <span className="font-mono text-[10px] font-semibold tracking-[0.2em] text-[var(--text-secondary)] transition-colors group-hover:text-[var(--accent-gold-text)]">
+                      0{index + 1}
+                    </span>
                   </div>
-                  <span className="font-mono text-[10px] font-semibold tracking-[0.2em] text-[var(--text-secondary)]">
-                    0{index + 1}
-                  </span>
-                </div>
-                <h3 className="mt-6 text-base font-semibold tracking-tight text-[var(--text-primary)]">
-                  {t(`landing.servicesPreview.items.${service.key}.title`, service.titleFallback)}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                  {t(
-                    `landing.servicesPreview.items.${service.key}.description`,
-                    service.descriptionFallback,
-                  )}
-                </p>
-              </div>
+                  <h3 className="mt-6 text-base font-semibold tracking-tight text-[var(--text-primary)]">
+                    {t(`landing.servicesPreview.items.${service.key}.title`, service.titleFallback)}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    {t(
+                      `landing.servicesPreview.items.${service.key}.description`,
+                      service.descriptionFallback,
+                    )}
+                  </p>
+                </SpotlightCard>
+              </Reveal>
             );
           })}
         </div>

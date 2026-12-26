@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { SiteMark } from '@/components/brand/SiteLogo';
@@ -29,6 +30,8 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: { isAut
   const isAuthenticated = usePublicSession(isAuthenticatedProp);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { scrollYProgress } = useScroll();
+  const scrollScaleX = useSpring(scrollYProgress, { stiffness: 260, damping: 32, restDelta: 0.001 });
 
   useEffect(() => {
     const handleScroll = () => {
@@ -82,7 +85,7 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: { isAut
               <Link
                 key={item.key}
                 href={item.href}
-                className="inline-flex min-h-6 items-center text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+                className="nav-link-underline inline-flex min-h-6 items-center text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
               >
                 {t(`navigation.${item.key}`, item.key)}
               </Link>
@@ -107,9 +110,24 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: { isAut
               onClick={toggleTheme}
               aria-label={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} theme`}
               title={`Switch to ${resolvedTheme === 'dark' ? 'light' : 'dark'} theme`}
-              className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--panel)]/85 text-[var(--text-secondary)] backdrop-blur-md transition-colors hover:border-[rgba(var(--accent-gold-rgb),0.45)] hover:text-[var(--text-primary)]"
+              className="hidden sm:inline-flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-[var(--border)] bg-[var(--panel)]/85 text-[var(--text-secondary)] backdrop-blur-md transition-all duration-200 hover:border-[rgba(var(--accent-gold-rgb),0.45)] hover:text-[var(--text-primary)] active:scale-90"
             >
-              {resolvedTheme === 'dark' ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={resolvedTheme}
+                  initial={{ opacity: 0, rotate: -45, scale: 0.7 }}
+                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                  exit={{ opacity: 0, rotate: 45, scale: 0.7 }}
+                  transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                  className="inline-flex items-center justify-center"
+                >
+                  {resolvedTheme === 'dark' ? (
+                    <Sun className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Moon className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </motion.span>
+              </AnimatePresence>
             </button>
 
             <Link
@@ -121,7 +139,7 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: { isAut
 
             <Link
               href="/#quote"
-              className="hidden sm:inline-flex h-9 items-center justify-center rounded-full bg-[var(--accent-gold)] px-4 text-sm font-semibold text-[var(--accent-gold-foreground)] transition-opacity hover:opacity-90"
+              className="btn-gold-sheen hidden sm:inline-flex h-9 items-center justify-center rounded-full bg-[var(--accent-gold)] px-4 text-sm font-semibold text-[var(--accent-gold-foreground)]"
             >
               {t('hero.cta', 'Get a quote')}
             </Link>
@@ -132,20 +150,30 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: { isAut
               aria-label="Open navigation menu"
               aria-expanded={isMobileMenuOpen}
               aria-controls="mobile-nav-drawer"
-              className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--panel)]/85 text-[var(--text-primary)] backdrop-blur-md transition-colors hover:bg-[var(--background)]"
+              className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--panel)]/85 text-[var(--text-primary)] backdrop-blur-md transition-all hover:bg-[var(--background)] active:scale-95"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
         </div>
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-[var(--accent-gold)]/70 via-[var(--accent-gold)] to-[#FFE19A] rtl:origin-right"
+          style={{ scaleX: scrollScaleX }}
+        />
       </header>
 
+      <AnimatePresence>
       {isMobileMenuOpen && (
-        <div
+        <motion.div
           id="mobile-nav-drawer"
           role="dialog"
           aria-modal="true"
           aria-label="Site navigation"
+          initial={{ opacity: 0, y: -12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -12 }}
+          transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
           className="fixed inset-0 z-[200] flex flex-col bg-[var(--panel)] text-[var(--text-primary)] overflow-y-auto"
         >
           <div className="mx-auto flex w-full max-w-6xl items-center justify-between border-b border-[var(--border)] px-4 h-16 sm:px-6">
@@ -221,8 +249,9 @@ export default function Header({ isAuthenticated: isAuthenticatedProp }: { isAut
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </>
   );
 }

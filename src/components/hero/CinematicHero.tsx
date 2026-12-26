@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { ArrowDown, ArrowRight, Move, Search } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 
 import { detectDeviceCapabilities } from '@/engine/performance/DeviceCapabilities';
@@ -484,7 +485,7 @@ export default function CinematicHero() {
                   event.preventDefault();
                   jumpToSection('quote', 'quote');
                 }}
-                className="group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--accent-gold)] px-6 text-sm font-semibold text-[var(--accent-gold-foreground)] transition-opacity duration-200 hover:opacity-90"
+                className="btn-gold-sheen group inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--accent-gold)] px-6 text-sm font-semibold text-[var(--accent-gold-foreground)]"
               >
                 <span>{t('hero.cinematic.quoteCta', 'Get a shipping quote')}</span>
                 <ArrowRight
@@ -495,9 +496,9 @@ export default function CinematicHero() {
 
               <form
                 onSubmit={handleTrackSubmit}
-                className="flex min-h-[52px] w-full items-center rounded-full border border-[var(--border)] bg-[var(--panel)]/90 ps-3.5 pe-1 backdrop-blur-md transition-colors focus-within:border-[var(--text-primary)] focus-within:ring-2 focus-within:ring-[#D4AF37]/30 sm:h-11 sm:min-h-0 sm:w-[290px]"
+                className="flex min-h-[52px] w-full items-center rounded-full border border-[var(--border)] bg-[var(--panel)]/90 ps-3.5 pe-1 backdrop-blur-md transition-all duration-200 focus-within:border-[var(--accent-gold)] focus-within:shadow-[0_0_0_3px_rgba(var(--accent-gold-rgb),0.18)] sm:h-11 sm:min-h-0 sm:w-[290px]"
               >
-                <Search className="h-4 w-4 shrink-0 text-[var(--text-secondary)]" aria-hidden="true" />
+                <Search className="h-4 w-4 shrink-0 text-[var(--text-secondary)] transition-colors" aria-hidden="true" />
                 <input
                   type="text"
                   value={trackingQuery}
@@ -508,7 +509,7 @@ export default function CinematicHero() {
                 />
                 <button
                   type="submit"
-                  className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[var(--text-primary)] px-4 text-xs font-semibold text-[var(--panel)] transition-opacity hover:opacity-90 sm:h-9 sm:px-3.5"
+                  className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[var(--text-primary)] px-4 text-xs font-semibold text-[var(--panel)] transition-all duration-150 hover:opacity-90 active:scale-95 sm:h-9 sm:px-3.5"
                 >
                   {t('hero.cinematic.trackButton', 'Track')}
                 </button>
@@ -530,14 +531,22 @@ export default function CinematicHero() {
                       type="button"
                       onClick={() => selectAct(index)}
                       aria-current={isActive ? 'step' : undefined}
-                      className={`inline-flex h-11 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors sm:h-8 ${
+                      className={`relative inline-flex h-11 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors duration-200 active:scale-95 sm:h-8 ${
                         isActive
-                          ? 'bg-[var(--text-primary)] text-[var(--panel)]'
+                          ? 'text-[var(--panel)]'
                           : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                       }`}
                     >
-                      <span className="font-mono text-[10px] opacity-75">0{act.id}</span>
-                      <span className="hidden sm:inline">{stepLabel}</span>
+                      {isActive && (
+                        <motion.span
+                          layoutId="hero-act-pill"
+                          transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                          className="absolute inset-0 rounded-full bg-[var(--text-primary)]"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span className="relative z-10 font-mono text-[10px] opacity-75">0{act.id}</span>
+                      <span className="relative z-10 hidden sm:inline">{stepLabel}</span>
                     </button>
                   );
                 })}

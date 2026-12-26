@@ -2,7 +2,9 @@
 
 import { useTranslation } from 'react-i18next';
 import LandingAtmosphere from '@/components/landing/LandingAtmosphere';
+import Reveal from '@/components/landing/Reveal';
 import SectionHeading from '@/components/landing/SectionHeading';
+import SpotlightCard from '@/components/landing/SpotlightCard';
 
 const steps = [
   {
@@ -61,29 +63,30 @@ export default function ProcessSection() {
         />
 
         <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-          {steps.map((step) => (
-            <li
-              key={step.number}
-              className="group flex flex-col rounded-3xl border border-[var(--border)] bg-[var(--panel)]/85 p-5 backdrop-blur-md transition-colors duration-300 hover:border-[rgba(var(--accent-gold-rgb),0.45)]"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex h-7 items-center rounded-full border border-[var(--border)] bg-[var(--background)] px-2.5 font-mono text-[10px] font-semibold tracking-[0.16em] text-[var(--accent-gold-text)] tabular-nums">
-                  {step.number}
-                </span>
-                <span
-                  className="h-px flex-1 bg-gradient-to-r from-[var(--accent-gold)]/45 to-transparent rtl:bg-gradient-to-l"
-                  aria-hidden="true"
-                />
-              </div>
-              <h3 className="mt-4 text-base font-semibold tracking-tight text-[var(--text-primary)]">
-                {t(`landing.process.steps.${step.id}.title`, step.titleFallback)}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                {t(`landing.process.steps.${step.id}.description`, step.descriptionFallback)}
-              </p>
-              <p className="mt-auto border-t border-[var(--border)] pt-3.5 text-xs font-semibold text-[var(--accent-gold-text)]">
-                {t(`landing.process.steps.${step.id}.checkpoint`, step.checkpointFallback)}
-              </p>
+          {steps.map((step, index) => (
+            <li key={step.number} className="h-full">
+              <Reveal delay={index * 65} className="h-full">
+                <SpotlightCard className="card-interactive group flex h-full flex-col rounded-3xl border border-[var(--border)] bg-[var(--panel)]/85 p-5 backdrop-blur-md">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex h-7 items-center rounded-full border border-[var(--border)] bg-[var(--background)] px-2.5 font-mono text-[10px] font-semibold tracking-[0.16em] text-[var(--accent-gold-text)] tabular-nums transition-all duration-300 group-hover:border-[rgba(var(--accent-gold-rgb),0.55)] group-hover:bg-[var(--accent-gold)] group-hover:text-[var(--accent-gold-foreground)]">
+                      {step.number}
+                    </span>
+                    <span
+                      className="h-px flex-1 bg-gradient-to-r from-[var(--accent-gold)]/45 to-transparent transition-all duration-300 group-hover:from-[var(--accent-gold)] rtl:bg-gradient-to-l"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <h3 className="mt-4 text-base font-semibold tracking-tight text-[var(--text-primary)]">
+                    {t(`landing.process.steps.${step.id}.title`, step.titleFallback)}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    {t(`landing.process.steps.${step.id}.description`, step.descriptionFallback)}
+                  </p>
+                  <p className="mt-auto border-t border-[var(--border)] pt-3.5 text-xs font-semibold text-[var(--accent-gold-text)]">
+                    {t(`landing.process.steps.${step.id}.checkpoint`, step.checkpointFallback)}
+                  </p>
+                </SpotlightCard>
+              </Reveal>
             </li>
           ))}
         </ol>

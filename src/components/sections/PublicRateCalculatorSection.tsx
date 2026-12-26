@@ -1,10 +1,12 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import LandingAtmosphere from '@/components/landing/LandingAtmosphere';
 import SectionHeading from '@/components/landing/SectionHeading';
+import SpotlightCard from '@/components/landing/SpotlightCard';
 import {
   getLandingEstimatorDisplay,
   getQuotePrefillProvince,
@@ -219,13 +221,19 @@ export default function PublicRateCalculatorSection() {
                       type="button"
                       onClick={() => setOrigin(o)}
                       aria-pressed={selected}
-                      className={`flex min-h-[46px] items-center rounded-full border px-4 py-2.5 text-start text-sm font-medium transition-colors ${
+                      className={`flex min-h-[46px] items-center justify-between gap-2 rounded-full border px-4 py-2.5 text-start text-sm font-medium transition-all duration-200 active:scale-[0.98] ${
                         selected
                           ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--panel)]'
                           : 'border-[var(--border)] bg-[var(--background)]/80 text-[var(--text-primary)] hover:border-[rgba(var(--accent-gold-rgb),0.45)] hover:bg-[var(--panel)]'
                       }`}
                     >
-                      {t(`landing.calculator.origins.${o.id}`, o.fallbackName)}
+                      <span>{t(`landing.calculator.origins.${o.id}`, o.fallbackName)}</span>
+                      {selected && (
+                        <span
+                          className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent-gold)]"
+                          aria-hidden="true"
+                        />
+                      )}
                     </button>
                   );
                 })}
@@ -249,7 +257,7 @@ export default function PublicRateCalculatorSection() {
                         setCustomDestinationProvince(null);
                       }}
                       aria-pressed={selected}
-                      className={`flex min-h-[46px] items-center justify-between gap-2 rounded-full border px-4 py-2.5 text-start text-sm font-medium transition-colors ${
+                      className={`flex min-h-[46px] items-center justify-between gap-2 rounded-full border px-4 py-2.5 text-start text-sm font-medium transition-all duration-200 active:scale-[0.98] ${
                         selected
                           ? 'border-[var(--text-primary)] bg-[var(--text-primary)] text-[var(--panel)]'
                           : 'border-[var(--border)] bg-[var(--background)]/80 text-[var(--text-primary)] hover:border-[rgba(var(--accent-gold-rgb),0.45)] hover:bg-[var(--panel)]'
@@ -282,13 +290,21 @@ export default function PublicRateCalculatorSection() {
                       type="button"
                       onClick={() => setVType(v)}
                       aria-pressed={selected}
-                      className={`flex min-h-[40px] items-center justify-center rounded-full px-3 py-2 text-center text-xs font-semibold transition-colors sm:text-sm ${
+                      className={`relative flex min-h-[40px] items-center justify-center rounded-full px-3 py-2 text-center text-xs font-semibold transition-colors duration-200 active:scale-[0.98] sm:text-sm ${
                         selected
-                          ? 'bg-[var(--text-primary)] text-[var(--panel)]'
+                          ? 'text-[var(--panel)]'
                           : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                       }`}
                     >
-                      {v.name}
+                      {selected && (
+                        <motion.span
+                          layoutId="calc-vehicle-pill"
+                          transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                          className="absolute inset-0 rounded-full bg-[var(--text-primary)]"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span className="relative z-10">{v.name}</span>
                     </button>
                   );
                 })}
@@ -296,7 +312,7 @@ export default function PublicRateCalculatorSection() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[rgba(var(--accent-gold-rgb),0.35)] bg-[var(--panel)]/90 p-6 backdrop-blur-md sm:p-7">
+          <SpotlightCard className="card-interactive rounded-3xl border border-[rgba(var(--accent-gold-rgb),0.35)] bg-[var(--panel)]/90 p-6 backdrop-blur-md sm:p-7">
             {customDestinationProvince && (
               <p className="mb-4 rounded-2xl border border-[var(--border)] bg-[var(--background)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
                 {t('landing.calculator.customProvinceNotice', {
@@ -309,22 +325,43 @@ export default function PublicRateCalculatorSection() {
               {t('landing.calculator.estimatedSubtotal', 'Estimated subtotal')}
             </p>
 
-            <div className="mt-3 flex items-baseline text-[var(--text-primary)]" role="status">
-              {rateStatus === 'loading' ? (
-                <span
-                  className="inline-block h-11 w-40 animate-pulse rounded-full bg-[var(--border)]"
-                  role="progressbar"
-                  aria-label={t('landing.calculator.checkingPricing', 'Checking current origin pricing…')}
-                />
-              ) : basePrice === null ? (
-                <span className="text-3xl font-semibold tracking-tight">
-                  {t('landing.calculator.priceOnRequest', 'Price on request')}
-                </span>
-              ) : (
-                <span className="text-4xl font-semibold tracking-[-0.03em] tabular-nums sm:text-5xl">
-                  ${basePrice.toLocaleString()}
-                </span>
-              )}
+            <div className="mt-3 flex min-h-[48px] items-baseline text-[var(--text-primary)]" role="status">
+              <AnimatePresence mode="wait" initial={false}>
+                {rateStatus === 'loading' ? (
+                  <motion.span
+                    key="loading"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.16 }}
+                    className="inline-block h-11 w-40 animate-pulse rounded-full bg-[var(--border)]"
+                    role="progressbar"
+                    aria-label={t('landing.calculator.checkingPricing', 'Checking current origin pricing…')}
+                  />
+                ) : basePrice === null ? (
+                  <motion.span
+                    key="on-request"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    className="text-3xl font-semibold tracking-tight"
+                  >
+                    {t('landing.calculator.priceOnRequest', 'Price on request')}
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key={`price-${basePrice}`}
+                    initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    className="text-4xl font-semibold tracking-[-0.03em] tabular-nums sm:text-5xl"
+                  >
+                    ${basePrice.toLocaleString()}
+                  </motion.span>
+                )}
+              </AnimatePresence>
             </div>
 
             <dl className="mt-6 space-y-3 border-t border-[var(--border)] pt-5 text-sm">
@@ -381,7 +418,7 @@ export default function PublicRateCalculatorSection() {
             <button
               type="button"
               onClick={handleRequestQuote}
-              className="group mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--accent-gold)] px-6 text-sm font-semibold text-[var(--accent-gold-foreground)] transition-opacity duration-200 hover:opacity-90"
+              className="btn-gold-sheen group mt-6 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--accent-gold)] px-6 text-sm font-semibold text-[var(--accent-gold-foreground)]"
             >
               <span>{t('landing.calculator.requestExactQuote', 'Request exact quote')}</span>
               <ArrowRight
@@ -389,7 +426,7 @@ export default function PublicRateCalculatorSection() {
                 aria-hidden="true"
               />
             </button>
-          </div>
+          </SpotlightCard>
         </div>
       </div>
     </section>

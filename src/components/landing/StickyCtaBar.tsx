@@ -56,7 +56,7 @@ export default function StickyCtaBar() {
           <Link
             href="/#quote"
             onClick={() => trackEvent('cta_click', { surface: 'sticky', action: 'quote' })}
-            className="group inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--accent-gold)] px-5 text-sm font-semibold text-[var(--accent-gold-foreground)] transition-opacity duration-300 hover:opacity-90 sm:flex-none"
+            className="btn-gold-sheen group inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-[var(--accent-gold)] px-5 text-sm font-semibold text-[var(--accent-gold-foreground)] sm:flex-none"
           >
             <span>{t('landing.sticky.quote', 'Get a quote')}</span>
             <ArrowRight

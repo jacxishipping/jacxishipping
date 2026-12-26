@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import LandingAtmosphere from '@/components/landing/LandingAtmosphere';
+import Reveal from '@/components/landing/Reveal';
 import SectionHeading from '@/components/landing/SectionHeading';
+import SpotlightCard from '@/components/landing/SpotlightCard';
 import { usePublicSession } from '@/hooks/usePublicSession';
 
 interface ContactSectionProps {
@@ -41,7 +43,7 @@ export default function ContactSection({ isAuthenticated: isAuthenticatedProp }:
                 href={`https://wa.me/${PUBLIC_WHATSAPP_DIGITS}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--panel)]/85 px-5 text-sm font-semibold text-[var(--text-primary)] backdrop-blur-md transition-colors hover:border-[rgba(var(--accent-gold-rgb),0.5)] hover:bg-[var(--panel)]"
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--panel)]/85 px-5 text-sm font-semibold text-[var(--text-primary)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[rgba(var(--accent-gold-rgb),0.5)] hover:bg-[var(--panel)] active:scale-[0.98]"
               >
                 <MessageCircle className="h-4 w-4 text-[var(--success-dark)]" aria-hidden="true" />
                 <span>{t('landing.contact.whatsapp', 'Chat on WhatsApp')}</span>
@@ -49,7 +51,7 @@ export default function ContactSection({ isAuthenticated: isAuthenticatedProp }:
 
               <Link
                 href={isAuthenticated ? '/dashboard' : '/auth/signin'}
-                className="inline-flex h-11 items-center rounded-full bg-[var(--accent-gold)] px-6 text-sm font-semibold text-[var(--accent-gold-foreground)] transition-opacity hover:opacity-90"
+                className="btn-gold-sheen inline-flex h-11 items-center rounded-full bg-[var(--accent-gold)] px-6 text-sm font-semibold text-[var(--accent-gold-foreground)]"
               >
                 {isAuthenticated
                   ? t('landing.contact.openDashboard', 'Open dashboard')
@@ -60,66 +62,72 @@ export default function ContactSection({ isAuthenticated: isAuthenticatedProp }:
         />
 
         <div className="mt-10 grid gap-5 sm:grid-cols-3">
-          <div className="rounded-3xl border border-[var(--border)] bg-[var(--panel)]/85 p-6 backdrop-blur-md transition-colors hover:border-[rgba(var(--accent-gold-rgb),0.45)]">
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--accent-gold-text)]">
-                <Phone className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-secondary)]">
-                {t('landing.contact.phone', 'Phone')}
-              </span>
-            </div>
-            <div className="mt-4 space-y-1">
-              {contactNumbers.map((number) => (
-                <a
-                  key={number.href}
-                  href={number.href}
-                  dir="ltr"
-                  className="block py-1 text-start text-sm font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--accent-gold-text)]"
-                >
-                  {number.label}
-                </a>
-              ))}
-            </div>
-          </div>
+          <Reveal delay={0}>
+            <SpotlightCard className="card-interactive group h-full rounded-3xl border border-[var(--border)] bg-[var(--panel)]/85 p-6 backdrop-blur-md">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--accent-gold-text)] transition-transform duration-300 group-hover:scale-110">
+                  <Phone className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-secondary)]">
+                  {t('landing.contact.phone', 'Phone')}
+                </span>
+              </div>
+              <div className="mt-4 space-y-1">
+                {contactNumbers.map((number) => (
+                  <a
+                    key={number.href}
+                    href={number.href}
+                    dir="ltr"
+                    className="block py-1 text-start text-sm font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--accent-gold-text)]"
+                  >
+                    {number.label}
+                  </a>
+                ))}
+              </div>
+            </SpotlightCard>
+          </Reveal>
 
-          <div className="rounded-3xl border border-[var(--border)] bg-[var(--panel)]/85 p-6 backdrop-blur-md transition-colors hover:border-[rgba(var(--accent-gold-rgb),0.45)]">
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--accent-gold-text)]">
-                <Mail className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-secondary)]">
-                {t('landing.contact.email', 'Email')}
-              </span>
-            </div>
-            <a
-              href="mailto:info@jacxi.com"
-              dir="ltr"
-              className="mt-4 block py-1 text-start text-sm font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--accent-gold-text)]"
-            >
-              info@jacxi.com
-            </a>
-            <p className="mt-1 text-xs text-[var(--text-secondary)]">
-              {t('landing.contact.emailHint', 'Responses within one business day')}
-            </p>
-          </div>
+          <Reveal delay={80}>
+            <SpotlightCard className="card-interactive group h-full rounded-3xl border border-[var(--border)] bg-[var(--panel)]/85 p-6 backdrop-blur-md">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--accent-gold-text)] transition-transform duration-300 group-hover:scale-110">
+                  <Mail className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-secondary)]">
+                  {t('landing.contact.email', 'Email')}
+                </span>
+              </div>
+              <a
+                href="mailto:info@jacxi.com"
+                dir="ltr"
+                className="mt-4 block py-1 text-start text-sm font-semibold text-[var(--text-primary)] transition-colors hover:text-[var(--accent-gold-text)]"
+              >
+                info@jacxi.com
+              </a>
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                {t('landing.contact.emailHint', 'Responses within one business day')}
+              </p>
+            </SpotlightCard>
+          </Reveal>
 
-          <div className="rounded-3xl border border-[var(--border)] bg-[var(--panel)]/85 p-6 backdrop-blur-md transition-colors hover:border-[rgba(var(--accent-gold-rgb),0.45)]">
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--accent-gold-text)]">
-                <MapPin className="h-4 w-4" aria-hidden="true" />
-              </span>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-secondary)]">
-                {t('landing.contact.office', 'Herat office')}
-              </span>
-            </div>
-            <p className="mt-4 text-sm font-semibold text-[var(--text-primary)]">
-              {t('landing.contact.officeLine1', 'Herat Customs Department')}
-            </p>
-            <p className="mt-1 text-xs text-[var(--text-secondary)]">
-              {t('landing.contact.officeLine2', 'Herat, Afghanistan')}
-            </p>
-          </div>
+          <Reveal delay={160}>
+            <SpotlightCard className="card-interactive group h-full rounded-3xl border border-[var(--border)] bg-[var(--panel)]/85 p-6 backdrop-blur-md">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--accent-gold-text)] transition-transform duration-300 group-hover:scale-110">
+                  <MapPin className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-secondary)]">
+                  {t('landing.contact.office', 'Herat office')}
+                </span>
+              </div>
+              <p className="mt-4 text-sm font-semibold text-[var(--text-primary)]">
+                {t('landing.contact.officeLine1', 'Herat Customs Department')}
+              </p>
+              <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                {t('landing.contact.officeLine2', 'Herat, Afghanistan')}
+              </p>
+            </SpotlightCard>
+          </Reveal>
         </div>
       </div>
     </section>
