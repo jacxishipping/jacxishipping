@@ -19,17 +19,20 @@ export default function LandingScrollAnimator() {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (!entry.isIntersecting) {
+          const el = entry.target as HTMLElement;
+          if (entry.isIntersecting) {
+            el.classList.add('is-visible');
+            el.classList.remove('is-above');
             return;
           }
 
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
+          el.classList.remove('is-visible');
+          el.classList.toggle('is-above', entry.boundingClientRect.top < 0);
         });
       },
       {
-        rootMargin: '0px 0px -12% 0px',
-        threshold: 0.14,
+        rootMargin: '-6% 0px -6% 0px',
+        threshold: 0.02,
       }
     );
 

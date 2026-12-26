@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import LandingAtmosphere from '@/components/landing/LandingAtmosphere';
+import Reveal from '@/components/landing/Reveal';
 import SectionHeading from '@/components/landing/SectionHeading';
 import SpotlightCard from '@/components/landing/SpotlightCard';
 import {
@@ -207,7 +208,8 @@ export default function PublicRateCalculatorSection() {
         />
 
         <div className="mt-10 grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-start">
-          <div className="space-y-7 rounded-3xl border border-[var(--border)] bg-[var(--panel)]/85 p-6 backdrop-blur-md sm:p-7">
+          <Reveal>
+            <div className="space-y-7 rounded-3xl border border-[var(--border)] bg-[var(--panel)]/85 p-6 backdrop-blur-md sm:p-7">
             <div>
               <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--text-secondary)]">
                 {t('landing.calculator.stepOrigin', '1. Origin zone')}
@@ -311,7 +313,9 @@ export default function PublicRateCalculatorSection() {
               </div>
             </div>
           </div>
+          </Reveal>
 
+          <Reveal delay={100}>
           <SpotlightCard className="card-interactive rounded-3xl border border-[rgba(var(--accent-gold-rgb),0.35)] bg-[var(--panel)]/90 p-6 backdrop-blur-md sm:p-7">
             {customDestinationProvince && (
               <p className="mb-4 rounded-2xl border border-[var(--border)] bg-[var(--background)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
@@ -427,6 +431,7 @@ export default function PublicRateCalculatorSection() {
               />
             </button>
           </SpotlightCard>
+          </Reveal>
         </div>
       </div>
     </section>

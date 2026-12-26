@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowRight, CheckCircle2, Info } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import HumanVerification from '@/components/ui/HumanVerification';
 import LandingAtmosphere from '@/components/landing/LandingAtmosphere';
+import Reveal from '@/components/landing/Reveal';
 import SectionHeading from '@/components/landing/SectionHeading';
 import SpotlightCard from '@/components/landing/SpotlightCard';
 import {
@@ -163,15 +164,18 @@ export default function QuoteFormSection() {
       <LandingAtmosphere position="top-end" />
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-start">
-          <SectionHeading
-            eyebrow={t('landing.quoteForm.eyebrow', 'Request a quote')}
-            title={t('landing.quoteForm.title', 'Get a firm lane quote.')}
-            description={t(
-              'landing.quoteForm.description',
-              'Share your vehicle and route in three short steps. Dispatch reviews the lane and replies with firm pricing.',
-            )}
-          />
+          <Reveal>
+            <SectionHeading
+              eyebrow={t('landing.quoteForm.eyebrow', 'Request a quote')}
+              title={t('landing.quoteForm.title', 'Get a firm lane quote.')}
+              description={t(
+                'landing.quoteForm.description',
+                'Share your vehicle and route in three short steps. Dispatch reviews the lane and replies with firm pricing.',
+              )}
+            />
+          </Reveal>
 
+          <Reveal delay={100}>
           <SpotlightCard className="rounded-3xl border border-[rgba(var(--accent-gold-rgb),0.3)] bg-[var(--panel)]/85 p-6 backdrop-blur-md sm:p-8">
             <AnimatePresence mode="wait" initial={false}>
               {submitted ? (
@@ -452,6 +456,7 @@ export default function QuoteFormSection() {
               )}
             </AnimatePresence>
           </SpotlightCard>
+          </Reveal>
         </div>
       </div>
     </section>

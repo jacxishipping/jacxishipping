@@ -58,7 +58,9 @@ export default function Home() {
         <Reveal variant="fade">
           <RoutesAnimatedSection />
         </Reveal>
-        <PartnerMarquee />
+        <Reveal variant="fade">
+          <PartnerMarquee />
+        </Reveal>
         <Reveal variant="fade">
           <ServicesPreviewSection />
         </Reveal>

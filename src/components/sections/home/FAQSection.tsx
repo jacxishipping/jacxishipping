@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import LandingAtmosphere from '@/components/landing/LandingAtmosphere';
+import Reveal from '@/components/landing/Reveal';
 import SectionHeading from '@/components/landing/SectionHeading';
 
 const faqs = [
@@ -52,15 +53,18 @@ export default function FAQSection() {
       <LandingAtmosphere position="top-start" />
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-10 lg:grid-cols-[0.42fr_0.58fr] lg:items-start">
-          <SectionHeading
-            eyebrow={t('landing.faq.eyebrow', 'FAQ')}
-            title={t('landing.faq.title', 'Common questions.')}
-            description={t(
-              'landing.faq.description',
-              'Clear answers before you ship from North America to Afghanistan.',
-            )}
-          />
+          <Reveal>
+            <SectionHeading
+              eyebrow={t('landing.faq.eyebrow', 'FAQ')}
+              title={t('landing.faq.title', 'Common questions.')}
+              description={t(
+                'landing.faq.description',
+                'Clear answers before you ship from North America to Afghanistan.',
+              )}
+            />
+          </Reveal>
 
+          <Reveal delay={90}>
           <div className="divide-y divide-[var(--border)] rounded-3xl border border-[var(--border)] bg-[var(--panel)]/85 px-6 backdrop-blur-md">
             {faqs.map((faq) => {
               const isOpen = openId === faq.id;
@@ -110,6 +114,7 @@ export default function FAQSection() {
               );
             })}
           </div>
+          </Reveal>
         </div>
       </div>
     </section>

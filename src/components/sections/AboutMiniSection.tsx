@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ArrowRight, Bell, MapPin, Receipt } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import LandingAtmosphere from '@/components/landing/LandingAtmosphere';
+import Reveal from '@/components/landing/Reveal';
 import SectionHeading from '@/components/landing/SectionHeading';
 import SpotlightCard from '@/components/landing/SpotlightCard';
 
@@ -44,7 +45,8 @@ export default function AboutMiniSection() {
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:items-start">
-          <div>
+          <Reveal>
+            <div>
             <SectionHeading
               eyebrow={t('landing.aboutPortal.eyebrow', 'About JACXI & Portal')}
               title={t(
@@ -76,7 +78,9 @@ export default function AboutMiniSection() {
               </Link>
             </div>
           </div>
+          </Reveal>
 
+          <Reveal delay={100}>
           <SpotlightCard className="divide-y divide-[var(--border)] rounded-3xl border border-[var(--border)] bg-[var(--panel)]/85 backdrop-blur-md">
             {portalHighlights.map((item) => {
               const Icon = item.icon;
@@ -103,6 +107,7 @@ export default function AboutMiniSection() {
               );
             })}
           </SpotlightCard>
+          </Reveal>
         </div>
       </div>
     </section>
