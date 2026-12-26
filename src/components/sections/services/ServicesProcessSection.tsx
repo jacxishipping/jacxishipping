@@ -1,8 +1,10 @@
 'use client';
 
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { useRef } from 'react';
-import { FileText, PackageCheck, Anchor, Route, CheckCircle2 } from 'lucide-react';
+import { Anchor, CheckCircle2, FileText, PackageCheck, Route } from 'lucide-react';
+import LandingAtmosphere from '@/components/landing/LandingAtmosphere';
+import Reveal from '@/components/landing/Reveal';
+import SectionHeading from '@/components/landing/SectionHeading';
+import SpotlightCard from '@/components/landing/SpotlightCard';
 
 const steps = [
   {
@@ -10,7 +12,7 @@ const steps = [
     location: 'USA / Canada',
     title: 'Request a Quote',
     description:
-      'Share pickup city, vehicle details, auction info, condition, and destination province so the lane is priced accurately and transparently.',
+      'Share pickup city, vehicle details, auction info, condition, and destination province for firm corridor pricing.',
     checkpoint: 'Pickup city + province',
     icon: FileText,
   },
@@ -19,7 +21,7 @@ const steps = [
     location: 'Origin pickup',
     title: 'Vehicle Pickup',
     description:
-      'Our team coordinates pickup from anywhere in the USA or Canada. Vehicle is collected, photographed, inspected, and prepared for export.',
+      'Vehicle is collected across the USA or Canada, photographed, inspected, and cleared for export documentation.',
     checkpoint: 'VIN, title, condition',
     icon: PackageCheck,
   },
@@ -28,7 +30,7 @@ const steps = [
     location: 'Export port',
     title: 'Container Loading',
     description:
-      'Loading, port handoff, and ocean freight coordination are tracked. Every detail verified before entering the transit corridor.',
+      'Export port handoff, secured container loading, and bill of lading issuance before vessel departure.',
     checkpoint: 'Container + BOL',
     icon: Anchor,
   },
@@ -37,7 +39,7 @@ const steps = [
     location: 'Route choice',
     title: 'Mersin or UAE Route',
     description:
-      'Shipment is planned through Mersin (Turkey) or UAE based on logistics, timing, lane cost, and vehicle type to optimize the journey.',
+      'Routed via Mersin, Turkey or Jebel Ali, UAE based on sailing schedule, lane cost, and destination province.',
     checkpoint: 'Selected corridor',
     icon: Route,
   },
@@ -46,94 +48,67 @@ const steps = [
     location: 'Afghanistan',
     title: 'Customs & Delivery',
     description:
-      'Final import support and delivery coordination to Herat, Kabul, Kandahar, Mazar-i-Sharif, and all 34 provinces.',
+      'Import customs coordination and onward handover to Herat, Kabul, Kandahar, Mazar-i-Sharif, and all 34 provinces.',
     checkpoint: 'Customs + final mile',
     icon: CheckCircle2,
   },
-];
+] as const;
 
 export default function ServicesProcessSection() {
-  const targetRef = useRef<HTMLDivElement>(null);
-
-  const { scrollYProgress } = useScroll({ target: targetRef });
-
-  const x = useTransform(scrollYProgress, [0, 1], ['0%', '-65%']);
-  const bgOpacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0.5, 1, 1, 0.5]);
-
   return (
-    <section ref={targetRef} className="relative h-[300vh] bg-[var(--background)]">
-      <div className="sticky top-0 flex h-screen items-center overflow-hidden bg-[var(--background)]">
-        {/* Background effects */}
-        <motion.div style={{ opacity: bgOpacity }} className="absolute inset-0 z-0">
-          <div className="absolute top-0 right-1/4 h-[50vh] w-[50vh] rounded-full bg-[#D4AF37]/10 blur-[120px]" />
-          <div className="absolute bottom-0 left-1/4 h-[50vh] w-[50vh] rounded-full bg-[#D4AF37]/5 blur-[100px]" />
-          <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-[0.03]" />
-        </motion.div>
+    <section className="relative overflow-hidden border-b border-[var(--border)] bg-[var(--background)] py-20 sm:py-24">
+      <LandingAtmosphere position="bottom-center" />
 
-        <div className="relative z-10 w-full pl-4 sm:pl-6 lg:pl-16 flex flex-col justify-center h-full">
-          {/* Section header */}
-          <div className="mb-10 lg:mb-16">
-            <div className="inline-flex items-center gap-3">
-              <span className="h-px w-6 bg-[#D4AF37]" />
-              <span className="text-xs font-mono uppercase tracking-[0.2em] text-[var(--accent-gold-text)]">The process</span>
-            </div>
-            <h2 className="mt-6 text-4xl font-extrabold text-[var(--text-primary)] sm:text-5xl lg:text-7xl max-w-4xl tracking-tight leading-[1.05]">
-              Five milestones.
-              <br />
-              <span className="text-black/60 italic font-serif font-light">Zero friction.</span>
-            </h2>
-            <div className="mt-8 flex items-center gap-4">
-              <span className="text-xs font-mono uppercase tracking-widest text-black/60">Scroll to follow the route</span>
-              <div className="h-0.5 w-40 overflow-hidden rounded-full bg-black/10">
-                <motion.div style={{ scaleX: scrollYProgress }} className="h-full w-full origin-left bg-[#D4AF37]" />
-              </div>
-              <span className="text-xs font-bold text-black/60">01 — 05</span>
-            </div>
-          </div>
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <Reveal>
+          <SectionHeading
+            eyebrow="The process"
+            title="Five milestones from pickup to handover."
+            description="Every handoff has a documented checkpoint so you know where your vehicle stands at each stage."
+          />
+        </Reveal>
 
-          {/* Horizontal scrolling track */}
-          <motion.div style={{ x }} className="flex gap-8">
-            {steps.map((step) => {
-              const Icon = step.icon;
-              return (
-                <div
-                  key={step.number}
-                  className="group relative flex w-[350px] sm:w-[420px] shrink-0 flex-col rounded-[2rem] border border-[var(--border)] bg-[var(--panel)] p-8 transition-all hover:border-[var(--border)]"
-                >
-                  <div className="absolute top-10 right-10 text-[6rem] font-bold text-[var(--text-primary)]/50 leading-none transition-colors group-hover:text-[var(--text-primary)]/60">
-                    {step.number}
-                  </div>
+        <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+          {steps.map((step, index) => {
+            const Icon = step.icon;
+            return (
+              <li key={step.number} className="h-full">
+                <Reveal delay={index * 65} className="h-full">
+                  <SpotlightCard className="card-interactive group flex h-full flex-col rounded-3xl border border-[var(--border)] bg-[var(--panel)]/85 p-5 backdrop-blur-md">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex h-7 items-center rounded-full border border-[var(--border)] bg-[var(--background)] px-2.5 font-mono text-[10px] font-semibold tracking-[0.16em] text-[var(--accent-gold-text)] tabular-nums transition-all duration-300 group-hover:border-[rgba(var(--accent-gold-rgb),0.55)] group-hover:bg-[var(--accent-gold)] group-hover:text-[var(--accent-gold-foreground)]">
+                        {step.number}
+                      </span>
+                      <div className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--accent-gold-text)] transition-transform duration-300 group-hover:scale-110">
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                      </div>
+                    </div>
 
-                  <div className="flex h-16 w-16 items-center justify-center rounded-[1.5rem] border border-[var(--border)] group-hover:border-[#D4AF37]/50 transition-colors shadow-sm">
-                    <Icon className="h-7 w-7 text-[var(--text-primary)] group-hover:text-[var(--accent-gold-text)] transition-colors" />
-                  </div>
-
-                  <div className="mt-8">
-                    <span className="inline-block rounded-full bg-[#D4AF37]/10 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-[var(--accent-gold-text)] mb-4">
+                    <span className="mt-4 inline-flex w-fit rounded-full border border-[var(--border)] bg-[var(--background)]/80 px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--text-secondary)]">
                       {step.location}
                     </span>
-                    <h3 className="text-2xl font-extrabold text-[var(--text-primary)] mb-4">{step.title}</h3>
-                    <p className="text-base text-black/60 leading-relaxed font-medium mb-10 min-h-[80px]">
+
+                    <h3 className="mt-3 text-base font-semibold tracking-tight text-[var(--text-primary)]">
+                      {step.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
                       {step.description}
                     </p>
 
-                    <div className="mt-auto border-t border-[var(--border)] pt-6">
-                      <p className="text-xs uppercase tracking-widest text-black/60 font-mono mb-2">Key checkpoint</p>
-                      <p className="text-sm font-bold text-black/80">{step.checkpoint}</p>
+                    <div className="mt-auto border-t border-[var(--border)] pt-3.5">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-secondary)]">
+                        Checkpoint
+                      </p>
+                      <p className="mt-0.5 text-xs font-semibold text-[var(--accent-gold-text)]">
+                        {step.checkpoint}
+                      </p>
                     </div>
-                  </div>
-                </div>
-              );
-            })}
-
-            {/* End cap */}
-            <div className="flex w-[120px] shrink-0 items-center justify-center text-black/20 px-6 border-l border-dashed border-[var(--border)]">
-              <span className="text-sm font-mono tracking-widest uppercase rotate-[-90deg] whitespace-nowrap">
-                End of process
-              </span>
-            </div>
-          </motion.div>
-        </div>
+                  </SpotlightCard>
+                </Reveal>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </section>
   );

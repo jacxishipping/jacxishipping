@@ -1,179 +1,123 @@
 'use client';
 
-import { useRef } from 'react';
-import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
-import { ArrowRight, Car, Container, FileCheck, Plane, Search, Truck } from 'lucide-react';
 import Link from 'next/link';
+import { ArrowRight, Car, Container, FileCheck, Plane, Search, Truck } from 'lucide-react';
+import LandingAtmosphere from '@/components/landing/LandingAtmosphere';
+import Reveal from '@/components/landing/Reveal';
+import SectionHeading from '@/components/landing/SectionHeading';
+import SpotlightCard from '@/components/landing/SpotlightCard';
 
 const services = [
   {
-    icon: <Container className="h-6 w-6" />,
+    number: '01',
+    icon: Container,
     title: 'Ocean Freight',
-    badge: 'Most Popular',
+    badge: 'Most popular',
     description:
-      'Cost-effective container shipping from USA and Canada export lanes through the selected Mersin or UAE route, then onward support into Afghanistan.',
-    visual: 'capability-ocean',
+      'Cost-effective container and RoRo shipping from USA and Canada export ports via Mersin or the UAE, coordinated through to Afghanistan.',
   },
   {
-    icon: <Truck className="h-6 w-6" />,
+    number: '02',
+    icon: Truck,
     title: 'Inland Transport',
-    badge: 'Full Coverage',
+    badge: '34 provinces',
     description:
-      'Secure ground transportation coordination from the selected route checkpoint into every province in Afghanistan, including Herat, Kabul, Kandahar, and beyond.',
-    visual: 'capability-storage',
+      'Pickup from auctions and dealerships across North America, plus controlled ground transit from border entry into every Afghan province.',
   },
   {
-    icon: <FileCheck className="h-6 w-6" />,
+    number: '03',
+    icon: FileCheck,
     title: 'Customs Clearance',
     badge: 'Included',
     description:
-      'Complete customs brokerage and documentation handling. We manage all import/export paperwork, duties, and regulatory requirements end-to-end.',
-    visual: 'capability-customs',
+      'Export title verification, bill of lading preparation, border brokerage through Islam Qala and Herat, and import release coordination.',
   },
   {
-    icon: <Car className="h-6 w-6" />,
+    number: '04',
+    icon: Car,
     title: 'Vehicle Shipping Consulting',
     badge: 'Guided',
     description:
-      'Advice on route planning, documentation readiness, shipping timelines, and the most suitable transport model for your vehicle.',
-    visual: 'capability-vehicle',
+      'Practical guidance on corridor selection, documentation readiness, vehicle condition intake, and seasonal sailing schedules.',
   },
   {
-    icon: <Plane className="h-6 w-6" />,
-    title: 'Air Cargo',
-    badge: 'Fastest',
+    number: '05',
+    icon: Plane,
+    title: 'Expedited Air Cargo',
+    badge: 'Time-critical',
     description:
-      'Expedited shipping for time-critical deliveries. Premium handling and the fastest door-to-door transit times available.',
-    visual: null,
+      'Priority air logistics for urgent vehicle parts, documents, and high-priority shipments requiring the shortest transit window.',
   },
   {
-    icon: <Search className="h-6 w-6" />,
-    title: 'Live Tracking',
-    badge: 'Live',
+    number: '06',
+    icon: Search,
+    title: 'Milestone Tracking',
+    badge: 'Portal & public',
     description:
-      'Real-time shipment visibility with milestone updates from pickup through the selected Mersin or UAE route and final Afghanistan delivery.',
-    visual: null,
+      'Clear milestone visibility from origin inspection and port loading through ocean sailing, customs entry, and provincial handover.',
   },
-];
+] as const;
 
 export default function ServicesCapabilitiesSection() {
-  const containerRef = useRef<HTMLElement>(null);
-
-  useScroll({
-    target: containerRef,
-    offset: ['start start', 'end end'],
-  });
-
   return (
-    <section ref={containerRef} className="relative bg-[var(--background)] text-[var(--text-primary)]">
-      {/* Sticky section header */}
-      <div className="sticky top-0 z-10 flex h-[35vh] flex-col justify-center bg-[var(--background)] px-4 pt-16 sm:px-6 lg:px-8 max-w-7xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-        >
-          <div className="inline-flex items-center gap-3">
-            <div className="h-px w-8 bg-[#D4AF37]" />
-            <span className="text-xs font-mono uppercase tracking-widest text-[var(--accent-gold-text)]">capabilities</span>
-          </div>
-          <h2 className="mt-8 text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl">
-            End-to-end logistics.
-            <br />
-            <span className="text-black/50 italic font-serif font-light tracking-normal">Simplified.</span>
-          </h2>
-        </motion.div>
-      </div>
+    <section className="relative overflow-hidden border-b border-[var(--border)] bg-[var(--background)] py-20 sm:py-24">
+      <LandingAtmosphere position="top-start" />
 
-      {/* Scrolling service cards */}
-      <div className="relative z-20 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-[20vh] mt-10 space-y-[20vh]">
-        {services.map((service, index) => (
-          <ServiceCard
-            key={service.title}
-            service={service}
-            index={index}
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <Reveal>
+          <SectionHeading
+            eyebrow="Capabilities"
+            title="End-to-end logistics, simplified."
+            description="Every stage from auction yard pickup to provincial delivery is managed under one roof with transparent lane quotes."
           />
-        ))}
+        </Reveal>
+
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {services.map((service, index) => {
+            const Icon = service.icon;
+            return (
+              <Reveal key={service.title} delay={(index % 3) * 80} className="h-full">
+                <SpotlightCard className="card-interactive group flex h-full flex-col rounded-3xl border border-[var(--border)] bg-[var(--panel)]/85 p-6 backdrop-blur-md sm:p-7">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--background)] text-[var(--accent-gold-text)] transition-all duration-300 group-hover:scale-110 group-hover:-rotate-3 group-hover:border-[rgba(var(--accent-gold-rgb),0.5)]">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </div>
+                    <span className="rounded-full border border-[rgba(var(--accent-gold-rgb),0.35)] bg-[rgba(var(--accent-gold-rgb),0.1)] px-3 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-gold-text)]">
+                      {service.badge}
+                    </span>
+                  </div>
+
+                  <div className="mt-6 flex items-baseline gap-2.5">
+                    <span className="font-mono text-[11px] font-semibold tracking-[0.18em] text-[var(--accent-gold-text)]">
+                      {service.number}
+                    </span>
+                    <h3 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+                      {service.title}
+                    </h3>
+                  </div>
+
+                  <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+                    {service.description}
+                  </p>
+
+                  <div className="mt-auto pt-6">
+                    <Link
+                      href="/#quote"
+                      className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-primary)] transition-colors hover:text-[var(--accent-gold-text)]"
+                    >
+                      <span>Get a quote</span>
+                      <ArrowRight
+                        className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                        aria-hidden="true"
+                      />
+                    </Link>
+                  </div>
+                </SpotlightCard>
+              </Reveal>
+            );
+          })}
+        </div>
       </div>
     </section>
-  );
-}
-
-function ServiceCard({
-  service,
-  index,
-}: {
-  service: (typeof services)[number];
-  index: number;
-}) {
-  const cardRef = useRef<HTMLDivElement>(null);
-
-  const { scrollYProgress } = useScroll({
-    target: cardRef,
-    offset: ['start end', 'start 20%'],
-  });
-
-  const springProgress = useSpring(scrollYProgress, { stiffness: 100, damping: 20 });
-  const yImage = useTransform(springProgress, [0, 1], [-80, 0]);
-  const scaleImage = useTransform(springProgress, [0, 1], [1.15, 1]);
-
-  const isOdd = index % 2 === 1;
-
-  return (
-    <motion.div
-      ref={cardRef}
-      className="grid gap-12 lg:grid-cols-[1fr_1.2fr] items-center"
-    >
-      {/* Text side */}
-      <div className={`flex flex-col justify-center ${isOdd ? 'lg:order-2 lg:pl-16' : 'lg:pr-16'}`}>
-        {/* Badge */}
-        <div className="mb-6 inline-flex self-start rounded-full bg-[#D4AF37]/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-[var(--accent-gold-text)]">
-          {service.badge}
-        </div>
-
-        {/* Icon */}
-        <div className="mb-8 flex h-16 w-16 items-center justify-center rounded-[2rem] border border-[var(--border)] bg-[var(--panel)] text-[var(--accent-gold-text)] shadow-[0_0_30px_rgba(212,175,55,0.1)]">
-          {service.icon}
-        </div>
-
-        <h3 className="text-3xl font-extrabold tracking-tight mb-6">{service.title}</h3>
-
-        <div className="h-px w-full bg-gradient-to-r from-[#D4AF37]/50 to-transparent mb-6" />
-
-        <p className="text-lg text-black/60 leading-relaxed font-medium">{service.description}</p>
-
-        <Link
-          href="/#quote"
-          className="mt-10 group inline-flex items-center gap-3 text-sm font-bold uppercase tracking-widest text-black/70 hover:text-[var(--text-primary)] transition-colors w-fit"
-        >
-          Get a quote
-          <div className="flex h-8 w-8 items-center justify-center rounded-full border border-[var(--border)] group-hover:bg-[#D4AF37] group-hover:border-[#D4AF37] group-hover:text-[var(--accent-gold-foreground)] transition-all">
-            <ArrowRight className="h-3 w-3" />
-          </div>
-        </Link>
-      </div>
-
-      {/* Visual side */}
-      <div
-        className={`relative aspect-[4/3] w-full overflow-hidden rounded-[2.5rem] bg-[var(--panel)] pointer-events-none ${isOdd ? 'lg:order-1' : ''}`}
-      >
-        <motion.div style={{ y: yImage, scale: scaleImage }} className="absolute inset-0 h-[120%]">
-          {service.visual ? (
-            <div
-              className="absolute inset-0 bg-cover bg-center"
-              style={{ backgroundImage: `url('/${service.visual}.svg')` }}
-            />
-          ) : (
-            /* Fallback gradient visual for services without SVGs */
-            <div className="absolute inset-0 bg-gradient-to-br from-[#F9FAFB] via-white to-[#D4AF37]/5 flex items-center justify-center">
-              <div className="flex h-24 w-24 items-center justify-center rounded-[2rem] border border-[#D4AF37]/20 bg-[var(--panel)] text-[var(--accent-gold-text)] shadow-xl">
-                {service.icon}
-              </div>
-            </div>
-          )}
-        </motion.div>
-      </div>
-    </motion.div>
   );
 }

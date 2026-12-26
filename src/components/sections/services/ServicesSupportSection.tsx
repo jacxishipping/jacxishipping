@@ -1,106 +1,99 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { ArrowRight } from 'lucide-react';
-import Magnetic from '@/components/ui/Magnetic';
+import { ArrowRight, Search } from 'lucide-react';
+import Reveal from '@/components/landing/Reveal';
+import SectionDecor from '@/components/landing/SectionDecor';
+import SpotlightCard from '@/components/landing/SpotlightCard';
 
 const pillars = [
   {
     number: '01',
     title: 'Route Planning',
-    text: 'We recommend the right movement plan based on urgency, destination, customs profile, and vehicle type — Mersin or UAE.',
+    text: 'We recommend the right movement plan based on timing, destination province, customs profile, and vehicle class — Mersin or UAE.',
   },
   {
     number: '02',
     title: 'Documentation Control',
-    text: 'We keep paperwork aligned from pickup through release so your shipment does not stall during handoffs or at customs.',
+    text: 'We keep export titles, bills of lading, and customs packets aligned from pickup through release so shipments never stall at handoffs.',
   },
   {
     number: '03',
     title: 'Status Visibility',
-    text: 'Customers know when the vehicle is collected, shipped through the selected route, and assigned for Afghanistan delivery.',
+    text: 'Customers follow every milestone from collection and ocean sailing to customs clearance and final provincial handover.',
   },
-];
+] as const;
 
 export default function ServicesSupportSection() {
   return (
-    <section className="relative overflow-hidden bg-[#0f172a] py-32 text-white selection:bg-[#D4AF37] selection:text-white">
-      {/* Ambient glow */}
-      <div className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 h-[50vh] w-[80vw] rounded-full bg-[#D4AF37]/5 blur-[100px]" />
-      <div className="pointer-events-none absolute bottom-0 right-0 h-[30vh] w-[30vw] rounded-full bg-[#D4AF37]/5 blur-[80px]" />
-      <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-[0.02]" />
+    <section className="relative overflow-hidden border-t border-[#24344F] bg-[#15243B] py-20 text-white sm:py-24">
+      <SectionDecor variant="rings" className="-end-10 -top-20 h-80 w-80 text-[#D4AF37] opacity-20" />
+      <SectionDecor variant="grid" className="-bottom-16 start-0 h-64 w-64 text-[#D4AF37] opacity-15" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_55%_at_75%_85%,rgba(255,176,103,0.16),transparent_65%)]" />
 
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Section header */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="mx-auto max-w-3xl text-center mb-20"
-        >
-          <div className="inline-flex items-center gap-3 justify-center mb-6">
-            <span className="h-px w-6 bg-[#D4AF37]" />
-            <span className="text-xs font-mono uppercase tracking-[0.2em] text-[#D4AF37]">Additional support</span>
-            <span className="h-px w-6 bg-[#D4AF37]" />
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <Reveal>
+          <div className="max-w-2xl">
+            <p className="flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#E2C265]">
+              <span className="h-px w-6 shrink-0 bg-[#D4AF37]" aria-hidden="true" />
+              <span>Operational support</span>
+            </p>
+            <h2 className="mt-4 text-3xl font-semibold leading-[1.06] tracking-[-0.035em] text-white sm:text-4xl lg:text-[2.75rem]">
+              Built around the corridor, not generic freight.
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-white/70 sm:text-base">
+              Our service model covers export preparation in the USA and Canada, route coordination
+              through Mersin or the UAE, and structured inland delivery inside Afghanistan.
+            </p>
           </div>
-          <h2 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl">
-            Built around the route,{' '}
-            <br />
-            <span className="italic font-serif font-light text-white/40">not generic shipping.</span>
-          </h2>
-          <p className="mt-6 text-lg leading-relaxed text-slate-400 max-w-2xl mx-auto">
-            Our service model covers export preparation in the USA and Canada, route coordination through either Mersin
-            or UAE, and structured inland delivery planning for Afghanistan.
-          </p>
-        </motion.div>
+        </Reveal>
 
-        {/* Pillars grid */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          {pillars.map((pillar, i) => (
-            <motion.article
-              key={pillar.title}
-              initial={{ opacity: 0, y: 40 }}
-              animate={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-50px' }}
-              transition={{ duration: 0.6, delay: i * 0.15 }}
-              className="group relative rounded-[2rem] border border-slate-700/50 bg-slate-900/60 p-8 transition-all hover:border-[#D4AF37]/30 hover:bg-slate-900"
-            >
-              <div className="absolute top-8 right-8 text-6xl font-black text-white/5 leading-none group-hover:text-white/10 transition-colors">
-                {pillar.number}
-              </div>
-              <div className="mb-4 h-px w-10 bg-[#D4AF37]" />
-              <h3 className="text-2xl font-extrabold text-white mb-4">{pillar.title}</h3>
-              <p className="leading-relaxed text-slate-400">{pillar.text}</p>
-            </motion.article>
+        <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
+          {pillars.map((pillar, index) => (
+            <Reveal key={pillar.title} delay={index * 80} className="h-full">
+              <SpotlightCard className="card-interactive flex h-full flex-col rounded-3xl border border-white/15 bg-white/[0.04] p-6 backdrop-blur-md sm:p-7">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-mono text-[11px] font-semibold tracking-[0.2em] text-[#E2C265]">
+                    {pillar.number}
+                  </span>
+                  <span className="h-px w-8 bg-[#D4AF37]/60" aria-hidden="true" />
+                </div>
+                <h3 className="mt-5 text-lg font-semibold tracking-tight text-white">
+                  {pillar.title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-white/70">{pillar.text}</p>
+              </SpotlightCard>
+            </Reveal>
           ))}
         </div>
 
-        {/* CTA block */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.4 }}
-          className="mt-20 flex flex-col items-center gap-6 text-center"
-        >
-          <p className="text-lg text-slate-400 max-w-lg">
-            Ready to move your vehicle? Talk to the team and get a transparent, accurate quote within 24 hours.
-          </p>
-          <Magnetic>
-            <Link
-              href="/#quote"
-              className="group relative inline-flex h-16 items-center gap-3 overflow-hidden rounded-full bg-white px-10 text-base font-bold text-black shadow-xl transition-all"
-            >
-              <div className="absolute inset-0 bg-[#D4AF37] translate-y-full transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] group-hover:translate-y-0" />
-              <span className="relative z-10 group-hover:text-black transition-colors duration-500">
-                Request a free quote
-              </span>
-              <ArrowRight className="relative z-10 h-5 w-5 transition-transform duration-500 group-hover:translate-x-1" />
-            </Link>
-          </Magnetic>
-        </motion.div>
+        <Reveal delay={120}>
+          <div className="mt-12 flex flex-col items-start justify-between gap-6 border-t border-white/15 pt-10 sm:flex-row sm:items-center">
+            <p className="max-w-lg text-sm leading-relaxed text-white/75 sm:text-base">
+              Ready to move your vehicle? Share your route for a firm, itemized quote within one
+              business day.
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href="/#quote"
+                className="btn-gold-sheen group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#D4AF37] px-6 text-sm font-semibold text-[#15243B] hover:bg-[#E2C265]"
+              >
+                <span>Request a free quote</span>
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+              <Link
+                href="/tracking"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-white/25 px-6 text-sm font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/5"
+              >
+                <Search className="h-4 w-4" aria-hidden="true" />
+                <span>Track a shipment</span>
+              </Link>
+            </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
